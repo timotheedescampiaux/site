@@ -195,7 +195,24 @@ Charge : environ 42 h, puis 1 h 15 par semaine.
 
 **Alerte de charge.** À ces heures de contenu s'ajoutent les 9 à 12 soirées pour l'IA et la construction de l'app (test, quartier, séances, Carnet, connexion). Le tout doit tenir en 5 semaines, en CDI, avec les fêtes. Le développement peut être largement pris en charge par Claude, mais la relecture et la vérification restent au fondateur.
 
-## Décisions attendues du fondateur (avant le 10 décembre pour l'IA)
+## Décisions du fondateur (30 novembre, nuit)
+- **Bêta : option A.** Les 8 domaines sont visibles, 16 notions F jouables, le Fil paraît chaque lundi.
+- **Fournisseur d'IA : européen par défaut.** Il passe d'abord un test à l'aveugle face à un modèle léger américain.
+- **Compte d'API et DPA : en nom propre** pour la bêta. Le fondateur est donc le responsable de traitement affiché.
+- **Plafond de dépenses de l'IA : 30 € par mois.**
+- **Vue de progression : une ville de 8 bâtiments**, un par domaine, chacun relié de façon précise à son domaine. Exemples :
+  - l'écosystème et l'actualité deviennent un centre de journalisme ;
+  - la protection des données devient un data center.
+- **Ce que la vue doit permettre :**
+  - les bâtiments évoluent quand on progresse dans le domaine ;
+  - on choisit ce qu'on ajoute ou rénove à chaque palier, pas à chaque leçon : étages, façade, fenêtres… ;
+  - deux personnes n'ont pas la même ville ;
+  - un bâtiment « vieillot » signale le domaine à travailler.
+- **Ce qu'on attend du rendu :** il doit être très beau, sérieux mais un peu ludique, et ne copier aucun jeu existant.
+  - Le Quartier, le Tableau et la Rosace sont écartés au profit de cette ville.
+  - La spécification est en cours (Inès, Félix, Jade).
+
+## Décisions initialement attendues (historique)
 1. Le périmètre de la bêta : A ou B.
 2. La vue : Quartier, Tableau ou Rosace.
 3. Le fournisseur d'IA : européen par défaut après test, ou américain accepté.
