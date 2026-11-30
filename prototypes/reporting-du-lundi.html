@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le reporting du lundi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout : colonne mobile de 480 px ; bandeau de contexte collant ; Jouer = fil de messages, Faire et Garder = cartes. */
+:root {
+  --bg: #FFF8EF;
+  --surface: #FFFFFF;
+  --soft: #ECE8FF;
+  --ink: #1B1B2F;
+  --ink-2: #5B5870;
+  --primary: #3D2BD9;
+  --on-primary: #FFFFFF;
+  --coral: #FF6B4A;
+  --on-coral: #1B1B2F;
+  --hl: #FFE14D;
+  --ok: #0F6B45;
+  --on-ok: #FFFFFF;
+  --line: #E6DDCF;
+  --shadow: #3D2BD9;
+  --think: #F1ECE3;
+  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --ph: var(--coral);
+  --on-ph: var(--on-coral);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16152B; --surface: #22203D; --soft: #2E2A55; --ink: #F5F2FF; --ink-2: #B9B4D6;
+    --primary: #A99CFF; --on-primary: #16152B; --line: #34315A; --shadow: #000000; --think: #2A2840;
+    --ok: #5FD39A; --on-ok: #16152B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16152B; --surface: #22203D; --soft: #2E2A55; --ink: #F5F2FF; --ink-2: #B9B4D6;
+  --primary: #A99CFF; --on-primary: #16152B; --line: #34315A; --shadow: #000000; --think: #2A2840;
+  --ok: #5FD39A; --on-ok: #16152B; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 17px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px; overflow-x: hidden;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.deco { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.deco i { position: absolute; border-radius: 50%; opacity: .16; }
+.deco .c1 { width: 260px; height: 260px; background: var(--coral); right: -120px; top: 90px; }
+.deco .c2 { width: 180px; height: 180px; background: var(--hl); left: -90px; bottom: 60px; opacity: .3; }
+.app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; }
+h1, h2 { font-family: var(--display); font-weight: 800; line-height: 1.08; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h1 { font-size: 2.1rem; } h2 { font-size: 1.5rem; }
+p { margin: 0; }
+.muted { color: var(--ink-2); } .small { font-size: .9rem; }
+
+/* Bandeau de contexte */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 12px 10px; display: grid; gap: 8px; }
+.ctx { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; font-weight: 700; color: var(--ink-2); }
+.frise { display: flex; gap: 5px; }
+.frise i { width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
+.frise i.done { background: var(--ok); } .frise i.now { background: var(--primary); width: 34px; }
+.phase { display: inline-flex; align-items: center; gap: 8px; align-self: start; justify-self: start;
+  background: var(--ph); color: var(--on-ph); font-family: var(--display); font-weight: 800; font-size: .95rem;
+  padding: 5px 12px; border-radius: 999px; transition: background .3s; }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--ph); transition: width .45s cubic-bezier(.2,.8,.2,1); }
+
+main { display: grid; gap: 14px; padding-top: 10px; }
+button { font: 700 1rem var(--text); color: inherit; cursor: pointer; min-height: 48px; border-radius: 14px; border: 0; padding: 12px 18px; }
+button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.cta { background: var(--primary); color: var(--on-primary); box-shadow: 0 4px 0 color-mix(in srgb, var(--primary) 55%, #000); width: 100%; }
+.cta:active { transform: translateY(2px); box-shadow: 0 2px 0 color-mix(in srgb, var(--primary) 55%, #000); }
+.cta:disabled { opacity: .4; cursor: not-allowed; }
+.ghost { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+.linkb { background: none; color: var(--primary); text-decoration: underline; padding: 6px 0; min-height: 40px; }
+
+/* Ouverture */
+.open { background: var(--surface); border-radius: 22px; padding: 22px 20px; display: grid; gap: 12px; box-shadow: 6px 6px 0 var(--shadow); }
+.kicker { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.meta span { background: var(--soft); border-radius: 999px; padding: 4px 12px; font-size: .88rem; font-weight: 700; }
+.depth { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--soft); padding: 5px; border-radius: 16px; }
+.depth button { min-height: 44px; background: transparent; color: var(--ink); }
+.depth button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 2px 0 var(--line); }
+
+/* Scène */
+.thread { display: grid; gap: 10px; }
+.msg { max-width: 88%; padding: 10px 14px; border-radius: 18px; animation: pop .25s ease-out both; }
+.msg .who { display: block; font-size: .78rem; font-weight: 700; color: var(--ink-2); margin-bottom: 2px; }
+.msg.them { background: var(--surface); justify-self: start; border-bottom-left-radius: 6px; box-shadow: 0 2px 0 var(--line); }
+.msg.me { background: var(--primary); color: var(--on-primary); justify-self: end; border-bottom-right-radius: 6px; }
+.msg.me .who { color: inherit; opacity: .8; }
+.msg.ai { background: var(--soft); justify-self: start; border-bottom-left-radius: 6px; max-width: 100%; width: 100%; }
+.msg.think { background: var(--think); justify-self: start; font-style: italic; color: var(--ink-2); }
+.msg.src { background: var(--surface); justify-self: start; border: 1.5px dashed var(--line); font-size: .9rem; }
+.typing { justify-self: start; background: var(--soft); border-radius: 18px; padding: 12px 16px; display: inline-flex; gap: 5px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-2); animation: blink 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+.choices { display: grid; gap: 8px; }
+.chip { background: var(--surface); color: var(--ink); border: 2px solid var(--line); text-align: left; font-weight: 700; justify-content: flex-start; }
+.chip[aria-pressed="true"] { border-color: var(--primary); background: var(--soft); }
+.chip.good { border-color: var(--ok); }
+.chip.bad { border-color: var(--coral); }
+.reveal { background: var(--hl); color: #1B1B2F; border-radius: 14px; padding: 10px 14px; font-weight: 700; animation: pop .25s ease-out both; }
+
+/* Tableau dans une bulle */
+.tbl { display: grid; gap: 4px; margin-top: 6px; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; background: var(--surface); color: var(--ink);
+  border-radius: 10px; padding: 9px 12px; min-height: 44px; text-align: left; font-weight: 400; border: 2px solid transparent;
+  background-image: linear-gradient(var(--hl), var(--hl)); background-repeat: no-repeat; background-size: 0% 100%;
+  transition: background-size .35s ease-out; }
+.row.three { grid-template-columns: 1fr auto auto; }
+.row b { font-variant-numeric: tabular-nums; }
+.row .s { font-size: .78rem; color: var(--ink-2); }
+.row[aria-pressed="true"], .row.found { background-size: 100% 100%; color: #1B1B2F; }
+.row[aria-pressed="true"] .s, .row.found .s { color: #3a3850; }
+.row.missed { border-color: var(--coral); border-style: dashed; }
+.row.hint { border-color: var(--coral); }
+.note { font-size: .9rem; padding: 2px 0 4px 12px; border-left: 3px solid var(--coral); }
+.dots { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: .9rem; }
+.dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink-2); transition: background .2s, transform .2s; }
+.dots i.on { background: var(--coral); border-color: var(--coral); transform: scale(1.15); }
+
+/* Cartes */
+.card { background: var(--surface); border-radius: 20px; padding: 18px; display: grid; gap: 12px; box-shadow: 5px 5px 0 var(--shadow); animation: pop .25s ease-out both; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg button { background: var(--soft); color: var(--ink); min-height: 52px; }
+.seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.prompt { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .84rem; background: var(--soft); border-radius: 12px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+details { background: var(--soft); border-radius: 12px; padding: 10px 12px; }
+summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.assist { display: flex; flex-wrap: wrap; gap: 8px; }
+.assist a { color: var(--primary); font-weight: 700; border: 2px solid var(--primary); border-radius: 999px; padding: 8px 14px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.toast { font-weight: 700; color: var(--ok); min-height: 1.2em; }
+.switch { display: flex; gap: 12px; align-items: center; justify-content: space-between; background: var(--soft); border-radius: 14px; padding: 12px 14px; cursor: pointer; }
+.switch input { appearance: none; width: 52px; height: 30px; border-radius: 15px; background: var(--line); position: relative; flex: none; cursor: pointer; transition: background .2s; margin: 0; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.switch input:checked { background: var(--ok); }
+.switch input:checked::after { transform: translateX(22px); }
+textarea { font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; width: 100%; min-height: 72px; }
+.rule { font-family: var(--display); font-weight: 800; font-size: 1.35rem; line-height: 1.15; }
+.rule mark { background: linear-gradient(var(--hl), var(--hl)) no-repeat 0 85% / 100% 40%; color: inherit; padding: 0 2px; }
+.stamp { justify-self: start; border: 3px solid var(--ok); color: var(--ok); font-family: var(--display); font-weight: 800; padding: 6px 12px; border-radius: 10px; transform: rotate(-6deg); animation: stamp .4s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes stamp { from { transform: rotate(-6deg) scale(1.8); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+.foot { margin-top: 28px; font-size: .8rem; color: var(--ink-2); text-align: center; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="deco" aria-hidden="true"><i class="c1"></i><i class="c2"></i></div>
+<div class="app">
+  <header class="top">
+    <div class="ctx"><span>Chantier 1 · Tes chiffres sans recopier</span><span class="frise" aria-label="Étape 2 sur 5"><i class="done"></i><i class="now"></i><i></i><i></i><i></i></span></div>
+    <span class="phase" id="phase">Mission du jour</span>
+    <div class="bar" aria-hidden="true"><span id="bar" style="width:0%"></span></div>
+  </header>
+  <main id="screen"></main>
+  <p class="foot">Prototype · données fictives · nom et visuel provisoires · rien n'est envoyé</p>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const el = h => { const d = document.createElement("div"); d.innerHTML = h.trim(); return d.firstElementChild; };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms));
+
+  const SOURCES = {
+    pdf: "Rapport régional (PDF, p. 2)\nNord : 48 200 €\nSud : 51 900 €",
+    exp: "Export du logiciel\nregion;ca_keur\nEst;39\nCentre;37,4",
+    mail: "Mail de Sophie (Est)\n« Correction : l'Est fait 41 500 €, pas 39 000, on avait oublié un avoir. »"
+  };
+  const BAD = {
+    essentiel: [
+      { r: "Nord", v: "48 200 €", err: false },
+      { r: "Sud", v: "51 900 €", err: false },
+      { r: "Est", v: "39 000 €", err: true, why: "La correction de Sophie est ignorée : l'Est fait 41 500 €." },
+      { r: "Centre", v: "37,4 €", err: true, why: "L'export est en milliers d'euros : 37,4 k€ = 37 400 €." },
+      { r: "Ouest", v: "45 000 €", err: true, why: "Aucune source ne parle de l'Ouest. L'IA a comblé le trou." }
+    ],
+    avance: [
+      { r: "Nord", v: "48 200 €", err: false },
+      { r: "Sud", v: "51 900 €", err: false },
+      { r: "Est", v: "39 000 €", err: true, why: "La correction de Sophie n'est pas appliquée." },
+      { r: "Centre", v: "37 400 €", err: false },
+      { r: "Ouest", v: "45 000 €", err: true, why: "Valeur inventée : l'Ouest n'apparaît dans aucune source." },
+      { r: "Total", v: "221 400 €", err: true, why: "Total faux. Une IA écrit des nombres, elle ne calcule pas de façon fiable : laisse ça au tableur." }
+    ]
+  };
+  const FIX = {
+    essentiel: {
+      good: ["Ajoute une colonne « Source »", "Si une valeur manque, écris « absent »", "Applique les corrections des mails", "Convertis tout en euros"],
+      bad: ["Sois précis", "Fais un beau tableau"]
+    },
+    avance: {
+      good: ["Liste d'abord les écarts entre les sources", "Pas de total : donne la formule Excel", "Colonne « Source » et « absent » si manquant"],
+      bad: ["Vérifie bien tes calculs", "Utilise ton meilleur raisonnement"]
+    }
+  };
+
+  const S = { step: 0, depth: "essentiel", thread: [], guess: null, picked: new Set(), checked: false, misses: 0,
+    fix: new Set(), fixed: false, mode: "exemple", copied: false, checks: [false, false, false], intention: "" };
+
+  const PH = {
+    open: ["Mission du jour", "var(--coral)", "var(--on-coral)", 0],
+    jouer: ["Jouer", "var(--coral)", "var(--on-coral)", 0],
+    faire: ["Faire", "var(--primary)", "var(--on-primary)", 0],
+    garder: ["Garder", "var(--ok)", "var(--on-ok)", 0]
+  };
+  function setPhase(k, pct) {
+    const [label, bg, fg] = PH[k];
+    const p = $("#phase"); p.textContent = label; p.style.setProperty("--ph", bg); p.style.setProperty("--on-ph", fg);
+    document.documentElement.style.setProperty("--ph", bg);
+    $("#bar").style.width = pct + "%";
+  }
+  const main = () => $("#screen");
+  function clear() { main().innerHTML = ""; window.scrollTo({ top: 0 }); }
+
+  /* ---------- Ouverture ---------- */
+  function open() {
+    clear(); setPhase("open", 0);
+    const c = el(`<section class="open">
+      <span class="kicker">Étape 2 sur 5</span>
+      <h1>Le reporting du lundi</h1>
+      <p>3 sources, un tableau propre. Sans rien inventer.</p>
+      <div class="meta"><span>5 min</span><span>Tu gardes ta demande</span></div>
+      <div class="depth" role="group" aria-label="Profondeur">
+        <button data-d="essentiel" aria-pressed="${S.depth === "essentiel"}">Essentiel</button>
+        <button data-d="avance" aria-pressed="${S.depth === "avance"}">Avancé</button>
+      </div>
+      <p class="small muted" id="dnote"></p>
+      <button class="cta">C'est parti</button></section>`);
+    const note = () => { $("#dnote", c).textContent = S.depth === "avance" ? "Tu sais déjà faire un tableau avec l'IA : on va le rendre fiable." : "Proposé d'après ton test. Trop facile ? Passe en Avancé."; };
+    c.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { S.depth = b.dataset.d; c.querySelectorAll("[data-d]").forEach(x => x.setAttribute("aria-pressed", x === b)); note(); });
+    note();
+    c.querySelector(".cta").onclick = () => scene();
+    main().append(c);
+    c.querySelector("h1").setAttribute("tabindex", "-1");
+  }
+
+  /* ---------- Jouer : la scène ---------- */
+  const thread = () => $("#thread");
+  async function say(cls, who, html, delay = 450) {
+    if (cls === "ai" && !calm) { const t = el(`<div class="typing" aria-label="L'IA écrit"><i></i><i></i><i></i></div>`); thread().append(t); t.scrollIntoView({ block: "end", behavior: "smooth" }); await wait(800); t.remove(); }
+    else await wait(delay);
+    const m = el(`<div class="msg ${cls}">${who ? `<span class="who">${esc(who)}</span>` : ""}${html}</div>`);
+    thread().append(m); m.scrollIntoView({ block: "end", behavior: calm ? "auto" : "smooth" });
+    return m;
+  }
+  function actions(nodes) {
+    let a = $("#acts"); if (a) a.remove();
+    a = el(`<div id="acts" class="choices" aria-live="polite"></div>`); nodes.forEach(n => a.append(n)); main().append(a);
+    a.scrollIntoView({ block: "end", behavior: calm ? "auto" : "smooth" });
+    return a;
+  }
+  const btn = (txt, cls, fn) => { const b = el(`<button class="${cls}">${txt}</button>`); b.onclick = fn; return b; };
+
+  async function scene() {
+    clear(); setPhase("jouer", 8);
+    main().append(el(`<div class="thread" id="thread" aria-live="polite"></div>`));
+    await say("them", "Karim · vendredi 17 h 42", "Le tableau des ventes par région pour lundi 9 h ? Merci !", 200);
+    await say("think", "", "Trois sources… le PDF, l'export, et le mail de Sophie.");
+    await say("src", "Tes 3 sources", `<pre style="margin:0;font:inherit;white-space:pre-wrap">${esc(SOURCES.pdf)}\n\n${esc(SOURCES.exp)}\n\n${esc(SOURCES.mail)}</pre>`);
+    actions([btn("Je demande à l'IA", "cta", askAI)]);
+  }
+  async function askAI() {
+    $("#acts").remove(); setPhase("jouer", 18);
+    await say("me", "Toi", "Fais-moi un tableau des ventes par région avec ça.", 150);
+    await say("think", "", "Elle va faire quoi, à ton avis ?");
+    const opts = [["a", "Un tableau parfait"], ["b", "Un tableau propre… avec des erreurs invisibles"], ["c", "Elle refuse"]];
+    actions(opts.map(([k, t]) => btn(esc(t), "chip", () => revealGuess(k))));
+  }
+  async function revealGuess(k) {
+    S.guess = k; $("#acts").remove();
+    await say("me", "Ton pronostic", esc({ a: "Un tableau parfait", b: "Un tableau propre, avec des erreurs invisibles", c: "Elle refuse" }[k]), 100);
+    await badTable();
+  }
+  async function badTable() {
+    setPhase("jouer", 30);
+    const rows = BAD[S.depth];
+    const n = rows.filter(r => r.err).length;
+    const m = await say("ai", "IA · réponse simulée", `<p>Voici ton tableau :</p><div class="tbl" id="tbl"></div>`);
+    const tbl = $("#tbl", m);
+    rows.forEach((r, i) => {
+      const b = el(`<button class="row" aria-pressed="false" data-i="${i}"><span>${esc(r.r)}</span><b>${esc(r.v)}</b></button>`);
+      b.onclick = () => {
+        if (S.checked) return;
+        const on = !S.picked.has(i);
+        on ? S.picked.add(i) : S.picked.delete(i);
+        b.setAttribute("aria-pressed", on);
+        if (on && !r.err) { S.misses++; if (S.misses >= 2) tbl.querySelectorAll(".row").forEach((x, j) => { if (rows[j].err && !S.picked.has(j)) x.classList.add("hint"); }); }
+        updDots();
+      };
+      tbl.append(b);
+    });
+    await wait(300);
+    const msg = S.guess === "b" ? "Bien vu. Maintenant, trouve-les." : "Ça a l'air propre, non ? Pourtant, il y a " + n + " erreurs.";
+    const r = el(`<div class="reveal">${esc(msg)}</div>`); thread().append(r);
+    const dots = el(`<div class="dots" aria-live="polite"><span>Touche les lignes fausses</span>${"<i></i>".repeat(n)}</div>`);
+    const check = btn("Vérifier", "cta", verify); check.disabled = true;
+    actions([dots, check]);
+    function updDots() {
+      const c = Math.min(S.picked.size, n);
+      dots.querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j < c));
+      check.disabled = S.picked.size === 0;
+    }
+  }
+  async function verify() {
+    S.checked = true; $("#acts").remove();
+    const rows = BAD[S.depth]; const tbl = $("#tbl");
+    let found = 0;
+    rows.forEach((r, i) => {
+      const b = tbl.querySelector(`[data-i="${i}"]`); b.classList.remove("hint");
+      if (r.err) {
+        if (S.picked.has(i)) { b.classList.add("found"); found++; } else b.classList.add("missed");
+        b.after(el(`<p class="note">${S.picked.has(i) ? "" : "<b>Manquée.</b> "}${esc(r.why)}</p>`));
+      } else if (S.picked.has(i)) { b.setAttribute("aria-pressed", "false"); b.after(el(`<p class="note">Celle-ci est juste.</p>`)); }
+    });
+    await say("think", "", `${found} sur ${rows.filter(r => r.err).length}. Et si tu l'avais envoyé tel quel ?`);
+    await say("them", "Karim · lundi 9 h 04", S.depth === "avance" ? "Total 221 400 € ? J'additionne pas pareil… et l'Ouest n'a rien remonté ce mois-ci." : "Ouest à 45 000 € ? Ils n'ont rien remonté ce mois-ci. Tu as pris ça où ?");
+    actions([btn("⏪ Rembobiner et réparer", "cta", repair)]);
+    setPhase("jouer", 45);
+  }
+  async function repair() {
+    $("#acts").remove(); setPhase("jouer", 52);
+    await say("think", "", "Qu'est-ce qu'il fallait ajouter à ta demande ? Choisis tout ce qui compte.", 100);
+    const F = FIX[S.depth];
+    const all = [...F.good.map(t => [t, true]), ...F.bad.map(t => [t, false])].sort((a, b) => a[0].localeCompare(b[0]));
+    const fb = el(`<p class="small" aria-live="polite"></p>`);
+    const go = btn("Relancer l'IA", "cta", relaunch); go.disabled = true;
+    const chips = all.map(([t, ok]) => {
+      const b = btn(esc(t), "chip", () => {
+        if (ok) { S.fix.add(t); b.setAttribute("aria-pressed", "true"); b.classList.add("good"); fb.textContent = "Oui."; }
+        else { b.classList.add("bad"); b.setAttribute("aria-pressed", "false"); fb.textContent = "Trop vague : l'IA croit déjà être précise."; }
+        go.disabled = S.fix.size < F.good.length;
+        if (!go.disabled) fb.textContent = "C'est complet.";
+      });
+      b.setAttribute("aria-pressed", "false");
+      return b;
+    });
+    actions([...chips, fb, go]);
+  }
+  async function relaunch() {
+    $("#acts").remove(); setPhase("jouer", 62);
+    await say("me", "Toi, version 2", esc([...S.fix].join(" · ")), 100);
+    const good = S.depth === "avance"
+      ? `<p><b>Écarts repérés :</b> Est corrigé par mail (39 000 → 41 500) · Centre en k€ · Ouest absent.</p>
+         <div class="tbl">${[["Nord", "48 200 €", "PDF"], ["Sud", "51 900 €", "PDF"], ["Est", "41 500 €", "mail"], ["Centre", "37 400 €", "export"], ["Ouest", "absent", "—"]].map(([a, b, c]) => `<div class="row three"><span>${a}</span><b>${b}</b><span class="s">${c}</span></div>`).join("")}</div>
+         <p style="margin-top:6px">Total dans Excel : <b>=SOMME(B2:B5)</b></p>`
+      : `<div class="tbl">${[["Nord", "48 200 €", "PDF"], ["Sud", "51 900 €", "PDF"], ["Est", "41 500 €", "mail ✎"], ["Centre", "37 400 €", "export"], ["Ouest", "absent", "—"]].map(([a, b, c]) => `<div class="row three"><span>${a}</span><b>${b}</b><span class="s">${c}</span></div>`).join("")}</div>
+         <p class="small" style="margin-top:6px">✎ Correction de Sophie appliquée.</p>`;
+    await say("ai", "IA · réponse simulée", good);
+    await say("them", "Karim · lundi 9 h 04", "Nickel. Merci pour les sources, je n'ai rien à revérifier.");
+    actions([btn("À toi, avec tes chiffres", "cta", faire)]);
+  }
+
+  /* ---------- Faire : cartes ---------- */
+  function buildPrompt() {
+    const src = S.mode === "exemple" ? `${SOURCES.pdf}\n\n${SOURCES.exp}\n\n${SOURCES.mail}` : "[colle ici tes sources, anonymisées si besoin]";
+    if (S.depth === "avance") return `Voici mes sources de chiffres :\n${src}\n\n1) Liste d'abord les écarts entre les sources : doublons, corrections, unités, valeurs manquantes.\n2) Puis fais un tableau Région | Montant (€) | Source, prêt à coller dans Excel, sans total.\n3) Donne la formule Excel pour calculer le total.\nN'invente aucune valeur : écris « absent » si elle manque.`;
+    return `Voici mes sources de chiffres :\n${src}\n\nFais un tableau Région | Montant (€) | Source.\nApplique les corrections données dans les mails et signale-les.\nConvertis tout en euros.\nSi une valeur manque, écris « absent » : n'invente rien.\nNe calcule pas de total.`;
+  }
+  function faire() {
+    clear(); setPhase("faire", 70);
+    const c = el(`<section class="card">
+      <h2>À toi</h2>
+      <p class="muted">Sur quelles données&nbsp;?</p>
+      <div class="seg" role="group" aria-label="Données">
+        <button data-m="vraies" aria-pressed="${S.mode === "vraies"}">Mes chiffres</button>
+        <button data-m="exemple" aria-pressed="${S.mode === "exemple"}">L'exemple</button>
+      </div>
+      <p class="small muted" id="mnote"></p>
+      <div class="prompt" id="pv"></div>
+      <button class="cta" id="copy">Copier ma demande</button>
+      <p class="toast" id="toast" role="status"></p>
+      <div class="assist">
+        <a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a><a href="https://copilot.microsoft.com" target="_blank" rel="noopener">Copilot</a><a href="https://claude.ai" target="_blank" rel="noopener">Claude</a><a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a><a href="https://chat.mistral.ai" target="_blank" rel="noopener">Le Chat</a>
+      </div>
+      <button class="ghost" id="pc">Continuer sur ordinateur</button>
+      <p class="small muted" id="pcmsg" role="status"></p>
+    </section>`);
+    const upd = () => {
+      $("#pv", c).textContent = buildPrompt();
+      $("#mnote", c).textContent = S.mode === "vraies" ? "Utilise l'outil autorisé par ta boîte. Remplace les noms de clients : « Dupont SA » → [Client A]." : "Les données d'exemple suffisent pour apprendre le geste.";
+    };
+    c.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { S.mode = b.dataset.m; c.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b)); upd(); });
+    c.querySelector("#copy").onclick = async () => {
+      try { await navigator.clipboard.writeText(buildPrompt()); $("#toast").textContent = "Copiée. Colle-la dans ton assistant."; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents($("#pv")); getSelection().removeAllRanges(); getSelection().addRange(r); $("#toast").textContent = "Texte sélectionné : copie-le à la main."; }
+      S.copied = true; nx.disabled = false;
+    };
+    c.querySelector("#pc").onclick = () => { $("#pcmsg").textContent = "Dans l'app, un lien par email te fait reprendre ici sur ton ordinateur."; };
+    main().append(c); upd();
+    const nx = btn("J'ai mon tableau", "cta", garder); nx.disabled = !S.copied;
+    const later = btn("Je le ferai au bureau", "linkb", () => { S.copied = true; garder(); });
+    main().append(nx, later);
+  }
+
+  /* ---------- Garder : cartes ---------- */
+  function garder() {
+    clear(); setPhase("garder", 86);
+    const items = S.depth === "avance"
+      ? ["J'ai vérifié 3 lignes contre la source", "Chaque écart signalé est traité", "Le total vient de la formule, pas de l'IA"]
+      : ["J'ai vérifié 3 lignes contre la source", "Les corrections des mails sont appliquées", "Toutes les valeurs sont en euros"];
+    const c = el(`<section class="card"><h2>Avant d'envoyer</h2><div class="choices" id="sw"></div></section>`);
+    items.forEach((t, i) => {
+      const s = el(`<label class="switch"><span>${esc(t)}</span><input type="checkbox" role="switch" ${S.checks[i] ? "checked" : ""}></label>`);
+      s.querySelector("input").onchange = e => { S.checks[i] = e.target.checked; k.disabled = !S.checks.every(Boolean); };
+      $("#sw", c).append(s);
+    });
+    main().append(c);
+    const k = btn("Garder dans mon Carnet", "cta", fin); k.disabled = !S.checks.every(Boolean);
+    main().append(k);
+  }
+  function fin() {
+    clear(); setPhase("garder", 100);
+    const c = el(`<section class="card">
+      <span class="stamp">Dans ton Carnet</span>
+      <p class="rule">L'IA <mark>range</mark>, le tableur <mark>calcule</mark>, toi tu <mark>vérifies</mark>.</p>
+      <label class="small muted" for="int">Ton réflexe</label>
+      <textarea id="int"></textarea>
+    </section>`);
+    const ta = c.querySelector("textarea"); ta.value = S.intention || "Quand je reçois des chiffres de plusieurs sources, je demande une colonne « source » et je vérifie 3 lignes.";
+    ta.oninput = () => { S.intention = ta.value; };
+    main().append(c);
+    main().append(el(`<section class="card">
+      <span class="kicker">Demain · étape 3 sur 5</span>
+      <h2>La formule plutôt que le calcul</h2>
+      <p class="muted">Faire écrire à l'IA la formule qui rapproche deux exports.</p>
+    </section>`));
+    main().append(btn("Rejouer (essaie l'autre profondeur)", "ghost", () => {
+      Object.assign(S, { step: 0, thread: [], guess: null, picked: new Set(), checked: false, misses: 0, fix: new Set(), copied: false, checks: [false, false, false] });
+      open();
+    }));
+  }
+
+  open();
+})();
+</script>
+
+</html>
