@@ -1,6 +1,6 @@
 # Livrables du projet (suivi)
 
-Dernière mise à jour : 24 novembre 2026. Document de cadrage complet : https://claude.ai/artifact/NQAsWANuKFiSdd9T6Rdis3
+Dernière mise à jour : 30 novembre 2026. Document de cadrage complet : https://claude.ai/artifact/NQAsWANuKFiSdd9T6Rdis3
 
 ## Fait
 - [x] Cadrage du projet, revue par trois profils (investisseuse, entrepreneur, cliente type)
@@ -12,6 +12,9 @@ Dernière mise à jour : 24 novembre 2026. Document de cadrage complet : https:/
 - [x] Missions 1 et 2, deux styles (`missions-1-2.md`)
 
 ## En cours
+- [x] Référentiel (7 domaines, 37 notions), test de positionnement, bulletin vivant, séance, vulgarisation → `referentiel.md`
+- [ ] Choix du périmètre de la bêta (socle large ou noyau profond) — fondateur
+- [ ] Prototype : test → bulletin → séance
 - [x] Audit des fondations par trois agents (opérations, produit, langage de marque) → `audit-fondations.md`
 - [ ] **Lexique de marque** : nommer les utilisateurs, les missions, les livrables, le Carnet, le rendez-vous quotidien, les étapes, le certificat, les ambassadeurs ; règles d'usage (idée du fondateur, 24 novembre)
 - [ ] Entretiens (15, en décembre) — fondateur
