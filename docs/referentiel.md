@@ -1,5 +1,7 @@
 # Référentiel, test de positionnement, parcours adaptatif (30 novembre 2026)
 
+> Remplacé par `referentiel-v2.md` (30 novembre, soir). Conservé pour l’historique.
+
 Réponse à la vision du fondateur : on se situe, puis un parcours comble les lacunes, en reprenant les bases (comprendre, outils, vocabulaire, réflexion, usage), avec une vue globale du niveau. Modèle : Projet Voltaire. Équipe : Nora (pédagogie), Léon (évaluation), Thomas (formateur IA), Félix (interaction). Ce document remplace la proposition « 5 paliers + fil rouge » de `parcours.md`. Les cas d'usage deviennent la mise en pratique des notions.
 
 ## 1. Le référentiel : 7 domaines, 37 notions

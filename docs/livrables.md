@@ -13,8 +13,9 @@ Dernière mise à jour : 30 novembre 2026. Document de cadrage complet : https:/
 
 ## En cours
 - [x] Référentiel (7 domaines, 37 notions), test de positionnement, bulletin vivant, séance, vulgarisation → `referentiel.md`
-- [ ] Choix du périmètre de la bêta (socle large ou noyau profond) — fondateur
-- [ ] Prototype : test → bulletin → séance
+- [x] Référentiel v2 (8 domaines, 53 notions), Fil vivant, vue « Quartier », IA intégrée → `referentiel-v2.md`
+- [ ] Décisions fondateur : périmètre bêta, vue, fournisseur IA, signataire API/DPA, plafond de dépenses (IA avant le 10 décembre)
+- [ ] Prototype : test → quartier → séance avec coach
 - [x] Audit des fondations par trois agents (opérations, produit, langage de marque) → `audit-fondations.md`
 - [ ] **Lexique de marque** : nommer les utilisateurs, les missions, les livrables, le Carnet, le rendez-vous quotidien, les étapes, le certificat, les ambassadeurs ; règles d'usage (idée du fondateur, 24 novembre)
 - [ ] Entretiens (15, en décembre) — fondateur
