@@ -52,3 +52,20 @@ Prototype : `prototypes/ville.html` (artifact https://claude.ai/artifact/9HA5JGR
 ## À tester
 - **La lecture en 10 secondes.** On montre la ville à 5 adultes et on leur demande : où es-tu fort ? que fais-tu ensuite ? quel bâtiment est à rafraîchir ? Il faut au moins 4 bonnes réponses sur 5.
 - **Le rendu des bâtiments**, à affiner avec l'identité définitive.
+
+## Révision du 1er décembre (retour du fondateur)
+Le fondateur garde l'idée : une ville, la hauteur pour le niveau et les rénovations au choix. Il trouve les visuels peu beaux, n'aime pas les points bleus, veut des bâtiments plus espacés, veut agir sur l'environnement, et l'allumage des fenêtres ne le convainc pas.
+
+Trio Jade, Hugo et Inès : trois styles à comparer sur la Bibliothèque seule (`prototypes/styles-ville.html`) :
+- **Carnet de rue** (recommandé) : vue de face, trait d'encre, grain papier ;
+- **Pâte douce** : volumes modelés sur des îlots d'herbe ;
+- **Ville du soir** : heure bleue et lumière chaude. Il peut aussi devenir un réglage d'heure du jour.
+
+Principe révisé :
+- **Aucun chiffre ni étiquette sur la carte.** Toucher un bâtiment ouvre une fiche : niveau en mots, notions et leur état, bouton « Continuer », lien « Rénover ».
+- **Le chantier remplace les fenêtres.** L'étage en cours monte sous échafaudage au fil des notions. Une seule grue dans la ville marque la prochaine notion. Une façade patinée, avec un peu de lierre, signale une notion à rafraîchir. Un étage sous bâche claire est « à confirmer ».
+- **Une rue panoramique qui défile.** Deux bâtiments par écran, avec des respirations entre eux : une place, une rivière et son pont, un square. Un pincement montre toute la rue en silhouettes.
+- **L'environnement se choisit.** Arbres, place, pont, éclairage, revêtement, mobilier, chaque fois parmi 3 options. On gagne un permis d'aménagement tous les 2 paliers.
+  - L'heure du jour est libre ; la saison suit le calendrier.
+  - Le Fil de la semaine décore le kiosque.
+  - La rue s'anime selon l'activité des 14 derniers jours, sans jamais rien dégrader.

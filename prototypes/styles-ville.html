@@ -1,0 +1,130 @@
+<title>Styles de la ville</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a design crit: three sample sketches to choose from
+   IDEA a sketchbook page of three style studies of the same building
+   PICTURE La Bibliothèque, level 1 and level 3, in each of the three styles
+   COLOUR neutral cream page so each style's own palette speaks
+   TYPE Bricolage Grotesque (project identity) + Atkinson Hyperlegible
+   LAYOUT one card per style; 3 columns on laptop, stacked on phone, two vignettes per card */
+:root{color-scheme:light;--bg:#FBF6EE;--card:#FFFFFF;--ink:#1B1B2F;--mute:#5A5870;--line:#E7DDCC;--primary:#3D2BD9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17162A;--card:#211F38;--ink:#F4EFE6;--mute:#B4AFC8;--line:#35325A;--primary:#9C90FF}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17162A;--card:#211F38;--ink:#F4EFE6;--mute:#B4AFC8;--line:#35325A;--primary:#9C90FF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+h1{font:800 clamp(30px,5vw,44px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column}
+.card h2{font:800 24px/1.1 "Bricolage Grotesque";letter-spacing:-.01em;margin:6px 4px 4px}
+.card p{margin:0 4px 12px;color:var(--mute);font-size:15px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto;border-radius:14px}
+figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.pros{font-size:14px;margin:12px 4px 0;padding:0;list-style:none}
+.pros li{padding:6px 0;border-top:1px solid var(--line)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--primary);border-radius:999px;padding:2px 10px;margin-left:4px;vertical-align:3px}
+h3{font:800 20px "Bricolage Grotesque";margin:32px 0 8px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:15px}
+.rule b{display:block;margin-bottom:4px}
+</style>
+
+<div class="band">
+  <h1>La Bibliothèque, en trois styles</h1>
+  <p class="lead">Une seule bâtisse, la Bibliothèque (domaine « Comprendre l'IA »), au niveau Découverte puis au niveau Pratique. Choisis le style qui te donne le plus envie d'ouvrir l'app : on refera ensuite toute la ville avec.</p>
+  <div class="grid" id="grid"></div>
+  <h3>Ce qui change dans le principe, quel que soit le style</h3>
+  <div class="rules">
+    <div class="rule"><b>Plus d'étiquettes ni de points</b>La ville n'affiche aucun chiffre. Tu touches un bâtiment : une fiche te dit où tu en es et ce qui vient.</div>
+    <div class="rule"><b>Le chantier plutôt que les fenêtres</b>L'étage en cours monte sous échafaudage au fil des notions. Une seule grue dans la ville montre où continuer. Les fenêtres deviennent du décor.</div>
+    <div class="rule"><b>Une rue qu'on parcourt</b>Les 8 bâtiments s'alignent le long d'une rue qui défile, deux par écran, avec une place, une rivière et un square entre eux. Un pincement montre toute la rue.</div>
+    <div class="rule"><b>L'environnement aussi se choisit</b>Arbres, place, pont, éclairage, heure du jour : un permis d'aménagement tous les 2 paliers. Le Fil décore le kiosque chaque semaine. Rien ne se dégrade.</div>
+  </div>
+</div>
+
+<script>
+{
+const pate=(L)=>{const id='p'+L;
+  const blk=(x,y,w,h,face,side,top)=>`<polygon points="${x+w},${y+h} ${x+w+16},${y+h-12} ${x+w+16},${y-12} ${x+w},${y}" fill="${side}" stroke="${side}" stroke-width="6" stroke-linejoin="round"/><polygon points="${x},${y} ${x+16},${y-12} ${x+w+16},${y-12} ${x+w},${y}" fill="${top}" stroke="${top}" stroke-width="6" stroke-linejoin="round"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${face}"/><ellipse cx="${x+18}" cy="${y+7}" rx="12" ry="3.5" fill="#fff" opacity=".45"/>`;
+  const arch=(x,y)=>`<path d="M${x},${y+20}V${y+6}A6,6 0 0 1 ${x+12},${y+6}V${y+20}Z" fill="#6F6BD8" opacity=".85"/><rect x="${x}" y="${y+18}" width="12" height="2" fill="#FFD66B"/>`;
+  const rdc=`${blk(95,184,110,52,`url(#${id}s)`,'#DCC3A3','#FBF2E4')}${[104,124,170,190].map(x=>`<rect x="${x}" y="192" width="6" height="40" rx="3" fill="#fff" opacity=".7"/>`).join('')}<path d="M140,236V214A10,10 0 0 1 160,214V236Z" fill="#6F6BD8"/>`;
+  const up=L===1?`<polygon points="100,186 150,161 200,186" fill="#F6E9D6" stroke="#F6E9D6" stroke-width="6" stroke-linejoin="round"/><circle cx="150" cy="176" r="4.5" fill="#FFD66B"/>`
+   :`${blk(100,140,100,44,`url(#${id}s)`,'#DCC3A3','#FBF2E4')}${[114,144,174].map(x=>arch(x,150)).join('')}${blk(106,100,88,40,`url(#${id}s)`,'#DCC3A3','#FBF2E4')}${[118,144,170].map(x=>arch(x,108)).join('')}
+     <path d="M124,94A34,32 0 0 1 192,94Z" fill="url(#${id}d)"/>${[140,158,176].map(x=>`<path d="M158,62Q${(x+158)/2},70 ${x},94" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>`).join('')}<ellipse cx="146" cy="74" rx="7" ry="4" fill="#fff" opacity=".45"/><rect x="152" y="50" width="12" height="14" rx="4" fill="#F6E9D6"/><circle cx="158" cy="47" r="4" fill="#FFD66B"/>`;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="Pâte douce, niveau ${L}"><defs>
+  <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E9D6"/><stop offset="1" stop-color="#E6D0B2"/></linearGradient>
+  <radialGradient id="${id}g" cx=".4" cy=".3"><stop offset="0" stop-color="#BFE3B6"/><stop offset="1" stop-color="#A8D5A2"/></radialGradient>
+  <radialGradient id="${id}d" cx=".35" cy=".3"><stop offset="0" stop-color="#9A97F0"/><stop offset="1" stop-color="#6F6BD8"/></radialGradient>
+  <radialGradient id="${id}w"><stop offset="0" stop-color="#FFD66B"/><stop offset="1" stop-color="#FFD66B" stop-opacity="0"/></radialGradient>
+  <filter id="${id}b" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="${id}f" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3A3550" flood-opacity=".2"/></filter></defs>
+  <rect width="300" height="300" fill="#FFF3E4"/>
+  <ellipse cx="150" cy="250" rx="128" ry="30" fill="#7DB989"/><ellipse cx="150" cy="241" rx="128" ry="30" fill="url(#${id}g)"/>
+  <path d="M150,250C170,262 205,262 240,272" stroke="#F1D6AE" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M150,248C170,260 205,260 240,270" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".3"/>
+  <ellipse cx="162" cy="240" rx="72" ry="9" fill="#3A3550" opacity=".18" filter="url(#${id}b)"/>
+  <g filter="url(#${id}f)">${rdc}${up}</g>
+  <rect x="50" y="200" width="8" height="28" rx="4" fill="#A8714E"/><circle cx="54" cy="190" r="20" fill="#6DB57F"/><circle cx="38" cy="202" r="14" fill="#6DB57F"/><circle cx="68" cy="204" r="13" fill="#6DB57F"/><circle cx="47" cy="183" r="7" fill="#9ED39B" opacity=".7"/>
+  <rect x="236" y="190" width="4" height="46" rx="2" fill="#3A3550"/><circle cx="238" cy="186" r="18" fill="url(#${id}w)" opacity=".6"/><circle cx="238" cy="186" r="6" fill="#FFD66B"/>
+  </svg>`};
+const carnet=(L)=>{const id='c'+L,C='#2B2A3A',st=`stroke="${C}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const cols=['#D9734E','#E9B44C','#3D2BD9','#8DB596','#EFB7A4'];
+  const books=[206,222].map(sy=>{let x=107,o='';let k=0;while(x<150){const w=3+Math.round(rnd()*2),h=10+Math.round(rnd()*4);o+=`<rect x="${x}" y="${sy-h}" width="${w}" height="${h}" fill="${cols[k++%5]}"/>`;x+=w+.6}return o+`<line x1="104" y1="${sy}" x2="156" y2="${sy}" stroke="${C}" stroke-width="1.5"/>`}).join('');
+  const win=(x,y,d)=>`<rect x="${x}" y="${y+d}" width="14" height="22" fill="#4F6D8F" ${st}/><line x1="${x+7}" y1="${y+d}" x2="${x+7}" y2="${y+d+22}" stroke="#F3E3C3" stroke-width="2"/>`;
+  const rdc=`<rect x="92" y="178" width="116" height="58" fill="#F3E3C3" ${st}/><rect x="196" y="180" width="12" height="56" fill="${C}" opacity=".12"/>
+   <rect x="104" y="192" width="52" height="32" fill="#FBF4E6" ${st}/>${books}<rect x="168" y="200" width="24" height="36" fill="#D9734E" ${st}/><circle cx="186" cy="220" r="1.5" fill="${C}"/>
+   <rect x="86" y="172" width="128" height="8" fill="#4F6D8F" ${st}/><rect x="92" y="180" width="116" height="4" fill="${C}" opacity=".12"/>`;
+  const up=L===1?`<rect x="118" y="160" width="64" height="10" fill="${C}" ${st}/>${[0,1,2,3,4].map(i=>`<line x1="${126+i*11}" y1="165" x2="${132+i*11}" y2="165" stroke="#F3E3C3" stroke-width="2"/>`).join('')}`
+   :`<rect x="96" y="134" width="108" height="44" fill="#F3E3C3" ${st}/><rect x="192" y="136" width="12" height="42" fill="${C}" opacity=".12"/>${[112,143,174].map((x,i)=>win(x,145,i%2)).join('')}
+     <rect x="92" y="128" width="116" height="6" fill="#4F6D8F" ${st}/>
+     <rect x="100" y="94" width="100" height="34" fill="#EFB7A4" ${st}/><rect x="188" y="96" width="12" height="32" fill="${C}" opacity=".12"/>${[114,143,172].map((x,i)=>win(x,100,(i+1)%2)).join('')}
+     <path d="M114,94C114,58 186,58 186,94Z" fill="#4F6D8F" ${st}/>${[130,143,157,170].map(x=>`<path d="M150,64Q${x},70 ${x},94" stroke="${C}" stroke-width="1.5" fill="none" opacity=".3"/>`).join('')}
+     <rect x="142" y="52" width="16" height="14" fill="#F3E3C3" ${st}/><line x1="150" y1="52" x2="150" y2="36" ${st}/><polygon points="150,36 164,40 150,44" fill="#3D2BD9" ${st}/>`;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="Carnet de rue, niveau ${L}"><defs><filter id="${id}n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feColorMatrix type="matrix" values="0 0 0 0 .17  0 0 0 0 .16  0 0 0 0 .23  0 0 0 .09 0"/></filter></defs>
+  <rect width="300" height="300" fill="#F6EFE3"/><circle cx="236" cy="62" r="20" fill="#E9B44C" opacity=".55"/>
+  <path d="M0,200C60,170 120,190 170,176C220,162 260,180 300,172V236H0Z" fill="#8DB596" opacity=".45"/>
+  <rect x="0" y="236" width="300" height="64" fill="#EAD7B0"/><line x1="0" y1="236" x2="300" y2="236" ${st}/><line x1="0" y1="245" x2="300" y2="245" stroke="${C}" stroke-dasharray="10 6" opacity=".4"/>
+  <polygon points="168,236 192,236 206,290 156,290" fill="#F1E2C2" ${st}/>
+  <g transform="translate(0 236) skewX(-1.5) translate(0 -236)">${rdc}${up}</g>
+  <path d="M56,236C55,220 58,210 56,196" ${st} fill="none" stroke-width="3"/><path d="M56,158C82,156 86,186 70,196C60,204 40,200 36,186C30,170 40,158 56,158Z" fill="#3E7A5E" ${st}/>
+  ${[[48,176],[62,170],[56,188]].map(([x,y])=>`<path d="M${x},${y}q4,-2 6,2" stroke="#8DB596" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('')}
+  <line x1="244" y1="236" x2="244" y2="188" ${st} stroke-width="3"/><path d="M244,188q0,-8 8,-8" ${st} fill="none" stroke-width="3"/><rect x="248" y="180" width="8" height="12" fill="#E9B44C" ${st}/>
+  ${[[20,262],[108,270],[276,258]].map(([x,y])=>`<path d="M${x},${y}l3,-8l3,8M${x+4},${y}l4,-6" ${st} fill="none" stroke="#3E7A5E" stroke-width="1.6"/>`).join('')}
+  <rect width="300" height="300" filter="url(#${id}n)" opacity="1"/></svg>`};
+const soir=(L)=>{const id='s'+L;
+  const face=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/><rect x="${x+w-10}" y="${y}" width="10" height="${h}" fill="#25284F"/><polyline points="${x},${y+h} ${x},${y} ${x+w},${y}" stroke="#8A8FD0" stroke-width="1.5" fill="none"/>`;
+  const lights=[];
+  const rdc=face(94,180,112,56,'#2C2F5A')+`<rect x="130" y="232" width="40" height="4" fill="#3E4278"/>`;
+  [110,141,172].forEach(x=>{lights.push(`<path d="M${x},230V209A9,9 0 0 1 ${x+18},209V230Z" fill="#FFC86B"/>`)});
+  const shelves=[110,141,172].map(x=>[4,9,14].map(d=>`<line x1="${x+d}" y1="212" x2="${x+d}" y2="230" stroke="#2C2F5A" stroke-width="1.4"/>`).join('')).join('');
+  let up='';
+  if(L===3){up=face(98,138,104,42,'#3E4278')+face(102,100,96,38,'#2C2F5A');
+    [[118,150,1],[145,150,0],[172,150,1],[121,110,1],[145,110,1],[169,110,0]].forEach(([x,y,on])=>{const r=`<rect x="${x}" y="${y}" width="10" height="16" fill="${on?'#FFC86B':'#1E2148'}"/>`;on?lights.push(r):up+=r});
+    lights.push(`<path d="M116,100A34,30 0 0 1 184,100Z" fill="url(#${id}d)"/><rect x="144" y="60" width="12" height="12" fill="#FFC86B"/>`);}
+  const ribs=L===3?[128,142,158,172].map(x=>`<path d="M150,72Q${x},78 ${x},100" stroke="#2C2F5A" stroke-width="2" fill="none"/>`).join(''):'';
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="Ville du soir, niveau ${L}"><defs>
+  <linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14163A"/><stop offset=".6" stop-color="#262A5C"/><stop offset="1" stop-color="#E7896B"/></linearGradient>
+  <radialGradient id="${id}d" cx=".5" cy=".9"><stop offset="0" stop-color="#FFF1C9"/><stop offset=".6" stop-color="#FFC86B"/><stop offset="1" stop-color="#E7896B" stop-opacity=".7"/></radialGradient>
+  <radialGradient id="${id}p"><stop offset="0" stop-color="#FFC86B" stop-opacity=".4"/><stop offset="1" stop-color="#FFC86B" stop-opacity="0"/></radialGradient>
+  <filter id="${id}g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <rect width="300" height="236" fill="url(#${id}k)"/>
+  ${[[30,40],[80,22],[120,60],[190,30],[270,96],[60,100],[250,140]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.1" fill="#F6EFE3" opacity=".7"/>`).join('')}
+  <circle cx="232" cy="56" r="12" fill="#FFF1C9"/><circle cx="238" cy="52" r="11" fill="#1A1C46"/>
+  <path d="M0,214L40,200L70,208L110,196L300,206V236H0Z" fill="#1E2150" opacity=".7"/>
+  <rect y="236" width="300" height="64" fill="#1C1F45"/><path d="M150,236L132,300H186Z" fill="#2A2E5E"/>
+  <ellipse cx="150" cy="240" rx="60" ry="6" fill="url(#${id}p)"/><ellipse cx="242" cy="242" rx="32" ry="7" fill="url(#${id}p)"/>
+  ${rdc}${up}<g filter="url(#${id}g)">${lights.join('')}<rect x="236" y="184" width="11" height="10" fill="#FFC86B"/></g>${shelves}${ribs}
+  <rect x="52" y="212" width="5" height="24" fill="#1A1C3E"/><circle cx="54" cy="194" r="22" fill="#2F5D5A"/><circle cx="40" cy="208" r="14" fill="#2F5D5A"/><path d="M34,186A22,22 0 0 1 54,172" stroke="#8A8FD0" stroke-width="1.5" fill="none" opacity=".5"/>
+  <rect x="240" y="192" width="3" height="44" fill="#3E4278"/></svg>`};
+const S=[
+ {n:'Carnet de rue',t:'Recommandé',p:'Une rue dessinée de face, comme un bel album illustré pour adultes : trait d’encre, grain papier, façades qui ont du caractère.',f:carnet,pros:['La hauteur se lit tout de suite, de face','Le plus simple à produire et à décliner','Une étagère de livres colorés comme signature']},
+ {n:'Pâte douce',p:'Des bâtiments modelés, arrondis et mats, posés sur des îlots d’herbe : une maquette qu’on a envie de toucher.',f:pate,pros:['Le plus séduisant au premier regard','Risque : un côté jouet si on force les couleurs','Un peu plus lourd à afficher (ombres floues)']},
+ {n:'Ville du soir',p:'La ville à l’heure bleue : silhouettes sombres, liseré de lune, lumière chaude là où il se passe quelque chose.',f:soir,pros:['Le plus atmosphérique, parfait en mode sombre','Plus sombre au quotidien','Peut aussi devenir le réglage « soir » de l’environnement']}
+];
+document.getElementById('grid').innerHTML=S.map(s=>`<article class="card"><h2>${s.n}${s.t?`<span class="tag">${s.t}</span>`:''}</h2><p>${s.p}</p><div class="pair"><figure>${s.f(1)}<figcaption>Niveau Découverte</figcaption></figure><figure>${s.f(3)}<figcaption>Niveau Pratique</figcaption></figure></div><ul class="pros">${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('');
+}
+</script>
