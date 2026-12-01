@@ -92,3 +92,9 @@ Les autres notions sont des séances de démonstration : leur contenu reste à �
 - les routes d'URL ;
 - l'audit d'accessibilité ;
 - les tests sur de vrais appareils.
+
+## Validé par le fondateur (1er décembre)
+- L'Hôtel de ville est un 9e lieu : profil, Carnet et Urbanisme.
+- Pas de chat libre avec le coach pendant la bêta : il intervient uniquement dans l'exercice écrit des séances.
+- La rotation se fait par quarts de tour aimantés.
+- Prochaine étape : le test de positionnement.
