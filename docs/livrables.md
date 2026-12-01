@@ -17,7 +17,7 @@ Dernière mise à jour : 30 novembre 2026. Document de cadrage complet : https:/
 - [x] Décisions fondateur : bêta A, IA européenne après test, compte en nom propre, plafond 30 €/mois, vue « ville de 8 bâtiments »
 - [x] Spécification de la ville → `ville.md`, prototype `prototypes/ville.html`
 - [ ] Test à l'aveugle des fournisseurs d'IA (20 copies) et ouverture du compte API
-- [ ] Prototype : test → ville → séance avec coach
+- [x] Prototype : l’app est la ville (test → ville → séance avec coach) → `app-ville.md`, `prototypes/app-ville.html`
 - [x] Audit des fondations par trois agents (opérations, produit, langage de marque) → `audit-fondations.md`
 - [ ] **Lexique de marque** : nommer les utilisateurs, les missions, les livrables, le Carnet, le rendez-vous quotidien, les étapes, le certificat, les ambassadeurs ; règles d'usage (idée du fondateur, 24 novembre)
 - [ ] Entretiens (15, en décembre) — fondateur
