@@ -69,3 +69,16 @@ Principe révisé :
   - L'heure du jour est libre ; la saison suit le calendrier.
   - Le Fil de la semaine décore le kiosque.
   - La rue s'anime selon l'activité des 14 derniers jours, sans jamais rien dégrader.
+
+## Passage en vraie 3D (1er décembre)
+Le fondateur préfère « Carnet de rue », mais aucun des trois styles 2D ne lui plaît vraiment : il veut de la 3D. Trio Jade, Hugo et Malik : trois finitions three.js sur la même Bibliothèque (`prototypes/styles-3d.html`), glissable du doigt, avec le dôme en chantier (un quartier par notion), la grue corail et l'heure du jour réglable.
+- **Maquette au soleil** : socle d'herbe aux flancs de bois, pierre blonde, zinc, flou de bord type photo de maquette.
+- **Plâtre** (recommandé) : maquette blanche d'architecte, soleil rasant, le corail réservé à la prochaine notion. Le bâtiment prend ses matières au fil des rénovations.
+- **Papier plié** : facettes nettes et ciel pastel (déconseillé : trop « jeu »).
+
+Notes techniques :
+- three.js r128 depuis cdnjs ;
+- rendu à la demande ;
+- une seule lumière porteuse d'ombres ;
+- pixel ratio limité à 2 ;
+- pour la rue complète : fusion des géométries par matériau, ou détail seulement pour les bâtiments visibles.
