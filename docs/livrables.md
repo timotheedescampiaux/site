@@ -15,7 +15,7 @@ Dernière mise à jour : 30 novembre 2026. Document de cadrage complet : https:/
 - [x] Référentiel (7 domaines, 37 notions), test de positionnement, bulletin vivant, séance, vulgarisation → `referentiel.md`
 - [x] Référentiel v2 (8 domaines, 53 notions), Fil vivant, vue « Quartier », IA intégrée → `referentiel-v2.md`
 - [x] Décisions fondateur : bêta A, IA européenne après test, compte en nom propre, plafond 30 €/mois, vue « ville de 8 bâtiments »
-- [ ] Spécification de la ville (bâtiments, choix de rénovation, style visuel)
+- [x] Spécification de la ville → `ville.md`, prototype `prototypes/ville.html`
 - [ ] Test à l'aveugle des fournisseurs d'IA (20 copies) et ouverture du compte API
 - [ ] Prototype : test → ville → séance avec coach
 - [x] Audit des fondations par trois agents (opérations, produit, langage de marque) → `audit-fondations.md`
