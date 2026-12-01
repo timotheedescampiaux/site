@@ -82,3 +82,25 @@ Notes techniques :
 - une seule lumière porteuse d'ombres ;
 - pixel ratio limité à 2 ;
 - pour la rue complète : fusion des géométries par matériau, ou détail seulement pour les bâtiments visibles.
+
+## Choix : « Maquette au soleil », en ville (1er décembre)
+Le fondateur choisit la direction « Maquette au soleil ». Il précise qu'il veut un effet de ville avec plusieurs rues, et non une rue droite. Prototype : `prototypes/ville-3d.html`.
+
+**La ville**
+- Une maquette posée sur un socle d'herbe aux flancs de bois.
+- Un quadrillage de rues avec des carrefours et une place centrale à fontaine. Les 8 bâtiments occupent les 8 îlots autour de la place :
+  - au fond, la Bibliothèque, la Galerie et la Presse ;
+  - au milieu, la Fabrique et les Courriers ;
+  - devant, l'Immeuble, la Chambre forte et le Laboratoire.
+- Une rivière à l'arrière, deux ponts, et un parc au-delà.
+- On se promène en glissant dans toutes les directions, ou avec des flèches qui passent de bâtiment en bâtiment. « Voir toute la ville » dézoome. Toucher un bâtiment ouvre sa fiche.
+
+**Le chantier et les rénovations**
+- Une seule grue corail pour toute la ville : elle porte la prochaine notion, et l'étage en cours monte sous échafaudage. Il n'y a ni chiffre ni étiquette sur la carte.
+- Un étage « à confirmer » est sous bâche. Du lierre sur la façade signale une notion à rafraîchir.
+- Les rénovations (couleur, matière, extension, couronnement) s'aperçoivent en direct avant de valider.
+
+**L'environnement**
+- On aménage la ville avec un permis tous les 2 paliers : arbres, place, ponts, éclairage.
+- L'heure du jour est libre. Le soir, les fenêtres et les lampadaires s'allument.
+- Le Fil arrive en camionnette à la Presse.
