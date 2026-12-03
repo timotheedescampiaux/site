@@ -372,3 +372,25 @@ Exemples :
   - part de « Je ne sais pas encore » ;
   - taux de confirmation des bâches à 2 semaines ;
   - test de lecture en 10 s (au moins 4 sur 5).
+
+## Décisions du fondateur (3 décembre) et intégration
+- **Format A′.** Les 16 items de base, puis une halte (« monter les échafaudages » ou « voir ma ville maintenant »), puis les items adaptatifs : l'avancé si 2/2, le départage si 1/2.
+- **Une ville révélée modeste.** Tous les étages issus du test sont sous bâche, et le test ne monte pas au-delà de Pratique. Une vérification éclair retire la bâche, et c'est elle qui donne les permis de rénovation.
+
+Ce que contient `prototypes/app-ville.html` :
+- **Les 32 items de `test-items.md`.** Les options des QCM sont mélangées. Les deux autres types : la phrase à toucher, et l'ordre à composer en touchant les cartes, sans glisser-déposer. « Je ne sais pas encore » et « Je pars de zéro » sont proposés partout.
+- **Dans la ville.** Une dalle est coulée à chaque item de base, et des échafaudages montent sur les 8 parcelles à la halte.
+- **La notation des codes 0 à 3**, avec trois règles :
+  - la preuve l'emporte sur l'inférence ;
+  - la règle de rapidité (moins de 4 s, ou 6 s pour un item avec support) fait construire un cran plus bas et marque le domaine « à revoir » ;
+  - « Je ne sais pas encore » ne baisse jamais la ville une seconde fois.
+- **La révélation.** Les bâtiments montent du plus bas au plus haut, puis la grue se pose sur la première notion d'entrée à découvrir : le domaine le plus bas, puis l'ordre C, P, V, D, F, M, E, X, et P2 passe en tête si Protéger est à ouvrir.
+- **La carte « Ta ville aujourd'hui ».** Forces, angle mort, par où on commencer, étages à confirmer, et durée pour poser les bases (7 min par notion d'entrée à découvrir, 2 min par notion présumée). Le détail par bâtiment, avec les phrases de restitution, est à l'Hôtel de ville.
+- **L'item écrit W-1 aux Courriers**, avec le coach simulé sur la grille 0-2 et une « version possible ».
+
+Pas encore intégré :
+- la règle R2 (incohérence de prérequis entre domaines) ;
+- la pause et la reprise sur 30 jours ;
+- les variantes de retest ;
+- le casque de chantier (mini-tests) ;
+- l'inspection à 6-8 semaines.
