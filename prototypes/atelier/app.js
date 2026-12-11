@@ -94,7 +94,7 @@ function meter(value, max, label) {
   return progress;
 }
 
-const demoName = "Camille";
+const demoName = "Sacha";
 const dashboardViews = {
   a: "Le bureau d’Émile",
   b: "Le carnet de route",
