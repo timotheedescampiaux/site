@@ -68,3 +68,10 @@
   - une recherche Sirene ;
   - vérifier les pseudos sur les réseaux sociaux ;
   - faire tester la prononciation par des locuteurs DE, ES et EN.
+
+## Décision du fondateur (11/12/2026, tour 2)
+
+- **Charte** : garder la grammaire d'**Enclair** (page annotée : marge, trait sous l'étape, note de source, cercle de correction) et l'esprit d'**Établi** (fiches, onglets, boîte à outils).
+- **Couleurs** : celles d'**Établi** (sable, crème, terre cuite, olive, ocre doux). Rejet de la palette Enclair : trop de couleurs, trop vives. Règle : peu de couleurs, désaturées, chaleureuses.
+- **Nom** : ni Enclair, ni Établi, ni Jalon, ni Aplomb. Il faut un **nom international** (prononçable en anglais, espagnol, allemand, italien, français).
+- Suite : brief 004 (planche fusion, ChatGPT) et avis 004 (noms internationaux, ChatGPT à l'aveugle) + recherche de noms avec vérification des domaines.
