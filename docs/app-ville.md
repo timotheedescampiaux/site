@@ -1,3 +1,5 @@
+> **ARCHIVÉ le 11/12/2026** : la ville et le test en QCM sont abandonnés. La référence actuelle est `docs/relance-concept.md`. Ne pas s’en servir comme base.
+
 # L'app, c'est la ville (1er décembre 2026)
 
 Prototype : `prototypes/app-ville.html`. Équipe : Félix, Inès, Nora et Malik.

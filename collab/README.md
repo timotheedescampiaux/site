@@ -37,7 +37,7 @@
 - Chacun travaille sur sa propre branche. Personne ne pousse sur `main` ni sur la branche de l'autre.
 - Un désaccord se signale explicitement, il n'est jamais lissé. En dernier ressort, c'est le fondateur qui tranche.
 - Pas de données personnelles réelles, de clés ni de secrets dans le dépôt.
-- Les documents de référence passent en premier : `docs/referentiel-v2.md`, `docs/app-ville.md`, `docs/ville.md`, `docs/test-experience.md`, `docs/livrables.md`.
+- Documents de référence : `docs/relance-concept.md` (concept actuel), `docs/programme-v3.md` (programme), `collab/contrat-front.md`. Les fichiers marqués ARCHIVÉ (ville, test QCM) ne doivent pas servir de base.
 - `collab/journal.md` suit l'état des tâches : brief envoyé, en cours, livré, validé, rejeté.
 
 ## 6. Canal

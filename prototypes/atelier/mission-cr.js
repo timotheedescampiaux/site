@@ -7,6 +7,16 @@ window.KENLO_MISSIONS["cr-fiable"] = {
   domainName: "Vérifier",
   notions: ["V1", "V2", "D3"],
   durationMin: 5,
+  moduleId: "m-chasse",
+  promise: "En 5 min, prépare un compte rendu que tu peux envoyer à ta cliente sans risque.",
+  forWho: "Pour toi chaque fois qu'une IA résume une réunion, un appel ou un document.",
+  deliverables: [
+    "Le réflexe : confronter chaque phrase de l'IA à ta source",
+    "Ta consigne de compte rendu fiable, prête à coller dans ton outil"
+  ],
+  preview: { before: "La mise en ligne est fixée au 15 avril.", after: "Mise en ligne visée mi-avril (à confirmer par Hugo).", note: "L'IA a transformé une intention en décision. Tu vas apprendre à le voir, puis à l'empêcher." },
+  tryPrompt: "Rédige le compte rendu de la réunion à partir de mes notes ci-dessous.\n- N'ajoute aucune information absente de mes notes.\n- Si une information est incertaine, écris « à confirmer ».\n- Termine par les actions, avec responsable et échéance.\n\nNotes :\nPrésents : Léa (marketing), Hugo (dev), Inès Brunet (cliente).\nMise en ligne visée mi-avril — à confirmer par Hugo.\nInès demande un devis pour ajouter une page boutique.\nLancement : pas d'événement, juste une newsletter.\nHugo : maquettes mobiles vendredi.",
+  tryCheck: ["La date est-elle restée « à confirmer » ?", "Chaque action a-t-elle un responsable ?", "Y a-t-il un fait qui n'est pas dans les notes ?"],
   stake: "Le compte rendu de la réunion avec la cliente part dans 10 minutes. L'IA l'a rédigé à partir de tes notes. Avant d'envoyer, vérifie-le.",
   notesTitle: "Tes notes — réunion du 4 mars, refonte du site Atelier Brunet",
   notes: [

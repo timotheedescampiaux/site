@@ -1,3 +1,5 @@
+> **À revoir** : ce référentiel est en cours de refonte (`docs/programme-v3.md`). Les mentions de ville, de quartier et de bulletin sont obsolètes.
+
 # Référentiel v2, Fil vivant, vue de progression, IA intégrée (30 novembre 2026, soir)
 
 Ce document remplace `referentiel.md`. La v1 laissait de côté une partie de la vision du fondateur : l'actualité, les nouveaux modèles et les entreprises, les fonctionnalités, les usages, et la création de ses propres outils. Décisions du fondateur : une vraie IA intégrée, pas de bulletin (jugé trop scolaire). Équipes : Nora et Thomas (référentiel), Félix et Inès (vue), Malik et Claire (IA et RGPD).
