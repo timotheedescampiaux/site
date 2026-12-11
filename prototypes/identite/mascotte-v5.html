@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Émile · Le carnet d’atelier</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;display=swap">
+  <style>
+    :root {
+      --cream: #FBF5E9;
+      --sand: #F2E6D3;
+      --ink: #2C2723;
+      --ochre: #A9772A;
+      --blue: #23466B;
+      --rule: rgb(44 39 35 / .23);
+      --serif: "Newsreader", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.5 "DM Sans", system-ui, sans-serif; }
+    h1, h2, p, figure { margin: 0; }
+    h1, h2, .scene strong { font-family: var(--serif); font-weight: 400; }
+    a { color: inherit; text-underline-offset: .23em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    .wrap { width: min(65rem, calc(100% - 2rem)); margin-inline: auto; }
+    header { background: var(--blue); color: var(--cream); padding-block: clamp(2rem, 5vw, 4.5rem); }
+    .identity { text-transform: uppercase; letter-spacing: .16em; font-size: .75rem; font-weight: 700; }
+    h1 { font-size: clamp(2.8rem, 7.5vw, 6rem); line-height: .98; letter-spacing: -.045em; margin-block: .75rem 1.2rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; font-size: .9rem; }
+    section { padding-block: clamp(2rem, 5vw, 3.5rem); }
+    section + section { border-top: 1px solid var(--rule); }
+    h2 { color: var(--blue); font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.05; letter-spacing: -.035em; margin-bottom: 1rem; }
+    .options, .expressions, .applications { display: grid; gap: clamp(.45rem, 1.75vw, 1.25rem); }
+    .options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .expressions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .option { border: 1px solid var(--rule); }
+    .selected { border-color: var(--ochre); box-shadow: inset 0 -2px var(--ochre); }
+    .option img, .option svg, .expressions img { display: block; width: 100%; height: auto; aspect-ratio: 128 / 120; background: var(--sand); }
+    .expressions img { padding: 5%; }
+    .options figcaption { padding: clamp(.45rem, 1.5vw, .95rem); }
+    .options strong { display: block; color: var(--blue); line-height: 1.2; }
+    .options span { display: block; margin-top: .3rem; font-size: .82rem; line-height: 1.35; }
+    .recommendation { max-width: 42rem; margin-top: 1rem; }
+    .expressions figcaption, .applications figcaption { margin-top: .45rem; font-size: .88rem; font-weight: 600; }
+    .applications { grid-template-columns: minmax(0, 1fr) auto; align-items: start; max-width: 42rem; }
+    .applications figcaption { margin: 0 0 .5rem; }
+    .scene { display: flex; align-items: center; gap: .65rem; background: var(--sand); border-left: 3px solid var(--blue); padding: .7rem; }
+    .scene img { flex: none; width: clamp(3rem, 10vw, 4.25rem); height: auto; }
+    .scene strong { color: var(--blue); font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.1; }
+    .scene p { font-size: .85rem; line-height: 1.35; }
+    .avatar img { display: block; width: 48px; height: 48px; background: var(--sand); border-radius: .45rem; }
+    @media (max-width: 540px) {
+      .expressions { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
+      .options strong { font-size: .85rem; }
+      .options span { font-size: .75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="identity">Émile</p>
+      <h1>Le carnet d’atelier</h1>
+      <nav aria-label="Sur cette page">
+        <a href="#crayon">Crayon</a>
+        <a href="#expressions">Expressions</a>
+        <a href="#applications">Applications</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="crayon" aria-labelledby="titre-crayon">
+      <h2 id="titre-crayon">Le crayon sous l’élastique</h2>
+      <div class="options">
+      <figure class="option selected">
+        <img src="emile/accueil.svg" alt="">
+        <figcaption><strong>Pointe en bas</strong><span>Crayon au ras de l’élastique.</span></figcaption>
+      </figure>
+      <figure class="option">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 9 128 120" aria-hidden="true" focusable="false">
+        <defs>
+        <pattern id="emile-hachures-1" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(33)">
+        <path d="M.35 0v4m2 0v-4" stroke="#FBF5E9" stroke-opacity=".48" stroke-width=".55"/>
+        </pattern>
+        </defs>
+        <g transform="rotate(0 75 72)">
+        <path d="M38 32l57 -8q8 0 9 8l10 61q1 7 -6 9l-56 12q-16 2 -19 -12l-8 -59q0 -8 13 -11z" fill="#FBF5E9" stroke="#23466B" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M31 32l65 -9q6 -1 8 6l9 57q0 6 -6 7l-61 12q-12 2 -14 -9l-8 -56q0 -6 7 -8z" fill="#23466B" stroke="#23466B" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M28 34l11 -2 10 71q-14 5 -17 -7l-8 -56q0 -4 4 -6z" fill="#2C2723" />
+        <path d="M40 33l55 -8 7 5 9 55 -5 7 -57 10z" fill="url(#emile-hachures-1)" />
+        <path d="M46 40l48 -7 8 45 -49 10z" fill="#FBF5E9" stroke="#23466B" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M49 43l43 -7 7 40 -44 9zM42 104q4 4 11 3l57 -12M53 110l54 -11M30 39l9 56" fill="none" stroke="#23466B" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M87 103l8 -2 2 15 -5 -3 -4 5z" fill="#A9772A" />
+        <g transform="translate(74 60) rotate(-8)">
+        <path d="M-15 -9q4 -3 9 -1m12 0q5 -2 9 1" fill="none" stroke="#2C2723" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-15 -2q4 -5 9 -.6m12 0q5 -4.4 9 .6" fill="none" stroke="#2C2723" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-10.5 -4v2.5m21 -2.5v2.5" fill="none" stroke="#2C2723" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-16 4l2 2m0 -3 3 3m0 -3 2 2m18 0 2 -2m0 3 3 -3m0 3 2 -2" fill="none" stroke="#A9772A" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-8 7q8 3 16 0q-2 6 -8 6t-8 -6z" fill="#2C2723" stroke="#2C2723" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M-4 8.9q4 .85 8 0" fill="none" stroke="#FBF5E9" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(98 24) rotate(-9)">
+        <g transform="translate(0 -5) translate(0 84) scale(1 -1)">
+        <path d="M-3 0h6v73L0 84l-3 -11z" fill="#FBF5E9" stroke="#2C2723" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M-2.55 .45h5.1v8h-5.1z" fill="#A9772A" />
+        <path d="M-2.6 73h5.2L0 83z" fill="#A9772A" />
+        <path d="M-.95 80h1.9L0 83.7z" fill="#2C2723" />
+        <path d="M-2.5 8.5h5M-2.6 73q1.25 -1.6 2.6 0q1.3 -1.6 2.6 0" fill="none" stroke="#2C2723" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-1.15 10v60" fill="none" stroke="#23466B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M1.7 11v59M-2.1 3l1.5 -1m-.8 4 2.7 -2M-.9 77l1.35 -1.2" fill="none" stroke="#2C2723" stroke-width="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <path d="M2 -.7q2 -.7 4.3 1.7Q5.2 18 5 36L6 65q0 9 -4 12l-3 .8q2.9 -4 2.8 -11.8L-1.1 42q-.7 -6 .3 -13z" fill="#23466B" stroke="#2C2723" stroke-width="0.85" stroke-linejoin="round"/>
+        <path d="M4.5 1.8L2 29q-.85 6 -.55 11l2.15 25q.2 6.5 -1.8 10" fill="none" stroke="#FBF5E9" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M1.3 22l3 -2m-3.4 6 3 -2m-3.4 6 3 -2m-3.5 6 3 -2m-.7 30 2 -1.5m-1.8 5 2 -1.5m-2 5 2 -1.5" fill="none" stroke="#FBF5E9" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        </g>
+        </svg>
+        <figcaption><strong>Pointe en haut</strong><span>Même position, crayon retourné.</span></figcaption>
+      </figure>
+      <figure class="option">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="8 9 128 120" aria-hidden="true" focusable="false">
+        <defs>
+        <pattern id="emile-hachures-2" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(33)">
+        <path d="M.35 0v4m2 0v-4" stroke="#FBF5E9" stroke-opacity=".48" stroke-width=".55"/>
+        </pattern>
+        </defs>
+        <g transform="rotate(0 75 72)">
+        <path d="M38 32l57 -8q8 0 9 8l10 61q1 7 -6 9l-56 12q-16 2 -19 -12l-8 -59q0 -8 13 -11z" fill="#FBF5E9" stroke="#23466B" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M31 32l65 -9q6 -1 8 6l9 57q0 6 -6 7l-61 12q-12 2 -14 -9l-8 -56q0 -6 7 -8z" fill="#23466B" stroke="#23466B" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M28 34l11 -2 10 71q-14 5 -17 -7l-8 -56q0 -4 4 -6z" fill="#2C2723" />
+        <path d="M40 33l55 -8 7 5 9 55 -5 7 -57 10z" fill="url(#emile-hachures-2)" />
+        <path d="M46 40l48 -7 8 45 -49 10z" fill="#FBF5E9" stroke="#23466B" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M49 43l43 -7 7 40 -44 9zM42 104q4 4 11 3l57 -12M53 110l54 -11M30 39l9 56" fill="none" stroke="#23466B" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M87 103l8 -2 2 15 -5 -3 -4 5z" fill="#A9772A" />
+        <g transform="translate(74 60) rotate(-8)">
+        <path d="M-15 -9q4 -3 9 -1m12 0q5 -2 9 1" fill="none" stroke="#2C2723" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-15 -2q4 -5 9 -.6m12 0q5 -4.4 9 .6" fill="none" stroke="#2C2723" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-10.5 -4v2.5m21 -2.5v2.5" fill="none" stroke="#2C2723" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-16 4l2 2m0 -3 3 3m0 -3 2 2m18 0 2 -2m0 3 3 -3m0 3 2 -2" fill="none" stroke="#A9772A" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-8 7q8 3 16 0q-2 6 -8 6t-8 -6z" fill="#2C2723" stroke="#2C2723" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M-4 8.9q4 .85 8 0" fill="none" stroke="#FBF5E9" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g transform="translate(98 24) rotate(-9)">
+        <g transform="translate(-1.6 -1)">
+        <path d="M-3 0h6v73L0 84l-3 -11z" fill="#FBF5E9" stroke="#2C2723" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M-2.55 .45h5.1v8h-5.1z" fill="#A9772A" />
+        <path d="M-2.6 73h5.2L0 83z" fill="#A9772A" />
+        <path d="M-.95 80h1.9L0 83.7z" fill="#2C2723" />
+        <path d="M-2.5 8.5h5M-2.6 73q1.25 -1.6 2.6 0q1.3 -1.6 2.6 0" fill="none" stroke="#2C2723" stroke-width="0.65" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M-1.15 10v60" fill="none" stroke="#23466B" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M1.7 11v59M-2.1 3l1.5 -1m-.8 4 2.7 -2M-.9 77l1.35 -1.2" fill="none" stroke="#2C2723" stroke-width="0.48" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <path d="M2 -.7q2 -.7 4.3 1.7Q5.2 18 5 36L6 65q0 9 -4 12l-3 .8q2.9 -4 2.8 -11.8L-1.1 42q-.7 -6 .3 -13z" fill="#23466B" stroke="#2C2723" stroke-width="0.85" stroke-linejoin="round"/>
+        <path d="M4.5 1.8L2 29q-.85 6 -.55 11l2.15 25q.2 6.5 -1.8 10" fill="none" stroke="#FBF5E9" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M1.3 22l3 -2m-3.4 6 3 -2m-3.4 6 3 -2m-3.5 6 3 -2m-.7 30 2 -1.5m-1.8 5 2 -1.5m-2 5 2 -1.5" fill="none" stroke="#FBF5E9" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        </g>
+        </svg>
+        <figcaption><strong>Pointe en bas, décalée</strong><span>Crayon un peu plus à gauche et plus bas.</span></figcaption>
+      </figure>
+      </div>
+      <p class="recommendation"><strong>Pointe en bas recommandée.</strong> La pointe taillée se détache au pied du carnet. Le crayon reste près de la tranche et laisse toute sa place au visage.</p>
+    </section>
+    <section id="expressions" aria-labelledby="titre-expressions">
+      <h2 id="titre-expressions">Les quatre expressions</h2>
+      <div class="expressions">
+        <figure><img src="emile/accueil.svg" alt="Émile sourit, les yeux ouverts"><figcaption>Accueil</figcaption></figure>
+        <figure><img src="emile/reflexion.svg" alt="Émile incline le carnet et regarde de côté"><figcaption>Réflexion</figcaption></figure>
+        <figure><img src="emile/bravo.svg" alt="Émile sourit largement et plisse les yeux"><figcaption>Bravo</figcaption></figure>
+        <figure><img src="emile/attention.svg" alt="Émile dirige son regard vers la droite"><figcaption>Attention ici</figcaption></figure>
+      </div>
+    </section>
+    <section id="applications" aria-labelledby="titre-applications">
+      <h2 id="titre-applications">Dans l’atelier</h2>
+      <div class="applications">
+        <figure>
+          <figcaption>Tableau de bord</figcaption>
+          <div class="scene">
+            <img src="emile/avatar.svg" alt="">
+            <div><strong>Bonjour&nbsp;!</strong><p>On reprend ton compte rendu&nbsp;?</p></div>
+          </div>
+        </figure>
+        <figure class="avatar">
+          <figcaption>Avatar · 48 px</figcaption>
+          <img src="emile/avatar.svg" width="48" height="48" alt="Émile, expression d’accueil">
+        </figure>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
