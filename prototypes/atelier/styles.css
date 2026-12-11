@@ -496,3 +496,333 @@ button:disabled { background: var(--cream); color: var(--taupe); border-color: v
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Tableau de bord · variantes */
+.dashboard-greeting { min-width: 0; }
+.handwritten {
+  margin-bottom: .7rem;
+  color: var(--clay);
+  font: italic clamp(2.1rem, 4.6vw, 4rem)/1 var(--serif);
+  letter-spacing: -.045em;
+}
+.dashboard .resume { clip-path: none; }
+.dashboard .track { min-width: 0; }
+.dashboard .track-art { display: grid; place-items: center; width: fit-content; color: var(--taupe); }
+.track-art svg { grid-area: 1 / 1; }
+.track-art .track-ring { width: 68px; height: 68px; color: var(--rule); }
+.track-ring .track-trace {
+  stroke: var(--clay);
+  stroke-dasharray: var(--fill) 100;
+  animation: trace-progress .65s ease-out both;
+}
+.dashboard-meter::-webkit-progress-value { animation: fill-meter .6s ease-out both; }
+.dashboard-meter::-moz-progress-bar { animation: fill-meter .6s ease-out both; }
+@keyframes trace-progress { from { stroke-dasharray: 0 100; } }
+@keyframes fill-meter { from { clip-path: inset(0 100% 0 0); } }
+
+.daily-tip {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: .35rem .65rem;
+  padding: 18px;
+  background: var(--cream);
+  border: 1px solid var(--rule);
+}
+.daily-tip h2 { font-size: 1.35rem; }
+.daily-tip p { grid-column: 2; }
+
+.dashboard-selector {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 26px;
+}
+.dashboard-choice {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--taupe);
+  font-size: .875rem;
+  cursor: pointer;
+}
+.dashboard-choice:hover, .dashboard-choice[aria-pressed="true"] {
+  color: var(--clay);
+  text-decoration: underline;
+  text-underline-offset: .28em;
+}
+
+/* A · Le bureau d’Émile */
+.desk-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: clamp(8px, 4vw, 48px);
+  padding: clamp(18px, 3vw, 34px);
+  background: var(--sand);
+  border: 1px solid var(--rule);
+}
+.desk-scene { display: block; width: 100%; height: auto; }
+.desk-scene path, .desk-scene circle {
+  fill: none;
+  stroke: var(--taupe);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.desk-scene .desk-grain { stroke: var(--rule); }
+.desk-scene .desk-shade { fill: var(--rule); stroke: none; }
+.desk-scene .desk-paper { fill: var(--cream); }
+.desk-scene .desk-pencil { fill: var(--wash); }
+.desk-scene .desk-coffee { fill: var(--taupe); }
+.desk-scene .desk-steam { stroke: var(--sand); }
+.desk-scene .desk-clay { stroke: var(--clay); stroke-width: 2.5; }
+.desk-scene text { fill: var(--ink); font: 500 24px var(--serif); }
+.dash-a .resume { margin-top: 12px; background: transparent; border: 1px solid var(--rule); }
+.week-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+  list-style: none;
+}
+.week-stamp {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px dashed var(--taupe);
+  border-radius: 3px 7px 4px 6px;
+  color: var(--taupe);
+  font-size: .85rem;
+}
+.week-stamp.earned {
+  border: 2px double currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: -5px;
+  color: var(--clay);
+  transform: rotate(-5deg);
+  animation: set-stamp .35s ease-out both;
+}
+.week-stamp:nth-child(even) { rotate: 9deg; }
+.week-stamp:nth-child(2) { animation-delay: .08s; }
+.week-stamp:nth-child(3) { animation-delay: .16s; }
+.week-stamp path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  animation: draw-check .35s ease-out both;
+}
+@keyframes set-stamp {
+  from { opacity: 0; transform: scale(1.24) rotate(-11deg); }
+}
+@keyframes draw-check { from { stroke-dashoffset: 40; } }
+.dash-a .toolbox {
+  background: radial-gradient(circle, var(--taupe) 1.3px, var(--ink) 1.7px) 0 0 / 15px 15px;
+  clip-path: none;
+}
+.dash-a .dashboard-tool, .dash-c .dashboard-tool {
+  position: relative;
+  margin-top: 13px;
+}
+.dash-a .dashboard-tool::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 8px;
+  height: 18px;
+  border: 2px solid var(--taupe);
+  border-radius: 7px 7px 4px 4px;
+  background: var(--sand);
+  transform: rotate(7deg);
+}
+
+/* B · Le carnet de route */
+.dash-b {
+  padding-inline: clamp(12px, 3vw, 38px);
+  margin-top: clamp(12px, 3vw, 28px);
+  border: 1px solid var(--rule);
+  padding-bottom: 16px;
+  background: repeating-linear-gradient(var(--cream) 0 26px, var(--sand) 26px 27px);
+  box-shadow: 4px 4px var(--sand), 5px 5px var(--rule);
+}
+.dash-b .resume { background: transparent; padding: 8px 0; }
+.dash-b .dashboard-greeting, .dash-b .daily-tip {
+  position: relative;
+  padding: 20px;
+  background: var(--sand);
+  border: 0;
+  box-shadow: 2px 3px var(--rule);
+}
+.dash-b .dashboard-greeting::before, .dash-b .daily-tip::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 32px);
+  width: 64px;
+  height: 17px;
+  background: var(--wash);
+  border-inline: 1px dashed var(--rule);
+  transform: rotate(-6deg);
+}
+.dash-b .daily-tip { width: min(100%, 420px); margin: 26px 0 0 auto; }
+.dash-b .track-grid { gap: 24px 16px; counter-reset: route; }
+.dash-b .track {
+  padding: 0;
+  clip-path: none;
+  background: transparent;
+  isolation: isolate;
+  counter-increment: route;
+}
+.dash-b .track-art {
+  position: relative;
+  background: var(--cream);
+  border-radius: 50%;
+}
+.dash-b .track-art::after {
+  content: counter(route);
+  position: absolute;
+  right: 0;
+  top: 0;
+  border-radius: 50%;
+  padding-inline: 5px;
+  background: var(--sand);
+  color: var(--clay);
+  font-size: .75rem;
+  font-weight: 700;
+}
+.dash-b .track:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 34px;
+  left: 34px;
+  width: calc(100% + 16px);
+  height: 3px;
+  border-top: 3px dotted var(--taupe);
+  border-radius: 50%;
+  z-index: -1;
+}
+.dash-b .track:nth-child(even)::before { transform: rotate(-2deg); }
+.dash-b .track-counts { justify-content: flex-start; color: var(--taupe); }
+.dash-b .toolbox { background: var(--sand); color: var(--ink); border: 1px solid var(--rule); }
+.dash-b .toolbox .meta { color: var(--taupe); }
+@media (min-width: 741px) {
+  .dash-b .track:nth-child(4)::before { display: none; }
+  .dash-b .track:is(:nth-child(4), :nth-child(5))::after {
+    content: "";
+    position: absolute;
+    top: 34px;
+    right: -8px;
+    left: 34px;
+    border-top: 3px dotted var(--taupe);
+    z-index: -1;
+  }
+  .dash-b .track:nth-child(4)::after {
+    height: calc(100% + 24px);
+    border-right: 3px dotted var(--taupe);
+    border-top-right-radius: 16px;
+  }
+  .dash-b .track:nth-child(5) { grid-column: 4; }
+  .dash-b .track:nth-child(6) { grid-column: 3; }
+  .dash-b .track:nth-child(7) { grid-column: 2; }
+  .dash-b .track:nth-child(8) { grid-column: 1; }
+  .dash-b .track:nth-child(n+5) { grid-row: 2; }
+  .dash-b .track:nth-child(n+5)::before { left: auto; right: calc(100% - 34px); }
+}
+
+/* C · Le panneau d’atelier */
+.dash-c {
+  margin-top: 18px;
+  padding-inline: clamp(12px, 3vw, 34px);
+  padding-bottom: 16px;
+  border: 4px solid var(--taupe);
+  background:
+    radial-gradient(ellipse at 2px 2px, var(--rule) .75px, transparent 1px) 0 0 / 9px 7px,
+    radial-gradient(ellipse at 1px 1px, var(--grain) 1px, transparent 1.5px) 1px 2px / 7px 11px,
+    var(--sand);
+}
+.dash-c .resume, .dash-c .overview .panel, .dash-c .track { background: var(--cream); }
+.dash-c .resume, .dash-c .track, .dash-c .daily-tip {
+  position: relative;
+  border: 1px solid var(--rule);
+  box-shadow: 2px 3px var(--rule);
+  clip-path: none;
+}
+.dash-c :is(.resume, .track, .daily-tip, .dashboard-tool)::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--clay);
+  box-shadow: 1px 2px var(--rule);
+}
+.dash-c .daily-tip { margin-top: 18px; }
+.dash-c .track { padding-top: 18px; }
+.dash-c .toolbox { background: var(--taupe); clip-path: none; }
+.stamp-collection {
+  margin-top: 18px;
+  padding: clamp(15px, 3vw, 28px);
+  border: 1px solid var(--rule);
+  background: var(--cream);
+}
+.achievement-stamps {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 12px 5px;
+  margin-top: 14px;
+  list-style: none;
+}
+.achievement {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  color: var(--taupe);
+  font-size: .87rem;
+}
+.achievement.earned { color: var(--clay); }
+.achievement-seal {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 5px;
+  border: 3px double currentColor;
+  border-radius: 49% 51% 47% 53%;
+  transform: rotate(-5deg);
+}
+.achievement.earned .achievement-seal { animation: set-stamp .4s ease-out both; }
+.achievement-seal path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.achievement-status { font-size: .75rem; }
+
+@media (max-width: 740px) {
+  .desk-header { grid-template-columns: minmax(0, 1fr); }
+  .desk-scene { max-width: 440px; justify-self: center; }
+  .dash-b .track-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .dash-b .track { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; }
+  .dash-b .track-art { grid-row: span 2; }
+  .dash-b .track:not(:last-child)::before {
+    width: 3px;
+    height: calc(100% + 12px);
+    border-top: 0;
+    border-inline-start: 3px dotted var(--taupe);
+    transform: none;
+  }
+  .achievement-stamps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard :is(.track-trace, .week-stamp.earned, .week-stamp path, .achievement.earned .achievement-seal) { animation: none; }
+  .dashboard-meter::-webkit-progress-value { animation: none; }
+  .dashboard-meter::-moz-progress-bar { animation: none; }
+}
