@@ -11,3 +11,4 @@
 | B004 | Brief | Planche fusion (Enclair × Établi) | Livré, olive retiré | 11/12/2026 |
 | B005 | Brief | Planche Émile | Livré, testé, présenté | 11/12/2026 |
 | B007 | Brief | Identité Émile appliquée au prototype | Livré, testé, présenté | 11/12/2026 |
+| B008 | Brief | Tableau de bord fun : 3 directions | Livré, testé, présenté | 11/12/2026 |
