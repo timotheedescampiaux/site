@@ -1,0 +1,2 @@
+# Avis 006 — Revue critique des 7 missions bêta écrites
+Lis `docs/principes-missions.md`, `docs/missions-beta-1.md`, `docs/missions-beta-2.md`, `docs/missions-agents.md`, `collab/avis/005-jeux-vraiment-fun.md`. Pour chaque mission : est-ce vraiment fun (note /10 et pourquoi), est-ce tenable en 5 min sur mobile, ce qui est confus, une amélioration concrète prioritaire, risques d'exactitude. Puis les 5 corrections transverses les plus importantes. Français, 1 500 mots max, résumé en 5 lignes au début.

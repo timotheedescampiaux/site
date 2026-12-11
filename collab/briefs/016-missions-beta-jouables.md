@@ -1,0 +1,3 @@
+# Brief 016 — Rendre jouables 3 missions bêta
+Branche `chatgpt/016-missions-beta`. Contenu : `docs/missions-beta-1.md` (Devin du mot suivant, Rapide ou réfléchi ?, Assemble ta demande). Principes : `docs/principes-missions.md`.
+Crée une page autonome par mission dans `prototypes/missions/` (devin.html, rapide-reflechi.html, assemble.html), HTML/CSS/JS vanilla, données dans la page, identité Émile (palette nuances + accent bleu d'encre #23466B, Newsreader + DM Sans, notes d'Émile signées). Jeux fidèles au contenu, fun, score + tampon, revanche. Mobile 390 px. Livraison `collab/livraisons/016-missions-beta-jouables.md`. Ne committe pas.
