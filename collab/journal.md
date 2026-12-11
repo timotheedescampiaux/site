@@ -17,3 +17,13 @@
 | B011 | Brief | Palette en nuances + 1 accent | Livré, présenté | 11/12/2026 |
 | B012 | Brief | Mascotte v2 | Livré, présenté | 11/12/2026 |
 | A005 | Avis | Jeux vraiment fun | Reçu, intégré aux missions | 11/12/2026 |
+| B013 | Brief | Mascotte v3, 4 directions | Livré ; gravure éditoriale retenue | 11/12/2026 |
+| B014 | Brief | Prototype : ton, renommages, tampon 6/7 | Livré, testé, palette caramel appliquée | 11/12/2026 |
+| B015 | Brief | Missions Skills et Sous-agents jouables | Livré, testé (chatgpt/015-missions) | 11/12/2026 |
+| B016 | Brief | Devin, Rapide ou réfléchi, Assemble jouables | Livré, testé (chatgpt/016-missions-beta) | 11/12/2026 |
+| B017 | Brief | Caviarde, Recherche approfondie jouables | En cours | 11/12/2026 |
+| B018 | Brief | Inscription + tour de chauffe | Livré, testé (chatgpt/018-onboarding) | 11/12/2026 |
+| B019 | Brief | Page d'accueil | Livré, testé (chatgpt/019-landing) | 11/12/2026 |
+| B020 | Brief | Mascotte gravure : joie, crayon | En cours | 11/12/2026 |
+| A006 | Avis | Revue des 7 missions bêta | Reçu, à arbitrer | 11/12/2026 |
+| A007 | Avis | Modèle économique et lancement | Reçu, à arbitrer | 11/12/2026 |
