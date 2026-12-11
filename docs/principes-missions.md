@@ -59,3 +59,8 @@
 
     Le jeu vient ensuite, pour **se rendre compte** ou **s'exercer** : il sert l'usage. Les règles s'expliquent en une ligne, sur place, au moment où elles servent. Contenu : `prototypes/atelier/enjeux.js`.
 18. **Peu de texte par écran.** Un écran = un titre et une ou deux phrases, 5 à 6 secondes de lecture, au plus trois éléments à choisir. On préfère enchaîner des écrans courts, avec des boutons Suivant et Retour, des points de progression et le glissement sur mobile, plutôt qu'une longue page à digérer. Le retour arrière conserve les réponses.
+
+### Règle 19 · Format hybride (décision du fondateur, 11/12/2026)
+
+Une mission tient en **4 écrans** : (1) l'enjeu illustré, trois points lisibles en 5 s ; (2) l'atelier sur un seul écran, où l'on **fait la tâche avec l'IA** (on écrit sa demande, on voit le résultat changer en direct) ; (3) l'essai **pour de vrai** avec sa propre IA et son propre cas, auto-contrôlé par trois cases (rien n'est stocké) ; (4) le tampon et l'outil.
+La mission apprend à **faire** avec l'IA (« écrire un compte rendu avec l'IA »), pas seulement à vérifier ce qu'elle produit. Pas de jeu de recherche long. Le tampon exige l'essai réel. Pilote : compte rendu (livraison 027) ; extension aux 7 autres missions après validation.
