@@ -1,0 +1,3 @@
+# Brief 015 — Rendre jouables les missions « Skills » et « Sous-agents »
+Branche `chatgpt/015-missions`. Contenu : `docs/missions-agents.md`. Principes : `docs/principes-missions.md`. Avis jeux fun : `collab/avis/005-jeux-vraiment-fun.md`.
+Crée `prototypes/missions/skills.html` et `prototypes/missions/sous-agents.html` : deux pages autonomes (HTML/CSS/JS vanilla, données en JS dans la page), identité Émile (crème/sable/encre/terre cuite/taupe + accent bleu d'encre #23466B, Newsreader + DM Sans, notes d'Émile signées « É »). Jeux vraiment fun (premier geste en 5 s, choix qui coûte, conséquence dans la scène, revanche, score + tampon). Mobile 390 px. Livraison `collab/livraisons/015-missions-jouables.md`. Ne committe pas.

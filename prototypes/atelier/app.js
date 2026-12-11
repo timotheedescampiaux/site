@@ -227,6 +227,29 @@ function stampCollection(parcours) {
   return collection;
 }
 
+function missionStamps(parcours) {
+  const collection = element("section", "", "stamp-collection");
+  const badges = element("ul", "", "achievement-stamps");
+  for (const module of parcours.flatMap(track => track.modules).filter(module => module.standalone)) {
+    const earned = module.status === "fait";
+    const badge = element("li", "", earned ? "achievement earned" : "achievement");
+    const seal = element("span", "", "achievement-seal");
+    seal.append(emblem(trackEmblems.P6));
+    badge.append(seal, missionControl(module, module.standalone.stamp),
+      element("span", earned ? "Gagné" : "À gagner", "achievement-status"));
+    badges.append(badge);
+  }
+  collection.append(element("h2", "Tes tampons de mission"), badges);
+  return collection;
+}
+
+function missionControl(module, label) {
+  if (!module.standalone) return button(label, () => startMission(module.missionId));
+  const link = element("a", label);
+  link.href = module.standalone.href;
+  return link;
+}
+
 function dashboardSelector() {
   const nav = element("nav", "", "dashboard-selector");
   nav.setAttribute("aria-label", "Direction du tableau de bord");
@@ -275,7 +298,7 @@ function showDashboard(moveFocus = true) {
       element("h3", next.title),
       element("p", next.promise, "resume-promise"),
       element("p", `${next.module} · ${next.durationMin} min`, "meta"),
-      button("Lancer la mission", () => startMission(next.missionId))
+      missionControl(next, "Lancer la mission")
     );
   } else {
     resumeCopy.append(element("h3", "Tu es à jour."), element("p", "Les prochaines missions sont en atelier. En attendant, ressors un outil de ta boîte."));
@@ -331,10 +354,20 @@ function showDashboard(moveFocus = true) {
   const tools = element("section", "", "dashboard-section toolbox");
   const toolsHeading = element("div", "", "section-heading");
   const toolGrid = element("div", "", "tool-grid");
-  toolsHeading.append(sectionTitle("Boîte à outils", "Tes consignes testées, à portée de main."), element("p", `${totals.tools} ${totals.tools === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
+  const missionTools = parcours.flatMap(track => track.modules)
+    .filter(module => module.standalone && module.status === "fait");
+  const toolCount = totals.tools + missionTools.length;
+  toolsHeading.append(sectionTitle("Boîte à outils", "Tes consignes testées, à portée de main."), element("p", `${toolCount} ${toolCount === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
   for (const tool of toolbox) toolGrid.append(toolCard(tool, {compact: true}));
+  for (const module of missionTools) {
+    const card = element("article", "", "panel");
+    const link = element("a", module.tool);
+    link.href = module.standalone.href + "#outil";
+    card.append(link);
+    toolGrid.append(card);
+  }
   tools.append(toolsHeading, toolGrid);
-  if (toolbox.length === 0) toolGrid.append(element("p", "Ta boîte est encore vide. Chaque mission y range un outil : la première commence à la remplir."));
+  if (toolCount === 0) toolGrid.append(element("p", "Ta boîte est encore vide. Chaque mission y range un outil : la première commence à la remplir."));
   section.append(resume, overview);
   if (dashboardView === "b") tracks.append(dailyTip());
   if (dashboardView === "c") section.append(stampCollection(parcours), dailyTip());
@@ -344,7 +377,7 @@ function showDashboard(moveFocus = true) {
     badge.append(element("p", stampName));
     section.append(badge);
   }
-  section.append(tracks, tools);
+  section.append(missionStamps(parcours), tracks, tools);
 }
 
 const moduleStatuses = {
@@ -370,10 +403,10 @@ function showTrack(track) {
     const heading = element("div", "", "module-heading");
     heading.append(element("h2", module.title.replace("Prompter", "Donner une consigne à")), element("span", moduleStatuses[module.status], "module-status"));
     item.append(heading, element("p", `Niveau ${module.level}`, "meta"), element("p", `Tu sauras… ${module.skill.replace("injection de prompt", "injection de consigne")}`));
-    if (module.status === "bientot") item.append(element("p", "Inclus dans la bêta, en cours d’écriture.", "muted"));
+    if (module.status === "bientot" && !module.standalone) item.append(element("p", "Inclus dans la bêta, en cours d’écriture.", "muted"));
     if (module.status === "plus_tard") item.append(element("p", "Hors bêta, il arrive dans une prochaine version.", "muted"));
-    if (module.status === "disponible") {
-      item.append(button("Commencer", () => startMission(module.missionId)));
+    if (module.status === "disponible" || module.standalone) {
+      item.append(missionControl(module, module.status === "fait" ? "Rejouer" : "Commencer"));
     }
     modules.append(item);
   }

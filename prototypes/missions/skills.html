@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skills · La fiche procédure | Émile</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&display=swap");
+      :root {
+        color-scheme: light;
+        --cream: #f8f3e8;
+        --sand: #efe4d2;
+        --paper: #fffcf5;
+        --ink: #282321;
+        --clay: #92472f;
+        --taupe: #65584e;
+        --blue: #23466b;
+        --line: #d9c9b5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font:
+          1rem/1.5 "DM Sans",
+          system-ui,
+          sans-serif;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      nav,
+      main {
+        width: min(100% - 36px, 840px);
+        margin: auto;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 60px;
+      }
+      nav a {
+        color: var(--blue);
+        font-size: 0.88rem;
+      }
+      .brand {
+        font:
+          650 1.65rem Newsreader,
+          Georgia,
+          serif;
+        text-decoration: none;
+      }
+      main {
+        padding: 26px 0 48px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Newsreader, Georgia, serif;
+        line-height: 1.06;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(2.4rem, 7vw, 4rem);
+        margin: 0.16em 0;
+      }
+      h2 {
+        font-size: clamp(1.75rem, 5vw, 2.35rem);
+      }
+      h3 {
+        font-size: 1.35rem;
+      }
+      p {
+        margin: 0.45em 0 0.8em;
+      }
+      .eyebrow {
+        color: var(--clay);
+        font-weight: 700;
+        font-size: 0.77rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .hud {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.83rem;
+        color: var(--taupe);
+        margin: 17px 0 8px;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        height: 6px;
+        accent-color: var(--blue);
+        margin-bottom: 14px;
+      }
+      .board {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(15px, 4vw, 30px);
+        box-shadow: 0 5px 0 var(--sand);
+      }
+      .slip {
+        background: var(--sand);
+        padding: 14px;
+        border-left: 3px solid var(--clay);
+        border-radius: 0 8px 8px 0;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .stack {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      button,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        min-height: 44px;
+        padding: 8px 12px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: left;
+        font-weight: 600;
+      }
+      button:hover {
+        border-color: var(--blue);
+        background: #eaf0f6;
+      }
+      button.primary,
+      button[aria-pressed="true"] {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+      }
+      :focus-visible {
+        outline: 3px solid var(--clay);
+        outline-offset: 3px;
+      }
+      .note {
+        border-top: 1px dashed var(--line);
+        margin: 15px 0 0;
+        padding-top: 10px;
+        color: var(--taupe);
+        font:
+          500 1.14rem/1.35 Newsreader,
+          Georgia,
+          serif;
+      }
+      .note b {
+        color: var(--clay);
+        white-space: nowrap;
+      }
+      .ledger {
+        list-style: none;
+        margin: 12px 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .ledger li {
+        padding: 8px 11px;
+        background: #f3eee4;
+        border-radius: 7px;
+        border-left: 3px solid var(--clay);
+      }
+      .ledger li.good {
+        border-color: var(--blue);
+      }
+      .stamp {
+        display: inline-block;
+        border: 3px double currentColor;
+        color: var(--clay);
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        transform: rotate(-3deg);
+        margin: 6px 0 12px;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 260px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        font-family: ui-monospace, monospace;
+        font-size: 0.88rem;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 0.88rem;
+      }
+      details {
+        margin: 16px 0;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--blue);
+        font-weight: 700;
+      }
+      a {
+        color: var(--blue);
+      }
+      small {
+        color: var(--taupe);
+      }
+      @media (max-width: 440px) {
+        main {
+          padding-top: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Navigation">
+        <a class="brand" href="../atelier/index.html">Émile</a>
+        <a href="sous-agents.html">Mission Sous-agents →</a>
+      </nav>
+    </header>
+    <main>
+      <p class="eyebrow">Niveau 2 · Environ 5 min</p>
+      <h1>Skills · La fiche procédure</h1>
+      <div class="hud" aria-live="polite">
+        <span id="stage"></span><strong id="score"></strong>
+      </div>
+      <progress
+        max="3"
+        value="1"
+        aria-label="Progression dans la mission"
+      ></progress>
+      <section id="scene" class="board" aria-label="Scène de jeu"></section>
+      <noscript>Active JavaScript pour jouer cette mission.</noscript>
+    </main>
+    <script>
+      "use strict";
+      const storageKey = "emile.missions.skills.best";
+      const maximum = 16;
+      const threshold = 15;
+      const stamp = "Procédure prête";
+      const winTitle = "Le lundi tourne rond";
+      const retryTitle = "Il reste des reprises";
+      const rule =
+        "Le nom et la description aident l’IA à ouvrir la fiche au bon moment. Dans la fiche, donne les étapes, un exemple de sortie et les fichiers utiles.";
+      const fileName = "SKILL.md";
+      const kitIntro =
+        "<p>Pars du rapport hebdo ou adapte la fiche à une tâche que tu refais souvent.</p>";
+      const tryOut = `<details><summary>Essayer dans ton outil</summary>
+<p>Si ton outil prend en charge les skills, installe la fiche dans un dossier du même nom que le champ <code>name</code>. Sinon, colle-la dans les instructions d’un projet ou d’un assistant personnalisé.</p>
+<p>Essaie deux demandes qui doivent lancer la fiche et une qui doit passer à côté. Puis reviens-y à J+2 et vérifie quand elle s’est déclenchée.</p>
+<p><a href="https://agentskills.io/specification">Format Agent Skills</a> · <a href="https://claude.ai/">Ouvrir Claude</a> · <a href="https://chatgpt.com/">Ouvrir ChatGPT</a></p></details>`;
+      const template = `---
+name: rapport-hebdo
+description: "Rédige le rapport hebdomadaire d’activité de ton équipe. À utiliser pour le rapport hebdo, le point de la semaine ou le reporting du lundi."
+---
+# Rapport hebdo
+
+## Étapes
+1. Demande les chiffres de la semaine s’ils manquent.
+2. Vérifie chaque chiffre dans les sources. Indique « à confirmer » si nécessaire.
+3. Suis la charte si elle est jointe et garde les quatre rubriques ci-dessous.
+
+## Exemple de sortie
+- Faits marquants — La campagne de juin est lancée.
+- Chiffres — 42 inscriptions (export de la semaine).
+- Blocages — Budget Allemagne à confirmer.
+- Semaine prochaine — Relire la page d’inscription.
+`;
+      const drawers = [
+        "Instructions perso",
+        "Projet",
+        "Skill",
+        "Demande ponctuelle",
+      ];
+      const dossiers = [
+        {
+          title: "Rapport hebdo",
+          intro:
+            "Chaque lundi, le rapport change de forme. Fais le tri dans les consignes avant la prochaine édition.",
+          cards: [
+            [
+              "Rapport hebdo en 4 sections, chiffres vérifiés, charte jointe.",
+              2,
+              "La prochaine édition reprend les quatre rubriques.",
+            ],
+            [
+              "Je suis chargé de communication dans une PME.",
+              0,
+              "Le contexte métier suit tes conversations.",
+            ],
+            [
+              "Voici les 12 documents du dossier Brunet.",
+              1,
+              "Les pièces restent dans le dossier Brunet.",
+            ],
+            [
+              "Résume ce mail en 3 lignes.",
+              3,
+              "Le mail est résumé. La prochaine demande repart libre.",
+            ],
+            [
+              "Pour ce client, le ton est formel.",
+              1,
+              "Le ton formel reste associé au client.",
+            ],
+            ["Tutoie-moi, sois concis.", 0, "Tes échanges gardent ce ton."],
+            [
+              "Pour un devis, applique la grille, calcule la TVA, ajoute les mentions légales.",
+              2,
+              "La grille ressort à chaque demande de devis concernée.",
+            ],
+            [
+              "Traduis ce paragraphe en anglais.",
+              3,
+              "Le paragraphe part en anglais. Le prochain reste dans sa langue.",
+            ],
+          ],
+          name: "rapport-hebdo",
+          fragments: [
+            "Skill rapport.",
+            "Rédige le bilan de la semaine (4 sections, chiffres vérifiés) pour « rapport hebdo », « point de la semaine » et « reporting du lundi ».",
+            "Utilise toujours cette skill.",
+          ],
+          mail: [
+            ["Fais le point de la semaine", true],
+            ["Reporting du lundi", true],
+            ["Résume ce mail", false],
+            ["Prépare le rapport hebdo", true],
+            ["Rapport annuel", false],
+          ],
+          matches: [
+            [false, false, false, true, true],
+            [true, true, false, true, false],
+            [true, true, true, true, true],
+          ],
+          headings: "Faits marquants · Chiffres · Blocages · Semaine prochaine",
+          output:
+            "Campagne lancée · 42 inscriptions (export) · Budget à confirmer · Relire la page",
+        },
+        {
+          title: "Bilan d’astreinte",
+          intro:
+            "L’équipe de nuit et l’équipe de jour partagent la même boîte. Prépare une fiche qui ne se lance que pour la passation de nuit.",
+          cards: [
+            [
+              "Pour une passation de nuit, relève les incidents ouverts et leurs responsables.",
+              2,
+              "La fiche ressort à chaque passation de nuit.",
+            ],
+            [
+              "Pour le site Nord, voici les numéros internes.",
+              1,
+              "Les numéros restent dans le dossier du site Nord.",
+            ],
+            [
+              "Réponds-moi en français.",
+              0,
+              "Le français devient ton réglage général.",
+            ],
+            [
+              "Relis ce message avant que je l’envoie.",
+              3,
+              "Ce message est relu. Les suivants restent libres.",
+            ],
+            [
+              "Pour les contrôles de stock, recoupe quantités et bons de sortie.",
+              2,
+              "Les contrôles de stock reprennent les mêmes vérifications.",
+            ],
+            ["Utilise un ton direct avec moi.", 0, "Le ton suit tes échanges."],
+            [
+              "Pour le site Sud, les interventions passent par l’accueil.",
+              1,
+              "Ce circuit reste attaché au site Sud.",
+            ],
+            [
+              "Convertis cette heure en heure locale.",
+              3,
+              "L’heure de ce message est convertie.",
+            ],
+          ],
+          name: "passation-nuit",
+          fragments: [
+            "Prépare toutes les passations, de jour comme de nuit.",
+            "Prépare la passation de nuit pour « relève de nuit », « fin d’astreinte nuit » et « bilan nocturne ».",
+            "Prépare uniquement les demandes intitulées « bilan nocturne ».",
+          ],
+          mail: [
+            ["Relève de nuit", true],
+            ["Passation de jour", false],
+            ["Fin d’astreinte nuit", true],
+            ["Bilan nocturne", true],
+            ["Bilan mensuel", false],
+          ],
+          matches: [
+            [true, true, true, true, false],
+            [true, false, true, true, false],
+            [false, false, false, true, false],
+          ],
+          headings: "Incidents · Impact · Responsable · Prochain geste",
+          output:
+            "Alarme B ouverte · Zone B seule · Équipe maintenance · Vérifier le capteur",
+        },
+      ];
+      const wrongDrawer = [
+        "La consigne fuit dans les autres conversations.",
+        "La consigne reste coincée dans ce dossier.",
+        "La consigne dort dans une procédure et attend une demande qui lui ressemble.",
+        "La consigne disparaît au prochain message.",
+      ];
+      const patches = [
+        "Un exemple de sortie",
+        "Le nom de l’auteur",
+        "La date de création",
+      ];
+      let selection = null;
+      let patch = null;
+
+      function reset() {
+        selection = patch = null;
+      }
+
+      const rounds = [
+        () => {
+          const dossier = dossiers[variant];
+          const card = dossier.cards[cursor];
+          if (!card)
+            return `${heading("Le bureau est rangé")}
+      ${feedback ? `<div class="slip">${feedback}</div>` : ""}
+      ${note("Les instructions perso te suivent. Le projet garde ce qui concerne un dossier. Une skill ouvre une procédure réutilisable quand la demande s’y prête.")}
+      ${next("Brancher le déclencheur")}`;
+          return `${heading("Où ranges-tu cette consigne ?")}
+      <p>${dossier.intro}</p>
+      <div class="slip"><small>Consigne ${cursor + 1} / ${dossier.cards.length}</small><br><strong>« ${card[0]} »</strong></div>
+      <div class="grid">${drawers.map((drawer, index) => button(drawer, `sort-${index}`)).join("")}</div>
+      ${feedback ? note(feedback) : ""}`;
+        },
+        () => {
+          const dossier = dossiers[variant];
+          const observed =
+            selection === null
+              ? []
+              : dossier.matches[selection].slice(0, cursor);
+          const rows = observed
+            .map((opens, index) => {
+              const [request, expected] = dossier.mail[index];
+              const outcome = opens
+                ? expected
+                  ? dossier.headings + " · Sources vérifiées."
+                  : "La demande ressort en quatre rubriques. Le destinataire attend toujours sa réponse."
+                : expected
+                  ? "Brouillon libre. Les sections varient et il faut revérifier les chiffres."
+                  : "La demande suit son cours, sans la fiche.";
+              return `<li class="${opens === expected ? "good" : ""}"><strong>${request}</strong><br><small>${opens ? "Fiche ouverte" : "Fiche fermée"} · ${outcome}</small></li>`;
+            })
+            .join("");
+          return `${heading("Branche la boîte du lundi")}
+      <p>Le nom reste <code>${dossier.name}</code>. La description a une seule place. Choisis-la avant de faire passer les cinq demandes.</p>
+      ${
+        selection === null
+          ? `<div class="stack">${dossier.fragments.map((fragment, index) => button(fragment, `fragment-${index}`)).join("")}</div>`
+          : `<div class="slip">${dossier.fragments[selection]}</div><ol class="ledger">${rows}</ol>
+          ${
+            cursor < dossier.mail.length
+              ? button(
+                  `Faire passer « ${dossier.mail[cursor][0]} »`,
+                  "mail",
+                  "primary",
+                )
+              : note(
+                  "Observe les demandes qui ouvrent la fiche et celles qui doivent continuer leur route. Cite les formulations que ton équipe utilise vraiment.",
+                ) +
+                "<p>" +
+                next("Réparer la fiche") +
+                "</p>"
+          }`
+      }`;
+        },
+        () => {
+          const dossier = dossiers[variant];
+          return `${heading("Une place sur la fiche")}
+      <div class="slip"><code>SKILL.md · ${dossier.name}</code>
+      <p>Lis les sources. Contrôle les informations. Rédige en quatre rubriques.</p>
+      <strong>${dossier.headings}</strong></div>
+      ${
+        patch === null
+          ? `<p>Deux sorties ont les bonnes rubriques mais un format différent. Tu peux ajouter une seule pièce. Laquelle poses-tu ?</p>
+          <div class="stack">${patches.map((item, index) => button(item, `patch-${index}`)).join("")}</div>`
+          : `<div class="slip"><small>Sortie du prochain lundi</small><br>${patch === 0 ? dossier.output : "Un long paragraphe arrive sous chaque rubrique. Le tableau de suivi attend toujours quatre lignes."}</div>
+          ${note("Un exemple donne le format attendu à voir. Associe-le à des étapes et ajoute les ressources dont la procédure a besoin.")}
+          ${next("Voir mon score et ma fiche")}`
+      }`;
+        },
+      ];
+
+      function play(action) {
+        const dossier = dossiers[variant];
+        const [type, value] = action.split("-");
+        const index = Number(value);
+        if (type === "sort") {
+          const [, expected, outcome] = dossier.cards[cursor];
+          const correct = index === expected;
+          score += Number(correct);
+          feedback = correct
+            ? outcome
+            : `${wrongDrawer[index]} Elle avait sa place dans « ${drawers[expected]} ».`;
+          cursor++;
+        } else if (type === "fragment") {
+          selection = index;
+        } else if (type === "mail") {
+          score += Number(
+            dossier.matches[selection][cursor] === dossier.mail[cursor][1],
+          );
+          cursor++;
+        } else if (type === "patch") {
+          patch = index;
+          if (index === 0) score += 3;
+        }
+      }
+      const screen = document.querySelector("#scene");
+      const stageLabel = document.querySelector("#stage");
+      const scoreLabel = document.querySelector("#score");
+      const progress = document.querySelector("progress");
+      let variant = 0;
+      let stage = 0;
+      let score = 0;
+      let cursor = 0;
+      let feedback = "";
+      let best = 0;
+      try {
+        best = Number(localStorage.getItem(storageKey)) || 0;
+      } catch {}
+
+      const note = (text) => `<p class="note">${text} <b>— É</b></p>`;
+      const button = (label, action, style = "") =>
+        `<button type="button" class="${style}" data-action="${action}">${label}</button>`;
+      const next = (label) => button(label, "next", "primary");
+      const heading = (text) => `<h2 tabindex="-1">${text}</h2>`;
+
+      function render(focus = true) {
+        stageLabel.textContent =
+          stage < 3 ? `Manche ${stage + 1} / 3` : "Carnet de mission";
+        scoreLabel.textContent = `${score} / ${maximum} pts`;
+        progress.value = Math.min(stage + 1, 3);
+        screen.innerHTML = stage === 3 ? result() : rounds[stage]();
+        if (stage === 3) document.querySelector("#kit").value = template;
+        if (focus) screen.querySelector("h2").focus();
+      }
+
+      function result() {
+        best = Math.max(best, score);
+        try {
+          localStorage.setItem(storageKey, String(best));
+        } catch {}
+        const won = score >= threshold;
+        return `${heading(won ? winTitle : retryTitle)}
+    <p><strong>${score} / ${maximum}</strong> · Tampon à ${threshold} points · Record ${best} / ${maximum}</p>
+    ${best >= threshold ? `<div class="stamp">${stamp}</div>` : ""}
+    ${note(rule)}
+    <p>${button(variant ? "Rejouer le premier dossier" : "Revanche · autre dossier", "replay", "primary")}</p>
+    <h3 id="outil" tabindex="-1">Dans ta boîte à outils</h3>
+    ${kitIntro}
+    <label for="kit"><strong>${fileName} · gabarit modifiable</strong></label>
+    <textarea id="kit" spellcheck="false"></textarea>
+    <p>${button("Copier", "copy")} ${button("Télécharger", "download")}</p>
+    <p id="export-status" role="status"></p>
+    ${tryOut}`;
+      }
+
+      screen.addEventListener("click", async (event) => {
+        const control = event.target.closest("button[data-action]");
+        if (!control) return;
+        const action = control.dataset.action;
+        if (action === "copy" || action === "download") {
+          const kit = document.querySelector("#kit");
+          const status = document.querySelector("#export-status");
+          if (action === "copy") {
+            try {
+              await navigator.clipboard.writeText(kit.value);
+              status.textContent = "Gabarit copié.";
+            } catch {
+              kit.focus();
+              kit.select();
+              status.textContent =
+                "Texte sélectionné. Tu peux le copier depuis ton navigateur.";
+            }
+          } else {
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(
+              new Blob([kit.value], { type: "text/markdown;charset=utf-8" }),
+            );
+            link.download = fileName;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            status.textContent = "Téléchargement lancé.";
+          }
+          return;
+        }
+        if (action === "replay") {
+          variant = 1 - variant;
+          stage = score = cursor = 0;
+          feedback = "";
+          reset();
+        } else if (action === "next") {
+          stage++;
+          cursor = 0;
+          feedback = "";
+        } else {
+          play(action);
+        }
+        render();
+      });
+
+      if (location.hash === "#outil" && best >= threshold) {
+        stage = 3;
+        score = best;
+        render(false);
+        document.querySelector("#outil").focus();
+      } else {
+        render(false);
+      }
+    </script>
+  </body>
+</html>

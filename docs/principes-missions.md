@@ -1,0 +1,45 @@
+# Principes d'écriture des missions Émile
+
+*Version 1, validée par le fondateur le 11/12/2026. Les sections suivantes gardent l'historique des choix.*
+
+## Principes retenus (v1)
+1. **Une idée à retenir, un outil à emporter.** Une mission peut enchaîner 2 ou 3 gestes s'ils servent la même idée.
+2. **On fait d'abord, on explique ensuite.**
+3. **Un vrai cas de travail**, varié d'une mission à l'autre (métiers, situations).
+4. **On repart avec un outil** dans la boîte à outils.
+5. **Émile coache, il ne corrige pas** : notes courtes, tutoiement, bienveillantes.
+6. **Exact et daté** : noms d'outils et de fonctions vérifiés à l'écriture.
+7. **On parle directement à l'utilisateur** : « tu », mis en situation (« Tu sors d'une réunion… »). **Pas de personnage récurrent.** Accords au masculin générique.
+8. **Déroulé libre par mission**, adapté à son jeu.
+9. **Pratique simulée dans Émile + liens vers les vraies IA** pour essayer.
+10. **Vrais mots, expliqués** en une phrase avec un exemple.
+11. **Score + tampon à gagner** : un seuil de réussite débloque un tampon sur le tableau de bord.
+
+## Principes proposés
+1. **5 minutes, un seul geste** : chaque mission enseigne une chose.
+2. **On fait d'abord, on explique ensuite** : un mini-jeu dès l'ouverture, jamais de cours avant l'action.
+3. **Un vrai cas de travail** : compte rendu, mail, tableau, dossier client ; pas d'exemple scolaire.
+4. **On repart avec un outil** : une fiche réutilisable dans la boîte à outils.
+5. **Émile coache, il ne corrige pas** : notes courtes, tutoiement, bienveillantes, jamais infantilisantes.
+6. **Exact et daté** : noms d'outils et de fonctions vérifiés à l'écriture.
+
+## Décisions du fondateur (11/12/2026)
+- **Structure : libre par mission.** Chaque mission a son propre déroulé, adapté à son jeu (pas de socle d'étapes imposé).
+- **Univers : fil rouge + métiers variés.** Un petit univers récurrent (Camille, ses collègues, ses clients) traverse les missions, avec des situations de métiers différents.
+- **Vraie IA : simulé + liens externes.** Le jeu se joue dans Émile avec des réponses préparées ; l'étape d'essai ouvre ChatGPT, Claude ou Le Chat avec la consigne.
+- **Niveau : vrais mots, expliqués.** Termes réels (modèle, contexte, skill, agent, sous-agent) avec une phrase d'explication et un exemple.
+- **Principes 4, 5, 6 validés** tels quels.
+- **Principe 1 questionné** (« pourquoi un seul geste ? ») : à reformuler, voir ci-dessous. Principes 2 et 3 : non commentés, à confirmer.
+- **Résultat : score + tampon à gagner.** Un seuil de réussite débloque un tampon de collection sur le tableau de bord.
+- **Fil rouge : le personnage ne s'appelle pas Camille.** Nom et univers à choisir.
+
+## Principe 1, proposition de reformulation
+« **Une idée à retenir, un outil à emporter.** » Une mission peut enchaîner plusieurs gestes (2 ou 3) s'ils servent la même idée ; ce qui reste unique, c'est ce que la personne retient et ce qu'elle emporte.
+
+- **Fil rouge abandonné** (fondateur) : pas de personnage récurrent ; on s'adresse directement à l'utilisateur au « tu », mis en contexte, avec des cas variés. Prénom de démo de l'utilisateur : **Sacha** (mixte), accords au masculin. Principe 1 reformulé : validé.
+
+## Décisions du 11/12/2026 (suite)
+- **Prénom** : « Sacha » est un prénom de démo pour la bêta ; en vrai, le prénom vient de l'inscription. **Compte obligatoire, création très rapide.**
+- **Test de positionnement conservé au début**, **sous forme de jeu**, qui ne peut valider que **quelques paliers** (pas tout le programme). Remplace la décision antérieure « pas de test séparé ».
+- **Ton** : ajouter du fun dans les textes (sous-titres sous les sections et sous les niveaux), à la manière de Back Market ou d'Alan : complice, malin, chaleureux, mais pro.
+- **Graphisme** : trop monotone avec 3 couleurs → élargir la palette (brief 009).

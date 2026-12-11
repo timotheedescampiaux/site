@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sous-agents · Ton équipe | Émile</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&display=swap");
+      :root {
+        color-scheme: light;
+        --cream: #f8f3e8;
+        --sand: #efe4d2;
+        --paper: #fffcf5;
+        --ink: #282321;
+        --clay: #92472f;
+        --taupe: #65584e;
+        --blue: #23466b;
+        --line: #d9c9b5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font:
+          1rem/1.5 "DM Sans",
+          system-ui,
+          sans-serif;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      nav,
+      main {
+        width: min(100% - 36px, 840px);
+        margin: auto;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 60px;
+      }
+      nav a {
+        color: var(--blue);
+        font-size: 0.88rem;
+      }
+      .brand {
+        font:
+          650 1.65rem Newsreader,
+          Georgia,
+          serif;
+        text-decoration: none;
+      }
+      main {
+        padding: 26px 0 48px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Newsreader, Georgia, serif;
+        line-height: 1.06;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(2.4rem, 7vw, 4rem);
+        margin: 0.16em 0;
+      }
+      h2 {
+        font-size: clamp(1.75rem, 5vw, 2.35rem);
+      }
+      h3 {
+        font-size: 1.35rem;
+      }
+      p {
+        margin: 0.45em 0 0.8em;
+      }
+      .eyebrow {
+        color: var(--clay);
+        font-weight: 700;
+        font-size: 0.77rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .hud {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.83rem;
+        color: var(--taupe);
+        margin: 17px 0 8px;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        height: 6px;
+        accent-color: var(--blue);
+        margin-bottom: 14px;
+      }
+      .board {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(15px, 4vw, 30px);
+        box-shadow: 0 5px 0 var(--sand);
+      }
+      .slip {
+        background: var(--sand);
+        padding: 14px;
+        border-left: 3px solid var(--clay);
+        border-radius: 0 8px 8px 0;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .stack {
+        display: grid;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      button,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        min-height: 44px;
+        padding: 8px 12px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: left;
+        font-weight: 600;
+      }
+      button:hover {
+        border-color: var(--blue);
+        background: #eaf0f6;
+      }
+      button.primary,
+      button[aria-pressed="true"] {
+        background: var(--blue);
+        color: white;
+        border-color: var(--blue);
+      }
+      :focus-visible {
+        outline: 3px solid var(--clay);
+        outline-offset: 3px;
+      }
+      .note {
+        border-top: 1px dashed var(--line);
+        margin: 15px 0 0;
+        padding-top: 10px;
+        color: var(--taupe);
+        font:
+          500 1.14rem/1.35 Newsreader,
+          Georgia,
+          serif;
+      }
+      .note b {
+        color: var(--clay);
+        white-space: nowrap;
+      }
+      .ledger {
+        list-style: none;
+        margin: 12px 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .ledger li {
+        padding: 8px 11px;
+        background: #f3eee4;
+        border-radius: 7px;
+        border-left: 3px solid var(--clay);
+      }
+      .ledger li.good {
+        border-color: var(--blue);
+      }
+      .stamp {
+        display: inline-block;
+        border: 3px double currentColor;
+        color: var(--clay);
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        transform: rotate(-3deg);
+        margin: 6px 0 12px;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        min-height: 260px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+        font-family: ui-monospace, monospace;
+        font-size: 0.88rem;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 0.88rem;
+      }
+      details {
+        margin: 16px 0;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--blue);
+        font-weight: 700;
+      }
+      a {
+        color: var(--blue);
+      }
+      small {
+        color: var(--taupe);
+      }
+      @media (max-width: 440px) {
+        main {
+          padding-top: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Navigation">
+        <a class="brand" href="../atelier/index.html">Émile</a>
+        <a href="skills.html">Mission Skills →</a>
+      </nav>
+    </header>
+    <main>
+      <p class="eyebrow">Niveau 3 · Environ 5 min</p>
+      <h1>Sous-agents · Ton équipe</h1>
+      <div class="hud" aria-live="polite">
+        <span id="stage"></span><strong id="score"></strong>
+      </div>
+      <progress
+        max="3"
+        value="1"
+        aria-label="Progression dans la mission"
+      ></progress>
+      <section id="scene" class="board" aria-label="Scène de jeu"></section>
+      <noscript>Active JavaScript pour jouer cette mission.</noscript>
+    </main>
+    <script>
+      "use strict";
+      const storageKey = "emile.missions.sous-agents.best";
+      const maximum = 14;
+      const threshold = 12;
+      const stamp = "Dossier comparable";
+      const winTitle = "Les fiches sont sur ton bureau";
+      const retryTitle = "Le dossier repart en lecture";
+      const rule =
+        "Délègue une lecture indépendante avec un brief autonome et un retour court. Garde les critères et la synthèse au bureau.";
+      const fileName = "brief-sous-agent.md";
+      const kitIntro = `<details><summary>Checklist · Quand déléguer ?</summary>
+<ol><li>Les morceaux sont indépendants.</li><li>Chaque morceau demande de lire beaucoup pour rendre peu.</li><li>Plusieurs angles sont utiles.</li><li>Tu peux vérifier les résultats.</li></ol>
+<p>Si une seule case s’applique, fais la tâche dans une conversation normale.</p></details>`;
+      const tryOut = `<details><summary>Essayer dans ton outil</summary>
+<p>Dans un outil compatible, demande « Utilise des sous-agents en parallèle pour [tâche], un par [morceau], avec ce brief : … ».</p>
+<p>Dans un chat classique, ouvre une conversation par morceau avec son brief et ses pièces. Réunis les fiches dans une dernière conversation pour les comparer.</p>
+<p><a href="https://code.claude.com/docs/en/sub-agents">Sous-agents dans Claude Code</a> · <a href="https://claude.ai/">Ouvrir Claude</a> · <a href="https://chatgpt.com/">Ouvrir ChatGPT</a></p></details>`;
+      const template = `Contexte : [ce que le sous-agent doit savoir, en deux lignes]
+Ta tâche : [une seule tâche, délimitée]
+Entrées : [fichiers, pages ou données précises]
+Livrable : [format exact et longueur]
+Interdits : [ex. ne pas conclure, ne pas modifier les fichiers]
+Si une info manque : [écris « non précisé » ou pose la question]
+`;
+      const dossiers = [
+        {
+          intro:
+            "Douze devis à comparer. Tu as quatre lecteurs et un bureau pour décider.",
+          tasks: [
+            [
+              "Lire les devis 1 à 3 et relever prix, délai et garanties.",
+              true,
+              "La première fiche arrive au bureau.",
+            ],
+            [
+              "Lire les devis 4 à 6 et relever prix, délai et garanties.",
+              true,
+              "Le deuxième lot est en lecture pendant le premier.",
+            ],
+            [
+              "Fixer les critères de choix.",
+              false,
+              "Le même cadre part avec chaque lot.",
+            ],
+            [
+              "Vérifier les mentions légales des 12 devis.",
+              true,
+              "Les pièces à contrôler sont signalées en marge.",
+            ],
+            [
+              "Comparer les fiches et recommander.",
+              false,
+              "Toutes les fiches restent visibles sur la même table.",
+            ],
+            [
+              "Chercher les avis publics sur les 3 finalistes.",
+              true,
+              "Le lecteur reçoit la liste des finalistes et revient avec trois avis sourcés.",
+            ],
+          ],
+          pairs: [
+            ["Lire les devis 1–3", "Lire les devis 4–6", true],
+            ["Extraire les prix", "Comparer les prix", false],
+            [
+              "Vérifier les mentions légales",
+              "Chercher les avis (finalistes connus)",
+              true,
+            ],
+            [
+              "Choisir les finalistes",
+              "Chercher les avis sur ces finalistes",
+              false,
+            ],
+          ],
+          constraint:
+            "Le budget interne s’exprime en TTC. Les 12 devis sont en euros.",
+          briefs: [
+            "Fais pareil pour les devis 4 à 6.",
+            "Analyse les devis.",
+            "Tu reçois les PDF 4, 5 et 6. Pour chaque devis, livre cinq lignes : fournisseur, prix TTC, délai, garantie, point d’attention. Si une info manque, écris « non précisé ». Laisse la comparaison au bureau.",
+          ],
+          good: 2,
+          returns: [
+            "« Pareil à quoi ? » Le lecteur 2 attend et les devis 4 à 6 restent sur la pile.",
+            "Le lecteur 2 renvoie « Orme · 900 € ». C’était le prix HT. En TTC, il coûte 1 080 €, derrière Tilleul (990 € TTC).",
+            "Orme · 1 080 € TTC · 10 jours · 2 ans · pose incluse. Tilleul reste devant à 990 € TTC.",
+          ],
+        },
+        {
+          intro:
+            "Douze devis pour des livraisons. Le client veut comparer les délais à partir de la validation du bon.",
+          tasks: [
+            [
+              "Lire les délais des devis 7 à 9.",
+              true,
+              "Le troisième lot remonte ses trois délais.",
+            ],
+            [
+              "Décider si la date du salon est impérative.",
+              false,
+              "La date cible reste visible pour tout le bureau.",
+            ],
+            [
+              "Contrôler les options de livraison des devis 10 à 12.",
+              true,
+              "Le quatrième lot revient avec les options.",
+            ],
+            [
+              "Arbitrer entre coût et délai.",
+              false,
+              "Le bureau peut arbitrer avec les deux colonnes sous les yeux.",
+            ],
+            [
+              "Relever les clauses de report dans les douze devis.",
+              true,
+              "Le lecteur isole les clauses de report dans une fiche courte.",
+            ],
+            [
+              "Relever les dates de validité des offres.",
+              true,
+              "Le lecteur indique les offres qui expirent avant la décision.",
+            ],
+          ],
+          pairs: [
+            [
+              "Fixer la date du salon",
+              "Écarter les offres trop tardives",
+              false,
+            ],
+            [
+              "Relever les clauses de report",
+              "Relever les dates de validité",
+              true,
+            ],
+            ["Lire les devis 7–9", "Lire les devis 10–12", true],
+            [
+              "Identifier les offres encore valides",
+              "Comparer les seules offres valides",
+              false,
+            ],
+          ],
+          constraint:
+            "Le tableau compare les jours ouvrés après validation du bon. Certains PDF annoncent un délai après production.",
+          briefs: [
+            "Tu reçois les PDF 4, 5 et 6. Pour chaque devis, livre cinq lignes : fournisseur, prix TTC, délai, garantie, point d’attention. Laisse la comparaison au bureau.",
+            "Pour chacun des PDF 4 à 6, rends cinq lignes : fournisseur, prix TTC, délai en jours ouvrés après validation du bon, garantie, point d’attention. Indique « non précisé » si le point de départ ou l’unité manque. Laisse la comparaison au bureau.",
+            "Choisis le devis le plus rapide parmi ces PDF.",
+          ],
+          good: 1,
+          returns: [
+            "« Sureau · 3 jours » arrive en tête. Les trois jours commencent après production, qui prend cinq jours de plus.",
+            "Sureau · 720 € TTC · 8 jours ouvrés après validation · 1 an · pose exclue. Frêne, à 6 jours ouvrés, passe devant sur le délai.",
+            "« Sureau est le plus rapide. » Le bureau n’a ni délai comparable ni fiche à vérifier.",
+          ],
+        },
+      ];
+      let schedule = [];
+      let brief = null;
+      let dispatched = false;
+
+      function reset() {
+        schedule = [];
+        brief = null;
+        dispatched = false;
+      }
+
+      const rounds = [
+        () => {
+          const dossier = dossiers[variant];
+          const task = dossier.tasks[cursor];
+          if (!task)
+            return `${heading("Les piles sont réparties")}
+      <div class="slip">${feedback}</div>
+      <details><summary>Voir le dossier avant / après</summary><ol class="ledger">
+      <li>Seul · Au 9ᵉ devis, le prix de B atterrit sur la ligne de F.</li>
+      <li class="good">En équipe · Quatre lecteurs prennent trois devis chacun. Le bureau compare quatre fiches synthétiques.</li>
+      </ol></details>
+      ${note("Confie des lectures indépendantes qui rendent peu de texte. Garde les critères et les décisions avec la vue d’ensemble.")}
+      ${next("Planifier les départs")}`;
+          return `${heading("À qui passes-tu le dossier ?")}
+      <p>${dossier.intro}</p>
+      <div class="slip"><small>Tâche ${cursor + 1} / ${dossier.tasks.length}</small><br><strong>${task[0]}</strong></div>
+      <div class="grid">${button("Au lecteur", "route-delegate")}${button("Sur mon bureau", "route-keep")}</div>
+      ${feedback ? note(feedback) : ""}`;
+        },
+        () => {
+          const dossier = dossiers[variant];
+          const pair = dossier.pairs[cursor];
+          const slots = schedule.reduce((total, item) => total + item.slots, 0);
+          const stalls = schedule.filter((item) => item.stalled).length;
+          const timeline = schedule
+            .map(
+              (item, index) =>
+                `<li class="${item.correct ? "good" : ""}"><strong>${dossier.pairs[index].slice(0, 2).join(" / ")}</strong><br><small>${item.outcome}</small></li>`,
+            )
+            .join("");
+          return `${heading("La frise des départs")}
+      <p>Objectif du bureau · 6 créneaux simulés, sans relance.</p>
+      <p><strong>${slots} / 6 créneaux</strong> · ${stalls} ${stalls === 1 ? "relance" : "relances"}</p>
+      ${
+        pair
+          ? `<div class="slip"><strong>${pair[0]}</strong><br>${pair[1]}</div>
+        <div class="grid">${button("Même créneau", "plan-parallel")}${button("À la suite", "plan-serial")}</div>`
+          : note(
+              "Si la deuxième tâche consomme le résultat de la première, réserve-lui le créneau suivant.",
+            ) + next("Préparer le brief du lecteur 2")
+      }
+      <ol class="ledger">${timeline}</ol>`;
+        },
+        () => {
+          const dossier = dossiers[variant];
+          const briefs = dossier.briefs
+            .map(
+              (text, index) =>
+                `<button type="button" aria-pressed="${brief === index}" data-action="brief-${index}">${text}</button>`,
+            )
+            .join("");
+          return `${heading("Le lecteur 2 attend son enveloppe")}
+      <p>${dossier.constraint}</p>
+      ${
+        dispatched
+          ? `<div class="slip"><small>Retour du lecteur 2</small><br>${dossier.returns[brief]}</div>
+      ${note("Un lecteur a besoin des pièces, d’une tâche précise et du format attendu. Mets la règle de comparaison dans le brief qu’il reçoit.")}
+      ${next("Ouvrir mon carnet de mission")}`
+          : `<div class="stack">${briefs}</div>
+        ${brief === null ? "" : `<p>Tu es sûr ? Le lecteur reçoit uniquement ce brief et les pièces qu’il désigne.</p>${button("Sceller et envoyer", "dispatch", "primary")}`}`
+      }`;
+        },
+      ];
+
+      function play(action) {
+        const dossier = dossiers[variant];
+        const [type, value] = action.split("-");
+        if (type === "route") {
+          const [, delegate, outcome] = dossier.tasks[cursor];
+          const sent = value === "delegate";
+          score += Number(sent === delegate);
+          const problem = sent
+            ? "Le lecteur demande les autres fiches ou ton arbitrage. La décision revient sur ton bureau."
+            : "Le lot attend pendant que tu lis. Un lecteur reste disponible.";
+          feedback = sent === delegate ? outcome : problem;
+          cursor++;
+        } else if (type === "plan") {
+          const [, , parallel] = dossier.pairs[cursor];
+          const chosen = value === "parallel";
+          const stalled = chosen && !parallel;
+          const correct = chosen === parallel;
+          let outcome = "Même créneau · Les deux fiches arrivent ensemble.";
+          if (stalled)
+            outcome =
+              "Relance · La deuxième tâche repart après réception de la première fiche.";
+          if (!chosen)
+            outcome = parallel
+              ? "Deux créneaux · Une lecture attend alors qu’elle a déjà ses pièces."
+              : "Deux créneaux · La deuxième tâche démarre avec la fiche qu’il lui faut.";
+          schedule.push({
+            slots: stalled ? 3 : chosen ? 1 : 2,
+            stalled,
+            outcome,
+            correct,
+          });
+          score += Number(correct);
+          cursor++;
+        } else if (type === "brief") {
+          brief = Number(value);
+        } else if (type === "dispatch") {
+          dispatched = true;
+          if (brief === dossier.good) score += 4;
+        }
+      }
+      const screen = document.querySelector("#scene");
+      const stageLabel = document.querySelector("#stage");
+      const scoreLabel = document.querySelector("#score");
+      const progress = document.querySelector("progress");
+      let variant = 0;
+      let stage = 0;
+      let score = 0;
+      let cursor = 0;
+      let feedback = "";
+      let best = 0;
+      try {
+        best = Number(localStorage.getItem(storageKey)) || 0;
+      } catch {}
+
+      const note = (text) => `<p class="note">${text} <b>— É</b></p>`;
+      const button = (label, action, style = "") =>
+        `<button type="button" class="${style}" data-action="${action}">${label}</button>`;
+      const next = (label) => button(label, "next", "primary");
+      const heading = (text) => `<h2 tabindex="-1">${text}</h2>`;
+
+      function render(focus = true) {
+        stageLabel.textContent =
+          stage < 3 ? `Manche ${stage + 1} / 3` : "Carnet de mission";
+        scoreLabel.textContent = `${score} / ${maximum} pts`;
+        progress.value = Math.min(stage + 1, 3);
+        screen.innerHTML = stage === 3 ? result() : rounds[stage]();
+        if (stage === 3) document.querySelector("#kit").value = template;
+        if (focus) screen.querySelector("h2").focus();
+      }
+
+      function result() {
+        best = Math.max(best, score);
+        try {
+          localStorage.setItem(storageKey, String(best));
+        } catch {}
+        const won = score >= threshold;
+        return `${heading(won ? winTitle : retryTitle)}
+    <p><strong>${score} / ${maximum}</strong> · Tampon à ${threshold} points · Record ${best} / ${maximum}</p>
+    ${best >= threshold ? `<div class="stamp">${stamp}</div>` : ""}
+    ${note(rule)}
+    <p>${button(variant ? "Rejouer le premier dossier" : "Revanche · autre dossier", "replay", "primary")}</p>
+    <h3 id="outil" tabindex="-1">Dans ta boîte à outils</h3>
+    ${kitIntro}
+    <label for="kit"><strong>${fileName} · gabarit modifiable</strong></label>
+    <textarea id="kit" spellcheck="false"></textarea>
+    <p>${button("Copier", "copy")} ${button("Télécharger", "download")}</p>
+    <p id="export-status" role="status"></p>
+    ${tryOut}`;
+      }
+
+      screen.addEventListener("click", async (event) => {
+        const control = event.target.closest("button[data-action]");
+        if (!control) return;
+        const action = control.dataset.action;
+        if (action === "copy" || action === "download") {
+          const kit = document.querySelector("#kit");
+          const status = document.querySelector("#export-status");
+          if (action === "copy") {
+            try {
+              await navigator.clipboard.writeText(kit.value);
+              status.textContent = "Gabarit copié.";
+            } catch {
+              kit.focus();
+              kit.select();
+              status.textContent =
+                "Texte sélectionné. Tu peux le copier depuis ton navigateur.";
+            }
+          } else {
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(
+              new Blob([kit.value], { type: "text/markdown;charset=utf-8" }),
+            );
+            link.download = fileName;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            status.textContent = "Téléchargement lancé.";
+          }
+          return;
+        }
+        if (action === "replay") {
+          variant = 1 - variant;
+          stage = score = cursor = 0;
+          feedback = "";
+          reset();
+        } else if (action === "next") {
+          stage++;
+          cursor = 0;
+          feedback = "";
+        } else {
+          play(action);
+        }
+        render();
+      });
+
+      if (location.hash === "#outil" && best >= threshold) {
+        stage = 3;
+        score = best;
+        render(false);
+        document.querySelector("#outil").focus();
+      } else {
+        render(false);
+      }
+    </script>
+  </body>
+</html>
