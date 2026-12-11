@@ -148,3 +148,14 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - **Décision du fondateur : on abandonne la mascotte pour le moment.** Le chantier est mis de côté et pourra être rouvert plus tard si nécessaire.
 - La voix d'Émile reste portée par le monogramme « É » dans les notes.
 - Retouche 022b interrompue. Les planches v1 à v5 sont conservées sur `chatgpt/003-identite`.
+
+## Retours sur le tableau de bord v8 (11 déc.)
+- **Tampons de mission :**
+  - pas de soulignement ;
+  - les tampons non gagnés sont en gris très fin et très léger ;
+  - le nom va sous le badge, sans bleu souligné ;
+  - pas de mention « à gagner ».
+- **Logotype :** le grand « É » du monogramme sert de première lettre de « Émile » (É + « mile »).
+- **Police des titres :** trop agressive, à adoucir.
+- **Hiérarchie :** l'ensemble est encore un peu brouillon. Il faut mettre en valeur l'essentiel et aérer.
+- **Méthode demandée :** un audit par 3 agents (design, pédagogie, produit et croissance), un débat avec ChatGPT, puis la mise en œuvre sans nouvelle validation.
