@@ -3,10 +3,21 @@
 const engine = window.KenloEngine;
 let missionId;
 let mission;
+const brandLine = document.querySelector("#brand-line");
 const screen = document.querySelector("#screen");
 const steps = document.querySelector("#steps");
 const missionNav = document.querySelector("#mission-nav");
 const stepNames = ["Enjeu", "Vérifier", "Corriger", "Emporter", "Essayer", "Fin"];
+const trackEmblems = {
+  P1: "M6 16H26M16 6V26M9 9L23 23M9 23L23 9",
+  P2: "M6 9H26M6 16H26M6 23H26M12 6V12M21 13V19M15 20V26",
+  P3: "M5 7H27V21H15L9 26V21H5Z M10 12H22M10 16H18",
+  P4: "M16 5L26 9V15C26 21 22 25 16 28C10 25 6 21 6 15V9Z M11 16L15 20L21 13",
+  P5: "M17 4L7 18H15L14 28L25 13H17Z",
+  P6: "M5 16H14L23 8H27M14 16L23 24H27M23 5L27 8L24 11M24 21L27 24L23 27",
+  P7: "M6 8H25V26H6Z M6 15H25M15 15V26M10 5V8M20 5V8",
+  P8: "M4 16C10 5 22 5 28 16C22 27 10 27 4 16Z M19 16A3 3 0 1 1 13 16A3 3 0 1 1 19 16"
+};
 const confidenceOptions = [
   ["sur", "Sûr"],
   ["plutot", "Plutôt"],
@@ -22,6 +33,25 @@ function element(tag, value = "", className = "") {
   return node;
 }
 
+function emblem(path) {
+  const namespace = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(namespace, "svg");
+  icon.setAttribute("viewBox", "0 0 32 32");
+  icon.setAttribute("width", "32");
+  icon.setAttribute("height", "32");
+  icon.setAttribute("aria-hidden", "true");
+  const line = document.createElementNS(namespace, "path");
+  line.setAttribute("d", path);
+  icon.append(line);
+  return icon;
+}
+
+function emileNote(message) {
+  const note = element("figure", "", "emile-note");
+  note.append(element("span", "É", "note-monogram"), element("blockquote", message), element("figcaption", "Émile"));
+  return note;
+}
+
 function button(label, action, style = "primary") {
   const control = element("button", label, style);
   control.type = "button";
@@ -30,6 +60,7 @@ function button(label, action, style = "primary") {
 }
 
 function mountScreen(title, description, moveFocus = true) {
+  brandLine.hidden = true;
   const section = element("section");
   const heading = element("h1", title);
   heading.tabIndex = -1;
@@ -42,7 +73,7 @@ function mountScreen(title, description, moveFocus = true) {
   return section;
 }
 
-function startScreen(step, title, description) {
+function startScreen(step, title, note) {
   missionNav.hidden = false;
   document.querySelector("#mission-progress").value = step + 1;
   steps.replaceChildren(...stepNames.map((name, index) => {
@@ -50,7 +81,9 @@ function startScreen(step, title, description) {
     if (index === step) item.setAttribute("aria-current", "step");
     return item;
   }));
-  return mountScreen(title, description);
+  const section = mountScreen(title);
+  section.firstChild.append(emileNote(note));
+  return section;
 }
 
 function meter(value, max, label) {
@@ -74,12 +107,13 @@ function showDashboard(moveFocus = true) {
   const {next, parcours, totals, level, levels, toolbox, week} = engine.getDashboard();
   const section = mountScreen("Tableau de bord", "", moveFocus);
   section.className = "dashboard";
+  brandLine.hidden = false;
 
   const resume = element("section", "", "resume");
   const resumeCopy = element("div", "", "resume-copy");
-  resumeCopy.append(element("p", "Reprendre", "meta"));
   if (next) {
     resumeCopy.append(
+      element("p", "Reprendre", "tab meta"),
       element("h2", next.title),
       element("p", next.promise, "resume-promise"),
       element("p", `${next.module} · ${next.durationMin} min`, "meta"),
@@ -88,7 +122,9 @@ function showDashboard(moveFocus = true) {
   } else {
     resumeCopy.append(element("h2", "Tu es à jour"), element("p", "Tu as terminé les missions disponibles."));
   }
-  resume.append(resumeCopy);
+  resume.append(resumeCopy, emileNote(next
+    ? "Content de te revoir. On reprend ton compte rendu ?"
+    : "Tu as terminé les missions disponibles. Ta boîte à outils est là quand tu en as besoin."));
 
   const overview = element("div", "", "overview");
   const levelPanel = documentPanel("Ton niveau");
@@ -113,9 +149,9 @@ function showDashboard(moveFocus = true) {
   tracksHeading.append(element("h2", "Tes parcours"), element("p", `${totals.done} / ${totals.total} modules terminés`, "meta"));
   const grid = element("ul", "", "track-grid");
   for (const track of parcours) {
-    const item = element("li", "", `track tone-${track.color}`);
+    const item = element("li", "", "track");
     const open = button(track.name, () => showTrack(track), "track-open");
-    item.append(open, meter(track.done, track.total, `Avancement · ${track.name}`));
+    item.append(emblem(trackEmblems[track.id]), open, meter(track.done, track.total, `Avancement · ${track.name}`));
     const counts = element("p", "", "track-counts");
     counts.append(element("span", `${track.done} / ${track.total} faits`), element("span", `${track.beta} en bêta`));
     item.append(counts);
@@ -123,7 +159,7 @@ function showDashboard(moveFocus = true) {
   }
   tracks.append(tracksHeading, grid);
 
-  const tools = element("section", "", "dashboard-section");
+  const tools = element("section", "", "dashboard-section toolbox");
   const toolsHeading = element("div", "", "section-heading");
   const toolGrid = element("div", "", "tool-grid");
   toolsHeading.append(element("h2", "Boîte à outils"), element("p", `${totals.tools} ${totals.tools === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
@@ -141,7 +177,8 @@ const moduleStatuses = {
 
 function showTrack(track) {
   const section = mountScreen(track.name, `${track.done} / ${track.total} modules terminés · ${track.beta} en bêta`);
-  section.className = `track-detail tone-${track.color}`;
+  section.className = "track-detail";
+  section.firstChild.prepend(emblem(trackEmblems[track.id]));
   section.firstChild.append(button("Retour au tableau de bord", () => showDashboard(), "secondary"));
   const modules = element("ul", "", "module-list");
   for (const module of track.modules) {
@@ -158,11 +195,12 @@ function showTrack(track) {
 }
 
 function showIntro() {
-  const section = startScreen(0, mission.title, mission.promise);
+  const section = startScreen(0, mission.title, "Regarde ce qui change quand on garde le doute sur la date. Tu vas essayer le même geste.");
   section.className = "cover";
   const intro = section.firstChild;
   intro.prepend(element("p", `${mission.domainName} · ${mission.durationMin} min`, "meta"));
-  intro.append(element("p", mission.forWho, "audience"));
+  const note = intro.querySelector(".emile-note");
+  intro.append(element("p", mission.promise, "description"), element("p", mission.forWho, "audience"));
 
   const deliverables = documentPanel("Ce que tu emportes");
   const items = element("ul", "", "deliverables");
@@ -180,11 +218,12 @@ function showIntro() {
     sample.append(element("h3", label), element("blockquote", text));
     preview.append(sample);
   }
-  preview.append(element("p", mission.preview.note, "muted"));
+  const margin = element("aside", "", "cover-margin");
+  margin.append(preview, note);
 
   const launch = element("div", "", "cover-launch");
   launch.append(element("p", mission.stake), button("Commencer", showVerification));
-  section.append(preview, launch);
+  section.append(margin, launch);
 }
 
 function documentPanel(title) {
@@ -228,7 +267,7 @@ function notesPanel() {
 }
 
 function showVerification() {
-  const section = startScreen(1, "Vérifie le compte rendu", "Compare chaque phrase aux notes de réunion.");
+  const section = startScreen(1, "Vérifie le compte rendu", "Relis une phrase à la fois. Cherche dans tes notes ce qui te permet de trancher.");
   section.classList.add("verification");
   const layout = element("div", "", "columns");
   const report = documentPanel(mission.aiTitle);
@@ -385,20 +424,20 @@ function showVerification() {
   updateCount();
 }
 
+const calibration = {
+  trop_sur: "Pour ton prochain compte rendu, essaie de relier chacun de tes choix à un passage précis des notes.",
+  trop_prudent: "Tu avais déjà repéré de bons indices. Appuie-toi sur ces passages lors de ta prochaine relecture."
+};
+
 function showCorrection(correction) {
-  const section = startScreen(1, "La correction", "");
+  const section = startScreen(1, "La correction", calibration[correction.calibration]
+    ?? "Regarde les passages qui t’ont aidé à trancher. Tu pourras refaire ce geste dans ton prochain compte rendu.");
   const score = element("p", "", "score");
   score.append(element("strong", `${correction.score} / ${correction.total}`), " phrases bien classées");
   const traps = correction.per.filter(item => item.expected !== "confirme");
   const seen = traps.filter(item => item.correct).length;
-  section.append(score, element("h2", `${traps.length} pièges : ${seen} repérés, ${traps.length - seen} manqués`, "result-title"));
-  const calibration = {
-    trop_sur: "Tu étais sûr de tes choix. Pour le prochain compte rendu, appuie chaque réponse sur un passage précis des notes.",
-    trop_prudent: "Tu doutais de tes choix, et la plupart étaient justes. Appuie-toi sur les passages que tu as repérés."
-  };
-  if (calibration[correction.calibration]) {
-    section.append(element("p", calibration[correction.calibration], "callout"));
-  }
+  const missed = traps.length - seen;
+  section.append(score, element("h2", `${traps.length} pièges : ${seen} repéré${seen > 1 ? "s" : ""}, ${missed} manqué${missed > 1 ? "s" : ""}`, "result-title"));
 
   const layout = element("div", "", "columns");
   const report = element("div", "", "result-groups");
@@ -464,7 +503,7 @@ function showCorrection(correction) {
 }
 
 function showPrompt(correction) {
-  const section = startScreen(2, "Corrige la demande", "Ajoute des consignes, puis observe ce qui change dans le compte rendu.");
+  const section = startScreen(2, "Corrige la demande", "Essaie quelques blocs, puis relance la demande. Regarde ce que tes consignes changent dans le texte.");
   const layout = element("div", "", "columns");
   const editor = documentPanel("Ta demande");
   const result = documentPanel("Nouveau compte rendu");
@@ -558,7 +597,7 @@ function renderOutput(panel, output, previous, blockIds, group, correction) {
 
 function showTool(blockIds, correction) {
   const tool = engine.buildTool(missionId, blockIds);
-  const section = startScreen(3, "Emporte ta consigne", "Réutilise-la pour rédiger ton prochain compte rendu.");
+  const section = startScreen(3, "Emporte ta consigne", "Garde cette consigne sous la main. Tu pourras l’adapter à tes prochaines notes de réunion.");
   section.append(toolCard(tool, {
     actionLabel: "Passer à l’essai",
     action: () => showTry(correction, tool)
@@ -595,7 +634,7 @@ function copyField(title, text, rows) {
 
 function toolCard(tool, {actionLabel, action, compact = false} = {}) {
   const card = documentPanel(tool.title);
-  card.classList.add(compact ? "dashboard-tool" : "narrow");
+  card.classList.add("tool-card", compact ? "dashboard-tool" : "narrow");
   if (tool.from) card.append(element("p", tool.from, "muted"));
   const {field, status, copy} = copyField(tool.title, tool.text, compact ? 4 : tool.text.split("\n").length + 1);
   const actions = element("div", "", "actions");
@@ -614,7 +653,7 @@ function toolLink(name, href) {
 }
 
 function showTry(correction, tool) {
-  const section = startScreen(4, "Refais-le dans ton outil", "Copie la consigne, choisis ton outil d’IA, puis reviens vérifier son compte rendu.");
+  const section = startScreen(4, "Refais-le dans ton outil", "Essaie la consigne dans ton outil habituel, puis reviens ici avec le compte rendu sous les yeux.");
   const panel = documentPanel("Consigne à essayer");
   const {field, status, copy} = copyField("Consigne à essayer", mission.tryPrompt, 12);
   const links = element("div", "", "actions");
@@ -660,7 +699,7 @@ function showTry(correction, tool) {
 }
 
 function showFinish(result, correction, tool) {
-  const section = startScreen(5, "Mission terminée", "");
+  const section = startScreen(5, "Mission terminée", "À ta prochaine réunion, relis les dates et les décisions avant de partager ton compte rendu.");
   const panel = documentPanel("Ta progression");
   panel.append(element("p", `${result.domainName} · ${result.level}`, "callout"));
   const progress = element("ul", "", "progress");
