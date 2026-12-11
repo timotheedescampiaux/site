@@ -2,6 +2,8 @@
 (function () {
   const M = () => window.KENLO_MISSIONS;
   const state = { results: [], domains: { C:0, F:0, E:0, D:0, V:0, P:0, M:0, X:0 } };
+  const toolbox = [];
+  const done = new Set();
   const LEVELS = ["À découvrir", "En cours", "En pratique", "Acquis"]; /* Acquis : 2 réussites espacées, dont une en production */
 
   function getMission(id) { return M()[id]; }
@@ -68,12 +70,17 @@
     const p = state.results.filter(r => r.step === "prompt").at(-1);
     const good = c && c.score >= c.total - 1 && p && p.success;
     state.domains[m.domain] = Math.max(state.domains[m.domain], good ? 2 : 1);
-    return { domain: m.domain, domainName: m.domainName, level: LEVELS[state.domains[m.domain]], progress: getProgress() };
+    if (m.moduleId) done.add(m.moduleId);
+    const track = (window.KENLO_PROGRAMME || []).find(t => t.modules.some(x => x[0] === m.moduleId));
+    return { domain: m.domain, domainName: track ? track.name : m.domainName, level: LEVELS[state.domains[m.domain]], progress: getProgress() };
   }
 
+  /* Progression par parcours (programme v3). level = « x / y modules ». */
   function getProgress() {
-    const names = { C:"Comprendre", F:"Fonctionnalités", E:"Écosystème", D:"Bien demander", V:"Vérifier", P:"Protéger", M:"Usages", X:"Créer ses outils" };
-    return Object.keys(names).map(k => ({ id: k, name: names[k], level: LEVELS[state.domains[k]], step: state.domains[k] }));
+    return (window.KENLO_PROGRAMME || []).map(t => {
+      const n = t.modules.filter(x => done.has(x[0])).length;
+      return { id: t.id, name: t.name, level: `${n} / ${t.modules.length} modules`, step: n };
+    });
   }
 
   /* ---- Essai dans son outil ---- */
@@ -88,8 +95,6 @@
   function getTryLinks(text) { return TOOLS.map(t => ({ id: t.id, name: t.name, href: t.url(text), prefill: t.prefill })); }
 
   /* ---- Programme et tableau de bord ---- */
-  const toolbox = [];
-  const done = new Set();
   function programme() {
     return (window.KENLO_PROGRAMME || []).map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
       modules: p.modules.map(([id, title, skill, level, activity, tool, durable, beta, missionId]) =>
@@ -126,7 +131,6 @@
   const _finish = finishMission;
   function finishMissionAndRecord(id) {
     const r = _finish(id), m = getMission(id);
-    if (m.moduleId) done.add(m.moduleId);
     const t = state.results.filter(x => x.step === "prompt").at(-1);
     toolbox.unshift({ title: m.toolTitle, from: m.title, text: buildTool(id, t ? t.blocks : []).text });
     return r;
