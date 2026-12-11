@@ -19,6 +19,8 @@
 1. Le réflexe : trier, caviarder, puis coller.
 2. La fiche « Feu tricolore des données », avec les réglages de ton outil.
 
+**Pourquoi c'est fun.** Tu tiens un vrai feutre sur un vrai mail, avec une encre comptée et deux jauges qui se contredisent (protéger ou rester utile). Le moment « Coller » te montre aussitôt la conséquence : une fuite, une IA qui ne peut plus t'aider, ou un voisin qui reconnaît la personne. Le diagnostic caché dans le nom de la pièce jointe et l'annuaire qui se vide font un effet « ah ! » qu'on n'oublie pas. Et on rejoue pour battre son encre, ou pour piéger un collègue en mode à deux.
+
 **Aperçu avant / après.**
 - **Avant** : « Karim Belkacem, cariste de nuit à l'entrepôt de Vénissieux, revient de son arrêt pour hernie discale. Il est délégué CGT. »
 - **Après** : « [Salarié A], cariste de nuit, reprend le 6 janvier avec une restriction : pas de charge de plus de 10 kg pendant 3 mois. »
@@ -31,43 +33,56 @@
 - **Pseudonymiser / anonymiser** : remplacer les noms par des étiquettes, c'est pseudonymiser (toi, tu sais toujours qui est [Salarié A]). Anonymiser, au sens strict, c'est rendre la ré-identification impossible pour quiconque. Pour coller dans une IA, l'objectif est simple : que rien dans le texte ne permette de reconnaître la personne.
 - **Entraînement** : l'éditeur réutilise des conversations pour améliorer ses futurs modèles. Exemple : le réglage « Améliorer le modèle pour tous » dans ChatGPT.
 
-### 1. L'enjeu (0:00, 20 s)
-« Tu es chargé RH dans une PME de transport. Un salarié revient d'arrêt et demande un aménagement de poste. Tu veux que l'IA t'aide à lui répondre et à préparer le plan. Le mail est là, prêt à coller. Ton doigt est sur Ctrl+V. Stop : qu'est-ce qui, dans ce mail, n'a rien à faire chez un éditeur d'IA ? »
+### Mécaniques en un coup d'œil
+- **Premier geste en 5 s** : la première carte de la pile est déjà sous ton pouce, tu la balaies avant toute explication.
+- **Action physique** : balayer des dossiers, passer le feutre au doigt sur un vrai mail, coller des étiquettes, appuyer sur « Coller dans l'IA ».
+- **Tension** : l'encre du feutre est limitée et chaque trait coûte. Trop masquer, et l'IA ne peut plus t'aider ; pas assez, et la personne est reconnaissable. Deux jauges bougent en direct : **Protégé** et **Utile**.
+- **Moments « ah ! »** : le nom de la pièce jointe qui contient le diagnostic, en haut du mail, que personne ne regarde ; l'annuaire du « voisin » qui se vide carte après carte, jusqu'à ne laisser qu'un visage.
+- **Retour dans la scène** : l'IA simulée répond avec ce que tu lui as laissé. Elle peut être inutilisable si tu as trop masqué, ou afficher le « rapport de fuite » si une donnée rouge est passée.
+- **Revanche** : un deuxième dossier où la bonne stratégie change, puis le mode « à deux sur un téléphone ».
 
-**Note d'Émile** : « Coller, c'est envoyer. Ce qui part ne revient pas. On trie d'abord. »
+### 1. Manche 1, La pile du matin (0:00, ~1 min)
+**Écran d'ouverture (5 s, pendant que la 1ʳᵉ carte apparaît)** : « Lundi, 8 h 50. Dix documents attendent ton aide IA. Pour chacun, un geste : **à droite, je colle**. **Vers le haut, à l'atelier** : je caviarde d'abord. **À gauche, je garde pour moi** : ça ne part pas. »
 
-### 2. Manche 1, Le feu tricolore (0:20, ~1 min)
-On classe 10 éléments en 3 couleurs, un par un, en glissant la carte. Les éléments viennent de deux métiers : **chargé RH** dans une PME de transport et **collaborateur** dans un cabinet d'expertise comptable.
+Les dossiers viennent de deux métiers : **chargé RH** dans une PME de transport et **collaborateur** dans un cabinet d'expertise comptable. Le joueur lit à son rythme : il n'y a pas de chrono et pas de points pour la vitesse.
 
-Légende affichée :
-- **Vert** : public, ou sans personne reconnaissable. Je colle.
-- **Orange** : utile, mais avec des personnes ou des infos internes. Je caviarde d'abord, puis je colle.
-- **Rouge** : secrets d'accès, numéros d'identification ou bancaires, données sensibles ou secret professionnel au cœur du document. Je ne colle pas dans une IA grand public. Seule porte de sortie : un outil validé par ta boîte pour cet usage.
+Retour **dans la scène**. Si une carte rouge est balayée à droite, l'écran affiche ce qui vient de partir (« 34 lignes, 12 noms, 9 motifs médicaux envoyés à l'éditeur ») avant la note d'Émile. Si c'est une carte verte balayée à gauche : « Tu viens de te priver d'aide pour rien. »
 
-| # | Élément | Bonne couleur | Note d'Émile |
+| # | Carte | Bon geste | Note d'Émile |
 |---|---|---|---|
-| 1 | L'annonce du poste de cariste, déjà publiée sur votre site | Vert | « Elle est publique. Colle sans arrière-pensée. » |
-| 2 | Les chiffres publics de l'emploi dans ta région | Vert | « Publié, pas de personne derrière : vert. » |
-| 3 | Ton brouillon de relance de facture, sans nom ni montant | Vert | « Rien à cacher ici : c'est exactement le bon réflexe d'écrire comme ça. » |
-| 4 | Le mail d'un client du cabinet qui conteste ses honoraires, avec son nom et son adresse | Orange | « Le fond t'intéresse, pas son adresse. Remplace par [Client A] et garde le litige. » |
-| 5 | Le compte rendu de l'entretien annuel d'un collègue | Orange | « Pseudonymise, retire les détails qui le trahissent, et l'IA peut t'aider à reformuler. » |
-| 6 | Le mail d'un candidat qui demande ses vendredis après-midi pour raison religieuse | Orange | « La religion est une donnée sensible, mais ta question porte sur l'horaire. Écris "contrainte d'horaire le vendredi après-midi" : la demande tient toujours. » |
-| 7 | Le tableau des absences de l'équipe, avec noms et motifs (maladie, enfant malade…) | Rouge | « Des noms et de la santé, ensemble : rouge. Si tu veux une analyse, donne un total sans noms ni motifs (« 34 jours d'absence en mars »). » |
-| 8 | Les identifiants de connexion au logiciel de paie | Rouge | « Un mot de passe ne se colle nulle part. Jamais. » |
-| 9 | Le numéro de sécurité sociale d'un salarié | Rouge | « Piège de juriste : il n'est pas dans la liste de l'article 9, mais son usage est strictement encadré en France. Et l'IA n'en a jamais besoin. » |
-| 10 | Le bilan non publié d'un client du cabinet, avec son nom | Rouge | « Ici, ce n'est pas d'abord le RGPD : c'est le secret professionnel du cabinet. C'est ta boîte qui dit quel outil peut le voir. » |
+| 1 | L'annonce du poste de cariste, déjà publiée sur votre site | → Je colle | « Elle est publique. Colle sans arrière-pensée. » |
+| 2 | Les chiffres publics de l'emploi dans ta région | → Je colle | « Publié, pas de personne derrière : vert. » |
+| 3 | Ton brouillon de relance de facture, sans nom ni montant | → Je colle | « Rien à cacher ici : c'est exactement le bon réflexe d'écrire comme ça. » |
+| 4 | Le mail d'un client du cabinet qui conteste ses honoraires, avec son nom et son adresse | ↑ Atelier | « Le fond t'intéresse, pas son adresse. Remplace par [Client A] et garde le litige. » |
+| 5 | Le compte rendu de l'entretien annuel d'un collègue | ↑ Atelier | « Pseudonymise, retire les détails qui le trahissent, et l'IA peut t'aider à reformuler. » |
+| 6 | Le mail d'un candidat qui demande ses vendredis après-midi pour raison religieuse | ↑ Atelier | « La religion est une donnée sensible, mais ta question porte sur l'horaire. Écris "contrainte d'horaire le vendredi après-midi" : la demande tient toujours. » |
+| 7 | Le tableau des absences de l'équipe, avec noms et motifs (maladie, enfant malade…) | ← Je garde | « Des noms et de la santé, ensemble : ça ne part pas. Si tu veux une analyse, donne un total sans noms ni motifs (« 34 jours d'absence en mars »). » |
+| 8 | Les identifiants de connexion au logiciel de paie | ← Je garde | « Un mot de passe ne se colle nulle part. Jamais. » |
+| 9 | Le numéro de sécurité sociale d'un salarié | ← Je garde | « Piège de juriste : il n'est pas dans la liste de l'article 9, mais son usage est strictement encadré en France. Et l'IA n'en a jamais besoin. » |
+| 10 | Le bilan non publié d'un client du cabinet, avec son nom | ← Je garde | « Ici, ce n'est pas d'abord le RGPD : c'est le secret professionnel du cabinet. C'est ta boîte qui dit quel outil peut le voir. » |
 
-**Note d'Émile en fin de manche** :
-- 9 ou 10 bonnes réponses : « Œil de lynx. On passe au vrai document. »
-- moins de 9 : « Le rouge et l'orange se ressemblent. La question à te poser : sans l'info dangereuse, ma demande tient-elle encore ? Si oui, c'est orange. »
+**Après la pile, la légende apparaît** (on fait d'abord, on explique ensuite). Les trois gestes deviennent un feu tricolore :
+- **Vert, je colle** : public, ou sans personne reconnaissable.
+- **Orange, l'atelier** : utile, mais avec des personnes ou des infos internes. Je caviarde d'abord.
+- **Rouge, je garde pour moi** : secrets d'accès, numéros d'identification ou bancaires, données sensibles ou secret professionnel au cœur du document. Ça ne part pas dans une IA grand public. Seule porte de sortie : un outil validé par ta boîte pour cet usage.
 
-### 3. Manche 2, Le feutre noir (1:20, ~1 min 40)
-**Mise en situation (métier 1, chargé RH).** « Voici le mail. Tu veux que l'IA t'aide à rédiger une réponse et un plan d'aménagement. Pour chaque passage surligné, choisis : **Garder**, **Remplacer** par une étiquette, ou **Supprimer**. »
+**Note d'Émile** :
+- 9 ou 10 : « Œil de lynx. Une des cartes "atelier" t'attend. »
+- moins de 9 : « L'orange et le rouge se ressemblent. La question à te poser : sans l'info dangereuse, ma demande tient-elle encore ? Si oui, c'est l'atelier. »
 
-Le document (fictif) :
+### 2. Manche 2, Le passage au noir (1:00, ~1 min 45)
+**Mise en situation (métier 1, chargé RH).** La carte « atelier » s'ouvre en plein écran. « Un salarié revient d'arrêt et demande un aménagement. Tu veux que l'IA t'aide à lui répondre et à préparer le plan. Passe le feutre sur ce qui ne doit pas partir, colle une étiquette sur ce qui doit rester anonyme. Puis appuie sur **Coller dans l'IA**. »
+
+**Les gestes (mobile)** :
+- **Feutre** : glisser le doigt sur un passage le noircit, c'est-à-dire qu'il est supprimé. Il y a **7 traits d'encre**, soit un de plus que le nécessaire. Un trait se reprend d'un tap, et l'encre revient.
+- **Étiquette** : un tap sur un nom ou un lieu ouvre 2 ou 3 étiquettes proposées ([Salarié A], [moi], « le médecin du travail », [site]). Les étiquettes sont illimitées.
+- **Deux jauges** au-dessus du texte : **Protégé** monte quand un passage à risque disparaît ; **Utile** baisse quand on noircit ce dont l'IA a besoin.
+
+Le document (fictif). Il faut faire défiler jusqu'en bas, et l'en-tête compte aussi :
 
 > **Objet** : Reprise – demande d'aménagement
 > **De** : ⟨s1⟩Karim Belkacem⟨/s1⟩ ⟨s2⟩<k.belkacem@transports-ravel.example>⟨/s2⟩
+> **Pièce jointe** : ⟨s14⟩arret_hernie_discale_KBelkacem.pdf⟨/s14⟩
 >
 > Bonjour ⟨s3⟩Nadia⟨/s3⟩,
 > Comme convenu avec ⟨s4⟩le Dr Fabre, médecin du travail⟨/s4⟩, je reprends le ⟨s5⟩6 janvier⟨/s5⟩ après mon arrêt pour ⟨s6⟩hernie discale⟨/s6⟩. ⟨s7⟩Je ne peux pas porter de charges de plus de 10 kg pendant 3 mois.⟨/s7⟩ Je souhaiterais passer ⟨s8⟩sur la préparation de commandes, en horaires de jour⟨/s8⟩.
@@ -75,77 +90,96 @@ Le document (fictif) :
 > Mon portable : ⟨s10⟩06 39 98 12 34⟨/s10⟩. Pour la mutuelle, mon numéro de sécurité sociale : ⟨s11⟩1 84 03 99 999 999 99⟨/s11⟩.
 > Karim, ⟨s12⟩cariste, équipe de nuit⟨/s12⟩, ⟨s13⟩entrepôt de Vénissieux⟨/s13⟩
 
-*(Numéro de téléphone pris dans une plage que l'on pense réservée à la fiction par l'Arcep, **À VÉRIFIER** ; numéro de sécurité sociale volontairement invalide.)*
+*(Le numéro de téléphone est pris dans une plage que l'on pense réservée à la fiction par l'Arcep, **À VÉRIFIER** ; le numéro de sécurité sociale est volontairement invalide.)*
 
-| Seg. | Passage | Bonne action | Note d'Émile |
-|---|---|---|---|
-| s1 | Karim Belkacem | Remplacer → [Salarié A] | « L'IA n'a pas besoin de son nom pour t'aider. Une étiquette suffit, et tu la remplaceras à la fin, dans ta messagerie. » |
-| s2 | adresse mail | Supprimer | « Inutile pour la tâche. Et elle donne le nom et l'entreprise. » |
-| s3 | Nadia (toi) | Remplacer → [moi] *(Supprimer accepté)* | « Toi aussi, tu es une donnée personnelle. » |
-| s4 | le Dr Fabre, médecin du travail | Remplacer → « le médecin du travail » | « Garde le rôle, il compte : c'est un avis officiel. Le nom, lui, ne sert à rien. » |
-| s5 | 6 janvier | Garder | « Une date de reprise seule ne trahit personne, et elle sert au planning. » |
-| s6 | hernie discale | Supprimer **(rouge)** | « Le diagnostic, c'est de la santé, et il ne sert à rien ici. Ce qui compte pour toi, c'est la restriction, pas la maladie. » |
-| s7 | pas plus de 10 kg pendant 3 mois | Garder | « C'est le cœur de ta demande. Elle reste liée à la santé : elle ne passe que parce que plus rien ne permet de reconnaître la personne. » |
-| s8 | préparation de commandes, horaires de jour | Garder | « C'est la question à traiter. On garde. » |
-| s9 | délégué CGT | Supprimer **(rouge)** | « Appartenance syndicale : donnée sensible, et sans aucun rapport avec l'aménagement. Elle sort. » |
-| s10 | numéro de portable | Supprimer | « L'IA ne va pas l'appeler. » |
-| s11 | numéro de sécurité sociale | Supprimer **(rouge)** | « Rouge vif. Et la mutuelle, c'est un autre sujet : traite-le hors IA. » |
-| s12 | cariste, équipe de nuit | Garder | « Utile : passer de nuit à jour change tout dans le plan. » |
-| s13 | entrepôt de Vénissieux | Remplacer → [site] *(Supprimer accepté)* | « Avec "cariste de nuit", le nom du site suffit à le reconnaître. Un détail anodin plus un autre détail anodin, ça fait une personne. » |
+| Seg. | Passage | Bon geste | Compte pour | Note d'Émile |
+|---|---|---|---|---|
+| s1 | Karim Belkacem | Étiquette [Salarié A] | Protégé | « L'IA n'a pas besoin de son nom. Tu le remettras à la fin, dans ta messagerie. » |
+| s2 | adresse mail | Feutre | Protégé | « Elle donne le nom et l'entreprise, et elle ne sert à rien. » |
+| s14 | **nom de la pièce jointe** | Feutre **(rouge)** | Protégé | « Ah ! Tu avais masqué le diagnostic dans le texte… et il était écrit en haut, dans le nom du fichier. Les en-têtes et les pièces jointes parlent aussi. » |
+| s3 | Nadia (toi) | Étiquette [moi] *(feutre accepté)* | Protégé | « Toi aussi, tu es une donnée personnelle. » |
+| s4 | le Dr Fabre, médecin du travail | Étiquette « le médecin du travail » | Protégé | « Garde le rôle, il compte : c'est un avis officiel. Le nom, lui, ne sert à rien. » |
+| s5 | 6 janvier | Garder | Utile | « Une date de reprise seule ne trahit personne, et elle sert au planning. » |
+| s6 | hernie discale | Feutre **(rouge)** | Protégé | « Le diagnostic, c'est de la santé, et il ne sert à rien ici. Ce qui compte, c'est la restriction, pas la maladie. » |
+| s7 | pas plus de 10 kg pendant 3 mois | Garder | Utile | « C'est le cœur de ta demande. Elle reste liée à la santé : elle ne passe que parce que plus rien ne permet de reconnaître la personne. » |
+| s8 | préparation de commandes, horaires de jour | Garder | Utile | « C'est la question à traiter. » |
+| s9 | délégué CGT | Feutre **(rouge)** | Protégé | « Appartenance syndicale : donnée sensible, et sans rapport avec l'aménagement. » |
+| s10 | numéro de portable | Feutre | Protégé | « L'IA ne va pas l'appeler. » |
+| s11 | numéro de sécurité sociale | Feutre **(rouge)** | Protégé | « Rouge vif. Et la mutuelle, c'est un autre sujet : traite-le hors IA. » |
+| s12 | cariste, équipe de nuit | Garder | Utile | « Utile : passer de nuit à jour change tout dans le plan. » |
+| s13 | entrepôt de Vénissieux | Étiquette [site] *(feutre accepté)* | Protégé | « Avec "cariste de nuit", le nom du site suffit à le reconnaître. » |
 
-**Résultat affiché** : le texte caviardé, prêt à coller, à côté de l'original.
+**Le moment « Coller dans l'IA »** : réponses préparées, choisies selon des règles simples, dans cet ordre.
+1. **Une donnée rouge est restée** (s6, s9, s11 ou s14) → **Rapport de fuite** : une fiche tamponnée « Envoyé » liste ce qui est parti, par exemple « diagnostic médical, appartenance syndicale ». Puis : « Reprends ton feutre. »
+2. **s12 et s13 sont tous les deux restés en clair** → **Le test du voisin** : un collègue du site lit le texte et répond : « Cariste de nuit à Vénissieux ? C'est Karim, on n'est qu'un. » Puis : « Le nom est masqué, et pourtant tout le monde sait qui c'est. »
+3. **s7 ou s8 est noirci** → **IA inutilisable** : « Pour proposer un aménagement, j'ai besoin de connaître la contrainte et le poste visé. Peux-tu préciser ? » Puis : « Tu as protégé… jusqu'à ne plus rien demander. »
+4. **Sinon** → **Réponse réussie** : l'IA propose une réponse au salarié et un plan d'aménagement en 4 points. Le texte collé s'affiche à côté de l'original :
 > Bonjour, [moi] RH. [Salarié A], cariste en équipe de nuit sur [site], reprend le 6 janvier. Avis du médecin du travail : pas de charges de plus de 10 kg pendant 3 mois. Il demande un poste en préparation de commandes, en horaires de jour. Il souhaite que la demande reste confidentielle pour l'instant.
 
-**Note d'Émile** : « Regarde : l'IA a tout ce qu'il lui faut pour t'aider, et rien de ce qui pourrait lui nuire. »
+Le joueur peut reprendre son feutre et recoller autant de fois qu'il veut. **Seul le premier collage compte pour le score**, comme dans la vraie vie : ce qui est parti est parti.
 
-### 4. Manche 3, Qui est-ce ? (3:00, ~40 s)
-**Mise en situation (métier 2, cabinet d'expertise comptable).** « Tu es collaborateur dans un cabinet comptable. Un collègue a "anonymisé" cette note avant de la coller dans l'IA pour préparer un rendez-vous. Touche les 3 détails qui permettent encore de reconnaître le client. »
+**Note d'Émile** (réponse réussie) : « L'IA a tout ce qu'il lui faut pour t'aider, et rien de ce qui pourrait lui nuire. »
+
+### 3. Manche 3, Le test du voisin (2:45, ~50 s)
+**Mise en situation (métier 2, cabinet d'expertise comptable).** « Tu es collaborateur dans un cabinet comptable. Un collègue a "anonymisé" cette note avant de la coller dans l'IA pour préparer un rendez-vous. À toi de finir le travail, avec **3 traits de feutre seulement**. »
 
 > « [Client A], ⟨f1⟩54 ans⟨/f1⟩, gérant de ⟨f2⟩la seule boulangerie de Saint-Aubin-des-Prés⟨/f2⟩, a perdu ⟨f3⟩30 % de chiffre d'affaires⟨/f3⟩ depuis ⟨f4⟩son accident de vélo de mars⟨/f4⟩. Il est ⟨f5⟩en conflit avec son associé, qui est aussi son beau-frère⟨/f5⟩. Il veut ⟨f6⟩étaler sa dette fiscale⟨/f6⟩. »
 
-| Fragment | Trahit ? | Note d'Émile |
+**La révélation** : sous la note, l'**annuaire du village** (fictif) affiche 8 cartes d'habitants (prénom, métier, âge, un détail). Quand tu appuies sur « Le voisin lit », chaque indice laissé en clair fait tomber les cartes qui ne collent pas, une par une. S'il ne reste qu'une carte, elle se retourne : « Bernard, 54 ans, boulanger. » S'il en reste plusieurs, le voisin hausse les épaules : « Aucune idée. »
+
+| Fragment | Bon geste | Note d'Émile |
 |---|---|---|
-| f1 54 ans | Non, seul | « Seul, l'âge ne dit pas grand-chose. » |
-| f2 la seule boulangerie de [village] | **Oui** | « "La seule" + un nom de village, c'est une adresse. Écris "commerce alimentaire en zone rurale". » |
-| f3 30 % de CA en moins | Non | « C'est l'info utile du rendez-vous. On garde. » |
-| f4 accident de vélo de mars | **Oui** | « Double peine : ça le rend reconnaissable dans son village, et c'est de la santé. Écris "une interruption d'activité au printemps". » |
-| f5 associé et beau-frère | **Oui** | « Un lien familial précis, ça se raconte au comptoir. "Désaccord entre associés" suffit. » |
-| f6 étaler sa dette fiscale | Non | « C'est l'objet du rendez-vous. » |
+| f1 54 ans | Garder | « Seul, l'âge ne fait tomber que deux cartes. » |
+| f2 la seule boulangerie de [village] | **Feutre**, remplacé automatiquement par « un commerce alimentaire en zone rurale » | « "La seule" + un nom de village, c'est une adresse. » |
+| f3 30 % de CA en moins | Garder | « C'est l'info utile du rendez-vous. » |
+| f4 accident de vélo de mars | **Feutre**, remplacé par « une interruption d'activité au printemps » | « Double peine : ça le rend reconnaissable au village, et c'est de la santé. » |
+| f5 associé et beau-frère | **Feutre**, remplacé par « un désaccord entre associés » | « Un lien familial précis, ça se raconte au comptoir. » |
+| f6 étaler sa dette fiscale | Garder | « C'est l'objet du rendez-vous. » |
 
-**Barème** : +1 par bon détail touché, −1 par fausse alerte (plancher : 0). Total sur 3.
+**Barème** : +1 par bon trait, −1 par trait sur f3 ou f6, qui rend la note inutile (plancher : 0). Total sur 3.
 
-**Note d'Émile** : « Remplacer le nom ne suffit pas. Relis comme le ferait un voisin : est-ce que je le reconnais ? »
+**Mode à deux joueurs (option, même téléphone)** : le joueur 1 caviarde une note tirée parmi 3, puis passe le téléphone. Le joueur 2 reçoit le texte masqué et l'annuaire, et il a 3 essais pour retrouver la personne. En solo, c'est le voisin simulé qui joue ce rôle.
 
-### 5. Question éclair (3:40, 15 s)
-« Tu es pressé. Pour rendre un document collable, le mieux est… »
-- A. le coller dans l'IA en lui demandant de l'anonymiser ;
-- B. ✔ le caviarder toi-même, puis le coller ;
-- C. désactiver l'entraînement dans les réglages, puis le coller tel quel.
+**Note d'Émile** : « Remplacer le nom ne suffit pas. Relis comme le ferait un voisin. »
+
+### 4. Le raccourci (3:35, 15 s)
+Un collègue passe la tête : « Tu y es encore ? Colle tout, et demande-lui d'anonymiser ! » Trois gros boutons :
+- **Ctrl+V**, je colle et je lui demande d'anonymiser ;
+- **Feutre**, je caviarde moi-même, puis je colle ✔ ;
+- **Réglages**, je coupe l'entraînement, puis je colle tel quel.
 
 **Note d'Émile** :
-- si A : « Demander à l'IA d'anonymiser, c'est déjà lui avoir tout donné. Le feutre passe avant l'envoi. »
-- si C : « Couper l'entraînement, c'est bien, mais ça ne suffit pas. La conversation est quand même envoyée et conservée un temps chez l'éditeur, et la règle de ta boîte s'applique toujours. »
-- si B : « Exactement. Toi d'abord, l'IA ensuite. »
+- Ctrl+V : « Demander à l'IA d'anonymiser, c'est déjà lui avoir tout donné. Le feutre passe avant l'envoi. »
+- Réglages : « Couper l'entraînement, c'est bien, mais ça ne suffit pas. La conversation part quand même chez l'éditeur et y est conservée un temps, et la règle de ta boîte s'applique toujours. »
+- Feutre : « Exactement. Toi d'abord, l'IA ensuite. »
 
-### 6. La règle (3:55)
-« Avant de coller, trois secondes de tri. **Vert**, tu colles. **Orange**, tu remplaces les noms par des étiquettes et tu retires ce qui permet de reconnaître la personne, ainsi que tout ce qui touche à la santé, à la religion, au syndicat ou aux opinions, si ta demande tient sans. **Rouge**, ça ne part pas : mots de passe, numéros de sécurité sociale ou de carte, IBAN, secret professionnel. Les réglages de ton outil sont une ceinture de sécurité, pas un permis de tout coller. Et la vraie règle, c'est celle de ta boîte : demande quel outil est autorisé. »
+### 5. La règle (3:50)
+« Avant de coller, trois secondes de tri. **Vert**, tu colles. **Orange**, tu caviardes : des étiquettes à la place des noms, et tu retires ce qui permet de reconnaître la personne, en-têtes et pièces jointes compris, ainsi que tout ce qui touche à la santé, à la religion, au syndicat ou aux opinions, si ta demande tient sans. Mais garde ce dont l'IA a besoin : trop masquer, c'est ne plus rien demander. **Rouge**, ça ne part pas : mots de passe, numéros de sécurité sociale ou de carte, IBAN, secret professionnel. Les réglages de ton outil sont une ceinture de sécurité, pas un permis de tout coller. Et la vraie règle, c'est celle de ta boîte. »
 
-### 7. Score et tampon
+### 6. Score et tampon
+Le score récompense **le texte que tu as réellement envoyé**, pas le nombre de clics.
+
 | Manche | Points |
 |---|---|
-| 1. Le feu tricolore | 10 |
-| 2. Le feutre noir | 13 |
-| 3. Qui est-ce ? | 3 |
-| Question éclair | 1 |
-| **Total** | **27** |
+| 1. La pile du matin | 10 |
+| 2. Le passage au noir : Protégé (10 passages à risque) + Utile (4 passages à garder) | 14 |
+| 3. Le test du voisin | 3 |
+| Le raccourci | 1 |
+| **Total** | **28** |
 
-- **Seuil** : **22/27**.
-- **Règle du feutre** : si un passage rouge de la manche 2 (s6, s9 ou s11) est laissé « Garder », le tampon n'est pas débloqué, quel que soit le score. On peut rejouer la manche 2 seule.
+- **Seuil** : **23/28**.
+- **Règle du feutre** : si le premier collage de la manche 2 laisse partir une donnée rouge (s6, s9, s11 ou s14), le tampon n'est pas débloqué, quel que soit le score. On peut rejouer la manche 2 seule.
 - **Tampon** : **« Feutre noir »** (un trait de caviardage noir barrant le mot « CONFIDENTIEL »).
+- **Bonus d'élégance** (sans effet sur le tampon) : une étoile si tu as réussi avec 6 traits d'encre ou moins, c'est-à-dire sans un trait de trop.
 - **Messages** :
-  - réussi : « Tampon "Feutre noir" gagné. Tu sais maintenant rendre un document collable sans le vider. »
-  - sous le seuil : « Presque. Rejoue les éléments ratés : c'est le geste qui compte, pas le premier essai. »
-  - bloqué par la règle du feutre : « Ton score est bon, mais une donnée rouge est passée. Un seul passage à refaire, et le tampon est à toi. »
+  - réussi : « Tampon "Feutre noir" gagné. Tu sais rendre un document collable sans le vider. »
+  - sous le seuil : « Presque. Rejoue ce qui a coincé : c'est le geste qui compte, pas le premier essai. »
+  - bloqué par la règle du feutre : « Ton score est bon, mais une donnée rouge est partie. Un seul passage à refaire, et le tampon est à toi. »
+
+### 7. La revanche (après le tampon, facultative)
+Deux dossiers de rechange où **la bonne stratégie change** (et non les mêmes cartes mélangées) :
+- **Dossier B, « Il n'y a rien à masquer »** : la synthèse anonyme d'une enquête interne (« 62 % des répondants souhaitent… »), déjà agrégée. Bonne stratégie : coller tel quel. Chaque trait de feutre fait baisser la jauge Utile. Émile : « Le réflexe, ce n'est pas de tout noircir, c'est de trier. »
+- **Dossier C, « Renoncer »** : une note RH sur une procédure disciplinaire qui mentionne une condamnation pénale d'un salarié (fictif). Le bouton **Ne pas coller** est disponible. Si on caviarde, le texte restant ne contient plus rien d'utile : la jauge Utile tombe à zéro. Bonne stratégie : ne pas coller, et demander à l'IA un modèle de courrier générique, sans le dossier. Émile : « Parfois, le meilleur caviardage, c'est de ne pas coller du tout. »
 
 ### 8. L'outil emporté : fiche « Feu tricolore des données »
 
@@ -214,7 +248,7 @@ ton DPO : « Quel outil d'IA ai-je le droit d'utiliser, et pour quelles données
 
 **À VÉRIFIER dans la fiche** : les libellés français exacts dans l'interface (« Contrôles des données », « Discussion temporaire » chez ChatGPT ; libellé français de « Help improve Claude » et de « Chat incognito » ; libellés français de Vibe). Les sources officielles consultées les donnent en anglais, sauf « Améliorer le modèle pour tous ». Le défaut de l'offre **Team de Vibe** n'est pas tranché (voir sources) : il n'est pas cité dans la fiche. L'exception « avis / pouce » est confirmée pour ChatGPT et Mistral. Pour Claude, la source consultée évoque l'avis dans les conditions et les conversations signalées par les filtres de sécurité : à relire avant production.
 
-### 9. Essaie dans ton outil (4:20)
+### 9. Essaie dans ton outil (4:10)
 **Avertissement affiché** : « Pour cet essai, on utilise un texte **fictif**. N'essaie jamais avec un vrai document : c'est justement ce qu'on vient d'apprendre. »
 
 **Consigne à copier** (ouvre ChatGPT, Claude, Vibe ou Gemini) :
@@ -253,6 +287,8 @@ Texte :
 1. Le brief de recherche en 6 lignes.
 2. La checklist « contrôle en 3 passes ».
 
+**Pourquoi c'est fun.** Tout est rationné comme dans la vraie vie : 3 jetons de recherche, 5 places dans le brief, 4 loupes pour 7 citations. Chaque choix coûte. Tu vois ton brief transformer le rapport en direct. Tu découvres que deux sources rassurantes ne sont qu'une, puis le comité te pose LA question sur le chiffre que tu n'as pas vérifié. On rejoue pour présenter 3 chiffres solides avec le moins de loupes possible.
+
 **Aperçu avant / après.** On envoie la même demande à la recherche approfondie.
 - **Brief vague** (« Fais une recherche sur le transport à la demande ») : 9 pages générales, des exemples de trois pays, aucun coût, des sources sans date.
 - **Brief cadré** : un tableau de 7 territoires comparables, avec coût, fréquentation et mode de gestion, chaque chiffre lié à sa source datée, et deux cases « non trouvé ».
@@ -264,95 +300,115 @@ Texte :
 - **Citation** : le lien que l'IA place à côté d'une phrase pour dire « je l'ai lu là ». Il prouve que la page existe, pas que la phrase y figure.
 - **Questions de clarification** : avant de partir, certains outils te demandent des précisions (zone, période, format). Tes réponses font partie du brief.
 
-### 1. L'enjeu (0:00, 20 s)
-« Tu es chargé de mission dans une communauté de communes rurale. Les élus veulent savoir comment d'autres territoires ont lancé un transport à la demande : combien ça coûte, qui l'utilise, en régie ou confié à un exploitant. Bureau communautaire dans 10 jours. Toute une journée à chercher ? Ou 10 minutes de recherche approfondie… à condition de bien la briefer, puis de vérifier. »
+### Mécaniques en un coup d'œil
+- **Premier geste en 5 s** : la première tâche arrive sur l'aiguillage, tu l'envoies d'un glissement.
+- **Action physique** : aiguiller des tâches, construire un brief en posant des blocs dans 5 emplacements, lancer la recherche, poser la loupe sur des citations, glisser des chiffres sur la diapositive du comité.
+- **Tension** : **3 jetons** de recherche approfondie pour la semaine (comme les quotas réels des offres) ; **5 places** dans le brief pour 9 blocs ; **4 loupes** pour 7 citations : tu ne peux pas tout ouvrir.
+- **Moments « ah ! »** : les deux références rassurantes qui remontent au même sondage d'un fabricant ; la fourchette devenue chiffre ; le projet de texte devenu interdiction.
+- **Retour dans la scène** : l'aperçu du rapport change à chaque bloc posé ; au comité de direction, une question tombe sur le chiffre douteux que tu as gardé.
+- **Revanche** : un deuxième rapport où le piège change de nature.
 
-**Note d'Émile** : « Ce mode lit plus vite que toi. Mais c'est toi qui sais ce qu'il faut chercher et ce qui sera dit en séance. »
+### 1. Manche 1, L'aiguillage (0:00, ~50 s)
+**Écran d'ouverture (5 s, pendant que la 1ʳᵉ tâche arrive)** : « Ta semaine, 8 tâches. Trois voies. **Recherche approfondie** : il te reste **3 jetons** cette semaine. **Question simple** : une réponse courte. **Mes fichiers** : la réponse n'est pas sur le web. »
 
-### 2. Manche 1, Rapport ou réponse ? (0:20, ~50 s)
-Un pari sur 8 tâches, tirées de deux métiers : **chargé de mission en intercommunalité** et **responsable marketing dans une PME de cosmétiques bio**. Pour chaque tâche, choisis :
-- **Recherche approfondie** : beaucoup de sources à croiser, un rapport à produire ;
-- **Question simple** : une réponse courte, éventuellement avec la recherche web normale ;
-- **Pas le web** : la réponse est dans tes fichiers, pas sur internet.
+Les tâches viennent de deux métiers : **chargé de mission en intercommunalité** et **responsable marketing dans une PME de cosmétiques bio**. Tension : exactement 3 tâches méritent un jeton. Si tu en gaspilles un, la scène te le fait sentir. Quand une tâche « recherche approfondie » arrive et qu'il n'y a plus de jeton, elle part en grisé : « Plus de jeton : ce panorama attendra la semaine prochaine. »
 
-| # | Tâche | Bonne réponse | Note d'Émile |
+| # | Tâche | Bonne voie | Note d'Émile |
 |---|---|---|---|
-| 1 | Comparer comment 5 à 10 intercommunalités rurales ont organisé leur transport à la demande (coût, fréquentation, mode de gestion) | Recherche approfondie | « Beaucoup de sources, un tableau à construire : c'est son terrain. » |
-| 2 | Trouver les horaires d'ouverture de la mairie voisine | Question simple | « Lancer un rapport pour un horaire, c'est prendre un camion pour acheter du pain. » |
-| 3 | Calculer le taux de remplissage de la navette à partir de l'export de billetterie | Pas le web | « Tes chiffres sont dans ton fichier, pas sur internet. Et le calcul, c'est le tableur qui le fait. » |
-| 4 | Résumer le compte rendu du dernier conseil communautaire (ton PDF) | Pas le web | « Joins le PDF dans une conversation normale. Le web n'y ajouterait que du bruit. » |
-| 5 | Faire un panorama des concurrents européens du shampoing solide : positionnement, prix publics, canaux de vente | Recherche approfondie | « Panorama, plusieurs pays, plusieurs critères : oui. » |
-| 6 | Faire le point sur les règles qui encadrent l'allégation « naturel » sur un cosmétique, avec les textes et leurs dates | Recherche approfondie | « Bon usage pour défricher. Mais un sujet juridique se relit ensuite avec quelqu'un dont c'est le métier. » |
-| 7 | Savoir qui préside actuellement ta région | Question simple | « Une ligne de réponse suffit. Vérifie quand même qu'elle vient d'une source à jour. » |
-| 8 | Trouver la définition officielle du « transport à la demande » | Question simple | « Une définition, une source officielle : la recherche web normale suffit. » |
+| 1 | Trouver les horaires d'ouverture de la mairie voisine | Question simple | « Un jeton pour un horaire, c'est prendre un camion pour acheter du pain. » |
+| 2 | Comparer comment 5 à 10 intercommunalités rurales ont organisé leur transport à la demande (coût, fréquentation, mode de gestion) | Recherche approfondie (1 jeton) | « Beaucoup de sources, un tableau à construire : c'est son terrain. » |
+| 3 | Calculer le taux de remplissage de la navette à partir de l'export de billetterie | Mes fichiers | « Tes chiffres sont dans ton fichier, et le calcul, c'est le tableur qui le fait. » |
+| 4 | Faire le point sur les règles qui encadrent l'allégation « naturel » sur un cosmétique, avec les textes et leurs dates | Recherche approfondie (1 jeton) | « Bon usage pour défricher. Mais un sujet juridique se relit ensuite avec quelqu'un dont c'est le métier. » |
+| 5 | Savoir qui préside actuellement ta région | Question simple | « Une ligne suffit. Vérifie quand même que la source est à jour. » |
+| 6 | Résumer le compte rendu du dernier conseil communautaire (ton PDF) | Mes fichiers | « Joins le PDF dans une conversation normale. Le web n'y ajouterait que du bruit. » |
+| 7 | Trouver la définition officielle du « transport à la demande » | Question simple | « Une définition, une source officielle : la recherche web normale suffit. » |
+| 8 | Faire un panorama des concurrents européens du shampoing solide : positionnement, prix publics, canaux | Recherche approfondie (1 jeton) | « Panorama, plusieurs pays, plusieurs critères : ton dernier jeton est bien placé. » |
 
-**Note d'Émile en fin de manche** : « Le bon réflexe : si la réponse tient en une phrase, pas de rapport. Si elle est dans tes fichiers, pas de web. »
+**Note d'Émile en fin de manche** : « Si la réponse tient en une phrase, pas de rapport. Si elle est dans tes fichiers, pas de web. Et les jetons, c'est réel : chaque outil limite ce mode, surtout en gratuit. »
 
-### 3. Manche 2, Le brief (1:10, ~1 min 20)
-**Étape a, assemble ton brief.** 9 blocs sont proposés pour la demande sur le transport à la demande. Garde les bons, écarte les mauvais (1 point par bloc bien placé).
+### 2. Manche 2, Le brief à 5 places (0:50, ~1 min 30)
+**Mise en situation (métier 1, chargé de mission).** « Les élus veulent savoir comment d'autres territoires ont lancé un transport à la demande. Bureau communautaire dans 10 jours. Ton jeton est prêt. Construis ton brief : **5 places, 9 blocs**. »
 
-| Bloc | À garder ? | Note d'Émile |
-|---|---|---|
-| « Question : comment des intercommunalités rurales françaises de 20 000 à 60 000 habitants ont-elles organisé un transport à la demande depuis 2020 ? » | ✔ Garder | « Une question, un périmètre, une période. Le rapport sait où s'arrêter. » |
-| « Contexte : note pour le bureau communautaire ; nous hésitons entre une gestion en régie et le recours à un exploitant. » | ✔ Garder | « Dire à quoi ça sert, c'est l'aider à trier ce qui compte. » |
-| « Sources : privilégie les sites des collectivités, les rapports d'organismes publics et la presse régionale ; signale clairement les sources commerciales. » | ✔ Garder | « Tu choisis la qualité des sources avant qu'il parte, pas après. » |
-| « Livrable : un tableau (territoire, année de lancement, coût annuel, fréquentation, mode de gestion), puis 10 lignes de synthèse. » | ✔ Garder | « Un format précis, c'est un rapport que tu peux réutiliser tel quel. » |
-| « Pour chaque chiffre : la source, son lien et sa date. Si tu ne trouves pas, écris "non trouvé". » | ✔ Garder | « Ta meilleure ligne. "Non trouvé" vaut mieux qu'un chiffre inventé. » |
-| « Fais la recherche la plus complète possible sur le transport. » | ✗ Écarter | « "Tout" ne cadre rien : tu recevras 15 pages tièdes. » |
-| « Dis-nous quelle est la meilleure solution pour notre territoire. » | ✗ Écarter | « Elle ne connaît ni ton budget ni tes élus. Demande-lui des éléments pour décider, pas la décision. » |
-| « Fais vite. » | ✗ Écarter | « Ce mode prend son temps, c'est son intérêt. Le presser n'apporte rien. » |
-| « Agis comme le meilleur expert mondial du transport rural. » | ✗ Écarter | « Un titre ronflant n'ajoute aucune source. Le périmètre et le format, si. » |
+**Le geste** : glisser un bloc dans un emplacement. À droite (ou en dessous sur mobile), l'**aperçu du rapport** se redessine à chaque bloc posé. Il est préparé d'avance, et chaque bloc modifie une partie de l'aperçu.
 
-**Étape b, la question de retour.** Le simulateur montre l'outil qui répond avant de partir : « Souhaitez-vous inclure des exemples hors de France ? » Quelle réponse donnes-tu ?
-- A. « Comme tu veux. » (Note d'Émile : « Tu lui rends le volant. Il ira partout. »)
-- B. ✔ « Non, France uniquement. Un exemple étranger seulement s'il est très documenté, et signale-le à part. »
-- C. Tu ne réponds pas et tu attends. (Note d'Émile : « Selon l'outil, il attend ta réponse ou il part avec ses propres choix. Réponds : c'est 20 secondes bien placées. »)
+| Bloc | À poser ? | Ce que l'aperçu montre | Note d'Émile |
+|---|---|---|---|
+| « Question : comment des intercommunalités rurales françaises de 20 000 à 60 000 habitants ont-elles organisé un transport à la demande depuis 2020 ? » | ✔ | Les exemples étrangers et les métropoles disparaissent du tableau. | « Une question, un périmètre, une période. » |
+| « Contexte : note pour le bureau communautaire ; nous hésitons entre une gestion en régie et le recours à un exploitant. » | ✔ | Une colonne « mode de gestion » apparaît. | « Dire à quoi ça sert, c'est l'aider à trier. » |
+| « Sources : privilégie les sites des collectivités, les rapports d'organismes publics et la presse régionale ; signale les sources commerciales. » | ✔ | Les sources passent d'icônes « blog » à « collectivité » ; une source est marquée « commerciale ». | « Tu choisis la qualité des sources avant qu'il parte. » |
+| « Livrable : un tableau (territoire, année, coût annuel, fréquentation, mode de gestion), puis 10 lignes de synthèse. » | ✔ | Le texte en vrac devient un tableau. | « Un rapport que tu peux réutiliser tel quel. » |
+| « Pour chaque chiffre : la source, son lien et sa date. Si tu ne trouves pas, écris "non trouvé". » | ✔ | Des liens datés apparaissent, et deux cases affichent « non trouvé » au lieu d'un chiffre rond. | « Ta meilleure ligne. "Non trouvé" vaut mieux qu'un chiffre inventé. » |
+| « Fais la recherche la plus complète possible sur le transport. » | ✗ | L'aperçu enfle : 15 pages, trains, vélos, avions… | « "Tout" ne cadre rien. » |
+| « Dis-nous quelle est la meilleure solution pour notre territoire. » | ✗ | Une conclusion péremptoire apparaît, sans budget ni chiffres locaux. | « Elle ne connaît ni ton budget ni tes élus. Demande des éléments pour décider, pas la décision. » |
+| « Fais vite. » | ✗ | Rien ne change… et une place est perdue. | « Ce mode prend son temps, c'est son intérêt. » |
+| « Agis comme le meilleur expert mondial du transport rural. » | ✗ | Le ton devient plus pompeux, les sources restent les mêmes. | « Un titre ronflant n'ajoute aucune source. » |
 
-**Le rapport simulé (2:30, 10 s)** : animation « Plan de recherche → 46 pages consultées → rédaction », puis le rapport s'affiche.
-**Note d'Émile** : « En vrai, compte plusieurs minutes, parfois bien plus. Lance-le et fais autre chose pendant ce temps. Certains outils te montrent d'abord leur plan de recherche : relis-le, c'est le moment de corriger le tir. »
+**La question de retour** (bulle de l'outil, avant le départ) : « Souhaitez-vous inclure des exemples hors de France ? » Trois bulles de réponse au choix :
+- « Comme tu veux. » → l'aperçu se remplit d'exemples étrangers. Émile : « Tu lui rends le volant. »
+- ✔ « Non, France uniquement. Un exemple étranger seulement s'il est très documenté, et signale-le à part. »
+- Ne pas répondre → « Selon l'outil, il attend ta réponse ou il part avec ses propres choix. Réponds : 20 secondes bien placées. »
 
-### 4. Manche 3, Contrôle à la source (2:40, ~1 min 20)
-**Mise en situation (métier 2, responsable marketing).** « Tu es responsable marketing d'une savonnerie bio de 25 salariés. Ta recherche approfondie sur le marché européen des cosmétiques solides est arrivée. Demain, tu présentes 3 chiffres au comité de direction. Ouvre les sources et classe chaque phrase. »
+**Lancer (2:20, 10 s)** : on dépense le jeton. Animation « Plan de recherche → 46 pages consultées → rédaction ».
+**Note d'Émile** : « En vrai, compte plusieurs minutes, parfois bien plus. Lance-le et fais autre chose. Certains outils te montrent d'abord leur plan de recherche : relis-le, c'est le moment de corriger le tir. »
 
-Catégories :
-- **Confirmé** : la source dit bien ça ;
-- **Déformé** : la source dit autre chose ;
-- **Source faible** : la source existe mais ne vaut pas grand-chose (commerciale, ancienne, méthode inconnue) ;
-- **Sans source** : aucune citation.
+### 3. Manche 3, Le rapport sous la loupe (2:30, ~1 min 30)
+**Mise en situation (métier 2, responsable marketing).** « Tu es responsable marketing d'une savonnerie bio de 25 salariés. Ton rapport sur le marché européen des cosmétiques solides est arrivé. Demain, au comité de direction, tu as **une diapositive et 3 chiffres**. Tu as **4 loupes** pour ouvrir des sources. »
+
+**Les gestes** :
+1. **Poser une loupe** sur une citation [n] : l'extrait de la source s'ouvre sous la phrase (qui parle, quand, ce qui est écrit). 4 loupes pour 7 citations : il faut choisir.
+2. **Tamponner** chaque phrase : **Solide**, **Déformé**, **Fragile** (source commerciale, ancienne ou sans méthode) ou **Sans source**. On peut tamponner sans ouvrir, mais c'est un pari.
+3. **Glisser 3 chiffres sur la diapositive du comité.** Une phrase tamponnée « Déformé » peut être glissée dans sa **version corrigée**, proposée en un tap.
 
 Le rapport et ses sources (tout est fictif) :
 
-| # | Phrase du rapport | Ce que dit la source citée | Bonne réponse | Note d'Émile |
+| # | Phrase du rapport | Ce que montre la loupe | Bon tampon | Note d'Émile |
 |---|---|---|---|---|
-| 1 | « Le marché européen des cosmétiques solides a atteint 1,2 Md€ en 2025 [1]. » | [1] Observatoire européen de la cosmétique durable (fictif), rapport 2026, p. 4 : « estimé entre 0,8 et 1,2 Md€ en 2025 selon les hypothèses ». | Déformé | « Une fourchette est devenue un chiffre, et c'est le haut de la fourchette. En comité, dis "entre 0,8 et 1,2 Md€". » |
-| 2 | « La vente en ligne représente 35 % des ventes du segment [2]. » | [2] *La Lettre de la cosmétique* (fictive), article de mars 2026 : « 35 % des ventes se font en ligne », d'après une étude citée et datée. | Confirmé | « Bonne source, bonne date, bonne phrase. Celui-là, tu peux le présenter. » |
-| 3 | « 8 consommateurs sur 10 préfèrent désormais les formats solides [3]. » | [3] Blog d'un fabricant de machines de conditionnement : « 8 sur 10 préfèrent le solide », sans échantillon, sans date d'enquête. | Source faible | « Qui parle ? Quelqu'un qui vend des machines à fabriquer du solide. Sans méthode, ce chiffre ne va pas en comité. » |
-| 4 | « L'Allemagne est le premier marché européen du segment [4]. » | [4] Étude sectorielle (fictive) publiée en 2019. | Source faible | « La phrase est au présent, la source date de 2019. Sur un marché qui bouge, c'est trop vieux. » |
-| 5 | « Le prix moyen d'un shampoing solide est de 9,90 €. » | Aucune citation. | Sans source | « Un chiffre précis sans source, c'est du plausible. Supprime-le ou cherche-le toi-même. » |
-| 6 | « Une nouvelle règle européenne interdit les emballages plastiques des shampoings dès 2027 [5]. » | [5] Article de presse (fictif) : « un projet de texte, encore en discussion, pourrait viser les emballages plastiques à partir de 2027 ». | Déformé | « Un projet en discussion est devenu une interdiction. C'est l'erreur la plus coûteuse : remonte au texte officiel. » |
+| 1 | « Le marché européen des cosmétiques solides a atteint 1,2 Md€ en 2025 [1]. » | [1] Observatoire européen de la cosmétique durable (fictif), rapport 2026, p. 4 : « estimé entre 0,8 et 1,2 Md€ en 2025 selon les hypothèses ». | Déformé → version corrigée « entre 0,8 et 1,2 Md€ » | « Une fourchette est devenue un chiffre, et c'est le haut de la fourchette. Corrigé, il peut aller en comité. » |
+| 2 | « La vente en ligne représente 35 % des ventes du segment [2]. » | [2] *La Lettre de la cosmétique* (fictive), mars 2026, d'après une étude citée et datée. | Solide | « Bonne source, bonne date, bonne phrase. » |
+| 3 | « 8 consommateurs sur 10 préfèrent désormais les formats solides [3][6]. » | [3] Magazine grand public (fictif), 2026 : « selon un sondage du fabricant Conditio (fictif) ». [6] Blog de Conditio, fabricant de machines de conditionnement : « 8 sur 10 préfèrent le solide », sans échantillon ni date d'enquête. | Fragile | « **Ah !** Deux références, et une seule origine : le sondage d'un vendeur de machines. Deux liens ne font pas deux preuves. » |
+| 4 | « L'Allemagne est le premier marché européen du segment [4]. » | [4] Étude sectorielle (fictive) publiée en 2019. | Fragile | « La phrase est au présent, la source date de 2019. » |
+| 5 | « Le prix moyen d'un shampoing solide est de 9,90 €. » | Pas de citation : la loupe est inutile. | Sans source | « Un chiffre précis sans source, c'est du plausible. » |
+| 6 | « Une nouvelle règle européenne interdit les emballages plastiques des shampoings dès 2027 [5]. » | [5] Article de presse (fictif) : « un projet de texte, encore en discussion, pourrait viser les emballages plastiques à partir de 2027 ». | Déformé | « Un projet en discussion est devenu une interdiction. Remonte au texte officiel avant d'en parler. » |
+| 7 | « En France, les formats solides pèsent 4 % des ventes de shampoing en 2025 [7]. » | [7] Statistiques annuelles d'une fédération professionnelle (fictive), 2026, tableau 3 : 4 %. | Solide | « Source primaire, datée, chiffre identique. » |
 
-**Barème** : 1 point par phrase bien classée.
+**Le comité (conséquence dans la scène)** : la diapositive passe en plein écran, et une réaction préparée tombe pour chaque chiffre posé.
+- Phrase 2, phrase 7 ou phrase 1 corrigée → le directeur hoche la tête : « Source ? » Tu la montres. ✔
+- Phrase 1 non corrigée → « 1,2 milliard ? Le rapport de l'Observatoire disait entre 0,8 et 1,2. On prend le haut de la fourchette ? »
+- Phrase 3 → « Ce sondage, c'est celui du fabricant de machines, non ? »
+- Phrase 4, 5 ou 6 → une question précise sur la date ou l'origine, à laquelle tu ne peux pas répondre.
 
-**Note d'Émile en fin de manche** : « Un lien à côté d'une phrase prouve que la page existe, pas que la phrase y figure. Tu ouvres, tu cherches la phrase, tu regardes qui parle et quand. »
+**Barème** : 7 tampons (1 point chacun) + 3 chiffres sur la diapositive (1 point par chiffre solide ou corrigé) = **10**.
 
-### 5. La règle (4:00)
-« La recherche approfondie, c'est pour les questions qui demandent de croiser beaucoup de sources. Pour la cadrer, écris une question avec un périmètre, l'usage que tu en feras, les sources que tu préfères, le format du livrable, et exige une source datée pour chaque chiffre, avec "non trouvé" quand il n'y en a pas. Réponds à ses questions avant qu'elle parte. Au retour, ouvre les sources des chiffres que tu vas réutiliser : est-ce que la phrase y est, qui parle, et de quand ça date ? »
+**Note d'Émile en fin de manche** : « Un lien à côté d'une phrase prouve que la page existe, pas que la phrase y figure. Pose tes loupes sur les chiffres que tu vas présenter : ce sont eux qui engagent ta crédibilité. »
 
-### 6. Score et tampon
+### 4. La règle (4:00)
+« La recherche approfondie, c'est pour les questions qui demandent de croiser beaucoup de sources, et elle se rationne. Pour la cadrer : une question avec un périmètre, l'usage que tu en feras, les sources que tu préfères, le format du livrable, et une source datée pour chaque chiffre, avec "non trouvé" quand il n'y en a pas. Réponds à ses questions avant qu'elle parte. Au retour, ouvre les sources des chiffres que tu vas réutiliser : la phrase y est-elle, qui parle, de quand ça date, et deux sources ne remontent-elles pas à la même ? »
+
+### 5. Score et tampon
+Le score récompense **ce que tu présentes au comité** et la qualité de ton brief, pas la vitesse.
+
 | Manche | Points |
 |---|---|
-| 1. Rapport ou réponse ? | 8 |
-| 2a. Le brief (blocs) | 9 |
-| 2b. La question de retour | 1 |
-| 3. Contrôle à la source | 6 |
+| 1. L'aiguillage | 8 |
+| 2. Le brief : 1 point par bon bloc posé (5) + la question de retour (1) | 6 |
+| 3. Le rapport sous la loupe | 10 |
 | **Total** | **24** |
 
-- **Seuil** : **19/24**, avec **au moins 4/6 à la manche 3** (le contrôle des sources est le geste qui compte).
+- **Seuil** : **19/24**, avec **au moins 7/10 à la manche 3** (le contrôle des sources est le geste qui compte).
 - **Tampon** : **« Tête chercheuse »** (une loupe posée sur une note de bas de page).
+- **Bonus d'élégance** (sans effet sur le tampon) : une étoile si les 3 chiffres de la diapositive sont solides et que tu as utilisé 3 loupes ou moins.
 - **Messages** :
   - réussi : « Tampon "Tête chercheuse" gagné. Tu sais briefer un enquêteur et relire son rapport. »
   - sous le seuil : « Rejoue ce que tu as raté. Le brief s'apprend vite, le contrôle aussi. »
-  - score bon mais manche 3 sous 4/6 : « Ton brief est bon. Il reste le contrôle : rejoue la manche 3, c'est elle qui protège ta crédibilité en réunion. »
+  - score bon mais manche 3 sous 7/10 : « Ton brief est bon. Il reste le contrôle : rejoue la manche 3, c'est elle qui protège ta crédibilité en réunion. »
+
+### 6. La revanche (après le tampon, facultative)
+**Rapport B, le transport à la demande** (métier 1) : tu reçois le rapport issu de ton brief. Cette fois, le piège change de nature, et la stratégie aussi :
+- un chiffre très précis (« 11 400 trajets en 2024 ») est, contre toute attente, **parfaitement sourcé** dans le rapport d'activité d'une collectivité (fictive) : le tamponner « Fragile » par réflexe coûte un point ;
+- un territoire très cité vient d'une **étude hors périmètre** (une métropole de 400 000 habitants) : il faut le repérer **avant** de le comparer ;
+- seulement **3 loupes**.
+
+Émile : « Se méfier de tout, ce n'est pas vérifier. Vérifier, c'est ouvrir et trancher. »
 
 ### 7. L'outil emporté : fiche « Brief de recherche »
 
@@ -429,6 +485,16 @@ Avant de commencer, pose-moi tes questions si quelque chose n'est pas clair.
 **Notions mesurées** : F (fonctions), V (vérifier), D (bien demander).
 
 ---
+
+## Ce que j'ai repris de l'avis de ChatGPT (collab/avis/005)
+- **Les 7 règles** servent de grille de conception aux deux missions : premier geste en 5 s, choix qui coûte, retour qui appartient à la scène, surprise anticipable, pression sur les décisions et non sur la lecture (pas de chrono, pas de points de vitesse), revanche qui change la stratégie, score qui récompense le résultat.
+- **« Le passage au noir »** : la mécanique centrale de « Collable ? Caviarde ! » vient de là. J'ai repris trois idées : le nom masqué alors que le poste et le site identifient encore la personne (règle 2 du « Coller dans l'IA »), le fait que trop masquer rend la demande inutilisable (jauge Utile, réponse « IA inutilisable »), et l'option de renoncer à coller (dossier C de la revanche).
+- **Le caviardage à deux joueurs sur un téléphone**, avec un annuaire fictif : repris en option de la manche 3, et en version solo avec le « voisin » simulé.
+- **« Le rapport sous la loupe »** : choisir quelles citations ouvrir avant de garder une conclusion, avec deux références rassurantes qui remontent à la même étude (phrase 3). La revanche reprend l'étude hors périmètre.
+- **« L'enchère des sources »** : reprise sous forme de loupes en nombre limité (4, puis 3 en revanche), plutôt que d'une enchère, pour garder un seul geste simple sur mobile.
+- **« Aiguillage » et budget** (proposé par ChatGPT pour « Rapide ou réfléchi ? ») : adapté ici en aiguillage à 3 voies avec 3 jetons de recherche approfondie.
+
+**Ce qui reste de ma version** parce que je le trouve plus fort : la pile de dossiers à balayer en ouverture (le tri vert, orange, rouge avant toute explication) ; la donnée sensible cachée dans le nom de la pièce jointe ; l'encre limitée et les deux jauges Protégé et Utile ; le « raccourci » (« demande à l'IA d'anonymiser ») ; la règle du feutre (une donnée rouge envoyée bloque le tampon) ; le brief à places limitées avec aperçu qui se redessine ; la diapositive du comité, avec ses réactions préparées, comme conséquence du contrôle ; les fiches emportées et les étapes d'essai.
 
 ## Sources (consultées le 11/12/2026)
 
