@@ -37,3 +37,9 @@
 « **Une idée à retenir, un outil à emporter.** » Une mission peut enchaîner plusieurs gestes (2 ou 3) s'ils servent la même idée ; ce qui reste unique, c'est ce que la personne retient et ce qu'elle emporte.
 
 - **Fil rouge abandonné** (fondateur) : pas de personnage récurrent ; on s'adresse directement à l'utilisateur au « tu », mis en contexte, avec des cas variés. Prénom de démo de l'utilisateur : **Sacha** (mixte), accords au masculin. Principe 1 reformulé : validé.
+
+## Décisions du 11/12/2026 (suite)
+- **Prénom** : « Sacha » est un prénom de démo pour la bêta ; en vrai, le prénom vient de l'inscription. **Compte obligatoire, création très rapide.**
+- **Test de positionnement conservé au début**, **sous forme de jeu**, qui ne peut valider que **quelques paliers** (pas tout le programme). Remplace la décision antérieure « pas de test séparé ».
+- **Ton** : ajouter du fun dans les textes (sous-titres sous les sections et sous les niveaux), à la manière de Back Market ou d'Alan : complice, malin, chaleureux, mais pro.
+- **Graphisme** : trop monotone avec 3 couleurs → élargir la palette (brief 009).
