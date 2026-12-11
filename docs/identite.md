@@ -1,0 +1,70 @@
+# Nom et identité : synthèse du 11/12/2026
+
+**Sources** :
+- un directeur artistique (sous-agent) ;
+- un stratège en naming (sous-agent), avec vérifications web ;
+- ChatGPT, à l'aveugle (`collab/avis/003`).
+
+## Diagnostic de la maquette actuelle (DA)
+- Un beige « éditorial » générique, sans idée propre.
+- Quatre couleurs d'action en concurrence, et 6 teintes pour 8 parcours, dont certaines en double.
+- Des boîtes dans des boîtes, avec 6 rayons d'angle différents.
+- Une typographie sans voix, et une barre d'étapes réduite à du petit texte gris.
+- Aucun signe propre : le logo se résume à un mot suivi d'un point.
+
+## Convergence forte
+**Le DA et ChatGPT recommandent indépendamment le même territoire** : la page annotée. L'IA écrit, toi tu relis, et un trait de couleur désigne ce qu'il faut vérifier. Ce territoire raconte l'action centrale du produit et le lien avec « le Projet Voltaire de l'IA ».
+
+## Les 3 territoires soumis au choix
+
+### T1. Marge : la page annotée (recommandé par le DA et par ChatGPT)
+- **Idée** : l'IA écrit, toi tu relis ; l'app te met le stylo du correcteur dans la main.
+- **Palette** : papier `#FAFAF7` · encre marine `#18233F` · vermillon `#C8361B` (action et marque) · surligneur `#FFE15A` · gris bleu `#5C6680` · vert BAT `#2E7D4F`.
+  - Variante ChatGPT, plus chaude : papier `#F6EFE3`, prune `#302536`, corail `#D35E49`.
+- **Typographies** : Newsreader (titres, italique sur le mot fort), Source Sans 3 (texte), IBM Plex Mono (repères).
+- **Signe** :
+  - des marques de correction tracées à main levée, en trait vermillon légèrement tremblé : cercle, renvoi ⁁, soulignement ondulé, coche ;
+  - une colonne de marge, séparée du texte par un filet vermillon, qui porte les annotations (étape, durée).
+- **Parcours** : un signe de correction par parcours, sans couleur propre.
+- **Risque** : le stylo rouge peut rappeler le prof. Parade : le vermillon ne marque que les erreurs de l'IA, jamais celles de l'utilisateur.
+- **Noms** : **Enclair** (ChatGPT ; promesse immédiate, mais « en clair » est difficile à retrouver en recherche) · **Aplomb** (naming ; l'assurance) · Margo · Nota.
+
+### T2. Établi : l'atelier des gestes utiles (ChatGPT « Patine » et naming « Établi »)
+- **Idée** : chaque mission te fait pratiquer un geste et te laisse un outil à ressortir au travail.
+- **Palette** : sable `#F2E6D3` · crème `#FBF5E9` · charbon `#2C2723` · terre cuite `#963D2C` (action) · olive `#515A37` (outils emportés) · ocre `#D6A24B` (onglets).
+- **Typographies** : Bricolage Grotesque (titres), DM Sans (texte).
+- **Signe** : des fiches avec un coin coupé et des onglets francs ; à l'étape Emporter, la fiche glisse dans la Boîte à outils.
+- **Risque** : le décor artisanal ou « bois et kraft ».
+- **Noms** : **Établi** (double sens : le plan de travail et ce qui est acquis) · **Patine** · Aplomb.
+
+### T3. Lignes : la signalétique (DA « Lignes » et naming « Jalon »)
+- **Idée** : apprendre l'IA comme un réseau de lignes et de stations ; on sait toujours où l'on est.
+- **Palette** : béton `#ECEEEA` · blanc · encre `#11171C` · gris quai `#5B6670` · jaune signal `#FFC629` (action) · vert départ `#0B6B52`.
+- **Typographies** : Archivo (titres, larges), Public Sans (texte), JetBrains Mono (codes de station).
+- **Signe** :
+  - la ligne : un trait de 6 px ponctué de stations, avec la station courante en jaune ;
+  - la barre d'étapes devient cette ligne ;
+  - des pictogrammes inspirés d'Otl Aicher.
+- **Risque** : froid ou administratif, avec un côté SNCF.
+- **Noms** : **Jalon** (le plus cohérent avec les étapes et les parcours) · Cadra.
+
+### Écarté
+**Pièces** (des tuiles géométriques façon Bauhaus) : spectaculaire, mais le risque de basculer dans l'enfantin est fort.
+
+## Noms : état des vérifications (naming, 11/12/2026)
+- **Aplomb** : aucune app ni edtech trouvée ; aplomb.fr appartient à une société de travaux.
+- **Jalon** : jalon.com est parqué, peut-être à vendre ; jalon.app est actif mais non identifié ; Jalonea (gestion de projet) est un nom proche.
+- **Établi** : etabli.com appartient à un fabricant de mobilier ; aucune edtech trouvée.
+- **Enclair** : non vérifié par le naming ; à faire.
+- **Écartés pour antériorité** :
+  - Brio : trains jouets, plus deux apps d'IA ;
+  - Lucide : icônes, Lucid ;
+  - Verso : edtech existante ;
+  - Déclic : très encombré dans la formation à l'IA ;
+  - Cairn : cairn.info.
+- **Les .fr et .com testés sont tous pris** : il faudra un domaine composé ou un rachat.
+- **À faire avant de choisir** :
+  - une recherche INPI, EUIPO et WIPO en classes 9, 41 et 42 ;
+  - une recherche Sirene ;
+  - vérifier les pseudos sur les réseaux sociaux ;
+  - faire tester la prononciation par des locuteurs DE, ES et EN.

@@ -7,3 +7,4 @@
 | B001 | Brief | Maquette mission CR — tour 1 livré, testé, publié (artefact) | En attente du fondateur | 11/12/2026 |
 | B002 | Brief | Tableau de bord + mission v2 (ouverture, Essayer, palette) | Envoyé | 11/12/2026 |
 | B002 | Brief | Tableau de bord + mission v2 livrés, testés (390/1280, parcours complet, 0 erreur), publiés | En attente du fondateur | 11/12/2026 |
+| B003 | Brief | Planche comparative des 3 identités | Envoyé | 11/12/2026 |
