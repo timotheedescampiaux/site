@@ -22,3 +22,13 @@ J’ai écarté le chronomètre, le glisser-déposer et les confettis. Les choix
 - Les principales paires texte/fond de la palette atteignent le seuil AA de 4,5:1. Le bord des contrôles sur fond clair atteint 3:1.
 - Chromium a été bloqué au démarrage par le bac à sable et l’exécution hors bac à sable a été rejetée. Le rendu à 390 et 1280 px, le parcours clavier et tactile, la console et le presse-papiers restent à vérifier en navigateur.
 - Le confort des allers-retours entre les sept phrases et les notes sur téléphone reste à évaluer en situation. La durée de cinq minutes est celle des données de la mission.
+
+## Tour 1
+
+- **Vérifier** se joue directement dans le compte rendu. Sur ordinateur, une barre à trois choix s’ouvre dans le texte. Sur mobile, les phrases défilent une à une, les choix restent en bas de l’écran et les notes s’ouvrent dans un volet. Le compteur suit le classement, chaque réponse peut être revue et la question de confiance apparaît dans la même vue.
+- **Correction** affiche le score, puis les deux types de pièges, les contradictions et les affirmations absentes des notes. Le survol, le focus ou la sélection d’une phrase associe l’extrait à sa note. Les phrases confirmées et bien classées sont repliées par défaut.
+- **Corriger** compare la première relance au compte rendu généré avec la demande d’origine, puis chaque relance à la précédente. Les inventions retirées sont barrées en ocre et les nouvelles lignes sont signalées.
+- **Fin** récapitule les pièges repérés, présente la consigne à copier dans la Boîte à outils et affiche « Mission suivante » désactivé, avec « bientôt ». Les niveaux affichés proviennent du moteur.
+- La barre de mission indique l’étape en cours. Les animations du classement, du score et de la comparaison respectent la préférence de réduction des animations.
+
+Les trois scripts passent `node --check` et `git diff --check` passe. Une simulation DOM couvre les parcours ordinateur et mobile, du classement au niveau de fin. Chromium a été bloqué au démarrage par le bac à sable et la demande d’exécution hors bac à sable a été rejetée. Le rendu, le parcours au clavier et au toucher et la copie restent à vérifier en navigateur pour ce tour.
