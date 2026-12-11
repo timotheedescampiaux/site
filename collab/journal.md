@@ -12,3 +12,6 @@
 | B005 | Brief | Planche Émile | Livré, testé, présenté | 11/12/2026 |
 | B007 | Brief | Identité Émile appliquée au prototype | Livré, testé, présenté | 11/12/2026 |
 | B008 | Brief | Tableau de bord fun : 3 directions | A retenue, fusionné | 11/12/2026 |
+| B009 | Brief | Palette élargie (3 pistes) | Livré, présenté | 11/12/2026 |
+| B010 | Brief | Mascotte Émile (5 pistes) | Livré, présenté | 11/12/2026 |
+| A005 | Avis | Jeux vraiment fun | Reçu, intégré aux missions | 11/12/2026 |
