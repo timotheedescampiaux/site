@@ -4,3 +4,4 @@
 |---|---|---|---|---|
 | A001 | Avis | Concept produit après la ville | Répondu, présenté au fondateur | 11/12/2026 |
 | B001 | Brief | Maquette mission « Un compte rendu fiable » | Envoyé à ChatGPT | 11/12/2026 |
+| B001 | Brief | Maquette mission CR — tour 1 livré, testé, publié (artefact) | En attente du fondateur | 11/12/2026 |
