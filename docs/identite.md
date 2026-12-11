@@ -84,3 +84,12 @@
 - ChatGPT (à l'aveugle) : top 3 Foliwerk, Tramivo, Margiform ; cite aussi Manivo, avec une plateforme numérique homonyme (manivo.co) à vérifier.
 - Écartés pour conflit : Annoto, Rubrio, Manicule, Ciselo, Margel.
 - Recadrage fondateur : la mission est large (se servir de l'IA dans son travail), pas « relire l'IA ». Le nom doit porter la pratique, pas seulement la vérification.
+
+## Tour 3 : nom de personnage (demande fondateur, 11/12/2026)
+
+Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Claude ou de Voltaire), et une phrase de mission plus courte.
+- **Diderot** : l'Encyclopédie, mettre le savoir à la portée de tous. diderot.fr/.ai pris ; projet-diderot.fr, projetdiderot.com et diderot-ai.com libres. Aucune appli IA homonyme trouvée (une école d'ingénieurs porte le nom).
+- **Jacquard** : le métier à tisser programmable de Lyon (1801), ancêtre du programme informatique. Atelier + machine. projet-jacquard.fr et projetjacquard.com libres ; jacquard-ai.com pris. Google a nommé « Jacquard » un projet de textile connecté.
+- **Émile** : le traité d'éducation de Rousseau (apprendre par l'expérience). Prénom chaleureux. projet-emile.fr libre ; emile-ai.com pris.
+- Écartés : Montaigne (l'Institut Montaigne fait déjà une formation IA), Ada et Lovelace (produits IA existants), Turing et Pascal (saturés).
+- Marques non vérifiées (INPI, EUIPO, WIPO).
