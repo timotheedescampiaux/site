@@ -32,3 +32,11 @@ J’ai écarté le chronomètre, le glisser-déposer et les confettis. Les choix
 - La barre de mission indique l’étape en cours. Les animations du classement, du score et de la comparaison respectent la préférence de réduction des animations.
 
 Les trois scripts passent `node --check` et `git diff --check` passe. Une simulation DOM couvre les parcours ordinateur et mobile, du classement au niveau de fin. Chromium a été bloqué au démarrage par le bac à sable et la demande d’exécution hors bac à sable a été rejetée. Le rendu, le parcours au clavier et au toucher et la copie restent à vérifier en navigateur pour ce tour.
+
+## Brief 002
+
+- L’Atelier s’ouvre sur le tableau de bord avec le profil de démonstration. La carte « Reprendre » présente la prochaine mission. Les cinq paliers, l’objectif de la semaine, les huit parcours et la Boîte à outils reprennent les données de KenloEngine. Chaque parcours ouvre ses modules, avec le niveau, la compétence visée et le statut.
+- L’ouverture de la mission présente la promesse, le public, les livrables et un exemple avant/après. L’enjeu précède directement « Commencer ». La barre suit six étapes. « Essayer » propose la consigne de démonstration, cinq outils d’IA et trois questions à cocher au retour. Gemini et Copilot demandent une copie avant ouverture. En cas de blocage du presse-papiers, le texte est sélectionné et le lien reste disponible après la copie manuelle.
+- La fin de mission permet de revenir au tableau de bord. La simulation confirme le passage de 4 à 5 modules terminés sur 63 et de 2 à 3 outils. Le compteur hebdomadaire reprend la valeur du moteur, qui reste à 2 sur 3 dans cette démonstration.
+- La carte ardoise, le fond ivoire et les teintes des parcours structurent l’accueil. Le corail indique l’action principale et l’ambre marque les validations. Les motifs sont dessinés en CSS. Les principales paires texte et fond contrôlées atteignent le seuil AA.
+- Les quatre scripts passent `node --check` et `git diff --check` passe. Une simulation DOM couvre le parcours complet, dont la copie avant ouverture et l’actualisation du tableau de bord. Le bac à sable bloque Chromium au démarrage et la demande de lancement hors bac à sable a été rejetée. Le rendu à 390 et 1280 px, le clavier, le tactile, la console et le presse-papiers réel restent à vérifier en navigateur.

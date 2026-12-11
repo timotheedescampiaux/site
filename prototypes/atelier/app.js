@@ -1,18 +1,18 @@
 "use strict";
 
 const engine = window.KenloEngine;
-const missionId = "cr-fiable";
-const mission = engine.getMission(missionId);
+let missionId;
+let mission;
 const screen = document.querySelector("#screen");
 const steps = document.querySelector("#steps");
-const stepNames = ["L’enjeu", "Vérifier", "Corriger", "Emporter", "Fin"];
-const answerOptions = Object.entries(mission.labels);
+const missionNav = document.querySelector("#mission-nav");
+const stepNames = ["Enjeu", "Vérifier", "Corriger", "Emporter", "Essayer", "Fin"];
 const confidenceOptions = [
   ["sur", "Sûr"],
   ["plutot", "Plutôt"],
   ["pas_sur", "Pas sûr"]
 ];
-const answers = {};
+let answers = {};
 const selectedBlocks = new Set();
 
 function element(tag, value = "", className = "") {
@@ -29,14 +29,7 @@ function button(label, action, style = "primary") {
   return control;
 }
 
-function startScreen(step, title, description, moveFocus = true) {
-  document.querySelector("#mission-progress").value = step + 1;
-  steps.replaceChildren(...stepNames.map((name, index) => {
-    const item = element("li", name);
-    if (index === step) item.setAttribute("aria-current", "step");
-    return item;
-  }));
-
+function mountScreen(title, description, moveFocus = true) {
   const section = element("section");
   const heading = element("h1", title);
   heading.tabIndex = -1;
@@ -49,20 +42,149 @@ function startScreen(step, title, description, moveFocus = true) {
   return section;
 }
 
-function showIntro() {
-  const section = startScreen(0, mission.title, mission.stake, false);
-  section.className = "cover";
-  const meta = element("p", `${mission.domainName} · ${mission.durationMin} min`, "meta");
-  section.firstChild.prepend(meta);
-  section.firstChild.append(button("Commencer", showVerification));
+function startScreen(step, title, description) {
+  missionNav.hidden = false;
+  document.querySelector("#mission-progress").value = step + 1;
+  steps.replaceChildren(...stepNames.map((name, index) => {
+    const item = element("li", name);
+    if (index === step) item.setAttribute("aria-current", "step");
+    return item;
+  }));
+  return mountScreen(title, description);
+}
 
-  const preview = element("div", "", "cover-preview");
-  preview.setAttribute("aria-hidden", "true");
-  const sheet = element("div", "", "preview-sheet");
-  sheet.append(element("div", "", "preview-title"));
-  for (let line = 0; line < 4; line++) sheet.append(element("div", "", "preview-line"));
-  preview.append(sheet);
-  section.append(preview);
+function meter(value, max, label) {
+  const progress = element("progress", "", "dashboard-meter");
+  progress.max = max;
+  progress.value = value;
+  progress.setAttribute("aria-label", label);
+  return progress;
+}
+
+function startMission(id) {
+  missionId = id;
+  mission = engine.getMission(id);
+  answers = {};
+  selectedBlocks.clear();
+  showIntro();
+}
+
+function showDashboard(moveFocus = true) {
+  missionNav.hidden = true;
+  const {next, parcours, totals, level, levels, toolbox, week} = engine.getDashboard();
+  const section = mountScreen("Tableau de bord", "", moveFocus);
+  section.className = "dashboard";
+
+  const resume = element("section", "", "resume");
+  const resumeCopy = element("div", "", "resume-copy");
+  resumeCopy.append(element("p", "Reprendre", "meta"));
+  if (next) {
+    resumeCopy.append(
+      element("h2", next.title),
+      element("p", next.promise, "resume-promise"),
+      element("p", `${next.module} · ${next.durationMin} min`, "meta"),
+      button("Commencer", () => startMission(next.missionId))
+    );
+  } else {
+    resumeCopy.append(element("h2", "Tu es à jour"), element("p", "Tu as terminé les missions disponibles."));
+  }
+  resume.append(resumeCopy);
+
+  const overview = element("div", "", "overview");
+  const levelPanel = documentPanel("Ton niveau");
+  const ladder = element("ol", "", "level-ladder");
+  for (const name of levels) {
+    const rung = element("li", name);
+    if (name === level) rung.setAttribute("aria-current", "true");
+    ladder.append(rung);
+  }
+  levelPanel.append(element("p", level, "stat-value"), ladder);
+
+  const weekPanel = documentPanel("Ta semaine");
+  weekPanel.append(
+    element("p", `${week.thisWeek} / ${week.weekGoal} sessions`, "stat-value"),
+    meter(week.thisWeek, week.weekGoal, "Objectif hebdomadaire"),
+    element("p", `Objectif de ${week.weekGoal} sessions cette semaine`, "muted")
+  );
+  overview.append(levelPanel, weekPanel);
+
+  const tracks = element("section", "", "dashboard-section");
+  const tracksHeading = element("div", "", "section-heading");
+  tracksHeading.append(element("h2", "Tes parcours"), element("p", `${totals.done} / ${totals.total} modules terminés`, "meta"));
+  const grid = element("ul", "", "track-grid");
+  for (const track of parcours) {
+    const item = element("li", "", `track tone-${track.color}`);
+    const open = button(track.name, () => showTrack(track), "track-open");
+    item.append(open, meter(track.done, track.total, `Avancement · ${track.name}`));
+    const counts = element("p", "", "track-counts");
+    counts.append(element("span", `${track.done} / ${track.total} faits`), element("span", `${track.beta} en bêta`));
+    item.append(counts);
+    grid.append(item);
+  }
+  tracks.append(tracksHeading, grid);
+
+  const tools = element("section", "", "dashboard-section");
+  const toolsHeading = element("div", "", "section-heading");
+  const toolGrid = element("div", "", "tool-grid");
+  toolsHeading.append(element("h2", "Boîte à outils"), element("p", `${totals.tools} ${totals.tools === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
+  for (const tool of toolbox) toolGrid.append(toolCard(tool, {compact: true}));
+  tools.append(toolsHeading, toolGrid);
+  section.append(resume, overview, tracks, tools);
+}
+
+const moduleStatuses = {
+  fait: "Fait",
+  disponible: "Disponible",
+  bientot: "Bientôt (bêta)",
+  plus_tard: "Plus tard"
+};
+
+function showTrack(track) {
+  const section = mountScreen(track.name, `${track.done} / ${track.total} modules terminés · ${track.beta} en bêta`);
+  section.className = `track-detail tone-${track.color}`;
+  section.firstChild.append(button("Retour au tableau de bord", () => showDashboard(), "secondary"));
+  const modules = element("ul", "", "module-list");
+  for (const module of track.modules) {
+    const item = element("li", "", `panel module module-${module.status}`);
+    const heading = element("div", "", "module-heading");
+    heading.append(element("h2", module.title), element("span", moduleStatuses[module.status], "module-status"));
+    item.append(heading, element("p", `Niveau ${module.level}`, "meta"), element("p", `Tu sauras… ${module.skill}`));
+    if (module.status === "disponible") {
+      item.append(button("Commencer", () => startMission(module.missionId)));
+    }
+    modules.append(item);
+  }
+  section.append(modules);
+}
+
+function showIntro() {
+  const section = startScreen(0, mission.title, mission.promise);
+  section.className = "cover";
+  const intro = section.firstChild;
+  intro.prepend(element("p", `${mission.domainName} · ${mission.durationMin} min`, "meta"));
+  intro.append(element("p", mission.forWho, "audience"));
+
+  const deliverables = documentPanel("Ce que tu emportes");
+  const items = element("ul", "", "deliverables");
+  items.append(...mission.deliverables.map(text => element("li", text)));
+  deliverables.append(items);
+  intro.append(deliverables);
+
+  const preview = documentPanel("Avant / Après");
+  preview.classList.add("cover-preview");
+  for (const [label, text, style] of [
+    ["Avant", mission.preview.before, "preview-before"],
+    ["Après", mission.preview.after, "preview-after"]
+  ]) {
+    const sample = element("div", "", style);
+    sample.append(element("h3", label), element("blockquote", text));
+    preview.append(sample);
+  }
+  preview.append(element("p", mission.preview.note, "muted"));
+
+  const launch = element("div", "", "cover-launch");
+  launch.append(element("p", mission.stake), button("Commencer", showVerification));
+  section.append(preview, launch);
 }
 
 function documentPanel(title) {
@@ -143,7 +265,7 @@ function showVerification() {
     showCorrection(engine.checkClaims(missionId, answers, confidence));
   });
 
-  const controls = answerOptions.map(([value, label]) => {
+  const controls = Object.entries(mission.labels).map(([value, label]) => {
     const control = button(label, () => classify(value), "segment");
     control.dataset.value = value;
     picker.append(control);
@@ -437,40 +559,108 @@ function renderOutput(panel, output, previous, blockIds, group, correction) {
 function showTool(blockIds, correction) {
   const tool = engine.buildTool(missionId, blockIds);
   const section = startScreen(3, "Emporte ta consigne", "Réutilise-la pour rédiger ton prochain compte rendu.");
-  const card = toolCard(tool, "Terminer la mission", () => {
-    showFinish(engine.finishMission(missionId), correction, tool);
-  });
-  section.append(card);
+  section.append(toolCard(tool, {
+    actionLabel: "Passer à l’essai",
+    action: () => showTry(correction, tool)
+  }));
 }
 
-function toolCard(tool, actionLabel, action) {
-  const card = documentPanel(action ? tool.title : "Boîte à outils");
-  card.classList.add("narrow");
-  if (!action) card.append(element("h3", tool.title, "tool-title"));
-  const copyText = element("textarea", tool.text);
-  copyText.readOnly = true;
-  copyText.rows = action ? tool.text.split("\n").length + 3 : 5;
-  copyText.setAttribute("aria-label", tool.title);
+function copyField(title, text, rows) {
+  const field = element("textarea", text);
+  field.readOnly = true;
+  field.rows = rows;
+  field.setAttribute("aria-label", title);
   const status = element("p", "", "copy-status");
   status.setAttribute("role", "status");
-  const actions = element("div", "", "actions");
-  actions.append(button("Copier", async () => {
+
+  async function copy(message = "Consigne copiée.") {
     try {
-      await navigator.clipboard.writeText(tool.text);
-      status.textContent = "Consigne copiée.";
+      await navigator.clipboard.writeText(text);
     } catch {
-      copyText.focus();
-      copyText.select();
-      status.textContent = "Texte sélectionné. Utilise la commande Copier de ton appareil.";
+      field.focus();
+      field.select();
+      try {
+        if (!document.execCommand("copy")) throw new Error("Copie indisponible");
+      } catch {
+        status.textContent = "Texte sélectionné. Utilise la commande Copier de ton appareil.";
+        return false;
+      }
     }
-  }, "secondary"));
+    status.textContent = message;
+    return true;
+  }
+
+  return {field, status, copy};
+}
+
+function toolCard(tool, {actionLabel, action, compact = false} = {}) {
+  const card = documentPanel(tool.title);
+  card.classList.add(compact ? "dashboard-tool" : "narrow");
+  if (tool.from) card.append(element("p", tool.from, "muted"));
+  const {field, status, copy} = copyField(tool.title, tool.text, compact ? 4 : tool.text.split("\n").length + 1);
+  const actions = element("div", "", "actions");
+  actions.append(button("Copier", () => copy(), "secondary"));
   if (action) actions.append(button(actionLabel, action));
-  card.append(copyText, actions, status);
+  card.append(field, actions, status);
   return card;
 }
 
+function toolLink(name, href) {
+  const link = element("a", name, "secondary external-link");
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
+function showTry(correction, tool) {
+  const section = startScreen(4, "Refais-le dans ton outil", "Copie la consigne, choisis ton outil d’IA, puis reviens vérifier son compte rendu.");
+  const panel = documentPanel("Consigne à essayer");
+  const {field, status, copy} = copyField("Consigne à essayer", mission.tryPrompt, 12);
+  const links = element("div", "", "actions");
+  const fallback = element("div", "", "actions");
+  const handoff = "Consigne copiée, colle-la dans l’outil";
+  const copyAction = element("div", "", "actions");
+  copyAction.append(button("Copier la consigne", () => copy(), "secondary"));
+  for (const {name, href, prefill} of engine.getTryLinks(mission.tryPrompt)) {
+    if (prefill) {
+      links.append(toolLink(name, href));
+      continue;
+    }
+    links.append(button(name, async () => {
+      fallback.replaceChildren();
+      const copied = await copy(handoff);
+      if (copied) {
+        const tab = window.open("", "_blank");
+        if (tab) {
+          tab.opener = null;
+          tab.location.replace(href);
+          return;
+        }
+      }
+      const message = copied ? `Ouvrir ${name}` : `Ouvrir ${name} après la copie manuelle`;
+      fallback.append(toolLink(message, href));
+    }, "secondary"));
+  }
+  panel.append(field, copyAction, element("h3", "Choisis ton outil", "try-tools"), links, status, fallback);
+
+  const checklist = documentPanel("À vérifier à ton retour");
+  const list = element("ul", "", "try-checklist");
+  for (const question of mission.tryCheck) {
+    const row = element("li");
+    const label = element("label", "", "choice");
+    const input = element("input");
+    input.type = "checkbox";
+    label.append(input, element("span", question));
+    row.append(label);
+    list.append(row);
+  }
+  checklist.append(list, button("Terminer la mission", () => showFinish(engine.finishMission(missionId), correction, tool)));
+  section.append(panel, checklist);
+}
+
 function showFinish(result, correction, tool) {
-  const section = startScreen(4, "Mission terminée", "");
+  const section = startScreen(5, "Mission terminée", "");
   const panel = documentPanel("Ta progression");
   panel.append(element("p", `${result.domainName} · ${result.level}`, "callout"));
   const progress = element("ul", "", "progress");
@@ -492,11 +682,8 @@ function showFinish(result, correction, tool) {
   } else {
     recap.append(element("p", "Les affirmations contredites ou absentes des notes restaient à repérer."));
   }
-  const next = button("Mission suivante");
-  next.disabled = true;
-  const upcoming = element("div", "", "actions upcoming");
-  upcoming.append(next, element("span", "bientôt", "meta"));
-  section.append(recap, toolCard(tool), panel, upcoming);
+  section.append(recap, toolCard(tool), panel, button("Retour au tableau de bord", () => showDashboard()));
 }
 
-showIntro();
+engine.loadDemoProfile();
+showDashboard(false);

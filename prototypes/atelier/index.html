@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kenlo — Un compte rendu fiable</title>
+  <title>Kenlo — L’Atelier</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
   <script defer src="mission-cr.js"></script>
+  <script defer src="programme.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -18,10 +19,12 @@
     </div>
   </header>
   <main class="frame">
-    <ol id="steps" class="steps" aria-label="Étapes de la mission"></ol>
-    <progress id="mission-progress" class="mission-progress" aria-label="Progression de la mission" max="5" value="1"></progress>
+    <nav id="mission-nav" aria-label="Navigation de la mission" hidden>
+      <ol id="steps" class="steps" aria-label="Étapes de la mission"></ol>
+      <progress id="mission-progress" class="mission-progress" aria-label="Progression de la mission" max="6" value="1"></progress>
+    </nav>
     <div id="screen"></div>
-    <noscript>Active JavaScript pour jouer la mission.</noscript>
+    <noscript>Active JavaScript pour accéder à L’Atelier.</noscript>
   </main>
 </body>
 </html>
