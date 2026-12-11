@@ -10,3 +10,4 @@
 | B003 | Brief | Planche comparative des 3 identités | Livré, testé (desktop + mobile), présenté au fondateur | 11/12/2026 |
 | B004 | Brief | Planche fusion (Enclair × Établi) | Livré, olive retiré | 11/12/2026 |
 | B005 | Brief | Planche Émile | Livré, testé, présenté | 11/12/2026 |
+| B007 | Brief | Identité Émile appliquée au prototype | Livré, testé, présenté | 11/12/2026 |
