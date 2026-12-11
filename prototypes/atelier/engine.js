@@ -4,7 +4,7 @@
   const state = { results: [], domains: { C:0, F:0, E:0, D:0, V:0, P:0, M:0, X:0 } };
   const toolbox = [];
   const done = new Set();
-  const LEVELS = ["À découvrir", "En cours", "En pratique", "Acquis"]; /* Acquis : 2 réussites espacées, dont une en production */
+  const LEVELS = ["À découvrir", "Entamé", "Rodé", "Acquis"]; /* Acquis : 2 réussites espacées, dont une en production */
 
   function getMission(id) { return M()[id]; }
 
@@ -87,7 +87,7 @@
   const TOOLS = [
     { id: "chatgpt", name: "ChatGPT", url: q => "https://chatgpt.com/?q=" + encodeURIComponent(q), prefill: true },
     { id: "claude", name: "Claude", url: q => "https://claude.ai/new?q=" + encodeURIComponent(q), prefill: true },
-    { id: "lechat", name: "Le Chat (Mistral)", url: q => "https://chat.mistral.ai/chat?q=" + encodeURIComponent(q), prefill: true },
+    { id: "lechat", name: "Vibe (ex-Le Chat, Mistral)", url: q => "https://chat.mistral.ai/chat?q=" + encodeURIComponent(q), prefill: true },
     { id: "gemini", name: "Gemini", url: () => "https://gemini.google.com/app", prefill: false },
     { id: "copilot", name: "Copilot", url: () => "https://copilot.microsoft.com/", prefill: false }
   ];
@@ -121,8 +121,8 @@
         total: p.modules.length, done: p.modules.filter(m => m.status === "fait").length,
         beta: p.modules.filter(m => m.beta).length, modules: p.modules })),
       totals: { done: all.filter(m => m.status === "fait").length, total: all.length, tools: toolbox.length },
-      level: (() => { const n = all.filter(m => m.status === "fait").length; return n >= 40 ? "Référent" : n >= 25 ? "Avancé" : n >= 12 ? "Autonome" : n >= 4 ? "Usage" : "Découverte"; })(),
-      levels: ["Découverte", "Usage", "Autonome", "Avancé", "Référent"],
+      level: (() => { const n = all.filter(m => m.status === "fait").length; return n >= 40 ? "Référent" : n >= 25 ? "Avancé" : n >= 12 ? "Autonome" : n >= 4 ? "Pratique" : "Découverte"; })(),
+      levels: ["Découverte", "Pratique", "Autonome", "Avancé", "Référent"],
       toolbox: toolbox.slice(),
       week: state.streak || { weekGoal: 3, thisWeek: 0, weeks: [] }
     };
