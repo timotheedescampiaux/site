@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Émile · Quatre visages d’atelier</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+  :root {
+    --cream: #fbf5e9;
+    --sand: #f2e6d3;
+    --ink: #2c2723;
+    --clay: #963d2c;
+    --taupe: #6b5e54;
+    --rule: #d8c8b4;
+    --serif: Newsreader, Georgia, serif;
+    --sans: "DM Sans", Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.5 var(--sans); }
+  h1, h2, h3, figure, p { margin: 0; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.03; }
+  a { color: inherit; text-underline-offset: .24em; }
+  a:hover { color: var(--clay); }
+  :focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+  .wrap { width: min(1140px, calc(100% - 2 * clamp(18px, 5vw, 64px))); margin-inline: auto; }
+  .masthead { border-bottom: 1px solid var(--rule); }
+  .masthead .wrap, .masthead nav { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.2rem; }
+  .masthead .wrap { justify-content: space-between; padding-block: .85rem; }
+  .brand { font: 500 2.5rem/1 var(--serif); letter-spacing: -.06em; }
+  .masthead nav, .section-link { font-size: .86rem; }
+  .hero { padding-block: clamp(2.7rem, 7vw, 6rem) 1.6rem; }
+  h1 { font-size: clamp(3.4rem, 9vw, 8.1rem); letter-spacing: -.065em; }
+  h1 em { color: var(--clay); font-weight: 400; }
+  .hero p { margin-top: .75rem; color: var(--taupe); max-width: 50ch; }
+  .index {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--rule); gap: 1px; background: var(--rule);
+  }
+  .index a {
+    display: grid; justify-items: center; gap: .3rem; text-align: center;
+    padding: .7rem .35rem .9rem; background: var(--cream); font-weight: 600; font-size: .88rem;
+  }
+  .index a:hover { background: var(--wash); }
+  .index svg { width: min(100%, 108px); }
+  .study { padding-block: clamp(2.8rem, 6vw, 5rem); border-bottom: 1px solid var(--rule); scroll-margin-top: 1rem; }
+  h2 { font-size: clamp(2.6rem, 6vw, 5rem); letter-spacing: -.05em; }
+  h3 { font-size: 1.75rem; }
+  .study header p { margin-top: .35rem; max-width: 65ch; }
+  .study header p + p { color: var(--taupe); }
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .9rem; margin-top: 1.25rem; }
+  .portrait {
+    display: grid; place-content: center; justify-items: center;
+    background: radial-gradient(ellipse at 50% 52%, #fbf5e9b3 0 35%, transparent 72%), var(--wash);
+    min-height: 320px; padding: 1rem; grid-template-columns: minmax(0, 330px);
+  }
+  .portrait svg { width: 100%; }
+  svg { display: block; height: auto; }
+  .samples { display: grid; grid-template-rows: 1fr auto; min-width: 0; gap: .8rem; }
+  .poses {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+    border: 1px solid var(--rule); background: var(--rule);
+  }
+  .poses figure {
+    display: grid; justify-items: center; align-content: center; gap: .25rem;
+    background: var(--cream); padding: .45rem .25rem .65rem; text-align: center;
+  }
+  .poses svg { width: min(100%, 106px); }
+  figcaption { color: var(--taupe); font-size: .8rem; }
+  .avatars { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; }
+  .avatars figure { display: flex; align-items: center; gap: .4rem; }
+  .avatars svg { background: var(--wash); border-radius: 50%; }
+  .usage { margin-top: 1.65rem; }
+  .scenes {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .8rem; margin-top: .55rem;
+  }
+  .scene { display: grid; grid-template-rows: auto 1fr; min-width: 0; gap: .35rem; }
+  .mock { padding: .85rem; min-height: 150px; display: grid; align-content: center; gap: .35rem; background: var(--sand); }
+  .mock strong { display: block; font: 500 1.48rem/1.03 var(--serif); }
+  .mock p { font-size: .85rem; }
+  .scene-note { border-left: 3px solid var(--clay); }
+  .note-head, .reward-head { display: flex; align-items: center; gap: .5rem; }
+  .note-head cite { color: var(--clay); font: italic 1.15rem var(--serif); }
+  .scene-hello { position: relative; }
+  .scene-hello::after {
+    content: ""; position: absolute; top: 0; right: 0; width: 15px; height: 15px;
+    background: linear-gradient(45deg, var(--rule) 50%, var(--cream) 51%);
+  }
+  .scene-reward { background: var(--clay); color: var(--cream); }
+  .stamp {
+    display: grid; place-items: center; width: 48px; height: 48px;
+    border: 1px solid currentColor; outline: 1px dashed currentColor; outline-offset: -5px;
+    border-radius: 50%; transform: rotate(-10deg); font: 500 1.55rem var(--serif);
+  }
+  .reward-head svg { background: var(--cream); border-radius: 50%; }
+  .scene-empty { background: transparent; border: 1px dashed var(--rule); }
+  .recommendation {
+    margin-block: clamp(2.4rem, 6vw, 5rem); padding: clamp(1.2rem, 5vw, 3rem);
+    background: var(--sand); border-left: 3px solid var(--clay);
+  }
+  .recommendation h2 { margin-block: .35rem .65rem; }
+  .recommendation p { max-width: 66ch; }
+  .recommendation p + p { margin-top: .65rem; }
+  .section-link { display: inline-block; margin-top: .9rem; }
+  @media (max-width: 980px) { .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .board { grid-template-columns: 1fr; }
+    .portrait { min-height: 0; grid-template-columns: minmax(0, 250px); }
+    .index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 440px) {
+    .scenes { grid-template-columns: 1fr; }
+    .mock { min-height: 0; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <span class="brand">émile</span>
+    <nav aria-label="Navigation de la planche">
+      <a href="#pistes">Les quatre pistes</a>
+      <a href="#recommandation">Recommandation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <header class="hero">
+    <h1>Les visages <em>d’Émile</em></h1>
+    <p>Quatre compagnons d’atelier pour accueillir, inviter à vérifier et saluer les progrès.</p>
+  </header>
+  <nav class="index" id="pistes" aria-label="Accéder à une piste"></nav>
+  <div id="studies"></div>
+  <section class="recommendation" id="recommandation" aria-labelledby="choix">
+    <p>Recommandation</p>
+    <h2 id="choix">Le carnet d’atelier</h2>
+    <p>Son dos de reliure et son crayon rappellent les fiches qu’on réutilise au travail. Son visage cadré de près garde ses sourcils et son sourire à 48 px, même dans la marge.</p>
+    <p>Je le réserverais au premier accueil, à une note qui débloque le premier exercice et au premier tampon. Dans la boîte à outils, je l’afficherais tant qu’aucune fiche n’a été enregistrée. Sur l’écran de réussite, le tampon « É » garde la première place.</p>
+    <a class="section-link" href="#carnet">Revoir le carnet d’atelier ↑</a>
+  </section>
+</main>
+<script>
+  const ink = '#2c2723';
+  const cream = '#fbf5e9';
+  const sand = '#f2e6d3';
+  const clay = '#963d2c';
+  const rust = '#bc6650';
+  const blush = '#e9a98e';
+  const gold = '#d9a355';
+
+  // Les corps partagent une grille de 120 unités. Chaque cadrage resserre l’avatar sur le visage.
+  const studies = [
+    {
+      id: 'carnet', title: 'Le carnet d’atelier', short: 'Carnet', wash: '#efd6c5',
+      idea: 'Une fiche reliée aux coins arrondis, avec des pages crème et un crayon glissé dans le dos.',
+      dose: 'Premier accueil, conseil qui débloque un exercice et premier tampon. Dans la boîte à outils jusqu’à la première fiche.',
+      avatar: '22 18 81 81', face: 'translate(1 0)',
+      body: `
+        <path fill="${ink}" d="M80 45 98 16 102 14 107 17 107 22 91 51Z"/>
+        <path fill="${gold}" d="M84 44 101 17 106 20 89 47Z"/>
+        <path fill="${clay}" d="M25 29Q27 23 35 22L75 19Q83 19 88 25L98 81Q100 92 91 96L45 103Q26 106 23 92L20 44Q19 34 25 29Z"/>
+        <path fill="${sand}" d="M27 78 85 70 96 79 96 88Q95 93 89 94L44 101Q30 102 28 94Z"/>
+        <path fill="${cream}" d="M32 85 94 77 94 87 44 96Q34 97 32 92Z"/>
+        <path fill="${rust}" d="M27 28 76 21Q83 20 86 27L94 73Q96 81 88 84L42 92Q30 93 28 83L22 41Q20 32 27 28Z"/>
+        <path fill="${clay}" d="M22 40Q21 33 29 29L39 91Q29 93 27 84Z"/>
+        <path fill="${cream}" d="M42 37 72 33Q78 32 80 38L86 68Q87 73 81 74L49 79Q44 80 43 75L37 44Q36 38 42 37Z"/>
+        <path fill="${gold}" d="M73 88 82 87 84 103 79 100 75 105Z"/>
+      `
+    },
+    {
+      id: 'tablier', title: 'Le tablier', short: 'Tablier', wash: '#f0dfc5',
+      idea: 'Une personne d’atelier au visage ouvert, avec une mèche de côté et un tablier de travail.',
+      dose: 'Au premier accueil et dans les exercices guidés, quand Émile montre un geste à reproduire.',
+      avatar: '20 17 80 80', face: 'translate(0 -3)',
+      body: `
+        <path fill="${cream}" d="M15 101Q17 83 40 78L79 78Q99 83 105 101L101 108H21Z"/>
+        <path fill="${rust}" d="M35 82 42 79 48 92H74L79 79 86 83 84 108H36Z"/>
+        <path fill="${clay}" d="M36 101Q61 105 84 100V108H36Z"/>
+        <path fill="${rust}" d="M51 71H70V82Q65 92 56 87L51 84Z"/>
+        <path fill="${ink}" d="M30 53Q22 37 35 28Q46 14 67 20Q87 22 91 42L86 63 35 68Z"/>
+        <path fill="${blush}" d="M34 48Q38 42 42 35Q51 41 65 33Q76 38 84 40L86 57Q88 76 69 82Q48 86 38 72Q31 65 34 48Z"/>
+        <path fill="${rust}" d="M34 53Q26 49 27 58Q28 66 37 65M84 52Q93 48 92 57Q91 64 84 64"/>
+        <path fill="${clay}" d="M43 32Q54 21 70 27Q59 28 54 33Z"/>
+        <path fill="${gold}" d="M66 103 70 91 73 89 73 93 70 104Z"/>
+      `
+    },
+    {
+      id: 'lampe', title: 'La lampe de bureau', short: 'Lampe', wash: '#e9d6c8',
+      idea: 'Une lampe articulée tourne son abat-jour vers le détail qui mérite un second regard.',
+      dose: 'Dans une note de vérification ou une étape de relecture, à côté du détail à examiner.',
+      avatar: '17 23 86 86', face: 'translate(-3 0)',
+      body: `
+        <path fill="${ink}" d="M62 97 82 74 73 60 80 55 93 74 74 98Z"/>
+        <circle fill="${gold}" cx="87" cy="74" r="6"/>
+        <path fill="${clay}" d="M32 101Q35 94 47 94H82Q95 95 98 101V107H32Z"/>
+        <path fill="${rust}" d="M32 101Q35 94 47 94H82Q95 95 98 101Z"/>
+        <path fill="${gold}" d="M53 39V29Q57 25 63 29V39Z"/>
+        <path fill="${rust}" d="M52 35Q62 31 71 37Q78 42 82 53L94 68Q96 74 88 77Q67 84 31 77Q22 75 26 68L38 49Q44 39 52 35Z"/>
+        <path fill="${clay}" d="M71 37Q78 42 82 53L94 68Q96 74 88 77L77 76Q80 67 71 37Z"/>
+        <path fill="${cream}" d="M32 71Q45 42 57 41Q69 41 77 69Q75 77 56 77Q39 77 32 71Z"/>
+        <path fill="${gold}" d="M34 78Q56 85 83 78Q78 86 58 87Q43 86 34 78Z"/>
+      `
+    },
+    {
+      id: 'pli', title: 'Le pli vivant', short: 'Pli', wash: '#edddc7',
+      idea: 'Une chute de toile pliée se redresse, avec une crête souple et deux pans qui se croisent.',
+      dose: 'À la reprise après un essai raté et lors d’un jalon important, pour marquer le changement de rythme.',
+      avatar: '17 18 86 86', face: 'translate(1 0)',
+      body: `
+        <path fill="${clay}" d="M18 76Q22 65 32 58Q41 48 40 28Q39 19 48 22Q61 26 66 39Q77 27 84 34Q88 39 86 49Q85 61 98 68Q108 75 101 87Q93 99 71 97Q60 104 49 99L43 96Q23 100 17 88Q14 82 18 76Z"/>
+        <path fill="${rust}" d="M20 74Q28 66 36 56Q46 40 45 23Q59 26 66 42Q78 27 85 35Q81 53 89 63Q93 68 100 73Q101 81 93 86Q80 94 67 88L47 92Q29 94 22 86Q17 82 20 74Z"/>
+        <path fill="${sand}" d="M34 66Q40 45 53 43Q65 41 76 51Q86 59 85 71Q83 82 68 84Q49 85 38 77Q33 73 34 66Z"/>
+        <path fill="${blush}" d="M20 77Q33 85 55 84Q67 87 75 94Q69 102 56 100Q48 99 41 94Q24 95 20 86Z"/>
+        <path fill="${gold}" d="M39 91 48 92 47 96 38 95Z"/>
+      `
+    }
+  ];
+
+  const expressions = [
+    { id: 'accueil', label: 'Accueil', brows: 'M46 47Q50 43 54 46M65 46Q70 43 74 47', eyes: 'M50 54v2M69 54v2', mouth: 'M53 63Q60 71 68 62' },
+    { id: 'reflexion', label: 'Réflexion', brows: 'M46 48l8-2M66 44Q71 41 75 44', eyes: 'M52 55v2M71 53v2', mouth: 'M59 66q4-2 8-1', marks: 'M93 35l5-5M98 42l7-2' },
+    { id: 'bravo', label: 'Bravo', brows: 'M45 45Q50 41 54 44M65 44Q70 41 75 45', eyes: 'M46 56q4-7 8 0M65 56q4-7 8 0', mouth: 'M53 62Q61 65 69 60Q66 71 60 71Q55 70 53 62Z', filled: true, marks: 'M96 43l4 4 8-10' },
+    { id: 'attention', label: 'Attention ici', brows: 'M46 46l8 2M65 45q5-4 10-1', eyes: 'M53 55v2M72 54v2', mouth: 'M58 66q4-3 9-2', marks: 'M94 53h13m-4-4 4 4-4 4' },
+    { id: 'encouragement', label: 'Après un échec', brows: 'M45 48q5 0 9-4M65 44q4 4 9 4', eyes: 'M50 55v2M69 55v2', mouth: 'M54 65q7 5 14-1', marks: 'M10 69q3-8 10-9m-5-3 5 3-3 5' },
+    { id: 'fete', label: 'Fête · tampon gagné', brows: 'M45 44q4-4 9-2M65 42q5-2 10 2', eyes: 'M46 56l4-4 4 3M65 55l4-3 4 4', mouth: 'M52 61Q60 64 70 60Q68 73 60 73Q54 73 52 61Z', filled: true, marks: 'M19 34l-6-6M27 27l-2-7M97 31l6-7M103 42l8-3M15 48l-7-1' }
+  ];
+
+  function drawing(study, expression = expressions[0], { size, avatar = false, label } = {}) {
+    const viewBox = avatar ? study.avatar : '0 0 120 120';
+    const dimensions = size ? `width="${size}" height="${size}" style="width:${size}px;height:${size}px"` : '';
+    const accessibility = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+    return `<svg viewBox="${viewBox}" ${dimensions} ${accessibility}>
+      ${avatar ? '' : '<ellipse cx="60" cy="108" rx="42" ry="5" fill="#2c2723" opacity=".11"/>'}
+      ${study.body}
+      <g transform="${study.face}" fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke-width="2.7" d="${expression.brows}"/>
+        <path stroke-width="3.8" d="${expression.eyes}"/>
+        <path stroke-width="2.9" fill="${expression.filled ? ink : 'none'}" d="${expression.mouth}"/>
+      </g>
+      ${expression.marks && !avatar ? `<path d="${expression.marks}" fill="none" stroke="${clay}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+    </svg>`;
+  }
+
+  const [welcome, , , attention, encourage, celebrate] = expressions;
+  document.querySelector('.index').innerHTML = studies.map(study => `
+    <a href="#${study.id}" style="--wash:${study.wash}">${drawing(study)}${study.short}</a>
+  `).join('');
+
+  document.querySelector('#studies').innerHTML = studies.map(study => `
+    <article class="study" id="${study.id}" aria-labelledby="${study.id}-title" style="--wash:${study.wash}">
+      <header>
+        <h2 id="${study.id}-title">${study.title}</h2>
+        <p>${study.idea}</p>
+        <p><strong>Dose.</strong> ${study.dose}</p>
+      </header>
+      <div class="board">
+        <figure class="portrait">${drawing(study, welcome, { label: study.title + ' en grand, expression d’accueil' })}</figure>
+        <div class="samples">
+          <div class="poses" role="group" aria-label="Six expressions de ${study.short}">
+            ${expressions.map(expression => `<figure data-expression="${expression.id}">
+              ${drawing(study, expression)}<figcaption>${expression.label}</figcaption>
+            </figure>`).join('')}
+          </div>
+          <div class="avatars" role="group" aria-label="Avatars de ${study.short}">
+            ${[32, 48].map(size => `<figure>${drawing(study, welcome, { size, avatar: true })}<figcaption>${size} × ${size} px</figcaption></figure>`).join('')}
+          </div>
+        </div>
+      </div>
+      <section class="usage" aria-labelledby="${study.id}-scenes">
+        <h3 id="${study.id}-scenes">En situation</h3>
+        <div class="scenes">
+          <figure class="scene">
+            <figcaption>Note en marge</figcaption>
+            <div class="mock scene-note">
+              <div class="note-head">${drawing(study, attention, { size: 48, avatar: true })}<cite>Émile</cite></div>
+              <p>Relis la source avant de reprendre cette date dans ton compte rendu.</p>
+            </div>
+          </figure>
+          <figure class="scene">
+            <figcaption>Tableau de bord</figcaption>
+            <div class="mock scene-hello">
+              ${drawing(study, welcome, { size: 64 })}
+              <strong>Bonjour, Sacha&nbsp;!</strong>
+              <p>On reprend ton compte rendu&nbsp;?</p>
+            </div>
+          </figure>
+          <figure class="scene">
+            <figcaption>Écran de tampon gagné</figcaption>
+            <div class="mock scene-reward">
+              <div class="reward-head"><span class="stamp" aria-hidden="true">É</span>${drawing(study, celebrate, { size: 48 })}</div>
+              <strong>Bien vérifié&nbsp;!</strong>
+              <p>Tu as gagné le tampon « Première relecture ».</p>
+            </div>
+          </figure>
+          <figure class="scene">
+            <figcaption>État vide</figcaption>
+            <div class="mock scene-empty">
+              ${drawing(study, encourage, { size: 56 })}
+              <strong>Boîte à outils</strong>
+              <p>Ta première fiche apparaîtra ici quand tu l’enregistreras depuis une mission.</p>
+            </div>
+          </figure>
+        </div>
+      </section>
+    </article>
+  `).join('');
+
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>
