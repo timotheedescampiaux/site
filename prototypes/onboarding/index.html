@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Émile · Le tour de chauffe</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="../atelier/programme.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <div class="brand"><span aria-hidden="true">É</span> émile</div>
+      <p>Ton compagnon de pratique pour l’IA.</p>
+    </div>
+  </header>
+  <main id="screen" class="frame"></main>
+  <noscript>Active JavaScript pour pratiquer avec Émile.</noscript>
+
+  <template id="welcome">
+    <div class="welcome">
+      <div>
+        <h1>Apprends à te servir de l’IA au travail. <em>Cinq minutes à la fois.</em></h1>
+        <p class="lede">Des missions courtes sur de vrais cas de bureau : un compte rendu, un mail, un tableau. À chaque fois, tu repars avec un outil prêt à servir.</p>
+        <div class="actions"><button type="button" data-go="signup" class="primary">Créer mon compte</button><span class="meta">30 secondes</span></div>
+        <button type="button" data-go="login" class="link">J’ai déjà un compte</button>
+      </div>
+      <aside class="desk">
+        <div class="paper" aria-hidden="true">
+          <span class="meta">Notes de réunion</span>
+          <span class="paper-title">Le compte rendu</span>
+          <span class="ink-line"></span><span class="ink-line"></span>
+          <span class="annotation">Date à confirmer</span>
+          <span class="ink-line"></span>
+        </div>
+        <figure class="note">
+          <blockquote>Je suis Émile. Je ne fais pas de cours : on pratique, et je t’accompagne pendant que tu fais.</blockquote>
+          <figcaption>Émile</figcaption>
+        </figure>
+      </aside>
+    </div>
+    <ul class="reassurance">
+      <li>5 minutes par mission, pas une de plus.</li>
+      <li>ChatGPT, Claude, Le Chat, Gemini, Copilot : tu gardes ton outil.</li>
+    </ul>
+  </template>
+
+  <template id="account">
+    <h1></h1>
+    <p class="lede"></p>
+    <div class="providers">
+      <button type="button" data-provider="Google">Continuer avec Google</button>
+      <button type="button" data-provider="Apple">Continuer avec Apple</button>
+    </div>
+    <p class="demo">Prototype · Les comptes sont simulés dans ce navigateur.</p>
+    <p class="divider">ou</p>
+    <form novalidate>
+      <div id="name-field" class="field">
+        <label for="first-name">Ton prénom</label>
+        <input id="first-name" name="name" autocomplete="given-name" placeholder="Sacha" maxlength="60" required aria-describedby="name-help form-error">
+        <small id="name-help">C’est comme ça qu’Émile t’appellera.</small>
+      </div>
+      <div class="field">
+        <label for="email">Ton e-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="sacha@exemple.fr" maxlength="254" required aria-describedby="email-help form-error">
+        <small id="email-help">Pour retrouver ta progression dans ce navigateur.</small>
+      </div>
+      <p id="form-error" class="error" role="alert"></p>
+      <button class="primary" type="submit">Continuer</button>
+      <button class="link" type="button" data-go="welcome">Retour à l’accueil</button>
+    </form>
+  </template>
+
+  <template id="intro">
+    <h1>Le tour de chauffe</h1>
+    <p class="subtitle">6 situations, 3 minutes. Pas une note : un point de départ.</p>
+    <p>Si tu sais déjà faire, on ne te le fera pas refaire. Le tour de chauffe peut valider les premiers niveaux. Les suivants se gagnent en mission.</p>
+    <figure class="note">
+      <blockquote>Pas de piège. Si tu ne sais pas, dis-le : c’est une réponse utile, pas un aveu.</blockquote>
+      <figcaption>Émile</figcaption>
+    </figure>
+    <button type="button" class="primary" data-go="play">Lancer le tour de chauffe</button>
+    <button type="button" class="link" data-go="skip">Passer et commencer au niveau Découverte</button>
+  </template>
+</body>
+</html>

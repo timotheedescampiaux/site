@@ -1,0 +1,431 @@
+"use strict";
+
+const screen = document.querySelector("#screen");
+const accountsKey = "emile.onboarding.accounts";
+const handoffKey = "emile.onboarding.placement";
+const programme = window.KENLO_PROGRAMME;
+let account;
+let answers = [];
+let prefilledEmail = "";
+
+function read(storage, key, fallback) {
+  try {
+    return JSON.parse(window[storage].getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(storage, key, value) {
+  try {
+    window[storage].setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function node(tag, text = "", className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  element.className = className;
+  return element;
+}
+
+function button(text, action, className) {
+  const element = node("button", text, className);
+  element.type = "button";
+  element.addEventListener("click", action);
+  return element;
+}
+
+function link(text, href, className) {
+  const element = node("a", text, className);
+  element.href = href;
+  return element;
+}
+
+function note(text) {
+  const figure = node("figure", "", "note");
+  figure.append(node("blockquote", text), node("figcaption", "Émile"));
+  return figure;
+}
+
+function mount(content, wide = false, focus = true) {
+  const section = node("section", "", wide ? "" : "narrow");
+  section.append(content);
+  screen.replaceChildren(section);
+  const heading = section.querySelector("h1");
+  heading.tabIndex = -1;
+  document.title = `Émile · ${heading.textContent}`;
+  if (focus) {
+    heading.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  return section;
+}
+
+function template(id) {
+  return document.getElementById(id).content.cloneNode(true);
+}
+
+function showAccount(login = false) {
+  const content = template("account");
+  const form = content.querySelector("form");
+  const name = form.elements.name;
+  const email = form.elements.email;
+  const error = form.querySelector("#form-error");
+  content.querySelector("h1").textContent = login ? "Retrouve ton compte." : "On commence par les présentations.";
+  content.querySelector(".lede").textContent = login ? "Utilise l’adresse ou le bouton de ton inscription." : "Ton prénom et ton e-mail, et c’est tout.";
+  content.querySelector("#name-field").hidden = login;
+  name.disabled = login;
+  email.value = prefilledEmail;
+  prefilledEmail = "";
+
+  function report(message, field) {
+    error.textContent = message;
+    if (field) {
+      field.setAttribute("aria-invalid", "true");
+      field.focus();
+    }
+  }
+
+  function enter(profile, accounts) {
+    account = profile;
+    write("localStorage", accountsKey, [...accounts.filter(item =>
+      item.email !== profile.email || item.provider !== profile.provider), profile]);
+    if (profile.result) showResult(profile.result);
+    else mount(template("intro"));
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    error.textContent = "";
+    [name, email].forEach(field => field.removeAttribute("aria-invalid"));
+    const address = email.value.trim().toLowerCase();
+    if (!login && !name.value.trim()) {
+      report("Un prénom suffit, même un surnom.", name);
+      return;
+    }
+    if (!email.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test(address)) {
+      report("Cette adresse semble incomplète. Vérifie le @ et la fin (.fr, .com…).", email);
+      return;
+    }
+    const accounts = read("localStorage", accountsKey, []);
+    const existing = accounts.find(item => item.email === address && !item.provider);
+    if (login && !existing) {
+      report("Aucun compte e-mail trouvé à cette adresse dans ce navigateur.", email);
+      return;
+    }
+    if (!login && existing) {
+      report("Cette adresse a déjà un compte.", email);
+      error.append(" ", button("Se connecter ?", () => {
+        prefilledEmail = address;
+        showAccount(true);
+      }, "link"));
+      return;
+    }
+    enter(existing ?? { name: name.value.trim(), email: address }, accounts);
+  });
+
+  content.querySelectorAll("[data-provider]").forEach(control => {
+    control.addEventListener("click", () => {
+      const provider = control.dataset.provider;
+      const accounts = read("localStorage", accountsKey, []);
+      const profile = accounts.find(item => item.provider === provider);
+      if (login && !profile) {
+        report(`Aucun compte ${provider} trouvé dans ce navigateur.`);
+        return;
+      }
+      enter(profile ?? { name: provider === "Google" ? "Sacha" : "Camille", provider }, accounts);
+    });
+  });
+  mount(content);
+}
+
+function group(label) {
+  const fieldset = node("fieldset");
+  fieldset.append(node("legend", label));
+  return fieldset;
+}
+
+function toggleCards(labels, className, evaluate, ready, style = "") {
+  const container = node("div", "", className);
+  const selected = new Set();
+  labels.forEach((label, index) => {
+    const control = button(label, () => {
+      if (selected.has(index)) selected.delete(index);
+      else selected.add(index);
+      control.setAttribute("aria-pressed", String(selected.has(index)));
+      ready(selected.size > 0, () => evaluate([...selected]));
+    }, style);
+    control.setAttribute("aria-pressed", "false");
+    container.append(control);
+  });
+  return container;
+}
+
+function assemble(ready) {
+  const field = group("Ajoute les blocs utiles à ta consigne.");
+  field.append(node("p", "Le client attend un point sur sa livraison. Tes notes parlent d’un retard, mais ne donnent aucune nouvelle date."));
+  field.append(toggleCards([
+    "Prépare un e-mail de trois lignes pour le client.",
+    "Appuie-toi sur les notes de livraison jointes.",
+    "Ajoute une date crédible pour rassurer le client.",
+    "Si la date manque, indique qu’elle reste à confirmer."
+  ], "tray", selected => selected.length === 3 && !selected.includes(2), ready));
+  return field;
+}
+
+function proofread(ready) {
+  const field = group("Barre les phrases que tes notes ne confirment pas.");
+  field.append(node("p", "Tes notes · Maquettes vendredi. Mise en ligne visée mi-avril. La date reste à confirmer."));
+  field.append(toggleCards([
+    "Les maquettes sont attendues vendredi.",
+    "La mise en ligne est fixée au 15 avril.",
+    "Un séminaire est réservé à Lisbonne."
+  ], "document-lines", selected => selected.length === 2 && !selected.includes(0), ready, "struck"));
+  return field;
+}
+
+function redact(ready) {
+  const field = group("Masque les champs personnels avant de demander un résumé.");
+  field.append(node("p", "Ton outil est autorisé pour les tickets anonymisés. Le résumé doit garder la panne et la priorité."));
+  field.append(toggleCards([
+    "Panne · Écran noir au démarrage",
+    "Contact · Inès Brunet",
+    "Priorité · Haute",
+    "Téléphone · 06 XX XX XX XX"
+  ], "document-lines", selected => selected.length === 2 && selected.includes(1) && selected.includes(3), ready, "redacted"));
+  return field;
+}
+
+function sortTasks(ready) {
+  const field = group("Oriente les deux tâches vers le modèle qui convient.");
+  field.append(node("p", "Tu as un modèle rapide pour les retouches et un modèle de raisonnement pour les dossiers à contraintes."));
+  const labels = [
+    "Raccourcir un e-mail déjà rédigé",
+    "Bâtir un planning avec des absences et des dépendances"
+  ];
+  const selects = labels.map((text, index) => {
+    const row = node("div", "", "sort-row");
+    const label = node("label", text);
+    const select = node("select");
+    select.id = `task-${index}`;
+    label.htmlFor = select.id;
+    for (const [value, name] of [["", "Choisis un modèle"], ["fast", "Modèle rapide"], ["reason", "Modèle de raisonnement"]]) {
+      const option = node("option", name);
+      option.value = value;
+      select.append(option);
+    }
+    row.append(label, select);
+    field.append(row);
+    return select;
+  });
+  selects.forEach(select => select.addEventListener("change", () => {
+    ready(selects.every(item => item.value), () => selects[0].value === "fast" && selects[1].value === "reason");
+  }));
+  return field;
+}
+
+function balance(ready) {
+  const field = group("Recalcule le total avant de transmettre la note.");
+  field.append(node("p", "L’IA a recopié les trois lignes. Son total est de 91 €."));
+  const table = node("table");
+  const tbody = node("tbody");
+  for (const [item, cost] of [["Train", "52 €"], ["Repas", "18 €"], ["Taxi", "24 €"]]) {
+    const row = node("tr");
+    const heading = node("th", item);
+    heading.scope = "row";
+    row.append(heading, node("td", cost));
+    tbody.append(row);
+  }
+  table.append(tbody);
+  const label = node("label", "Ton total en euros");
+  const input = node("input");
+  input.id = "total";
+  input.inputMode = "decimal";
+  input.maxLength = 12;
+  input.autocomplete = "off";
+  label.htmlFor = input.id;
+  input.addEventListener("input", () => {
+    const value = input.value.trim().replace(",", ".");
+    ready(/^\d+(\.\d{1,2})?$/.test(value), () => Number(value) === 94);
+  });
+  field.append(table, label, input);
+  return field;
+}
+
+function sequence(ready) {
+  const field = group("Remets la chaîne dans l’ordre avec les flèches.");
+  field.append(node("p", "Trois devis sont arrivés. Prépare une comparaison que ton équipe pourra relire avant de décider."));
+  const steps = [
+    ["compare", "Compare les offres avec ce tableau."],
+    ["extract", "Extrais les prix et délais des devis."],
+    ["check", "Vérifie les chiffres dans les devis."]
+  ];
+  const list = node("ol", "", "workflow");
+  function draw(focusId, direction) {
+    list.replaceChildren();
+    for (const [index, [id, text]] of steps.entries()) {
+      const row = node("li", text);
+      const controls = node("div");
+      for (const [delta, arrow, label] of [[-1, "↑", "Monter"], [1, "↓", "Descendre"]]) {
+        const move = button(arrow, () => {
+          const target = index + delta;
+          if (target < 0 || target >= steps.length) return;
+          [steps[index], steps[target]] = [steps[target], steps[index]];
+          draw(id, delta);
+        });
+        move.setAttribute("aria-label", `${label} « ${text} »`);
+        move.setAttribute("aria-disabled", String(!steps[index + delta]));
+        controls.append(move);
+      }
+      row.append(controls);
+      list.append(row);
+      if (focusId === id) controls.children[direction < 0 ? 0 : 1].focus();
+    }
+  }
+  field.append(list);
+  draw();
+  ready(true, () => steps.map(([id]) => id).join() === "extract,check,compare");
+  return field;
+}
+
+const situations = [
+  { title: "Un mail qui tient la route", prop: "Consigne à assembler", module: "m-assemble", render: assemble },
+  { title: "Lisbonne n’était pas au programme", prop: "Compte rendu à relire", module: "m-chasse", render: proofread },
+  { title: "Un ticket sous pli", prop: "Ticket à anonymiser", module: "m-collable", render: redact },
+  { title: "Deux dossiers sur ton bureau", prop: "Tâches à aiguiller", module: "m-rapide", render: sortTasks },
+  { title: "Les euros disparus", prop: "Note de frais à vérifier", module: "m-total", render: balance },
+  { title: "Trois devis, trois gestes", prop: "Chaîne de travail à remettre en ordre", module: "m-etapes", render: sequence }
+];
+
+function showSituation(index) {
+  const situation = situations[index];
+  const content = document.createDocumentFragment();
+  const header = node("div", "", "steps meta");
+  const label = `Situation ${index + 1} sur ${situations.length}`;
+  const progress = node("progress");
+  progress.max = situations.length;
+  progress.value = index + 1;
+  progress.setAttribute("aria-label", label);
+  header.append(node("span", label));
+  if (index === 3) header.append(node("p", "À mi-chemin. Encore 90 secondes."));
+  header.append(progress);
+
+  let evaluate;
+  const next = button(index === situations.length - 1 ? "Voir mon point de départ" : "Situation suivante", () => advance(evaluate()), "primary");
+  next.disabled = true;
+  function advance(correct) {
+    answers.push(correct);
+    if (answers.length === situations.length) finish();
+    else showSituation(answers.length);
+  }
+
+  const game = node("div", "", "game");
+  game.append(node("span", situation.prop, "meta"), situation.render((enabled, judge) => {
+    next.disabled = !enabled;
+    evaluate = judge;
+  }));
+  content.append(header, node("h1", situation.title), game, next,
+    button("Je ne m’en sers pas encore pour ça", () => advance(false), "link"),
+    button("Arrêter et commencer au niveau Découverte", () => finish(true), "link"));
+  mount(content);
+}
+
+const levels = [
+  {
+    name: "Découverte",
+    subtitle: "Bonne nouvelle : aucune mauvaise habitude à défaire.",
+    note: "On commence par comprendre pourquoi l’IA invente. C’est la base de tout le reste, et ça prend 5 minutes.",
+    mission: "m-devin"
+  },
+  {
+    name: "Pratique",
+    subtitle: "Le niveau Découverte est validé. On ne te fera pas réviser ce que tu sais.",
+    note: "Tu demandes déjà avec du contexte. Ton prochain cap : vérifier ce que l’IA affirme avec aplomb. On commence par là ?",
+    mission: "m-chasse",
+    fallback: "m-source"
+  },
+  {
+    name: "Autonome",
+    subtitle: "C’est le plus haut qu’on puisse valider en 3 minutes. Pour la suite, il faudra le prouver sur pièces.",
+    note: "Tu as de bons réflexes. Je te propose de passer aux agents : c’est là que tu gagneras le plus de temps.",
+    mission: "m-agent"
+  }
+];
+
+const modules = programme.flatMap(track => track.modules.map(([id, title, , , , , , , missionId]) => ({
+  id, title, missionId, track: track.id
+})));
+
+function finish(skipped = false) {
+  const score = skipped ? 0 : answers.filter(Boolean).length;
+  const level = score >= 5 && answers[1] && answers[2] ? 2 : score >= 3 && answers[0] ? 1 : 0;
+  const validated = situations.filter((_, index) => level > 0 && answers[index] && (level === 2 || index < 3));
+  showResult({ level, earnedLevel: level, modules: validated.map(situation => situation.module) });
+}
+
+function showResult(result) {
+  account.result = result;
+  const accounts = read("localStorage", accountsKey, []);
+  write("localStorage", accountsKey, accounts.map(item =>
+    item.email === account.email && item.provider === account.provider ? account : item));
+  const level = levels[result.level];
+  const ids = result.modules;
+  const saved = write("sessionStorage", handoffKey, { name: account.name, level: level.name, modules: ids });
+  const content = document.createDocumentFragment();
+  const validated = node("section", "", "acquis");
+  validated.append(node("h2", "Tes acquis du tour de chauffe"));
+  if (ids.length) {
+    const list = node("ul");
+    for (const id of ids) list.append(node("li", modules.find(module => module.id === id).title));
+    validated.append(list);
+  } else {
+    validated.append(node("p", "Tu peux explorer toutes les missions depuis le début."));
+  }
+
+  const recommendation = modules.find(module => module.id === (ids.includes(level.mission) ? level.fallback : level.mission));
+  const missionHref = recommendation.missionId
+    ? `../atelier/index.html?mission=${recommendation.missionId}`
+    : `../atelier/index.html?parcours=${recommendation.track}&proposition=${recommendation.id}`;
+
+  const settings = node("details", "", "result-settings");
+  const select = node("select");
+  select.setAttribute("aria-label", "Niveau de départ");
+  for (const [index, entry] of levels.entries()) {
+    const option = node("option", entry.name);
+    option.value = index;
+    option.selected = index === result.level;
+    select.append(option);
+  }
+  settings.append(node("summary", "Tu n’es pas d’accord ? Modifie ton niveau de départ."), select,
+    button("Enregistrer mon niveau", () => showResult({ ...result, level: Number(select.value) })));
+
+  content.append(node("h1", `Tu démarres au niveau ${level.name}.`),
+    node("p", result.level === result.earnedLevel ? level.subtitle : "Tu as choisi ce niveau dans tes réglages.", "subtitle"),
+    node("p", `${result.earnedLevel} niveaux validés sur 5 · les suivants se gagnent en mission`, "meta"),
+    note(level.note), validated,
+    node("p", `Première mission proposée · ${recommendation.title}`, "meta"),
+    ...(recommendation.missionId ? [] : [node("p", "Mission en préparation. Le parcours présente son aperçu.", "demo")]),
+    link("Voir ma première mission", missionHref, "primary"),
+    link("Aller à mon bureau", "../atelier/index.html", "link"), settings);
+  if (!saved) content.append(node("p", "Le navigateur bloque le transfert de ton résultat vers le bureau.", "demo"));
+  mount(content).classList.add("result");
+}
+
+screen.addEventListener("click", event => {
+  switch (event.target.closest("[data-go]")?.dataset.go) {
+    case "signup": showAccount(); break;
+    case "login": showAccount(true); break;
+    case "welcome": mount(template("welcome"), true); break;
+    case "play":
+      answers = [];
+      showSituation(0);
+      break;
+    case "skip": finish(true); break;
+  }
+});
+
+mount(template("welcome"), true, false);

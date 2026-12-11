@@ -119,7 +119,18 @@ function meter(value, max, label) {
   return progress;
 }
 
-const demoName = "Sacha";
+function readPlacement() {
+  try {
+    const value = JSON.parse(sessionStorage.getItem("emile.onboarding.placement"));
+    if (value && typeof value.name === "string" && Array.isArray(value.modules)) return value;
+  } catch {
+    // Le bureau reste consultable si le stockage du navigateur est indisponible.
+  }
+  return null;
+}
+
+const placement = readPlacement();
+const firstName = placement?.name ?? "Sacha";
 const dashboardViews = {
   a: "Le bureau d’Émile",
   b: "Le carnet de route",
@@ -138,10 +149,10 @@ function dashboardGreeting({next, toolbox, week}) {
   const observations = [];
   if (week.thisWeek > 0) observations.push(`${week.thisWeek} ${week.thisWeek === 1 ? "session" : "sessions"} cette semaine.`);
   if (toolbox[0]) observations.push(`Tu peux ressortir « ${toolbox[0].title} » de ta boîte à outils.`);
-  if (!next) observations.unshift("Tu as tout fait. Les prochaines missions sont en atelier.");
+  if (!next) observations.unshift(placement ? "Tu peux explorer les parcours depuis ton bureau." : "Tu as tout fait. Les prochaines missions sont en atelier.");
   if (next && observations.length === 0) observations.push(`On reprend avec « ${next.module} » ?`);
   const now = new Date();
-  const salutation = now.getHours() >= 18 ? `Bonsoir, ${demoName}.` : `Bonjour, ${demoName} !`;
+  const salutation = now.getHours() >= 18 ? `Bonsoir, ${firstName}.` : `Bonjour, ${firstName} !`;
   if (next && observations.length === 1 && week.thisWeek > 0 && !toolbox[0]) observations.push("On garde le rythme ?");
   greeting.append(element("p", salutation, "handwritten"), emileNote(observations.slice(0, next ? 2 : 1).join(" ")));
   return greeting;
@@ -301,7 +312,9 @@ function showDashboard(moveFocus = true) {
       missionControl(next, "Lancer la mission")
     );
   } else {
-    resumeCopy.append(element("h3", "Tu es à jour."), element("p", "Les prochaines missions sont en atelier. En attendant, ressors un outil de ta boîte."));
+    resumeCopy.append(element("h3", "Tu es à jour."), element("p", placement
+      ? "Les prochaines missions sont en préparation. En attendant, ressors un outil de ta boîte."
+      : "Les prochaines missions sont en atelier. En attendant, ressors un outil de ta boîte."));
   }
   const greeting = dashboardGreeting(data);
   if (dashboardView === "a") {
@@ -382,12 +395,13 @@ function showDashboard(moveFocus = true) {
 
 const moduleStatuses = {
   fait: "Fait",
+  valide: "Validé au tour de chauffe",
   disponible: "Disponible",
   bientot: "Bientôt (bêta)",
   plus_tard: "Plus tard"
 };
 
-function showTrack(track) {
+function showTrack(track, recommendedModule) {
   const section = mountScreen(track.name);
   section.firstChild.append(element("p", trackSubtitles[track.id], "subtitle"),
     element("p", `${track.done} / ${track.total} modules terminés · ${track.beta} en bêta`, "meta"));
@@ -407,10 +421,18 @@ function showTrack(track) {
     if (module.status === "plus_tard") item.append(element("p", "Hors bêta, il arrive dans une prochaine version.", "muted"));
     if (module.status === "disponible" || module.standalone) {
       item.append(missionControl(module, module.status === "fait" ? "Rejouer" : "Commencer"));
+    } else if (module.status === "valide" && module.missionId) {
+      item.append(button("Voir la mission", () => startMission(module.missionId), "secondary"));
     }
     modules.append(item);
+    if (module.id === recommendedModule) {
+      item.dataset.recommended = "true";
+      item.tabIndex = -1;
+      item.setAttribute("aria-label", `Mission proposée · ${module.title}`);
+    }
   }
   section.append(modules);
+  modules.querySelector("[data-recommended]")?.focus();
 }
 
 function showIntro() {
@@ -986,5 +1008,12 @@ function showFinish(result, correction, tool) {
   section.append(stamp, recap, toolCard(tool), panel, button("Retour au bureau", () => showDashboard()));
 }
 
-engine.loadDemoProfile();
-showDashboard(false);
+if (placement) engine.loadPlacement(placement);
+else engine.loadDemoProfile();
+
+const entry = new URLSearchParams(window.location.search);
+const track = engine.getDashboard().parcours.find(item => item.id === entry.get("parcours"));
+const firstMission = entry.get("mission");
+if (placement && firstMission && engine.getMission(firstMission)?.id === firstMission) startMission(firstMission);
+else if (placement && track) showTrack(track, entry.get("proposition"));
+else showDashboard(false);
