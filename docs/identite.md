@@ -141,3 +141,10 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - Les 4 expressions de la v4 sont validées.
 - Crayon : option 1 « glissé sous l'élastique », redessinée plus réaliste, vertical et parallèle au dos (brief 022).
 - Corrections de ChatGPT sur les missions (avis 006) : validées par le fondateur (brief 023).
+
+## Mascotte mise de côté (11 déc.)
+- Carnet v5 : la pointe en haut est préférée, mais le crayon est mal placé et l'élastique illisible.
+- En petit, le carnet paraît bizarre, voire un peu inquiétant.
+- **Décision du fondateur : on abandonne la mascotte pour le moment.** Le chantier est mis de côté et pourra être rouvert plus tard si nécessaire.
+- La voix d'Émile reste portée par le monogramme « É » dans les notes.
+- Retouche 022b interrompue. Les planches v1 à v5 sont conservées sur `chatgpt/003-identite`.
