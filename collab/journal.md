@@ -21,9 +21,16 @@
 | B014 | Brief | Prototype : ton, renommages, tampon 6/7 | Livré, testé, palette caramel appliquée | 11/12/2026 |
 | B015 | Brief | Missions Skills et Sous-agents jouables | Livré, testé (chatgpt/015-missions) | 11/12/2026 |
 | B016 | Brief | Devin, Rapide ou réfléchi, Assemble jouables | Livré, testé (chatgpt/016-missions-beta) | 11/12/2026 |
-| B017 | Brief | Caviarde, Recherche approfondie jouables | En cours | 11/12/2026 |
+| B017 | Brief | Caviarde, Recherche approfondie jouables | Livré, testé (chatgpt/017-missions-beta-2) | 11/12/2026 |
 | B018 | Brief | Inscription + tour de chauffe | Livré, testé (chatgpt/018-onboarding) | 11/12/2026 |
 | B019 | Brief | Page d'accueil | Livré, testé (chatgpt/019-landing) | 11/12/2026 |
-| B020 | Brief | Mascotte gravure : joie, crayon | En cours | 11/12/2026 |
-| A006 | Avis | Revue des 7 missions bêta | Reçu, à arbitrer | 11/12/2026 |
-| A007 | Avis | Modèle économique et lancement | Reçu, à arbitrer | 11/12/2026 |
+| B020 | Brief | Mascotte gravure : joie, crayon | Livré ; mascotte mise de côté | 11/12/2026 |
+| A006 | Avis | Revue des 7 missions bêta | Reçu, appliqué (B023, règles 12-16) | 11/12/2026 |
+| A007 | Avis | Modèle économique et lancement | Reçu, intégré à plan-beta.md | 11/12/2026 |
+| B021 | Brief | Intégration, palette ocre, en-têtes communs | Livré, testé (chatgpt/021-integration) | 11/12/2026 |
+| B022b | Brief | Mascotte carnet + crayon | Interrompu (mascotte abandonnée) | 11/12/2026 |
+| B023 | Brief | Corrections des missions (avis 006) | Livré, testé | 11/12/2026 |
+| B024 | Brief | Refonte visuelle : Fraunces, logotype É+mile, tampons, tableau aéré | Livré, testé | 11/12/2026 |
+| A008 | Avis | Audit croisé du tableau de bord | Reçu, intégré à B024 | 11/12/2026 |
+| B025 | Brief | Écrans courts et enjeux (utilité de l'IA) | Livré, testé | 11/12/2026 |
+| A009 | Avis | Audit complet de ChatGPT | En cours | 11/12/2026 |
