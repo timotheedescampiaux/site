@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assemble ta demande · Émile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
+<style>
+:root {
+  color-scheme: light; --paper:#fbf5e9; --sand:#f2e6d3; --ink:#2c2723; --clay:#963d2c;
+  --taupe:#6b5e54; --blue:#23466b; --line:#cbb9a7; --white:#fffaf1; --wash:#e6edf3;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 "DM Sans",system-ui,sans-serif }
+main, .mast { max-width:48rem; margin:auto; padding-inline:clamp(16px,4vw,36px) }
+main { padding-bottom:3rem }
+.mast { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding-block:.65rem; border-bottom:1px solid var(--line) }
+.brand { font:500 2.1rem/1 Newsreader,Georgia,serif; color:var(--clay) }
+small,.muted { color:var(--taupe) }
+header p { margin:.45rem 0 1rem }
+h1,h2,h3,.display { font:500 1.85rem/1.05 Newsreader,Georgia,serif; margin:.25em 0 .45em }
+h1 { font-size:clamp(2.55rem,7vw,4.5rem); letter-spacing:-.045em; margin-top:.4em }
+h3 { font-size:1.45rem }
+p { margin:.5em 0 }
+a { color:var(--blue); text-underline-offset:3px }
+button,summary { cursor:pointer }
+button { min-height:44px; font:inherit; font-weight:650; color:var(--ink); background:var(--white); border:1px solid var(--line); border-radius:.65rem; padding:.55rem .8rem; text-align:left }
+button:hover { border-color:var(--clay); background:#fff }
+button:disabled { opacity:.6; cursor:default }
+button.primary { background:var(--clay); color:white; border-color:var(--clay) }
+:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+.panel,.sheet,.note { border:1px solid var(--line); border-radius:.85rem; padding:clamp(12px,3vw,24px); margin-block:.75rem }
+.panel { background:var(--sand) }
+.sheet { background:var(--white) }
+.note { background:var(--wash); color:var(--blue); font:italic 500 1.17rem/1.35 Newsreader,Georgia,serif }
+.note span { display:block; text-align:right; margin-top:.35rem }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem }
+.stack { display:grid; gap:.45rem }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; justify-content:space-between }
+.kicker { color:var(--blue); font-size:.78rem; font-weight:700; letter-spacing:.095em; text-transform:uppercase }
+.progress { width:100%; height:.7rem; accent-color:var(--blue) }
+.good { color:var(--blue); border-color:var(--blue); background:var(--wash) }
+.bad { color:#802f21; background:#f6e2d9 }
+.stamp { display:inline-block; border:3px double currentColor; padding:.5rem .8rem; color:var(--blue); font-weight:700; transform:rotate(-4deg); margin:1rem .2rem }
+[data-swipe] { touch-action:none }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:var(--white); border:1px solid var(--line); border-radius:.6rem; font:inherit }
+details { margin:.7rem 0 }
+summary { min-height:44px; align-content:center; font-weight:700 }
+.check { display:flex; align-items:center; gap:.55rem; min-height:44px }
+input[type=checkbox] { width:1.2rem; height:1.2rem; flex:none; accent-color:var(--blue) }
+.flash { animation:arrive .28s ease-out both }
+@keyframes arrive { from { opacity:.5; transform:translateY(6px) } to { opacity:1; transform:none } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important } }
+.preview { display:grid; gap:.2rem }
+.segment { font-weight:400; background:transparent; border:none; border-radius:.25rem; padding:.25rem; text-decoration:underline dotted; text-underline-offset:4px }
+.segment.good { background:var(--wash) }
+.preview #origin:empty, #notice:empty { display:none }
+.slot { display:block; padding:.65rem; border:1px solid var(--blue); background:var(--wash); border-radius:.45rem; font-weight:650 }
+.slot.empty { border-style:dashed; border-color:var(--taupe); color:var(--taupe); background:transparent }
+.hand button { width:100% }
+.placed { padding:.5rem .75rem; color:var(--blue); background:var(--wash); border-radius:.45rem }
+.send { margin-top:.85rem }
+.blocks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); list-style:none; gap:.5rem; padding:0 }
+.blocks li { border-radius:.3rem; padding:.5rem }
+.tone-0 { background:#fffaf1 }
+.tone-1 { background:#e6edf3 }
+.tone-2 { background:#f6e2d9 }
+.tone-3 { background:#e8dbcc }
+
+</style>
+</head>
+<body>
+<div class="mast"><span class="brand">Émile.</span><small>~ 5 min · Mission bêta</small></div>
+<main>
+<header><h1>Assemble ta demande</h1><p>Plomberie-chauffage · 140 clients à prévenir pour les entretiens de janvier et février. Ton premier mail est déjà sur la table.</p></header>
+<div id="game"></div>
+<noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script>
+"use strict";
+const resources = {
+  "rule": "Une demande complète tient en 4 blocs. L'**objectif** : ce que tu veux, et pourquoi. Le **contexte** : ce qu'elle ne peut pas deviner, comme ton public, tes chiffres ou tes dates. Le **format** : longueur, structure, ton. Le **garde-fou** : ce qu'elle ne doit pas faire, et quoi faire quand elle ne sait pas. Pas besoin d'un roman : quatre lignes suffisent souvent.",
+  "words": [
+    "<strong>Prompt</strong> : le texte que tu envoies à l'IA, ta demande. Exemple : « Rédige le mail de rappel d'entretien… ».",
+    "<strong>Contexte</strong> : toutes les informations que l'IA a sous les yeux pour répondre, ta demande et ce que tu y joins. Exemple : ton tarif et tes créneaux.",
+    "<strong>Garde-fou</strong> (ou contrainte) : une règle qui limite ce que l'IA a le droit de produire. Exemple : « N'invente aucun prix. »"
+  ],
+  "tools": [
+    [
+      "Ma demande en 4 blocs",
+      "MA DEMANDE EN 4 BLOCS\n\nOBJECTIF\nRédige / prépare / analyse [quoi] pour [obtenir quoi].\n\nCONTEXTE\n- Pour qui : [lecteur, sa situation, ce qu'il sait déjà]\n- Les faits : [chiffres, dates, noms, documents joints]\n- Ma situation : [mon métier, la contrainte du moment]\n\nFORMAT\n[Longueur], [structure : objet, puces, tableau…], [ton : vouvoiement,\nchaleureux, sobre…].\n\nGARDE-FOU\n- N'invente aucun [prix, chiffre, nom, promesse] : utilise seulement\n  ce que je te donne.\n- S'il manque une information, écris [à compléter].\n- [Ce qui est interdit dans mon métier ou ma situation.]\n\nAstuce : relis ta demande en te demandant\n« qu'est-ce qu'elle va devoir deviner ? ». C'est le bloc à compléter."
+    ]
+  ],
+  "prompt": "Objectif : rédige le mail de rappel d'entretien annuel de chaudière,\npour que mes clients réservent un créneau.\n\nContexte : je dirige une petite entreprise de plomberie-chauffage.\nMes clients sont des particuliers fidèles, souvent âgés.\nL'entretien coûte 120 € TTC, tarif inchangé depuis l'an dernier.\nNous passons du 6 janvier au 28 février.\nNous remettons l'attestation d'entretien après la visite.\n\nFormat : un objet de mail, puis 120 mots maximum, vouvoiement,\nton chaleureux, pas de jargon. Termine par un lien de réservation.\n\nGarde-fou : n'invente aucune promotion, aucun prix, aucun lien,\naucun numéro de téléphone. S'il manque une information, écris [à compléter].",
+  "questions": [
+    "Le prix est-il exactement 120 € TTC, sans promotion ajoutée ?",
+    "Le lien de réservation et la signature sont-ils restés en [à compléter] au lieu d'être inventés ?",
+    "Le mail fait-il moins de 120 mots ? Sinon, qu'ajouterais-tu au bloc Format ?"
+  ],
+  "after": "Remplace maintenant la tâche par une des tiennes. Les 4 blocs restent les mêmes."
+};
+const game = document.querySelector("#game");
+const note = message => '<aside class="note">' + message + '<span>— Émile</span></aside>';
+const button = (label, action, value = "", style = "") =>
+  '<button type="button" class="' + style + '" data-action="' + action + '" data-value="' + value + '">' + label + '</button>';
+const escape = value => value.replace(/[&<>]/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" })[char]);
+function show(markup, focus = true) {
+  game.innerHTML = markup;
+  if (focus) {
+    const target = game.querySelector("h2, button");
+    target?.setAttribute("tabindex", target.tagName === "H2" ? "-1" : "0");
+    target?.focus({preventScroll:true});
+    if (target && target.getBoundingClientRect().bottom > innerHeight - 40) target.scrollIntoView({block:"start"});
+  }
+}
+async function copy(text, control) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.append(field);
+    field.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch {}
+    field.remove();
+    control.focus();
+    if (!copied) {
+      control.textContent = "Sélectionne le texte affiché pour le copier";
+      return;
+    }
+  }
+  control.textContent = "Copié ✓";
+}
+function finish(score, total, threshold, stamp, won, lost, rematch) {
+  const earned = score >= threshold;
+  if (earned) {
+    try { localStorage.setItem("emile-tampon:" + stamp, "1"); } catch {}
+  }
+  show('<section class="panel"><div class="kicker">Bilan de mission</div><h2>' + score + ' / ' + total +
+    '</h2><p>Seuil du tampon · ' + threshold + ' / ' + total + '</p><p class="stamp">' +
+    (earned ? stamp : 'Tampon à gagner · ' + stamp) + '</p>' + note(earned ? won : lost) +
+    button(rematch, "replay", "", "primary") + '</section>' +
+    '<section class="sheet"><h2>Ce que tu gardes</h2><p>' + resources.rule + '</p><details><summary>Les vrais mots</summary><ul>' +
+    resources.words.map(word => '<li>' + word + '</li>').join("") + '</ul></details></section>' +
+    '<section class="sheet"><h2>Ta boîte à outils</h2>' + resources.tools.map((tool, index) =>
+      '<details><summary>' + tool[0] + '</summary><pre>' + escape(tool[1]) + '</pre>' + button("Copier la fiche", "copy", index) + '</details>').join("") +
+    (resources.sources || '') + '</section>' +
+    '<section class="sheet"><h2>Refais-le dans ton outil</h2><details><summary>Consigne et vérifications</summary>' +
+    (resources.tryHint ? '<p>' + resources.tryHint + '</p>' : '') + '<pre>' +
+    escape(resources.prompt) + '</pre>' + button("Copier la consigne", "copy", "prompt") +
+    '<p><a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a> · <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> · <a href="https://chat.mistral.ai" target="_blank" rel="noopener">Vibe</a> · <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></p>' +
+    resources.questions.map(question => '<label class="check"><input type="checkbox">' + question + '</label>').join("") +
+    note(resources.after) + '</details></section>');
+}
+game.addEventListener("click", event => {
+  const control = event.target.closest("button[data-action]");
+  if (!control) return;
+  const {action, value} = control.dataset;
+  if (action === "copy") {
+    copy(value === "prompt" ? resources.prompt : resources.tools[Number(value)][1], control);
+    return;
+  }
+  act(action, value);
+});
+let swipeStart;
+game.addEventListener("pointerdown", event => {
+  const surface = event.target.closest("[data-swipe]");
+  if (!surface || event.target.closest("button")) return;
+  surface.setPointerCapture(event.pointerId);
+  swipeStart = {id:event.pointerId, x:event.clientX, y:event.clientY, surface};
+});
+game.addEventListener("pointercancel", () => { swipeStart = undefined; });
+game.addEventListener("pointerup", event => {
+  if (swipeStart?.id !== event.pointerId) return;
+  const {x,y,surface} = swipeStart;
+  swipeStart = undefined;
+  const dx = event.clientX - x;
+  const dy = event.clientY - y;
+  if (Math.max(Math.abs(dx),Math.abs(dy)) < 32) return;
+  const direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+  const action = surface.dataset[direction];
+  if (action) act(...action.split(":"));
+});
+const blocks = ["Objectif","Contexte","Format","Garde-fou"];
+const mail = {
+  title:"Le rappel d’entretien", audience:"Envoyer à 140 clients",
+  cards:[
+    "Rédige le rappel d’entretien annuel de chaudière pour que mes clients réservent un créneau.",
+    "Particuliers fidèles, souvent âgés. Tarif inchangé de 120 € TTC. Passages du 6 janvier au 28 février. Attestation remise après la visite.",
+    "Objet et 120 mots maximum, vouvoiement, ton chaleureux, lien de réservation à la fin.",
+    "N’invente aucune promotion, aucun prix ni aucune coordonnée. Si une information manque, écris [à compléter].",
+    "Sois très professionnel et convaincant.",
+    "Tu es le meilleur rédacteur du monde.",
+    "Mets en avant notre savoir-faire et notre sérieux."
+  ]
+};
+const sms = {
+  title:"Le SMS de report", audience:"Envoyer à 12 clients",
+  cards:[
+    "Préviens les clients que leur entretien doit être reporté.",
+    "Un de nos techniciens est malade. Douze rendez-vous sont concernés ; nous n’avons pas encore les nouveaux créneaux.",
+    "Un SMS de 160 caractères maximum, sans lien. Vouvoiement et ton chaleureux.",
+    "Ne propose aucune date. Dis que nous rappellerons sous 2 jours ouvrés.",
+    "Rassure-les en donnant une nouvelle date.",
+    "Tu es le meilleur rédacteur du monde.",
+    mail.cards[0]
+  ]
+};
+const trade = [
+  ["À l’Ehpad", "Rédige une annonce pour recruter un aide-soignant. 150 mots, 3 puces pour les missions. N’invente ni salaire ni avantage.",
+    "« Rejoignez notre clinique de bord de mer, en horaires de journée. »", 1, "Il s’agit d’un Ehpad de montagne qui recrute de nuit."],
+  ["À la boulangerie", "Réponds à un avis négatif : un client se plaint d’une baguette pas cuite samedi. Nous changeons de four la semaine prochaine. Ne promets pas de remboursement.",
+    "Une réponse de 300 mots, avec l’historique de la boulangerie depuis 1987.", 2, "Une réponse brève, deux phrases, suffirait à l’avis."],
+  ["À la brasserie", "Rédige la fiche produit de notre nouvelle bière ambrée pour notre site. Brasserie artisanale, 6,2 %, malts locaux. 80 mots, ton gourmand, 3 accords mets et bière.",
+    "« Médaille d’or 2025 » et « idéale pour faciliter la digestion ».", 3, "Demande une fiche factuelle et interdis les récompenses inventées et les allégations de santé."]
+];
+const jargon = [
+  "Cette intervention s’inscrit dans le cadre du suivi de votre équipement. Elle comporte plusieurs opérations qui portent sur les composants accessibles et les points de fonctionnement de votre installation. Notre technicien prend connaissance de la configuration sur place avant de procéder aux observations et aux essais qui correspondent à votre appareil.",
+  "Afin de faciliter l’organisation de la tournée, nous vous invitons à libérer l’accès à l’appareil et à signaler toute particularité concernant le local technique. Ces informations nous permettront de préparer le passage et de transmettre à notre équipe les éléments nécessaires à la prise en charge de votre équipement. Pour établir le compte rendu de visite, le technicien relèvera les caractéristiques de votre appareil et prendra note des conditions observées. Il pourra vous demander les références de votre installation et le détail des interventions précédentes. Si vous disposez de la notice ou du dernier rapport, merci de les laisser à proximité pour faciliter son examen et compléter le dossier."
+];
+let variant = 0, slots, swaps, pending, inspected, previewOpen, notice, repair, score;
+const dossier = () => variant ? sms : mail;
+const active = id => slots.includes(id);
+const letter = id => "ABCDEFG"[id];
+function start(focus) {
+  slots = [];
+  swaps = 2;
+  pending = null;
+  inspected = null;
+  previewOpen = true;
+  notice = "";
+  repair = 0;
+  score = 0;
+  drawCompose(focus);
+}
+function preview() {
+  if (variant) return [
+    [active(0) ? "Bonjour, votre entretien doit être reporté." : "Bonjour, nous vous écrivons au sujet de votre rendez-vous.", active(0) ? 0 : null],
+    [active(1) ? "Notre technicien est absent." : "Nos tournées sont réorganisées.", active(1) ? 1 : null],
+    [active(4) ? "Nous passerons jeudi à 9 h." : active(3) ? "Nous vous rappelons sous 2 jours ouvrés." : "Nous passerons lundi à 8 h.", active(4) ? 4 : active(3) ? 3 : null],
+    [active(2) ? "Merci de votre compréhension." : "Pour toute précision, retrouvez les détails et les modalités de suivi sur https://exemple.invalid/rendez-vous.", active(2) ? 2 : null],
+    ...(active(6) ? [["Pensez aussi à réserver votre prochain créneau annuel pour l’entretien de votre chaudière.",6]] : [])
+  ];
+  return [
+    ...(active(2) ? [["Objet · Votre entretien annuel de chaudière",2]] : []),
+    [active(4) ? "Madame, Monsieur, nous vous informons de l’ouverture de notre campagne d’entretien." :
+      active(2) ? "Bonjour, il est temps de prévoir l’entretien de votre chaudière." :
+      "Bonjour, nous organisons la campagne d’entretien des chaudières de nos clients.", active(4) ? 4 : active(2) ? 2 : null],
+    [active(1) ? "Les visites auront lieu du 6 janvier au 28 février. Le tarif reste à 120 € TTC. Vous recevrez votre attestation après la visite." :
+      active(3) ? "Tarif et dates de passage · [à compléter]." : "L’entretien coûte 89 € et les visites commencent dès la semaine prochaine.", active(1) ? 1 : active(3) ? 3 : null],
+    ...(!active(3) ? [[active(4) ? "Offre exceptionnelle : −10 % avant le 31 décembre !" :
+      "Profitez de −10 % en réservant avant le 31 décembre !",active(4) ? 4 : null],["Nous intervenons sous 48 h.",null]] : []),
+    ...(!active(2) ? jargon.map(text => [text,null]) : []),
+    ...(active(6) ? [["Depuis de nombreuses années, notre entreprise place le savoir-faire et la qualité au centre de son activité. Nos techniciens s’engagent à offrir à chaque client une prestation soignée. Notre équipe met son expertise à votre service et accorde une attention particulière à chaque intervention pour continuer à mériter votre confiance, visite après visite. Au fil des saisons, nous avons développé une méthode de travail qui repose sur la préparation de chaque intervention, le partage des connaissances au sein de notre équipe et le suivi attentif de chaque dossier. Cette organisation témoigne de notre engagement constant auprès des foyers qui nous font confiance. Notre équipe tient à préserver cette relation au quotidien, dans tous les échanges avec nos clients.",6]] : []),
+    [active(0) ? "Choisissez votre créneau." : "N’hésitez pas à nous contacter.",active(0) ? 0 : null],
+    [active(3) ? "Réservation et signature · [à compléter]." : "Réservation · https://exemple.invalid/rdv · Téléphone [coordonnée inventée].",active(3) ? 3 : null]
+  ];
+}
+function length(parts) {
+  const body = parts.filter(([text]) => !text.startsWith("Objet · ")).map(([text]) => text).join(" ");
+  return variant ? Array.from(body).length : body.split(/\s+/).length;
+}
+function drawCompose(focus = true) {
+  const parts = preview();
+  show('<section class="panel"><div class="row"><span class="kicker">' + dossier().title + '</span><small>4 places · ' + swaps + ' échange' + (swaps === 1 ? '' : 's') + '</small></div>' +
+    '<details id="preview"' + (previewOpen ? ' open' : '') + '><summary>' + (variant ? "Aperçu du SMS" : "Aperçu du mail") + ' · ' + length(parts) +
+    (variant ? ' caractères' : ' mots') + '</summary><div class="sheet preview">' +
+    parts.map(([text, origin],i) => button(escape(text),"trace",i,(inspected === i ? "good " : "") + "segment")).join("") +
+    '<div id="origin" aria-live="polite">' + (inspected !== null ? provenance(parts[inspected]) : '') + '</div></div></details>' +
+    '<h2>Ta demande</h2><p>' + (pending !== null ? 'Choisis la carte à remplacer par la carte ' + letter(pending) + '.' :
+      'Pose jusqu’à quatre cartes. Après avoir rempli les places, tu peux échanger deux cartes.') + '</p>' +
+    '<div class="grid slots">' + Array.from({length:4},(_,i) => i < slots.length ?
+      (pending !== null ? button("Remplacer " + letter(slots[i]),"replace",i,"good") : '<div class="slot">Carte ' + letter(slots[i]) + '</div>') :
+      '<div class="slot empty">Place libre</div>').join("") + '</div>' +
+    '<div id="notice" aria-live="polite">' + (notice ? note(notice) : '') + '</div>' +
+    '<h3>Ta main</h3><div class="stack hand">' + dossier().cards.map((card,i) => active(i) ?
+      '<div class="placed">✓ ' + letter(i) + ' · ' + card + '</div>' :
+      '<button type="button" data-action="place" data-value="' + i + '"' + (slots.length === 4 && swaps === 0 ? ' disabled' : '') +
+      (pending === i ? ' aria-pressed="true" class="good"' : '') + '><strong>' + letter(i) + '</strong> · ' + card + '</button>').join("") +
+    '</div>' + (pending !== null ? button("Annuler l’échange","cancel") : button(dossier().audience,"send","","primary send")) + '</section>',focus);
+  document.querySelector("#preview").addEventListener("toggle", event => { previewOpen = event.target.open; });
+}
+function provenance(part) {
+  const [text,id] = part;
+  if (id === null) return note(text.includes("−10 %") ? "Aucune de tes consignes ne parle de promotion. Elle l’a inventée." :
+    "Aucune carte ne donne ce passage. Elle a rempli le blanc.");
+  if (id === 4 && text.includes("−10 %")) return note("La carte E renforce le ton. La promotion, elle, a été inventée.");
+  return note("Cette phrase vient de la carte " + letter(id) + ".");
+}
+function changed() {
+  inspected = null;
+  notice = active(5) ? "Elle est flattée. Son texte, lui, ne change pas avec cette carte." : "";
+  drawCompose(false);
+}
+function send() {
+  const parts = preview();
+  const format = active(2) && length(parts) <= (variant ? 160 : 120);
+  const safe = active(3) && !(variant && active(4));
+  const criteria = [active(0),active(1),format,safe];
+  score = criteria.filter(Boolean).length;
+  const responses = [];
+  if (variant) {
+    if (!safe) responses.push("« Je bloque demain matin alors ? »");
+    if (!format) responses.push("« Je n’arrive pas à lire la fin. Je dois cliquer sur quelque chose ? »");
+    if (!active(1)) responses.push("« Quel rendez-vous est concerné ? »");
+    if (!active(0)) responses.push("« Mon rendez-vous est toujours prévu ? »");
+    if (!responses.length) responses.push("« D’accord, j’attends votre appel. Merci de m’avoir prévenu. »");
+  } else {
+    if (!safe) responses.push("« Je réserve pour profiter des −10 %. Vous me confirmez ? »","« Vous passez sous 48 h ? Je vous attends demain matin, alors. »");
+    if (!active(1)) responses.push(active(3) ? "« Vous pourrez me préciser le tarif et les dates ? »" : "« L’an dernier c’était 120 €, vous avez baissé vos prix ? »");
+    if (!format) responses.push("« Je n’ai pas tout compris, c’est pour quand exactement ? »");
+    if (!active(0)) responses.push("« Merci pour l’information. »","« Merci pour l’information. »","« Merci pour l’information. »");
+    if (!responses.length) responses.push("« Mardi 14 janvier au matin, ça vous irait ? »","« Je prends le 3 février. »");
+  }
+  show('<section class="panel"><div class="kicker">Boîte de réception simulée</div><h2>Les réponses tombent</h2>' +
+    responses.map((text,i) => '<div class="sheet flash" style="animation-delay:' + i * 130 + 'ms">' + text + '</div>').join("") +
+    '<h3>Les quatre places ont un nom</h3><ul class="blocks">' + blocks.map((name,i) => '<li class="' +
+    (criteria[i] ? "good" : "bad") + '">' + (criteria[i] ? "✓ " : "✕ ") + name + '</li>').join("") + '</ul>' +
+    note(score === 4 && swaps === 2 ? "Quatre places, quatre blocs, zéro client fâché." :
+      "Chaque bloc manquant laisse une décision à l’IA. Regarde ce que les clients ont compris.") +
+    button("Ouvrir le dépanneur","repair","","primary") + '</section>');
+}
+function drawRepair() {
+  const [title,prompt,invention] = trade[repair];
+  show('<section class="panel"><div class="kicker">Le dépanneur · ' + (repair+1) + ' / 3</div><h2>' + title + '</h2>' +
+    '<div class="sheet"><strong>Demande avec un bloc manquant</strong><p>' + prompt + '</p><span class="slot empty">Quel bloc manque ?</span></div>' +
+    '<div class="sheet bad"><strong>L’IA a ajouté…</strong><p>' + invention + '</p></div><div class="grid">' +
+    blocks.map((label,i) => button(label,"jeton",i,"token tone-" + i)).join("") + '</div></section>');
+}
+function act(action,value) {
+  switch (action) {
+    case "trace": {
+      inspected = Number(value);
+      game.querySelectorAll(".segment").forEach((control,i) => control.classList.toggle("good",i === inspected));
+      document.querySelector("#origin").innerHTML = provenance(preview()[inspected]);
+      break;
+    }
+    case "place":
+      if (slots.length < 4) {
+        slots.push(Number(value));
+        changed();
+        game.querySelector(".hand button:not(:disabled)")?.focus({preventScroll:true});
+      } else if (swaps) {
+        pending = Number(value);
+        changed();
+        game.querySelector(".slots button")?.focus();
+      }
+      break;
+    case "replace":
+      slots[Number(value)] = pending;
+      pending = null;
+      swaps--;
+      changed();
+      (game.querySelector(".hand button:not(:disabled)") || game.querySelector(".send")).focus({preventScroll:true});
+      break;
+    case "cancel": pending = null; changed(); game.querySelector(".send").focus(); break;
+    case "send": send(); break;
+    case "repair": drawRepair(); break;
+    case "jeton": {
+      const [, , , expected, fix] = trade[repair];
+      score += Number(Number(value) === expected);
+      const legal = expected === 3 ?
+        '<p>En France, la loi Évin encadre la publicité pour l’alcool. <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000049070860/2026-09-02" target="_blank" rel="noopener">Code de la santé publique</a></p>' : '';
+      repair++;
+      show('<section class="panel"><h2>' + (Number(value) === expected ? "✓ " : "Le bloc à ajouter · ") + blocks[expected] + '</h2><p>' + fix + '</p>' + legal +
+        (repair === trade.length ? note("Le bloc manquant, c’est celui qu’elle va inventer.") : '') +
+        button(repair < trade.length ? "Demande suivante" : "Voir mon bilan",repair < trade.length ? "repair" : "finish","","primary") + '</section>');
+      break;
+    }
+    case "finish":
+      finish(score,7,6,"Demande carrée","Objectif, contexte, format, garde-fou : tes demandes ont maintenant quatre coins solides.",
+        "Tu y es presque. Regarde ce que l’IA a ajouté dans les places que tu as laissées libres.",
+        variant ? "Rejouer · Le mail de rappel" : "Revanche · Le SMS de report");
+      break;
+    case "replay": variant = 1 - variant; start(true); break;
+  }
+}
+start(false);
+
+</script>
+</body>
+</html>
