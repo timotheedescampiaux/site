@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../atelier/controls.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,100,0;1,9..144,400,100,0&amp;display=swap">
 <link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
 </head>
 <body>
 <header class="masthead">
@@ -19,11 +20,11 @@
   </div>
 </header>
 <main>
-  <p class="meta">Environ 5 min · Mission bêta</p>
-  <h1>Assemble ta demande</h1>
   <div id="game"></div>
   <noscript>Active JavaScript pour jouer à cette mission.</noscript>
 </main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -38,57 +39,43 @@ const cards = [
   { label: "Écris un message plus enthousiaste.", line: "Réservez vite : −10 % jusqu’au 31 décembre !" },
   { label: "Utilise seulement les faits donnés. N’ajoute ni promotion ni lien de réservation.", line: approvedLine }
 ];
-let current, sent, inspected;
-
-function start(focus) {
-  current = 0;
-  sent = false;
-  inspected = false;
-  compose(focus ? "h2" : false);
-}
-
-function compose(focus = "h2") {
-  const line = cards[current].line;
-  show(panel(sent ? "Le client a répondu" : "Le rappel d’entretien", `
-    <p>Simulation · Tu prépares le mail pour 140 clients. La fiche tarifaire indique 120 € TTC, sans promotion.</p>
-    ${sent ? sheet("« Je réserve pour profiter des −10 %. Vous me confirmez ? »", "bad") : ""}
-    <article class="sheet" aria-label="Aperçu du mail">
-      <h3 tabindex="-1">Objet · Votre entretien annuel de chaudière</h3>
-      <p>Bonjour, il est temps de prévoir l’entretien de votre chaudière.</p>
-      <p>Les visites auront lieu du 6 janvier au 28 février. Le tarif est de 120 € TTC, avec remise de l’attestation après la visite.</p>
-      ${sent && current !== 2 ? button(line, "inspect", "", "bad", `aria-pressed="${inspected}"`) : `<p><strong>${line}</strong></p>`}
-      ${sent && current === 2 ? "<p>Avant l’échange · <del>Profitez de −10 % en réservant avant le 31 décembre !</del></p>" : ""}
-    </article>
-    ${inspected ? `<div class="stack">${note("La fiche tarifaire ne prévoit aucune promotion. Échange la quatrième carte, puis relis la phrase.")}
-      <p>Carte en place · ${cards[current].label}</p>
-      ${cards.map((card, i) => i === current ? "" : button("Échanger contre « " + card.label + " »", "swap", i)).join("")}</div>` : ""}
-    <details><summary>Les cartes de ta demande</summary><ul>${fixedCards.map(([label, content]) => `<li><strong>${label}</strong> · ${content}</li>`).join("")}
-      <li><strong>Quatrième carte</strong> · ${cards[current].label}</li></ul></details>
-    ${actions(!sent ? primary("Envoyer le premier mail simulé", "send") :
-      inspected || current === 2 ? primary("Envoyer la rectification simulée", "validate") : "<p>Touche la promesse que le client te demande de confirmer.</p>")}`), focus);
-}
 
 mission({
+  id: "m-assemble", title: "Assemble ta demande",
+  takeaway: "Un modèle de demande en quatre blocs.",
   stamp: "Demande carrée", threshold: 4,
-  guide: "Un point chacun pour l’objectif, le contexte, le format et le garde-fou. Toute promesse inventée bloque le tampon.",
   tool: textTool("Ma demande en quatre blocs", "Objectif · Quel résultat veux-tu ?\nContexte · Quels faits et quel public ?\nFormat · Quelle longueur, quelle structure et quel ton ?\nGarde-fou · Quels faits ou engagements sont interdits sans preuve ? Que faire quand une information manque ?"),
-  extra: external("Pour aller plus loin",
-    textTool("Transfert facultatif · Le SMS de report", "Douze entretiens doivent être reportés. Les nouveaux créneaux restent à fixer. Prépare une consigne en quatre blocs pour un SMS de 160 caractères maximum, sans lien, qui promet uniquement un rappel sous deux jours ouvrés. Relis la réponse pour y repérer toute date inventée.", "transfert") +
-    `<p>Essai facultatif · décembre 2026 · ${link("ChatGPT", "https://chatgpt.com")} · ${link("Claude", "https://claude.ai")}</p>`),
-  start,
-  play(action, value, finish) {
-    if (action === "send") { sent = true; compose(); }
-    if (action === "inspect") { inspected = true; compose('[data-action="inspect"]'); }
-    if (action === "edit") compose();
-    if (action === "swap") { current = Number(value); compose("article h3"); }
-    if (action === "validate") {
-      const safe = cards[current].line === approvedLine;
-      finish(3 + Number(safe), safe ?
-        "Le client répond avec ses disponibilités au tarif annoncé. Quand une information manque, l’IA peut l’omettre, la supposer ou te la demander." :
-        "Le client te redemande la remise. Reprends la quatrième carte.",
-        primary("Reprendre la promesse", "edit"),
-        sheet(`<strong>Phrase relue</strong><p>${cards[current].line}</p>`, safe ? "good" : "bad"));
-    }
+  attempt: {
+    text: "Fais écrire un SMS de report et repère toute date inventée.",
+    html: textTool("Consigne à copier", "Douze entretiens doivent être reportés. Les nouveaux créneaux restent à fixer. Prépare une consigne en quatre blocs pour un SMS de 160 caractères maximum, sans lien, qui promet uniquement un rappel sous deux jours ouvrés.", "essai") +
+      `<p>${link("ChatGPT", "https://chatgpt.com")} · ${link("Claude", "https://claude.ai")}</p>`
+  },
+  play() {
+    let chosen;
+    const mail = line => `<article><p><strong>Objet · Votre entretien annuel de chaudière</strong></p>
+      <p>Les visites auront lieu du 6 janvier au 28 février. Le tarif est de 120 € TTC, avec remise de l’attestation après la visite.</p>
+      <p>${line}</p></article>`;
+    return {
+      pages: [
+        {...read("Le rappel d’entretien", "Ce mail simulé part à 140 clients. Le tarif reste à 120 € TTC, sans promotion.",
+          mail(cards[0].line)), next: "Envoyer"},
+        read("Un client répond", "« Je réserve pour profiter des −10 %. Vous me confirmez ? »"),
+        answer("Ajoute un garde-fou", "Choisis la quatrième carte pour corriger la promesse.",
+          cards.map(card => card.label), choice => { chosen = choice; },
+          details("Voir les trois autres cartes", fixedCards.map(([label, content]) =>
+            `<p><strong>${label}</strong> · ${content}</p>`).join(""))),
+        () => ({...read("Relis la rectification", "Voici la nouvelle phrase d’invitation.", `<blockquote>${cards[chosen].line}</blockquote>`),
+          next: "Envoyer"})
+      ],
+      result() {
+        const safe = cards[chosen].line === approvedLine;
+        return {
+          score: 3 + Number(safe),
+          summary: safe ? "Le client répond avec ses disponibilités au tarif annoncé." : "Le client redemande la remise.",
+          errors: safe ? [] : [error("La remise est toujours là", "La fiche tarifaire n’autorise aucune promotion. Demande à l’IA de s’en tenir aux faits donnés.")]
+        };
+      }
+    };
   }
 });
 </script>

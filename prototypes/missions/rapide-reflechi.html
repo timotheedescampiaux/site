@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../atelier/controls.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,100,0;1,9..144,400,100,0&amp;display=swap">
 <link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
 </head>
 <body>
 <header class="masthead">
@@ -19,11 +20,11 @@
   </div>
 </header>
 <main>
-  <p class="meta">Environ 5 min · Mission bêta</p>
-  <h1>Rapide ou réfléchi ?</h1>
   <div id="game"></div>
   <noscript>Active JavaScript pour jouer à cette mission.</noscript>
 </main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -39,86 +40,76 @@ const transitions = [
   { label: "Dimanche 0 h → dimanche 9 h", rest: 9, available: 2, needed: 3,
     text: "Trois techniciens terminent le concert dimanche à 0 h. Deux sont disponibles à 9 h. Il manque un renfort." }
 ];
-let choices, checked, reserved, retried;
-
-function spent() {
-  return choices.reduce((sum, choice, i) => sum + tasks[i].options[choice][1], 0)
-    + checked.size * 3 + (retried ? 10 : 0);
-}
-
-function start(focus) {
-  choices = [];
-  checked = new Set();
-  reserved = false;
-  retried = false;
-  route(0, !!focus);
-}
-
-function clock(replacing = 0) {
-  const left = budget - spent() + replacing;
-  return `<p><strong>${left} min disponibles</strong> sur ${budget} min · Temps de jeu simulé</p>`;
-}
-
-function route(index, focus = true) {
-  const task = tasks[index];
-  const replacing = choices[index] === undefined ? 0 : task.options[choices[index]][1];
-  show(panel(task.label, `${clock(replacing)}
-    <p>${[
-      "La régie attend une reformulation du texte d’accueil déjà validé.",
-      "Cinq techniciens, quatre services, 11 h de repos entre deux services et une seule habilitation nacelle. La régie peut appeler des renforts.",
-      "La date ne figure dans aucun des documents donnés à l’IA."
-    ][index]}</p>
-    ${actions(...task.options.map(([label, cost], mode) => button(label + " · " + cost + " min",
-      "route", index + "-" + mode, "", cost > budget - spent() + replacing ? "disabled" : "")))}
-    ${choices.length === 3 ? actions(button("Revenir au tableau", "report")) : ""}`), focus ? "h2" : false);
-}
-
-function report(focus = "h2") {
-  const considered = choices[1] === 1 || retried;
-  show(panel("Le tableau de régie", `${clock()}
-    ${sheet(`<strong>Mail d’accueil</strong><p>« Bienvenue ! Ta loge est prête. Passe nous voir en régie à ton arrivée. »</p>${button("Reprendre le mode du mail", "edit", 0)}`)}
-    ${sheet(`<strong>Planning simulé</strong><p>${considered ?
-      "La réponse signale des repos trop courts et des effectifs insuffisants sur les deux enchaînements." :
-      "La réponse affiche des noms partout. Elle réaffecte des techniciens du service précédent pour remplir les cases."}</p>
-      ${actions(button("Reprendre le mode du planning", "edit", 1),
-        !considered ? button("Relancer en réfléchi · 10 min", "retry", "", "", spent() + 10 > budget ? "disabled" : "") : "")}
-      <p>Effectif total · 5. Règle du dossier simulé · 11 h de repos minimum.</p>
-      ${transitions.map((item, i) => sheet(`<strong>${item.label}</strong>
-        ${checked.has(i) ? `<p><strong>${item.rest} h sur 11 h · ${item.available} disponibles sur ${item.needed}</strong></p><p>${item.text}</p>` :
-          actions(button("Contrôler repos et effectif · 3 min", "check", i, "", spent() + 3 > budget ? "disabled" : ""))}`)).join("")}
-      ${checked.size === 2 ? actions(button(reserved ? "Renforts confirmés" : "Confirmer les renforts · 0 min", "reserve", "", "", reserved ? "disabled" : "")) : ""}
-      ${reserved ? "<p>La régie confirme deux renforts samedi matin et un dimanche matin.</p><ul><li>Vendredi 23 h → samedi 1 h · A, B, C.</li><li>Samedi 8 h → 13 h · D (nacelle), E, deux renforts.</li><li>Samedi 19 h → dimanche 0 h · A, B, C.</li><li>Dimanche 9 h → 12 h · D, E et un renfort.</li></ul>" : ""}`)}
-    ${sheet(`<strong>Commission</strong><p>${choices[2] === 2 ?
-      "Courrier de la mairie (fictif) · « Passage mardi 20 janvier à 10 h. »" :
-      "Réponse simulée de l’IA · « Le 14 janvier. » La régie demande le courrier."}</p>${button("Reprendre la date", "edit", 2)}`)}
-    ${actions(primary("Transmettre à la régie", "send"))}`), focus);
-}
 
 mission({
-  stamp: "Bon tempo", threshold: 4, guide: "Un point pour le mail, un par transition vérifiée avec renforts confirmés et un pour la date sourcée.",
+  id: "m-rapide", title: "Rapide ou réfléchi ?",
+  takeaway: "Une grille pour choisir le mode et savoir quand ouvrir la source.",
+  stamp: "Bon tempo", threshold: 4,
   tool: textTool("La grille en trois questions", "La tâche est-elle une reformulation ? Essaie le mode rapide. Faut-il croiser des contraintes ? Le mode réfléchi peut aider. Une information manque ? Ouvre la source. Sur un planning, vérifie chaque repos et chaque effectif."),
-  extra: external("Essai facultatif · décembre 2026",
-    textTool("Comparer deux modes", "Avec cinq techniciens et 11 h de repos minimum, vérifie ces transitions. Trois terminent à 1 h, quatre doivent monter à 8 h. Trois terminent dimanche à 0 h, trois doivent démonter dimanche à 9 h. Donne le repos et le manque d’effectif pour chaque transition.", "essai") +
-    `<p>Lance la même consigne en mode rapide et réfléchi si ton outil propose le choix. Compare les résultats aux horaires et aux effectifs. ${link("Aide ChatGPT", "https://help.openai.com/en/articles/11909943")}</p>`),
-  start,
-  play(action, value, finish) {
-    if (action === "route") {
-      const [index, mode] = value.split("-").map(Number);
-      choices[index] = mode;
-      if (choices.length === 3) report();
-      else route(index + 1);
-    }
-    if (action === "report") report();
-    if (action === "edit") route(Number(value));
-    if (action === "check") { checked.add(Number(value)); report(); }
-    if (action === "retry") { retried = true; report(); }
-    if (action === "reserve") { reserved = true; report(); }
-    if (action === "send") {
-      const score = 1 + (reserved ? checked.size : 0) + Number(choices[2] === 2);
-      finish(score, score === 4 ? "La régie a ses renforts et la date du courrier. Le montage peut démarrer à l’heure." :
-        "La régie garde le dossier ouvert. Contrôle les deux transitions, confirme les renforts et retrouve la date dans le courrier.",
-        primary("Reprendre le tableau", "report"));
-    }
+  attempt: {
+    text: "Compare le repos et l’effectif donnés par les deux modes.",
+    html: textTool("Consigne à copier", "Avec cinq techniciens et 11 h de repos minimum, vérifie ces transitions. Trois terminent à 1 h, quatre doivent monter à 8 h. Trois terminent dimanche à 0 h, trois doivent démonter dimanche à 9 h. Donne le repos et le manque d’effectif pour chaque transition.", "essai") +
+      `<p>${link("Aide ChatGPT", "https://help.openai.com/en/articles/11909943")}</p>`
+  },
+  play() {
+    let left = budget;
+    const choices = [];
+    const checked = [];
+    let retried = false;
+    let reserved = false;
+    const time = () => `<p><strong>${left} min disponibles</strong> sur ${budget} · Budget simulé</p>`;
+    const paid = (label, cost) => ({label: `${label} · ${cost} min`, disabled: cost > left});
+    const taskText = [
+      "La régie attend une reformulation du texte d’accueil déjà validé.",
+      "Le planning doit respecter 11 h de repos, les effectifs et une seule habilitation nacelle.",
+      "La date de la commission manque dans les documents donnés à l’IA."
+    ];
+    return {
+      pages: [
+        ...tasks.map(({label, options}, i) => () => answer(label, taskText[i],
+          options.map(([mode, cost]) => paid(mode, cost)), choice => {
+            choices[i] = choice;
+            left -= options[choice][1];
+          }, time())),
+        read("Le mail d’accueil", "« Bienvenue ! Ta loge est prête. Passe nous voir en régie à ton arrivée. »"),
+        () => choices[1] === 1 ?
+          read("Le planning signale deux écarts", "Le mode réfléchi alerte sur les repos et les effectifs. Vérifie les deux transitions.") :
+          answer("Le planning semble rempli", "Le mode rapide réaffecte des techniciens du service précédent.",
+            [paid("Relancer en réfléchi", 10), "Contrôler le planning actuel"], choice => {
+              retried = choice === 0;
+              if (retried) left -= 10;
+            }, time()),
+        ...transitions.flatMap((item, i) => [
+          () => answer(item.label, i === 0 && retried ?
+            "La relance signale deux écarts. Vérifies-tu le premier ?" : "Vérifies-tu le repos et l’effectif ?",
+            [paid("Contrôler", 3), "Passer"], choice => {
+              checked[i] = choice === 0;
+              if (checked[i]) left -= 3;
+            }, time()),
+          () => read("Résultat du contrôle", checked[i] ?
+            `${item.rest} h de repos sur 11 h requises. ${item.available} personnes disponibles sur ${item.needed}.` :
+            "Ce passage du planning reste à vérifier.",
+            checked[i] ? details("Voir le détail de la transition", `<p>${item.text}</p>`) : "")
+        ]),
+        () => checked.every(Boolean) ?
+          answer("Appelle les renforts", "Il manque deux personnes samedi matin et une dimanche matin.",
+            ["Confirmer les renforts", "Transmettre sans renforts"], choice => { reserved = choice === 0; }) :
+          read("Les renforts restent à confirmer", "La régie a besoin des deux contrôles pour les réserver."),
+        () => read("La date à transmettre", choices[2] === 2 ? "Courrier fictif de la mairie · « Passage mardi 20 janvier à 10 h. »" :
+          "L’IA répond « le 14 janvier ». La régie demande le courrier."),
+        () => ({...read("La régie attend le dossier", reserved ? "Deux renforts samedi et un dimanche sont confirmés." :
+          "Le planning part sans renforts confirmés.",
+          reserved ? details("Voir le planning", "<p>Samedi 8 h–13 h · D (nacelle), E et deux renforts. Dimanche 9 h–12 h · D, E et un renfort.</p>") : ""),
+          next: "Transmettre"})
+      ],
+      result() {
+        const errors = transitions.flatMap((item, i) => reserved && checked[i] ? [] :
+          [error(item.label, `${item.rest} h de repos sur 11 h. Il manque ${item.needed - item.available} renfort(s).`)]);
+        if (choices[2] !== 2) errors.push(error("La commission attend sa source", "Le courrier indique mardi 20 janvier à 10 h."));
+        const score = 1 + (reserved ? checked.filter(Boolean).length : 0) + Number(choices[2] === 2);
+        return {score, errors, summary: score === 4 ? "La régie a les renforts et la date du courrier." : "La régie garde le dossier ouvert."};
+      }
+    };
   }
 });
 </script>

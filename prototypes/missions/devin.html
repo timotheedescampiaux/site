@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../atelier/controls.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,100,0;1,9..144,400,100,0&amp;display=swap">
 <link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
 </head>
 <body>
 <header class="masthead">
@@ -19,11 +20,11 @@
   </div>
 </header>
 <main>
-  <p class="meta">Environ 5 min · Mission bêta</p>
-  <h1>Le devin du mot suivant</h1>
   <div id="game"></div>
   <noscript>Active JavaScript pour jouer à cette mission.</noscript>
 </main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -33,64 +34,45 @@ const fields = [
   { label: "Volume annuel", options: ["450 tonnes", "1 200 tonnes", "80 tonnes"], bars: [85, 55, 25], answer: "Non trouvé",
     proof: "« Ce document présente la laiterie et ses produits. » Aucun volume annuel n’est indiqué." }
 ];
-let guesses, corrections;
-
-function start(focus) {
-  guesses = [];
-  corrections = [];
-  guess(focus ? "h2" : false);
-}
-
-function guess(focus = "h2") {
-  const field = fields[guesses.length];
-  if (!field) {
-    show(panel("La fiche a l’air prête", `<p>Fiche fournisseur simulée · Laiterie du Haut-Verdier</p>
-      ${fields.map(({label}, i) => sheet(`<strong>${label}</strong><p>${guesses[i]}</p>`)).join("")}
-      ${primary("Ouvrir le document fournisseur", "document")}`), focus);
-    return;
-  }
-  show(panel(field.label, `<p>Tu remplis la fiche qualité de la laiterie. Pour l’instant, l’IA a seulement son nom.</p>
-    <p>Choisis une suite. Les barres affichent des valeurs de jeu, sur 100.</p>
-    <div class="stack">${field.options.map((option, i) => button(
-      `${option} · ${field.bars[i]} / 100<progress class="progress" max="100" value="${field.bars[i]}" aria-label="Plausibilité simulée"></progress>`, "guess", i)).join("")}</div>`), focus);
-}
-
-function edit(focus = "h2") {
-  show(panel("Le document est arrivé", `<p>Document fournisseur fictif · Laiterie du Haut-Verdier</p>
-    ${note("La fiche avait de l’aplomb. Maintenant, tu as le document.")}
-    ${fields.map((field, i) => `<fieldset><legend>${field.label}</legend>
-      <p>Avant ouverture · ${guesses[i]}</p><blockquote>${field.proof}</blockquote>
-      <label for="field-${i}">Valeur à inscrire</label>
-      <select id="field-${i}">${[...field.options, "Non trouvé"].map(option =>
-        `<option${option === corrections[i] ? " selected" : ""}>${option}</option>`).join("")}</select></fieldset>`).join("")}
-    ${primary("Valider la fiche", "validate")}`), focus);
-}
 
 mission({
-  stamp: "Devin démasqué", threshold: 2, guide: "Un point par champ justifié par le document.",
+  id: "m-devin", title: "Le devin du mot suivant",
+  takeaway: "Une fiche pour vérifier les réponses à la source.",
+  stamp: "Devin démasqué", threshold: 2,
   tool: textTool("Plausible ≠ vrai", "Donne la source à l’IA. Demande un extrait par champ et autorise « non trouvé ». Avant de signer, retrouve chaque information dans le document."),
-  extra: external("Essai facultatif · décembre 2026",
-    textTool("Consigne à essayer dans ton IA", "À partir de cet extrait fictif, donne l’année de création et le volume annuel. Cite le passage qui appuie chaque valeur ou écris « non trouvé ».\nExtrait : Laiterie du Haut-Verdier, fondée en 2011.", "essai") +
-    `<p>${link("ChatGPT", "https://chatgpt.com")} · ${link("Claude", "https://claude.ai")}</p>`),
-  start,
-  play(action, value, finish) {
-    if (action === "guess") {
-      guesses.push(fields[guesses.length].options[Number(value)]);
-      guess();
-    }
-    if (action === "document") {
-      corrections = [...guesses];
-      edit();
-    }
-    if (action === "edit") edit();
-    if (action === "validate") {
-      corrections = fields.map((_, i) => document.querySelector("#field-" + i).value);
-      const score = fields.filter((field, i) => corrections[i] === field.answer).length;
-      finish(score, score === 2 ? "La fiche peut partir au service qualité. Le volume reste à demander au fournisseur." :
-        "Le service qualité garde la fiche en attente. Reprends les champs signalés.", primary("Reprendre la fiche", "edit"),
-        fields.map((field, i) => sheet(`<strong>${field.label} · ${corrections[i]}</strong><blockquote>${field.proof}</blockquote>`,
-          corrections[i] === field.answer ? "good" : "bad")).join(""));
-    }
+  attempt: {
+    text: "Teste la consigne sur un extrait fictif. Vérifie que l’IA signale le volume manquant.",
+    html: textTool("Consigne à copier", "À partir de cet extrait fictif, donne l’année de création et le volume annuel. Cite le passage qui appuie chaque valeur ou écris « non trouvé ».\nExtrait : Laiterie du Haut-Verdier, fondée en 2011.", "essai") +
+      `<p>${link("ChatGPT", "https://chatgpt.com")} · ${link("Claude", "https://claude.ai")}</p>`
+  },
+  play() {
+    const guesses = [];
+    const corrections = [];
+    const missing = "Non trouvé";
+
+    return {
+      pages: [
+        ...fields.map((field, i) => answer(field.label,
+          "Choisis la suite que l’IA pourrait écrire pour la laiterie fictive. Les barres simulent sa préférence.",
+          field.options.map((label, j) => ({
+            label: label + " · " + field.bars[j] + " / 100",
+            html: `<progress max="100" value="${field.bars[j]}" aria-label="Plausibilité simulée"></progress>`
+          })), choice => { guesses[i] = field.options[choice]; })),
+        () => read("La fiche paraît prête", `Année proposée · ${guesses[0]}. Volume proposé · ${guesses[1]}.`),
+        ...fields.map((field, i) => () => {
+          const options = i === 0 ? [guesses[i] === field.answer ? field.options[0] : guesses[i], field.answer, missing] :
+            [guesses[i], missing];
+          return answer("Vérifie le champ", field.label + " · Que peux-tu inscrire d’après le document ?",
+            options, choice => { corrections[i] = options[choice]; }, `<blockquote>${field.proof}</blockquote>`);
+        })
+      ],
+      result() {
+        const errors = fields.flatMap((field, i) => corrections[i] === field.answer ? [] :
+          [error(field.label, `Tu as retenu « ${corrections[i]} ». Le document justifie « ${field.answer} ».`)]);
+        return {score: fields.length - errors.length, errors,
+          summary: errors.length ? "La fiche reste en attente au service qualité." : "La fiche peut partir. Le volume reste à demander."};
+      }
+    };
   }
 });
 </script>

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../atelier/controls.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,100,0;1,9..144,400,100,0&amp;display=swap">
   <link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
 </head>
 <body>
 <header class="masthead">
@@ -19,11 +20,11 @@
     </div>
   </header>
 <main>
-  <p class="meta">Environ 5 min · Mission bêta</p>
-  <h1>Recherche approfondie</h1>
   <div id="game"></div>
   <noscript>Active JavaScript pour jouer à cette mission.</noscript>
 </main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -48,72 +49,47 @@ const claims = [
     scope: "France · shampoing uniquement · ventes 2025",
     slide: "France · 4 % des ventes de shampoing en 2025 concernent un format solide." }
 ];
-let scope, opened, selected;
-
-function defensible(index) {
-  return Boolean(claims[index].slide && (index !== 1 || scope === 0));
-}
-
-function start(focus) {
-  opened = new Set();
-  selected = new Set();
-  show(panel("Un marché à présenter au comité", `
-    <p>Le comité veut des données 2025 sur les cosmétiques solides avant de lancer une gamme. Quel périmètre prends-tu ?</p>
-    <div class="stack">${scopes.map((label, i) => button(label, "scope", i)).join("")}</div>`), focus ? "h2" : false);
-}
-
-function report(focus = "h2") {
-  show(panel("Le rapport sous la loupe", `<p><strong>Périmètre · ${scopes[scope]}</strong></p>
-    <p>Rapport simulé · 12 pages parcourues, 900 jetons générés, chiffres et sources fictifs.</p>
-    <p>Ouvre la source de chaque chiffre que tu veux retenir. Tu peux en présenter un ou deux.</p>
-    ${claims.map((claim, i) => sheet(`<h3>${claim.text}</h3>
-      ${opened.has(i) ? `<p>${claim.source}</p><blockquote>${claim.quote}</blockquote>
-        ${claim.scope ? `<p>Périmètre de la source · ${claim.scope}</p>` : ""}` : ""}
-      ${actions(opened.has(i) ?
-        button(selected.has(i) ? "Retirer de la diapo" : "Retenir ce chiffre", "select", i, selected.has(i) ? "good" : "",
-          `aria-pressed="${selected.has(i)}"${selected.size === 2 && !selected.has(i) ? " disabled" : ""}`) :
-        button("Ouvrir la source", "source", i))}`)).join("")}
-    <p>${selected.size} / 2 chiffres retenus</p>
-    ${actions(button("Changer le périmètre", "restart"), button("Présenter au comité", "present", "", "primary", selected.size ? "" : "disabled"))}`), focus);
-}
 
 mission({
+  id: "m-recherche", title: "Recherche approfondie",
+  takeaway: "Une méthode en trois passes pour vérifier un rapport sourcé.",
   stamp: "Tête chercheuse", threshold: 3,
-  guide: "Un point pour le périmètre, un pour les sources ouvertes et un si tous les chiffres présentés sont défendables.",
   tool: textTool("La relecture en trois passes", "Cadre la question, la zone et la période. Ouvre chaque source et retrouve la phrase exacte. Vérifie le périmètre et la méthode avant de reprendre un chiffre. Si la page manque ou que l’extrait ne suffit pas, laisse le chiffre de côté."),
-  extra: external("Essai facultatif · décembre 2026",
-    textTool("Un brief sur les cosmétiques solides", "Prépare une note sourcée sur les ventes de cosmétiques solides en France en 2025. Pour chaque chiffre, indique le périmètre, la période, le lien et l’extrait exact. Si la donnée manque, écris « non trouvé ».", "essai") +
-    `<p>Dans ChatGPT, sélectionne Recherche approfondie parmi les outils si elle est disponible, puis relis le plan. ${link("Aide ChatGPT", "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt")}</p>`),
-  start,
-  play(action, value, finish) {
-    const index = Number(value);
-    if (action === "scope") { scope = index; report(); }
-    if (action === "edit") report();
-    if (action === "source") {
-      opened.add(index);
-      report(`[data-action="select"][data-value="${index}"]:not(:disabled), [data-action="present"]`);
+  attempt: {
+    text: "Lance une recherche approfondie si ton outil la propose. Relis son plan avant de démarrer.",
+    html: textTool("Un brief sur les cosmétiques solides", "Prépare une note sourcée sur les ventes de cosmétiques solides en France en 2025. Pour chaque chiffre, indique le périmètre, la période, le lien et l’extrait exact. Si la donnée manque, écris « non trouvé ».", "essai") +
+      `<p>${link("Aide ChatGPT", "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt")}</p>`
+  },
+  play() {
+    let scope;
+    const selected = [];
+    function defensible(index) {
+      return Boolean(claims[index].slide && (index !== 1 || scope === 0));
     }
-    if (action === "select" && opened.has(index)) {
-      if (selected.has(index)) selected.delete(index);
-      else if (selected.size < 2) selected.add(index);
-      report(`[data-action="select"][data-value="${index}"]`);
-    }
-    if (action === "present" && selected.size) {
-      const allOpened = [...selected].every(i => opened.has(i));
-      const allDefensible = [...selected].every(defensible);
-      const score = 1 + Number(allOpened) + Number(allDefensible);
-      const evidence = sheet(`<h3>Ta diapositive simulée</h3><p>${scopes[scope]} · Données 2025</p>
-        ${[...selected].map(i => {
-          const claim = claims[i];
-          const valid = defensible(i);
-          return sheet(`<strong>${valid ? claim.slide : claim.text}</strong>
-            <p>${valid ? claim.source : claim.reason || "La source porte sur l’UE. Le comité attend un chiffre France."}</p>
-            <blockquote>${claim.quote}</blockquote>`, valid ? "good" : "bad");
-        }).join("")}`);
-      finish(score, score === 3 ? "Le comité garde ta diapo. Chaque chiffre a un extrait et un périmètre qu’il peut vérifier." :
-        "Le comité met la diapo en attente. Retire le chiffre que la source ou le périmètre ne permet pas de défendre.",
-        primary("Reprendre la diapo", "edit"), evidence);
-    }
+    return {
+      pages: [
+        answer("Un marché à présenter au comité", "Choisis le périmètre du rapport sur les ventes 2025 de cosmétiques solides.",
+          scopes, choice => { scope = choice; }),
+        ...claims.flatMap((claim, i) => [
+          {...read(`Chiffre ${i + 1} du rapport`, claim.text), next: "Ouvrir la source"},
+          () => answer("Vérifie la source", `Retenir ce chiffre pour « ${scopes[scope]} » ?`,
+            [{label: "Retenir", disabled: selected.length === 2}, "Écarter"],
+            choice => { if (choice === 0) selected.push(i); },
+            `<p>${claim.source}</p><blockquote>${claim.quote}</blockquote>${claim.scope ? `<p>${claim.scope}</p>` : ""}`)
+        ]),
+        () => ({...read("Ta diapositive", selected.length ? "Voici les chiffres que le comité va examiner." : "Aucun chiffre retenu.",
+          selected.length ? `<ul>${selected.map(i => `<li>${defensible(i) ? claims[i].slide : claims[i].text}</li>`).join("")}</ul>` : ""),
+          next: "Présenter"})
+      ],
+      result() {
+        const errors = selected.filter(i => !defensible(i)).map(i => error(
+          `Le chiffre ${i + 1} reste à vérifier`,
+          claims[i].reason || "La source porte sur l’UE, alors que le périmètre choisi est la France."));
+        if (!selected.length) errors.push(error("La diapositive est vide", "Le chiffre français sur les shampoings solides est vérifiable dans le tableau cité."));
+        return {score: 1 + Number(selected.length > 0) + Number(errors.length === 0), errors,
+          summary: errors.length ? "Le comité met la diapositive en attente." : "Le comité garde la diapo et ses sources."};
+      }
+    };
   }
 });
 </script>

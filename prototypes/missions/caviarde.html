@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../atelier/controls.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,100,0;1,9..144,400,100,0&amp;display=swap">
   <link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
 </head>
 <body>
 <header class="masthead">
@@ -19,11 +20,11 @@
     </div>
   </header>
 <main>
-  <p class="meta">Environ 5 min · Mission bêta</p>
-  <h1>Collable ? Caviarde !</h1>
   <div id="game"></div>
   <noscript>Active JavaScript pour jouer à cette mission.</noscript>
 </main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -35,76 +36,44 @@ const fragments = [
   { text: "passage en horaires de jour", kind: "useful" },
   { text: "Karim", kind: "direct" }
 ];
-const policy = `<p><strong>Règle de l’entreprise fictive</strong> · Seul l’assistant RH interne est autorisé ici, uniquement pour préparer une liste de tâches générique. Retire les identifiants, les détails qui permettent de reconnaître le salarié et les informations de santé.</p>`;
-let masked, pasted;
-
-function start(focus) {
-  masked = new Set();
-  pasted = false;
-  edit(focus ? "h2" : false);
-}
-
-function visibleText() {
-  return fragments.map(({text}, i) => masked.has(i) ? "[masqué]" : text);
-}
-
-function mail(values) {
-  return `<p>Bonjour,</p><p>Peux-tu préparer la reprise ? Dossier ${values[0]}, ${values[1]}. Prévoir un ${values[2]}, ${values[3]}, et un ${values[4]}.</p>
-    <p>Merci,<br>${values[5]}</p>`;
-}
-
-function edit(focus = "h2") {
-  show(panel("Le mail de reprise", `${policy}
-    <p>Mail et annuaire simulés. Touche un fragment pour le masquer ou le rétablir.</p>
-    ${sheet(mail(visibleText().map((value, i) => button(value, "mask", i, "fragment",
-      `aria-label="${masked.has(i) ? "Rétablir" : "Masquer"} ${masked.has(i) ? "le fragment " + (i + 1) : fragments[i].text}" aria-pressed="${masked.has(i)}"`))))}
-    ${actions(primary(pasted ? "Tester le collage corrigé" : "Simuler le collage", "paste"))}`), focus);
-}
-
-function paste() {
-  pasted = true;
-  const visible = visibleText();
-  const remaining = fragments.filter(({text, kind}, i) => kind !== "useful" && visible[i] === text);
-  const useful = fragments.filter(({text, kind}, i) => kind === "useful" && visible[i] === text);
-  const says = remaining.some(({kind}) => kind === "indirect") ?
-    "« Seul cariste de nuit sur ce site ? L’annuaire me donne son identité. »" :
-    remaining.some(({kind}) => kind === "direct") ?
-    "« Le mail laisse un identifiant dans le texte ou dans la signature. Je peux encore remonter à quelqu’un. »" :
-    "« Je ne retrouve personne dans ce texte. »";
-  const response = remaining.length ? "Collage bloqué dans l’assistant RH par la règle de l’entreprise." :
-    useful.length < 2 ? "L’assistant RH demande quel aménagement préparer et ce qui change dans les horaires." :
-    "L’assistant RH propose de préparer le poste, organiser le passage en journée et programmer un point de suivi.";
-  const score = 4 - remaining.length + useful.length;
-  return { score, response, evidence: sheet(`<h3>Texte réellement visible</h3>${mail(visible)}`) +
-    sheet(`<h3>Le voisin regarde le collage</h3><p>${says}</p>
-    ${remaining.length ? `<p>Encore visible · ${remaining.map(({text}) => text).join(" · ")}</p>` : ""}
-    ${remaining.some(({kind}) => kind === "health") ? "<p>La restriction de port de charge révèle une information de santé si la personne est identifiable. La règle RH de ce dossier demande de la retirer.</p>" : ""}
-    <p>${response}</p>`, remaining.length ? "bad" : "good") };
-}
 
 mission({
-  stamp: "Feutre noir", threshold: 6, guide: "Un point par fragment interdit masqué et par détail utile conservé.",
+  id: "m-collable", title: "Collable ? Caviarde !",
+  takeaway: "Une fiche pour décider quoi masquer avant de coller.",
+  stamp: "Feutre noir", threshold: 6,
   tool: textTool("Feu tricolore des données", "Vérifie l’outil et l’usage autorisés par ton entreprise. Relis aussi la signature et les pièces jointes. Masque ce qui identifie directement ou par recoupement. Une mention publique ou dans l’annuaire ne vaut pas autorisation. Une restriction de port de charge révèle une information de santé si la personne est identifiable.") +
-    `<p>${link("CNIL · Donnée sensible", "https://www.cnil.fr/fr/definition/donnee-sensible")} · ${link("CNIL · Anonymisation", "https://www.cnil.fr/fr/technologies/lanonymisation-de-donnees-personnelles")}</p>`,
-  extra: external("Transfert facultatif",
-    `<details><summary>Et la pièce jointe ?</summary><p>Le fichier fictif « arrêt-maladie-équipe-04.pdf » accompagne une demande de liste générique. Qu’est-ce que le nom du fichier révèle avant même de l’ouvrir ?</p>
-    <details><summary>Voir la réponse</summary><p>Le nom du fichier révèle une information de santé et donne un indice pour retrouver la personne. Pour cette tâche, garde seulement la demande générique.</p></details></details>` +
-    textTool("Essai facultatif dans l’assistant RH autorisé", "Dossier fictif déjà caviardé. Propose une liste de tâches générique pour préparer un aménagement de poste et un passage en horaires de jour.", "essai")),
-  start,
-  play(action, value, finish) {
-    if (action === "mask") {
-      const index = Number(value);
-      if (masked.has(index)) masked.delete(index);
-      else masked.add(index);
-      edit(`[data-value="${index}"]`);
-    }
-    if (action === "edit") edit();
-    if (action === "paste") {
-      const {score, evidence} = paste();
-      finish(score, score === 6 ? "Le collage garde ce qui sert à la tâche. Le voisin n’a plus de piste pour retrouver le salarié." :
-        "Reprends le mail en t’appuyant sur le texte visible et la réponse de l’assistant RH.",
-        primary("Reprendre le caviardage", "edit"), evidence);
-    }
+    details("Sources CNIL", `<p>${link("Donnée sensible", "https://www.cnil.fr/fr/definition/donnee-sensible")} · ${link("Anonymisation", "https://www.cnil.fr/fr/technologies/lanonymisation-de-donnees-personnelles")}</p>`),
+  attempt: {
+    text: "Essaie le mail fictif déjà caviardé dans un assistant RH autorisé.",
+    html: textTool("Consigne à copier", "Dossier fictif déjà caviardé. Propose une liste de tâches générique pour préparer un aménagement de poste et un passage en horaires de jour.", "essai") +
+      details("Et la pièce jointe ?", "<p>« arrêt-maladie-équipe-04.pdf » révèle déjà une information de santé et un indice d’identité. Garde seulement la demande générique.</p>")
+  },
+  play() {
+    const masked = [];
+    const labels = {direct: "Ce fragment identifie la personne.", indirect: "L’annuaire suffit à retrouver la personne.", health: "La restriction révèle une information de santé.", useful: "Ce détail sert à la liste de tâches."};
+    return {
+      pages: [
+        read("Le mail de reprise", "L’entreprise fictive autorise son assistant RH interne pour une liste générique. Retire les identifiants, les indices d’identité et les données de santé.",
+          `<blockquote>Dossier ${fragments[0].text}, ${fragments[1].text}. Prévoir un ${fragments[2].text}, ${fragments[3].text}, et un ${fragments[4].text}.<br>Merci, ${fragments[5].text}.</blockquote>`),
+        ...fragments.map(({text}, i) => answer(i === 5 ? "Relis la signature" : "Relis le mail",
+          "Pour la liste RH, que fais-tu de ce fragment ?", ["Garder", "Masquer"],
+          choice => { masked[i] = choice === 1; }, `<blockquote>${text}</blockquote>`)),
+        () => ({...read("Le texte à coller", "Voici les fragments qui restent visibles.",
+          `<blockquote>${fragments.map(({text}, i) => masked[i] ? "[masqué]" : text).join(" · ")}</blockquote>`),
+          next: "Simuler le collage"})
+      ],
+      result() {
+        const errors = fragments.flatMap(({text, kind}, i) => masked[i] === (kind !== "useful") ? [] :
+          [error(kind === "useful" ? "Un détail utile a disparu" : "Un indice est encore visible", `« ${text} » · ${labels[kind]}`)]);
+        const blocked = fragments.some(({kind}, i) => kind !== "useful" && !masked[i]);
+        return {
+          score: fragments.length - errors.length,
+          errors,
+          summary: blocked ? "La règle RH bloque le collage." : errors.length ?
+            "L’assistant RH demande de préciser les tâches." : "L’assistant RH propose une liste de tâches générique."
+        };
+      }
+    };
   }
 });
 </script>

@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../atelier/controls.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,100,0;1,9..144,400,100,0&amp;display=swap">
     <link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
   </head>
 <body>
 <header class="masthead">
@@ -19,11 +20,11 @@
       </div>
     </header>
 <main>
-  <p class="meta">Environ 5 min · Mission bêta</p>
-  <h1>Sous-agents · Ton équipe</h1>
   <div id="game"></div>
   <noscript>Active JavaScript pour jouer à cette mission.</noscript>
 </main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -37,101 +38,51 @@ const rules = [
   "Recopie le premier montant du devis.",
   "Relève le total TTC et cite la page du devis. Si le total manque, indique « non précisé »."
 ];
-let assignments, opened, rule, rerun, proof, verified, supplier;
-
-function start(focus) {
-  assignments = ["", ""];
-  opened = new Set();
-  rule = null;
-  rerun = false;
-  proof = false;
-  verified = null;
-  supplier = null;
-  dispatch(focus ? "h2" : false);
-}
-
-function dispatch(focus = "h2", message = "") {
-  show(panel("Deux lots à répartir", `
-    <p>Tu dois comparer deux offres pour équiper tes bureaux. Confie un lot à chaque sous-agent pour lire les devis en parallèle.</p>
-    <p>Devis et montants fictifs. Dans cette simulation, chaque lecteur accède seulement au lot que tu lui confies.</p>
-    <p>Tampon à 4 sur 4 · répartition, règle commune, preuve et comparaison.</p>
-    ${assignments.map((assignment, i) => `<fieldset><legend>Lecteur ${i + 1}</legend>
-      <label for="lot-${i}">Lot à confier</label><select id="lot-${i}"><option value="">Choisis un lot</option>
-      ${lots.map(({label}, j) => `<option value="${j}"${String(j) === assignment ? " selected" : ""}>${label}</option>`).join("")}</select></fieldset>`).join("")}
-    ${message ? `<p role="alert">${message}</p>` : ""}
-    ${primary("Lancer les deux lectures ensemble", "launch")}`), focus);
-}
-
-function dossier(focus = "h2") {
-  show(panel("Les fiches sont revenues", `
-    <p>Les deux lectures ont été lancées ensemble. Ouvre les fiches avant de comparer les montants.</p>
-    ${assignments.map((assignment, reader) => {
-      const index = Number(assignment);
-      const lot = lots[index];
-      return sheet(`<h3>Lecteur ${reader + 1} · ${lot.label}</h3>${opened.has(index) ?
-        `<p><strong>${index === 1 && !rerun ? "900 € HT" : lot.price}</strong> · ${lot.delay} · Garantie ${lot.warranty}</p>
-        ${index === 1 && rerun ? "<p>Après relance · première fiche à 900 € HT.</p><p>Montant relevé p. 2.</p>" : ""}` :
-        button("Ouvrir la fiche", "open", index)}`);
-    }).join("")}
-    ${opened.size < 2 ? "" : `
-      ${note(rerun ? "Les deux fiches utilisent maintenant la même base. Retrouve le montant d’Orme dans son devis." :
-        "Orme paraît moins cher dans le tableau. Regarde les trois lettres après chaque montant.")}
-      <fieldset><legend>Règle commune aux deux lecteurs</legend>
-        ${rules.map((text, i) => `<label class="check"><input type="radio" name="rule" value="${i}"${i === rule ? " checked" : ""}> ${text}</label>`).join("")}
-      </fieldset>
-      ${actions(primary("Relancer uniquement la fiche Orme", "rerun"))}
-      ${rule === 0 ? "<p role=\"status\">Orme est encore à 900 € HT. La première ligne ne suffit pas pour comparer.</p>" : ""}
-      ${rerun ? actions(button("Ouvrir le devis Orme · p. 2", "proof")) : ""}`}
-    ${proof ? sheet(`<h3 tabindex="-1" id="proof">Extrait du devis Orme (fictif)</h3><blockquote>${lots[1].source}</blockquote>
-      <p>Quel montant dois-tu reporter dans la comparaison ?</p>
-      ${actions(...["900 € HT", "180 € de TVA", "1 080 € TTC"].map((amount, i) =>
-        button(amount, "verify", i, "", `aria-pressed="${verified === i}"`)))}
-      ${verified !== null && verified !== 2 ? "<p role=\"status\">Cherche le total TTC dans l’extrait.</p>" : ""}`) : ""}
-    ${verified === 2 ? sheet(`<h3 tabindex="-1" id="compare">Quel devis est le moins cher en TTC ?</h3>
-      <p>Tilleul · 990 € TTC. Orme · 1 080 € TTC.</p>
-      ${actions(...["Tilleul", "Orme"].map((name, i) => button(name, "choose", i, "", `aria-pressed="${supplier === i}"`)))}
-      ${supplier !== null ? actions(primary("Valider la comparaison", "validate")) : ""}`) : ""}`), focus);
-}
 
 mission({
+  id: "m-sousagents", title: "Sous-agents · Ton équipe",
+  takeaway: "Un brief réutilisable pour répartir, cadrer et contrôler.",
   previous: ["emile.missions.sous-agents.best", 12],
   stamp: "Dossier comparable", threshold: 4,
-  guide: "Un point pour les lots distincts, un pour la règle TTC appliquée, un pour le montant retrouvé dans le devis et un pour la comparaison juste.",
   tool: textTool("Le brief de sous-agent", "Confie un lot indépendant à chaque lecteur. Donne les fichiers autorisés, la tâche et le format. Pour des devis, demande le montant TTC, la page, le délai et la garantie. Fais écrire « non précisé » quand l’information manque. Ouvre les sources avant de comparer. Le contexte, les fichiers et les permissions accessibles dépendent de l’outil."),
-  extra: external("Essai facultatif · décembre 2026", `<p>Dans Claude Code, demande à deux sous-agents de lire en parallèle deux devis fictifs en lecture seule. Précise quel fichier chacun peut lire et vérifie les permissions, puis compare les fiches. ${link("Documentation Claude Code", "https://code.claude.com/docs/en/sub-agents")}</p>`),
-  start,
-  play(action, value, finish) {
-    if (action === "launch") {
-      assignments = assignments.map((_, i) => document.querySelector("#lot-" + i).value);
-      if (assignments.includes("") || assignments[0] === assignments[1]) {
-        dispatch("h2", "Confie un lot différent à chaque lecteur.");
-      } else dossier();
-    }
-    if (action === "open") { opened.add(Number(value)); dossier(); }
-    if (action === "rerun") {
-      const selectedRule = game.querySelector('[name="rule"]:checked');
-      if (!selectedRule) { game.querySelector('[name="rule"]').focus(); return; }
-      rule = Number(selectedRule.value);
-      rerun = rule === 1;
-      proof = false;
-      verified = supplier = null;
-      dossier(rerun ? '[data-action="proof"]' : '[data-action="rerun"]');
-    }
-    if (action === "proof") { proof = true; dossier("#proof"); }
-    if (action === "verify") {
-      verified = Number(value);
-      supplier = null;
-      dossier(verified === 2 ? "#compare" : `[data-action="verify"][data-value="${value}"]`);
-    }
-    if (action === "edit") dossier("#compare");
-    if (action === "choose") { supplier = Number(value); dossier('[data-action="validate"]'); }
-    if (action === "validate") {
-      const score = Number(new Set(assignments).size === 2) + Number(rerun) + Number(proof && verified === 2) + Number(supplier === 0);
-      finish(score, score === 4 ? "Le bureau peut comparer les offres. Tilleul est moins cher en TTC, et chaque montant remonte au devis." :
-        "Le bureau demande de reprendre le choix. Compare les deux totaux TTC.",
-        primary("Reprendre la comparaison", "edit"),
-        sheet(`<p>${lots[0].source}</p><p>${lots[1].source}</p>`));
-    }
+  attempt: {
+    text: "Fais lire deux devis fictifs en parallèle. Donne à chaque sous-agent un fichier en lecture seule, puis compare ses résultats à la source.",
+    html: `<p>${link("Documentation Claude Code", "https://code.claude.com/docs/en/sub-agents")}</p>`
+  },
+  play() {
+    let first;
+    let rule;
+    let verified;
+    let supplier;
+    return {
+      pages: [
+        {...answer("Répartis les devis", "Choisis le lot du premier lecteur. Le second lit uniquement l’autre lot.",
+          lots.map(({label}) => label), choice => { first = choice; }), next: "Lancer en parallèle"},
+        ...lots.map((_, reader) => () => {
+          const index = reader === 0 ? first : 1 - first;
+          const lot = lots[index];
+          return read(`Lecteur ${reader + 1} · ${lot.label}`,
+            `${index === 1 ? "900 € HT" : lot.price} · ${lot.delay} · Garantie ${lot.warranty}.`);
+        }),
+        {...answer("Donne une règle commune", "Orme est affiché en HT, Tilleul en TTC. Quelle règle donnes-tu aux deux lecteurs ?",
+          rules, choice => { rule = choice; }), next: "Relancer Orme"},
+        () => read("La nouvelle fiche Orme", rule === 1 ? "1 080 € TTC · Montant relevé p. 2." : "900 € HT · Le lecteur a repris le premier montant."),
+        answer("Vérifie le devis Orme", "Quel montant dois-tu reporter ?",
+          ["900 € HT", "180 € de TVA", "1 080 € TTC"], choice => { verified = choice; },
+          `<blockquote>${lots[1].source}</blockquote>`),
+        answer("Compare les deux offres", "Tilleul · 990 € TTC. Orme · 1 080 € TTC. Quel devis est le moins cher ?",
+          ["Tilleul", "Orme"], choice => { supplier = choice; })
+      ],
+      result() {
+        const errors = [
+          rule === 1 ? null : error("Une base commune", "Le premier montant d’Orme est hors taxes. Demande le total TTC et la page à chaque lecteur."),
+          verified === 2 ? null : error("Le total Orme", "La page 2 indique 1 080 € TTC. Les 900 € correspondent au hors taxes."),
+          supplier === 0 ? null : error("Le devis le moins cher", "À périmètre comparable, 990 € TTC chez Tilleul est inférieur à 1 080 € TTC chez Orme.")
+        ].filter(Boolean);
+        return {score: 4 - errors.length, errors,
+          summary: errors.length ? "Le bureau garde la comparaison en attente." : "Tilleul est moins cher en TTC. Les montants remontent aux devis."};
+      }
+    };
   }
 });
 </script>

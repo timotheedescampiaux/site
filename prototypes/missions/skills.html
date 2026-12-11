@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="../atelier/controls.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,100,0;1,9..144,400,100,0&amp;display=swap">
     <link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
   </head>
 <body>
 <header class="masthead">
@@ -19,11 +20,11 @@
       </div>
     </header>
 <main>
-  <p class="meta">Environ 5 min · Mission bêta</p>
-  <h1>Skills · La fiche procédure</h1>
   <div id="game"></div>
   <noscript>Active JavaScript pour jouer à cette mission.</noscript>
 </main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -49,51 +50,47 @@ const ordinary = [
   "Résumé du mail · La livraison est confirmée.",
   "Le point de la semaine tient en deux lignes, sans les quatre rubriques attendues."
 ];
-let description, tested, editing;
-
-function start(focus) {
-  description = 0;
-  tested = null;
-  editing = false;
-  render(focus ? "h2" : false);
-}
-
-function render(focus = "h2") {
-  show(panel(tested === null ? "Une procédure à l’essai" : "Les trois demandes reviennent", `
-    <p>Chaque lundi, tu prépares le rapport de l’équipe marketing. Une skill est une procédure réutilisable que l’IA peut charger selon la demande.</p>
-    <p>Tampon à 3 sur 3 · deux rapports et un résumé de mail.</p>
-    ${sheet(`<strong>Fragment de description</strong><blockquote>${descriptions[description]}</blockquote>`)}
-    ${editing ? `<div class="stack"><p>Remplace ce fragment par une autre description.</p>
-      ${descriptions.map((line, i) => i === description ? "" : button(line, "replace", i)).join("")}</div>` : ""}
-    ${tested !== null && tested !== description ? "<p>Les résultats ci-dessous viennent de la description précédente. Relance pour tester le fragment modifié.</p>" : ""}
-    ${requests.map((request, i) => sheet(`<h3>« ${request} »</h3>
-      ${tested === null ? "" : `<p>${outcomes[tested][i] ? (i === 1 ? "Un rapport s’est glissé dans la boîte mail. Le rapport utilise une maquette sans rapport avec la livraison.<br>" + sample : sample) : ordinary[i]}</p>`}`,
-      tested !== null && outcomes[tested][i] !== expected[i] ? "bad" : "")).join("")}
-    <p>Demandes et réponses simulées. La description aide à sélectionner la skill. En pratique, vérifie son activation et la sortie.</p>
-    ${actions(tested !== null && !editing ? button("Changer le fragment", "edit") : "",
-      primary(tested === null ? "Lancer les trois demandes" : "Relancer les trois demandes", "run"),
-      tested !== null && tested === description ? button("Vérifier les sorties", "validate") : "")}`), focus);
-}
 
 mission({
+  id: "m-skills", title: "Skills · La fiche procédure",
+  takeaway: "Le dossier rapport-hebdo, prêt à installer.",
   previous: ["emile.missions.skills.best", 15],
-  stamp: "Procédure prête", threshold: 3, guide: "Un point par demande traitée comme prévu. Les deux rapports sortent et le mail garde son résumé.",
-  tool: `<h3>Le dossier rapport-hebdo</h3>
-    <p><a href="rapport-hebdo.zip" download>Télécharger le dossier (ZIP)</a> · <a href="rapport-hebdo/SKILL.md">SKILL.md</a> · <a href="rapport-hebdo/installation.md">Procédure d’installation</a></p>
-    <p>Décembre 2026 · Dans Claude sur le web, importe le ZIP dans Personnaliser → Skills si ton espace le permet. Dans Claude Code, copie le dossier dans <code>.claude/skills/</code>. Dans Codex CLI, copie-le dans <code>.agents/skills/</code>.</p>
-    <p>L’exemple de sortie est facultatif. Les étapes et les vérifications figurent dans le fichier.</p>`,
-  extra: external("Essai facultatif", `<p>Une fois le dossier installé, essaie « Fais le point de la semaine » puis « Résume ce mail » avec des données fictives. Vérifie que tu obtiens les bonnes sorties. ${link("Aide Claude", "https://support.claude.com/en/articles/12512198-how-to-create-custom-skills")} · ${link("Documentation Codex", "https://learn.chatgpt.com/docs/build-skills")}</p>`),
-  start,
-  play(action, value, finish) {
-    if (action === "edit") { editing = true; render(); }
-    if (action === "replace") { description = Number(value); editing = false; render(); }
-    if (action === "run") { tested = description; editing = false; render(); }
-    if (action === "validate" && tested === description) {
-      const score = expected.filter((result, i) => result === outcomes[tested][i]).length;
-      finish(score, score === 3 ? "Le rapport sort avec ses quatre rubriques sur les deux formulations. Le mail obtient son résumé." :
-        "Une des demandes a reçu le mauvais format. Reprends le fragment et relance les trois demandes.",
-        primary("Reprendre la description", "edit"));
-    }
+  stamp: "Procédure prête", threshold: 3,
+  tool: details("Télécharger et installer", `<p><a href="rapport-hebdo.zip" download>Télécharger le dossier (ZIP)</a></p>
+    <p><a href="rapport-hebdo/SKILL.md">Lire SKILL.md</a></p><p><a href="rapport-hebdo/installation.md">Procédure d’installation</a></p>`),
+  attempt: {
+    text: "Une fois la skill installée, essaie « Fais le point de la semaine » puis « Résume ce mail » avec des données fictives.",
+    html: details("Documentation", `<p>${link("Aide Claude", "https://support.claude.com/en/articles/12512198-how-to-create-custom-skills")} ·
+      ${link("Documentation Codex", "https://learn.chatgpt.com/docs/build-skills")}</p>`)
+  },
+  play() {
+    let description;
+    const failure = [
+      "Le rapport hebdo n’a pas chargé la procédure.",
+      "La description déclenche un rapport alors que la demande porte sur un mail.",
+      "La description ne reconnaît pas « point de la semaine »."
+    ];
+    return {
+      pages: [
+        {...read("La skill actuelle", "« Aide l’équipe marketing sur toutes ses demandes. »",
+          `<blockquote>${requests[1]}</blockquote>`), next: "Tester"},
+        read("Le mail a reçu un rapport", "La description a activé la skill pour une confirmation de livraison.",
+          details("Voir la sortie simulée", `<p>${sample}</p>`)),
+        {...answer("Règle la description", "Choisis la description à tester sur trois demandes.",
+          ["Toutes les demandes marketing", "Les mots « rapport hebdo »", "Le rapport et ses formulations équivalentes"],
+          choice => { description = choice; },
+          details("Lire les trois descriptions", descriptions.map(line => `<p>${line}</p>`).join(""))), next: "Tester"},
+        ...requests.map((request, i) => () => read(`Demande ${i + 1}`, `« ${request} »`,
+          `<p>${outcomes[description][i] ? "Skill activée." : "Réponse ordinaire."}</p>` +
+          details("Voir la sortie simulée", `<p>${outcomes[description][i] ? sample : ordinary[i]}</p>`)))
+      ],
+      result() {
+        const errors = expected.flatMap((value, i) => outcomes[description][i] === value ? [] :
+          [error(`Demande ${i + 1}`, failure[i])]);
+        return {score: expected.length - errors.length, errors,
+          summary: errors.length ? "Une demande reçoit le mauvais format." : "Deux rapports et un résumé de mail."};
+      }
+    };
   }
 });
 </script>
