@@ -41,7 +41,7 @@ window.KENLO_PROGRAMME = [
     ["m-aiact", "Droits, auteur, AI Act", "quand mentionner l'IA, à qui appartient le résultat", 3, "J", "Mémo juridique", false, false, null]
   ]},
   { id: "P5", name: "Les super-pouvoirs", short: "Fonctions", color: "ambre", modules: [
-    ["m-recherche", "Recherche approfondie", "obtenir un rapport sourcé en 10 min, et le relire", 2, "E", "Brief de recherche", false, true, null],
+    ["m-recherche", "Recherche approfondie", "cadrer une recherche et défendre ses chiffres", 2, "E", "Relecture en trois passes", false, true, null],
     ["m-canvas", "Canvas et artefacts", "coécrire un document, générer une mini-appli", 2, "E", "Prompt « fais-moi un outil »", false, false, null],
     ["m-dicte", "Dicte, ne tape plus", "dicter, converser, transcrire", 1, "E", "Routine « vocal → mail »", false, false, null],
     ["m-photo", "Photo → tableau", "tableau blanc, ticket, schéma", 1, "E", "Prompt d'extraction", true, false, null],
@@ -55,7 +55,7 @@ window.KENLO_PROGRAMME = [
     ["m-clique", "L'agent qui clique", "ce qu'on confie au mode agent avec navigateur", 2, "E", "Brief de tâche web", false, false, null],
     ["m-bureau", "L'agent de bureau", "les agents qui travaillent sur tes dossiers", 2, "D", "Brief « dossier »", false, false, null],
     ["m-mcp", "MCP, la prise universelle", "comment un agent se branche à tout", 2, "D", "Fiche « quel MCP pour quoi »", true, false, null],
-    ["m-skills", "Skills : la fiche procédure", "ce qu'est une skill et quand elle se déclenche", 2, "J", "Ton premier SKILL.md", true, true, null],
+    ["m-skills", "Skills : la fiche procédure", "ce qu'est une skill et quand elle se déclenche", 2, "J", "Dossier rapport-hebdo", true, true, null],
     ["m-sousagents", "Sous-agents : ton équipe", "découper, briefer, paralléliser", 3, "J", "Gabarit de brief de sous-agent", true, true, null],
     ["m-chantier", "Chef de chantier", "placer les contrôles humains dans la chaîne", 2, "J", "Carte des points de contrôle", true, false, null],
     ["m-stop", "Permissions et bouton stop", "droits, journal, reprise en main", 3, "J", "Charte de délégation", true, false, null]

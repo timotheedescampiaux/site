@@ -109,14 +109,18 @@
       stamp: "Feutre noir", promise: "Trie les données et caviarde ce qui doit l’être." },
     "m-recherche": { href: "../missions/recherche.html", key: "emile-tampon:Tête chercheuse", threshold: 1,
       stamp: "Tête chercheuse", promise: "Cadre une recherche et vérifie les sources du rapport." },
-    "m-skills": { href: "../missions/skills.html", key: "emile.missions.skills.best", threshold: 15,
-      stamp: "Procédure prête", promise: "Prépare une fiche qui se lance au bon moment." },
-    "m-sousagents": { href: "../missions/sous-agents.html", key: "emile.missions.sous-agents.best", threshold: 12,
-      stamp: "Dossier comparable", promise: "Répartis douze devis et récupère des fiches comparables." }
+    "m-skills": { href: "../missions/skills.html", key: "emile-tampon:Procédure prête", threshold: 1, previous: ["emile.missions.skills.best", 15],
+      stamp: "Procédure prête", promise: "Teste une procédure sur trois demandes." },
+    "m-sousagents": { href: "../missions/sous-agents.html", key: "emile-tampon:Dossier comparable", threshold: 1, previous: ["emile.missions.sous-agents.best", 12],
+      stamp: "Dossier comparable", promise: "Répartis deux lots et contrôle les montants dans les devis." }
   };
 
   function earnedStamp(mission) {
-    try { return Number(window.localStorage.getItem(mission.key)) >= mission.threshold; }
+    try {
+      if (Number(window.localStorage.getItem(mission.key)) >= mission.threshold) return true;
+      const [previousKey, previousThreshold] = mission.previous || [];
+      return previousKey ? Number(window.localStorage.getItem(previousKey)) >= previousThreshold : false;
+    }
     catch { return false; }
   }
 

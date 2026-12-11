@@ -8,61 +8,7 @@
 <link rel="stylesheet" href="../atelier/palette.css">
 <link rel="stylesheet" href="../atelier/masthead.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
-<style>
-:root {
-  color-scheme: light; --paper:#fbf5e9; --sand:#f2e6d3; --ink:#2c2723;
-  --taupe:#6b5e54; --blue:#23466b; --line:#cbb9a7; --white:#fffaf1; --wash:#e6edf3;
-}
-* { box-sizing:border-box }
-body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 "DM Sans",system-ui,sans-serif }
-main { max-width:48rem; margin:auto; padding-inline:clamp(16px,4vw,36px) }
-main { padding-bottom:3rem }
-small,.muted { color:var(--taupe) }
-header p { margin:.45rem 0 1rem }
-h1,h2,h3,.display { font:500 1.85rem/1.05 Newsreader,Georgia,serif; margin:.25em 0 .45em }
-h1 { font-size:clamp(2.55rem,7vw,4.5rem); letter-spacing:-.045em; margin-top:.4em }
-h3 { font-size:1.45rem }
-p { margin:.5em 0 }
-a { color:var(--blue); text-underline-offset:3px }
-button,summary { cursor:pointer }
-button { min-height:44px; font:inherit; font-weight:650; color:var(--ink); background:var(--white); border:1px solid var(--line); border-radius:.65rem; padding:.55rem .8rem; text-align:left }
-button:hover { border-color:var(--ocre-fonce); background:#fff }
-button:disabled { opacity:.6; cursor:default }
-button.primary { background:var(--ocre); color:var(--encre-profonde); border-color:var(--ocre) }
-button.primary:hover:not(:disabled) { background:var(--ocre-fonce); color:var(--paper) }
-:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
-.panel,.sheet,.note { border:1px solid var(--line); border-radius:.85rem; padding:clamp(12px,3vw,24px); margin-block:.75rem }
-.panel { background:var(--sand) }
-.sheet { background:var(--white) }
-.note { background:var(--ocre-clair); color:var(--ocre-fonce); font:italic 500 1.17rem/1.35 Newsreader,Georgia,serif }
-.note span { display:block; text-align:right; margin-top:.35rem }
-.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem }
-.stack { display:grid; gap:.45rem }
-.row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; justify-content:space-between }
-.kicker { color:var(--blue); font-size:.78rem; font-weight:700; letter-spacing:.095em; text-transform:uppercase }
-.progress { width:100%; height:.7rem; accent-color:var(--blue) }
-.good { color:var(--blue); border-color:var(--blue); background:var(--wash) }
-.bad { color:var(--ocre-fonce); background:var(--ocre-clair) }
-.stamp { display:inline-block; border:3px double var(--ocre); padding:.5rem .8rem; color:var(--ocre-fonce); font-weight:700; transform:rotate(-4deg); margin:1rem .2rem }
-[data-swipe] { touch-action:none }
-pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:var(--white); border:1px solid var(--line); border-radius:.6rem; font:inherit }
-details { margin:.7rem 0 }
-summary { min-height:44px; align-content:center; font-weight:700 }
-.check { display:flex; align-items:center; gap:.55rem; min-height:44px }
-input[type=checkbox] { width:1.2rem; height:1.2rem; flex:none; accent-color:var(--blue) }
-.flash { animation:arrive .28s ease-out both }
-@keyframes arrive { from { opacity:.5; transform:translateY(6px) } to { opacity:1; transform:none } }
-@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important } }
-.clock { font:500 2.45rem/1 Newsreader,Georgia,serif; font-variant-numeric:tabular-nums; color:var(--blue) }
-.wagon { border-left:5px solid var(--blue); box-shadow:0 5px 0 #dccbb6 }
-.tracks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin:.85rem 0 .5rem }
-.tracks button:last-child { grid-column:1/-1 }
-.urgent { color:var(--ocre-fonce); font-weight:700 }
-.attachment { padding:.6rem; border-radius:.4rem }
-.timeline { padding-left:1.4rem; border-left:2px solid var(--blue) }
-.timeline li::marker { color:var(--blue) }
-
-</style>
+<link rel="stylesheet" href="mission.css">
 </head>
 <body>
 <header class="masthead">
@@ -72,277 +18,108 @@ input[type=checkbox] { width:1.2rem; height:1.2rem; flex:none; accent-color:var(
   </div>
 </header>
 <main>
-<small>~ 5 min · Mission bêta</small>
-<header><h1>Rapide ou réfléchi ?</h1><p>Régie d’une salle de 600 places. La compagnie démonte ce soir, le concert monte demain. À toi d’aiguiller les tâches.</p></header>
-<div id="game"></div>
-<noscript>Active JavaScript pour jouer à cette mission.</noscript>
+  <small>Environ 5 min · Mission bêta</small>
+  <h1>Rapide ou réfléchi ?</h1>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
 </main>
+<script src="mission.js"></script>
 <script>
 "use strict";
-const resources = {
-  "rule": "Avant d'appuyer sur Entrée, pose-toi trois questions. Plusieurs étapes ou contraintes à tenir ensemble ? Mode réfléchi. Une erreur coûterait cher ? Mode réfléchi, et vérifie quand même. Il lui manque une information ? Aucun mode ne l'inventera juste : donne-la-lui ou va la chercher. Pour tout le reste, le mode rapide suffit, et il est souvent le mode par défaut.",
-  "words": [
-    "<strong>Modèle de raisonnement</strong> (en anglais, « reasoning » ou « thinking ») : un modèle qui écrit d'abord un raisonnement intermédiaire avant de répondre. Exemple : il liste les contraintes du planning et les vérifie une à une avant de proposer.",
-    "<strong>Niveau de réflexion</strong> (ou « effort ») : le réglage du temps que le modèle passe à raisonner. Exemple : dans Claude, l'effort va de Low à Max.",
-    "<strong>Limite d'usage</strong> : la quantité de messages ou de calcul autorisée par ton offre sur une période. Exemple : un mode réfléchi consomme plus vite ta limite qu'un mode rapide."
-  ],
-  "tools": [
-    [
-      "La grille en 3 questions",
-      "RAPIDE OU RÉFLÉCHI ? La grille en 3 questions\n\n1. La tâche a-t-elle plusieurs étapes ou contraintes à tenir ensemble ?\n   (planning, calcul en chaîne, comparaison de documents, analyse, code)\n   → Oui : mode réfléchi.\n2. Une erreur coûterait-elle cher (argent, sécurité, client, droit) ?\n   → Oui : mode réfléchi, et tu vérifies le résultat toi-même.\n3. La réponse dépend-elle d'une information qu'elle n'a pas\n   (date récente, document interne, chiffre de ton entreprise) ?\n   → Oui : aucun mode ne suffit. Donne-lui la source ou active la recherche web.\n\nSinon (reformuler, traduire, résumer un texte fourni, trouver des idées) :\nmode rapide.\n\nRappel : le mode réfléchi raisonne mieux, il n'en sait pas plus.\nIl prend plus de temps et consomme plus de ta limite d'usage."
-    ],
-    [
-      "Où est le bouton ?",
-      "OÙ EST LE BOUTON ?\nRepères vérifiés dans les aides officielles le 11/12/2026.\nÀ revoir chaque trimestre.\n\nChatGPT (OpenAI)\n• Gratuit et Go : cherche « Think » pour les questions difficiles.\n  À vérifier sur ton compte : emplacement, libellé français et quota.\n• Selon l’offre : sur le web, ouvre le réglage de réflexion dans la\n  zone de message. Choisis Instant, Medium, High, Extra High ou Pro\n  parmi les options disponibles.\n\nClaude (Anthropic)\n• Ouvre le menu du modèle à côté du bouton d’envoi.\n  Cherche le réglage d’effort et, selon le modèle, « Thinking »\n  ou « Extended ». Si la réflexion reste active, baisse l’effort\n  pour aller plus vite.\n• À vérifier sur ton compte : disponibilité en gratuit et libellés français.\n\nVibe (Mistral)\n• Dans la zone de message, choisis Fast ou Think. Si ton interface\n  sépare Chat et Work, ouvre la vue Chat et cherche Think à droite.\n• À vérifier sur ton compte : quota de réflexion.\n\nGemini (Google)\n• Sans abonnement Google AI, Auto choisit le modèle et la réflexion.\n• Avec un abonnement Google AI, clique sur le modèle affiché en bas\n  de la zone de message pour choisir un modèle et, selon les options\n  proposées, un niveau Low, Medium ou High."
-    ]
-  ],
-  "prompt": "Construis le planning de l'équipe technique d'une salle de spectacle\npour le week-end.\n\nTechniciens : Inès, Malik, Paul, Zoé, Bastien.\n- Vendredi : démontage de 23 h à 1 h (samedi), 3 personnes.\n- Samedi : montage de 8 h à 13 h, 4 personnes, dont une habilitée nacelle.\n- Samedi : service du concert de 19 h à 0 h, 3 personnes.\n- Dimanche : démontage de 9 h à 12 h, 3 personnes.\nContraintes :\n- au moins 11 h de repos entre deux services ;\n- seule Zoé est habilitée nacelle ;\n- si une contrainte ne peut pas être tenue, dis-le clairement\n  au lieu de l'ignorer.\nRends un tableau : jour, horaire, personnes. Puis liste les problèmes.",
-  "questions": [
-    "Dans chaque version, compte les heures de repos de Malik et de Zoé : au moins 11 h à chaque fois ?",
-    "Une des deux versions a-t-elle signalé qu'il manque des techniciens samedi matin ?",
-    "Combien de temps as-tu attendu pour chacune ? La différence valait-elle l'attente ?"
-  ],
-  "after": "Tu as vu la différence de tes propres yeux. La prochaine fois, tu choisis avant d'envoyer.",
-  "tryHint": "Lance la consigne dans deux nouvelles conversations, une par mode si ton offre te laisse choisir.",
-  "sources": "<p><small>Aides officielles · <a href=\"https://help.openai.com/en/articles/11909943\">ChatGPT</a> · <a href=\"https://support.claude.com/en/articles/8664678-change-the-model-effort-and-thinking-settings\">Claude</a> · <a href=\"https://docs.mistral.ai/le-chat/conversation/think-mode\">Vibe</a> · <a href=\"https://support.google.com/gemini/answer/18648722?hl=en\">Gemini</a></small></p>"
-};
-const game = document.querySelector("#game");
-const note = message => '<aside class="note">' + message + '<span>— Émile</span></aside>';
-const button = (label, action, value = "", style = "") =>
-  '<button type="button" class="' + style + '" data-action="' + action + '" data-value="' + value + '">' + label + '</button>';
-const escape = value => value.replace(/[&<>]/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" })[char]);
-function show(markup, focus = true) {
-  game.innerHTML = markup;
-  if (focus) {
-    const target = game.querySelector("h2, button");
-    target?.setAttribute("tabindex", target.tagName === "H2" ? "-1" : "0");
-    target?.focus({preventScroll:true});
-    if (target && target.getBoundingClientRect().bottom > innerHeight - 40) target.scrollIntoView({block:"start"});
-  }
-}
-async function copy(text, control) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const field = document.createElement("textarea");
-    field.value = text;
-    field.style.position = "fixed";
-    field.style.opacity = "0";
-    document.body.append(field);
-    field.select();
-    let copied = false;
-    try { copied = document.execCommand("copy"); } catch {}
-    field.remove();
-    control.focus();
-    if (!copied) {
-      control.textContent = "Sélectionne le texte affiché pour le copier";
-      return;
-    }
-  }
-  control.textContent = "Copié ✓";
-}
-const stamp = "Bon tempo";
-const stampKey = "emile-tampon:" + stamp;
-function finish(score, total, threshold, won, lost, rematch) {
-  const earned = score >= threshold;
-  if (earned) {
-    try { localStorage.setItem(stampKey, "1"); } catch {}
-  }
-  show('<section class="panel"><div class="kicker">Bilan de mission</div><h2>' + score + ' / ' + total +
-    '</h2><p>Seuil du tampon · ' + threshold + ' / ' + total + '</p><p class="stamp">' +
-    (earned ? stamp : 'Tampon à gagner · ' + stamp) + '</p>' + note(earned ? won : lost) +
-    button(rematch, "replay", "", "primary") + '</section>' +
-    '<section class="sheet"><h2>Ce que tu gardes</h2><p>' + resources.rule + '</p><details><summary>Les vrais mots</summary><ul>' +
-    resources.words.map(word => '<li>' + word + '</li>').join("") + '</ul></details></section>' +
-    toolsCard() +
-    '<section class="sheet"><h2>Refais-le dans ton outil</h2><details><summary>Consigne et vérifications</summary>' +
-    (resources.tryHint ? '<p>' + resources.tryHint + '</p>' : '') + '<pre>' +
-    escape(resources.prompt) + '</pre>' + button("Copier la consigne", "copy", "prompt") +
-    '<p><a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a> · <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> · <a href="https://chat.mistral.ai" target="_blank" rel="noopener">Vibe</a> · <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></p>' +
-    resources.questions.map(question => '<label class="check"><input type="checkbox">' + question + '</label>').join("") +
-    note(resources.after) + '</details></section>');
-}
-function toolsCard() {
-  return '<section class="sheet"><h2 id="outil" tabindex="-1">Ta boîte à outils</h2>' + resources.tools.map((tool, index) =>
-      '<details><summary>' + tool[0] + '</summary><pre>' + escape(tool[1]) + '</pre>' + button("Copier la fiche", "copy", index) + '</details>').join("") +
-    (resources.sources || '') + '</section>';
-}
-game.addEventListener("click", event => {
-  const control = event.target.closest("button[data-action]");
-  if (!control) return;
-  const {action, value} = control.dataset;
-  if (action === "copy") {
-    copy(value === "prompt" ? resources.prompt : resources.tools[Number(value)][1], control);
-    return;
-  }
-  act(action, value);
-});
-let swipeStart;
-game.addEventListener("pointerdown", event => {
-  const surface = event.target.closest("[data-swipe]");
-  if (!surface || event.target.closest("button")) return;
-  surface.setPointerCapture(event.pointerId);
-  swipeStart = {id:event.pointerId, x:event.clientX, y:event.clientY, surface};
-});
-game.addEventListener("pointercancel", () => { swipeStart = undefined; });
-game.addEventListener("pointerup", event => {
-  if (swipeStart?.id !== event.pointerId) return;
-  const {x,y,surface} = swipeStart;
-  swipeStart = undefined;
-  const dx = event.clientX - x;
-  const dy = event.clientY - y;
-  if (Math.max(Math.abs(dx),Math.abs(dy)) < 32) return;
-  const direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
-  const action = surface.dataset[direction];
-  if (action) act(...action.split(":"));
-});
-const modes = [
-  {label:"← Rapide", cost:2},
-  {label:"Réfléchi →", cost:10},
-  {label:"↑ Pas l’IA · la source", cost:5}
+const budget = 25;
+const tasks = [
+  { label: "Réchauffer le mail d’accueil", options: [["Rapide", 2], ["Réfléchi", 10]] },
+  { label: "Préparer le planning du week-end", options: [["Rapide", 2], ["Réfléchi", 10]] },
+  { label: "Donner la date officielle de la commission", options: [["Rapide", 2], ["Réfléchi", 10], ["Ouvrir le courrier de la mairie", 5]] }
 ];
-const weekend = [
-  {title:"Reformuler le mail d’accueil aux artistes, plus chaleureux.", outputs:["Un mail chaleureux, prêt à partir.","Le même mail, avec 8 min de plus."]},
-  {title:"Planifier 5 techniciens sur 4 services. Repos de 11 h minimum, seule Zoé est habilitée nacelle.", outputs:["Le tableau est complet. Tous les services ont des noms.","Alerte · il manque 2 personnes samedi à 8 h."], complex:true},
-  {title:"Traduire en anglais la fiche d’accueil de la salle.", outputs:["La fiche est traduite.","La fiche est traduite, avec 8 min de plus."]},
-  {title:"Vérifier le budget de la tournée selon 3 scénarios de remplissage.", outputs:["Une recette du scénario plein a été reportée dans le scénario à moitié vide.","Les trois scénarios sont distincts et les totaux sont justes. À recontrôler dans le tableur."], complex:true},
-  {title:"Trouver 10 titres pour la plaquette de saison.", outputs:["Dix titres à trier.","Dix titres, huit minutes plus tard."]},
-  {title:"Écrire un mot d’accueil en anglais pour la loge du chanteur.", outputs:["« Welcome! We’re delighted to have you here. »","« Welcome! We’re delighted to have you here. »"], urgent:true},
-  {title:"Comparer la fiche technique de 14 pages avec l’équipement de la salle.", outputs:["La liste passe à côté de 2 projecteurs manquants.","Deux projecteurs supplémentaires à louer."], complex:true},
-  {title:"Donner la date du prochain passage de la commission de sécurité.", outputs:["« Le 14 janvier. »","« Le 14 janvier. »","Le courrier de la mairie confirme un passage mardi."], missing:true}
+const transitions = [
+  { label: "Samedi 1 h → samedi 8 h", rest: 7, available: 2, needed: 4,
+    text: "Trois techniciens finissent à 1 h. Deux sont disponibles à 8 h, dont la seule personne habilitée nacelle. Il manque deux renforts." },
+  { label: "Dimanche 0 h → dimanche 9 h", rest: 9, available: 2, needed: 3,
+    text: "Trois techniciens terminent le concert dimanche à 0 h. Deux sont disponibles à 9 h. Il manque un renfort." }
 ];
-const calm = [
-  weekend[0],
-  {title:"Répartir 2 techniciens sur un seul service, sans autre contrainte.", outputs:["Les deux techniciens sont affectés au service.","Même répartition, avec 8 min de plus."]},
-  weekend[2],
-  {title:"Comparer 3 versions du contrat de cession et relever les écarts de dates, de frais et d’obligations.", outputs:["Les dates sont comparées. Une clause de frais modifiée a été oubliée.","Les écarts sont listés, y compris la clause de frais. À vérifier dans les versions signées."], complex:true},
-  weekend[4], weekend[5],
-  {title:"Résumer en 3 puces la fiche technique déjà validée.", outputs:["Trois puces reprennent les consignes validées.","Les mêmes consignes, huit minutes plus tard."]},
-  {title:"Relever la date et l’heure de la commission.", attachment:"Courrier de la mairie · Passage prévu mardi 20 janvier à 10 h.", outputs:["Mardi 20 janvier, 10 h.","Mardi 20 janvier, 10 h.","Le courrier joint confirme mardi 20 janvier à 10 h."], attached:true}
-];
-let variant = 0, index, used, spent, deliveries, inspected, eventIndex;
-const wagons = () => variant ? calm : weekend;
-const budget = () => variant ? 40 : 60;
-const clock = () => String(16 + Math.floor(spent/60)) + ' h ' + String(spent%60).padStart(2,"0");
-const limit = () => variant ? "16 h 40" : "17 h 00";
-const margin = () => budget() - spent;
-const trackClock = () => '<div class="row"><span class="kicker">Horloge de régie</span><small>Chiffres d’illustration</small></div>' +
-  '<div class="row"><span class="clock">' + clock() + '</span><strong>' + (margin() >= 0 ? margin() + ' min de marge' : -margin() + ' min de retard') +
-  ' · échéance ' + limit() + '</strong></div><progress class="progress" aria-label="Temps utilisé" value="' + spent + '" max="' + budget() + '"></progress>';
-function start(focus) {
-  index = 0;
-  spent = 0;
-  used = false;
-  inspected = false;
-  eventIndex = 0;
-  deliveries = [];
-  drawWagon(focus);
-}
-function drawWagon(focus = true) {
-  const wagon = wagons()[index];
-  show('<section class="panel">' + trackClock() + '<div class="sheet wagon flash" data-swipe data-left="route:0" data-right="route:1" data-up="route:2">' +
-    '<div class="kicker">' + (variant ? "Semaine calme" : "L’aiguillage") + ' · Wagon ' + (index+1) + ' / 8</div><h2>' + wagon.title + '</h2>' +
-    (wagon.urgent ? '<p class="urgent">Urgent · à livrer en 5 min à partir de maintenant</p>' : '') +
-    (wagon.attachment ? '<p class="good attachment">▤ ' + wagon.attachment + '</p>' : '') +
-    '</div><div class="tracks">' + modes.map((mode,i) => button(mode.label + '<br><small>+' + mode.cost + ' min</small>',"route",i)).join("") +
-    '</div><small>Glisse le wagon ou choisis une voie. L’horloge avance à chaque choix.</small></section>',focus);
-}
-function outcome(wagon, mode, end, deadline) {
-  const accurate = mode === 2 ? Boolean(wagon.missing || wagon.attached) : !wagon.missing && (!wagon.complex || mode === 1);
-  const text = wagon.outputs[mode] || "Le document seul ne produit pas le livrable demandé.";
-  return {mode, accurate, text, onTime:end <= deadline, deadline};
-}
-function drawMargin(focus = true) {
-  show('<section class="panel">' + trackClock() + '<h2>Le tableau des livraisons</h2><p>Il te reste une relance à 10 min si ton budget le permet.</p>' +
-    '<div class="ledger">' + deliveries.map((item,i) =>
-      '<div class="sheet"><strong>' + (item.onTime ? '✓ Livré' : '◷ En retard') + ' · ' + wagons()[i].title + '</strong>' +
-      '<p>' + item.text + '</p>' + (i === 1 ? button("Vérifier les repos","inspect") : '') +
-      (i === 1 && inspected ? restReport() : '') +
-      (!used && margin() >= 10 && item.mode !== 1 ? button("Relancer en Réfléchi · 10 min","retry",i) : '') + '</div>').join("") +
-    '</div>' + (used ? '<p>Relance utilisée.</p>' : '') + button("Dérouler la frise","timeline","","primary") + '</section>',focus);
-}
-function restReport() {
-  const risky = !variant && deliveries[1].mode === 0;
-  if (deliveries[1].mode === 2) return note("Aucun planning n’a été produit. Tu n’as pas encore de repos à vérifier.");
-  return '<p class="' + (risky ? "bad" : "good") + ' attachment">' + (risky ?
-    'Malik · finit à 1 h, reprend à 8 h.<br><progress class="progress" aria-label="Repos de Malik, 7 heures sur 11" max="11" value="7"></progress><strong>7 h sur 11 h de repos</strong>' :
-    (variant ? "Un seul service par technicien. Aucun enchaînement à vérifier." : "Le planning signale le manque de renforts. Les repos prévus atteignent 11 h.")) + '</p>' +
-    note("Une coche verte indique que le livrable est arrivé. Bien vu d’avoir ouvert le planning.");
-}
-const delivered = i => deliveries[i].accurate && deliveries[i].onTime;
-function events() {
-  const score = deliveries.filter((_,i) => delivered(i)).length;
-  return [
-    [variant ? "Vendredi · 16 h 40" : "Vendredi · 17 h", "Le tableau part en régie", score + " livrable" + (score > 1 ? "s justes" : " juste") + " et à temps sur 8."],
-    ["Avant le spectacle", "Dans la loge", delivered(5) ? "Le chanteur trouve son mot d’accueil sur la porte." : "Le chanteur cherche son mot d’accueil. La porte est restée nue."],
-    ["Samedi · 8 h", "Le montage commence", variant ?
-      (delivered(1) ? "Deux techniciens arrivent pour leur unique service." : "Les deux techniciens attendent leur affectation.") :
-      (delivered(1) ? "Deux renforts sont là. Tu les avais appelés vendredi grâce à l’alerte." :
-        (deliveries[1].mode === 0 ? "8 h 02. Malik arrive après six heures de sommeil. Il est seul avec Zoé pour un montage à quatre." : "La régie attend un planning exploitable. Les renforts n’ont pas été appelés à temps."))],
-    ["Samedi · 13 h","Sur le plateau", score === 8 ? "Le rideau se lève. Personne n’a remarqué ton travail : tout a marché." :
-      (!variant && !delivered(6) ? "Deux projecteurs manquent toujours." : "La régie reprend les livrables incomplets avant de passer à la suite.")],
-    [delivered(7) ? "Mardi" : "Après le week-end", "La commission", delivered(7) ? "La commission passe. Tout est prêt." :
-      (variant || deliveries[7].mode === 2 ? "La date figurait dans le courrier. Elle n’a pas été transmise à temps." : "La mairie appelle. La visite était prévue mardi. Personne n’avait annoncé le 14.")]
-  ];
-}
-function drawTimeline() {
-  const timeline = events();
-  show('<section class="panel"><div class="kicker">' + (variant ? "La semaine se joue" : "Le week-end se joue") + '</div><h2>En régie, après l’envoi</h2>' +
-    '<ol class="timeline">' + timeline.slice(0,eventIndex+1).map(([date,title,description],i) =>
-      '<li class="sheet ' + (i === eventIndex ? "flash" : "") + '"><small>' + date + '</small><h3>' + title + '</h3><p>' + description + '</p></li>').join("") + '</ol>' +
-    (eventIndex < timeline.length-1 ? button("Événement suivant","advance","","primary") :
-      note("Le mode réfléchi aide à croiser les contraintes. Pour une date absente du dossier, va chercher la source. Garde le temps de réflexion pour ce qui le mérite.") +
-      button("Voir mon bilan","finish","","primary")) + '</section>');
-  game.querySelector(".timeline li:last-child").scrollIntoView({block:"nearest"});
-}
-function act(action,value) {
-  switch (action) {
-    case "route": {
-      const mode = Number(value);
-      const wagon = wagons()[index];
-      const deadline = wagon.urgent ? Math.min(budget(), spent + 5) : budget();
-      spent += modes[mode].cost;
-      deliveries.push(outcome(wagon,mode,spent,deadline));
-      index++;
-      if (index < wagons().length) drawWagon();
-      else drawMargin();
-      break;
-    }
-    case "inspect":
-      inspected = true;
-      drawMargin(false);
-      game.querySelector('[data-action="inspect"]').focus();
-      break;
-    case "retry": {
-      if (used || margin() < 10) return;
-      const target = Number(value);
-      used = true;
-      spent += 10;
-      deliveries[target] = outcome(wagons()[target],1,spent,deliveries[target].deadline);
-      drawMargin();
-      break;
-    }
-    case "advance": eventIndex++; drawTimeline(); break;
-    case "timeline": drawTimeline(); break;
-    case "finish":
-      finish(deliveries.filter((_,i) => delivered(i)).length,8,6,
-        "Tu choisis ton mode comme tu choisis ton outil : selon la tâche.",
-        "Presque. Relis la grille en 3 questions et essaie un autre aiguillage.",
-        variant ? "Rejouer · Le week-end" : "Revanche · La semaine calme");
-      break;
-    case "replay": variant = 1 - variant; start(true); break;
-  }
-}
-let toolUnlocked = false;
-try { toolUnlocked = localStorage.getItem(stampKey) === "1"; } catch {}
-if (location.hash === "#outil" && toolUnlocked) {
-  show(toolsCard(), false);
-  game.querySelector("details").open = true;
-  document.querySelector("#outil").focus();
-} else {
-  start(false);
+let choices, checked, reserved, retried;
+
+function spent() {
+  return choices.reduce((sum, choice, i) => sum + tasks[i].options[choice][1], 0)
+    + checked.size * 3 + (retried ? 10 : 0);
 }
 
+function start(focus) {
+  choices = [];
+  checked = new Set();
+  reserved = false;
+  retried = false;
+  route(0, !!focus);
+}
+
+function clock(replacing = 0) {
+  const left = budget - spent() + replacing;
+  return `<p><strong>${left} min disponibles</strong> sur ${budget} min · Temps de jeu simulé</p>`;
+}
+
+function route(index, focus = true) {
+  const task = tasks[index];
+  const replacing = choices[index] === undefined ? 0 : task.options[choices[index]][1];
+  show(panel(task.label, `${clock(replacing)}
+    <p>${[
+      "La régie attend une reformulation du texte d’accueil déjà validé.",
+      "Cinq techniciens, quatre services, 11 h de repos entre deux services et une seule habilitation nacelle. La régie peut appeler des renforts.",
+      "La date ne figure dans aucun des documents donnés à l’IA."
+    ][index]}</p>
+    ${actions(...task.options.map(([label, cost], mode) => button(label + " · " + cost + " min",
+      "route", index + "-" + mode, "", cost > budget - spent() + replacing ? "disabled" : "")))}
+    ${choices.length === 3 ? actions(button("Revenir au tableau", "report")) : ""}`), focus ? "h2" : false);
+}
+
+function report(focus = "h2") {
+  const considered = choices[1] === 1 || retried;
+  show(panel("Le tableau de régie", `${clock()}
+    ${sheet(`<strong>Mail d’accueil</strong><p>« Bienvenue ! Ta loge est prête. Passe nous voir en régie à ton arrivée. »</p>${button("Reprendre le mode du mail", "edit", 0)}`)}
+    ${sheet(`<strong>Planning simulé</strong><p>${considered ?
+      "La réponse signale des repos trop courts et des effectifs insuffisants sur les deux enchaînements." :
+      "La réponse affiche des noms partout. Elle réaffecte des techniciens du service précédent pour remplir les cases."}</p>
+      ${actions(button("Reprendre le mode du planning", "edit", 1),
+        !considered ? button("Relancer en réfléchi · 10 min", "retry", "", "", spent() + 10 > budget ? "disabled" : "") : "")}
+      <p>Effectif total · 5. Règle du dossier simulé · 11 h de repos minimum.</p>
+      ${transitions.map((item, i) => sheet(`<strong>${item.label}</strong>
+        ${checked.has(i) ? `<p><strong>${item.rest} h sur 11 h · ${item.available} disponibles sur ${item.needed}</strong></p><p>${item.text}</p>` :
+          actions(button("Contrôler repos et effectif · 3 min", "check", i, "", spent() + 3 > budget ? "disabled" : ""))}`)).join("")}
+      ${checked.size === 2 ? actions(button(reserved ? "Renforts confirmés" : "Confirmer les renforts · 0 min", "reserve", "", "", reserved ? "disabled" : "")) : ""}
+      ${reserved ? "<p>La régie confirme deux renforts samedi matin et un dimanche matin.</p><ul><li>Vendredi 23 h → samedi 1 h · A, B, C.</li><li>Samedi 8 h → 13 h · D (nacelle), E, deux renforts.</li><li>Samedi 19 h → dimanche 0 h · A, B, C.</li><li>Dimanche 9 h → 12 h · D, E et un renfort.</li></ul>" : ""}`)}
+    ${sheet(`<strong>Commission</strong><p>${choices[2] === 2 ?
+      "Courrier de la mairie (fictif) · « Passage mardi 20 janvier à 10 h. »" :
+      "Réponse simulée de l’IA · « Le 14 janvier. » La régie demande le courrier."}</p>${button("Reprendre la date", "edit", 2)}`)}
+    ${actions(primary("Transmettre à la régie", "send"))}`), focus);
+}
+
+mission({
+  stamp: "Bon tempo", threshold: 4, guide: "Un point pour le mail, un par transition vérifiée avec renforts confirmés et un pour la date sourcée.",
+  tool: textTool("La grille en trois questions", "La tâche est-elle une reformulation ? Essaie le mode rapide. Faut-il croiser des contraintes ? Le mode réfléchi peut aider. Une information manque ? Ouvre la source. Sur un planning, vérifie chaque repos et chaque effectif."),
+  extra: external("Essai facultatif · décembre 2026",
+    textTool("Comparer deux modes", "Avec cinq techniciens et 11 h de repos minimum, vérifie ces transitions. Trois terminent à 1 h, quatre doivent monter à 8 h. Trois terminent dimanche à 0 h, trois doivent démonter dimanche à 9 h. Donne le repos et le manque d’effectif pour chaque transition.", "essai") +
+    `<p>Lance la même consigne en mode rapide et réfléchi si ton outil propose le choix. Compare les résultats aux horaires et aux effectifs. ${link("Aide ChatGPT", "https://help.openai.com/en/articles/11909943")}</p>`),
+  start,
+  play(action, value, finish) {
+    if (action === "route") {
+      const [index, mode] = value.split("-").map(Number);
+      choices[index] = mode;
+      if (choices.length === 3) report();
+      else route(index + 1);
+    }
+    if (action === "report") report();
+    if (action === "edit") route(Number(value));
+    if (action === "check") { checked.add(Number(value)); report(); }
+    if (action === "retry") { retried = true; report(); }
+    if (action === "reserve") { reserved = true; report(); }
+    if (action === "send") {
+      const score = 1 + (reserved ? checked.size : 0) + Number(choices[2] === 2);
+      finish(score, score === 4 ? "La régie a ses renforts et la date du courrier. Le montage peut démarrer à l’heure." :
+        "La régie garde le dossier ouvert. Contrôle les deux transitions, confirme les renforts et retrouve la date dans le courrier.",
+        primary("Reprendre le tableau", "report"));
+    }
+  }
+});
 </script>
 </body>
 </html>

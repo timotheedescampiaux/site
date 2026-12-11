@@ -8,857 +8,104 @@
   <link rel="stylesheet" href="../atelier/palette.css">
   <link rel="stylesheet" href="../atelier/masthead.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
-  <style>
-:root {
-  color-scheme: light;
-  --ink: #23466B;
-  --dark: #2c2723;
-  --muted: #65574d;
-  --cream: #fbf5e9;
-  --paper: #fffaf1;
-  --sand: #f2e6d3;
-  --line: #cfbea9;
-  --olive: #455640;
-  --yellow: var(--ocre-clair);
-  font: 1rem/1.5 "DM Sans", system-ui, sans-serif;
-  color: var(--dark);
-  background: var(--cream);
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: radial-gradient(#79624c25 .65px, transparent .8px) 0 0 / 7px 7px; min-height: 100vh; }
-main { width: min(970px, calc(100% - 32px)); margin: auto; }
-.meta, .eyebrow { font-size: .73rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 750; color: var(--muted); }
-main { padding: clamp(18px, 4vw, 40px) 0 48px; }
-h1, h2, h3 { font-family: Newsreader, Georgia, serif; line-height: 1.08; margin: 0 0 .55em; color: var(--ink); }
-h1 { font-size: clamp(2rem, 6vw, 4.25rem); letter-spacing: -.05em; margin-bottom: .25em; }
-h2 { font-size: clamp(1.55rem, 4vw, 2.25rem); letter-spacing: -.035em; }
-h3 { font-size: 1.24rem; }
-p { margin: 0 0 .8rem; }
-.steps { display: flex; flex-wrap: wrap; gap: 4px 15px; margin: 15px 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
-.steps li { color: var(--muted); padding: 4px 0; font-size: .78rem; }
-.steps [aria-current] { color: var(--ink); font-weight: 750; border-bottom: 3px solid var(--ink); }
-.steps .done { color: var(--olive); }
-.sheet { padding: clamp(15px, 3vw, 27px); background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); box-shadow: 3px 4px 0 var(--sand); overflow-wrap: anywhere; }
-.sheet + .sheet, .note + .sheet { margin-top: 14px; }
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.split > .sheet { margin-top: 0; }
-.reading { max-width: 68ch; }
-.note { margin: 14px 0; background: var(--ocre-clair); color: var(--ocre-fonce); border-left: 3px solid var(--ocre); padding: 10px 13px; }
-.note b { margin-right: .5em; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 0; }
-.actions > * { max-width: 100%; }
-button, .links a {
-  font: inherit; font-weight: 650; min-height: 44px; min-width: 44px; padding: .45rem .8rem;
-  border: 1px solid var(--ink); border-radius: 4px; color: var(--ink); background: var(--paper);
-  cursor: pointer; text-decoration: none; overflow-wrap: anywhere;
-}
-button:hover:not(:disabled), .links a:hover { background: #e4ebf2; color: var(--ink); }
-button[aria-pressed="true"] { background: var(--ink); color: white; }
-button.primary { background: var(--ocre); color: var(--encre-profonde); border-color: var(--ocre); }
-button.primary:hover:not(:disabled) { background: var(--ocre-fonce); color: var(--cream); }
-button:disabled { opacity: .65; cursor: default; }
-:focus-visible { outline: 3px solid var(--ocre); outline-offset: 2px; }
-.card { background: var(--sand); border: 1px solid var(--line); padding: clamp(16px, 4vw, 38px); margin: 10px 0; touch-action: none; }
-.card h3 { font-size: clamp(1.4rem, 4vw, 2.1rem); margin-bottom: 0; }
-.pill { display: inline-block; background: var(--yellow); color: var(--dark); padding: 4px 9px; border-radius: 2px; font-weight: 700; font-size: .83rem; }
-.good { color: var(--olive); }
-.bad { color: var(--ocre-fonce); }
-.mail { background: white; border: 1px solid var(--line); padding: 12px; margin-top: 12px; }
-.segment { display: inline-block; max-width: 100%; text-align: left; padding: 2px 5px; border: 0; border-bottom: 1px dashed var(--ink); border-radius: 0; min-width: 0; min-height: 0; background: #eaf0f6; color: var(--ink); font-weight: 550; box-decoration-break: clone; line-height: 1.85; }
-.marking .segment { touch-action: none; user-select: none; }
-.segment.black, .segment.black:hover:not(:disabled) { background: var(--dark); color: white; }
-.segment.label { color: var(--olive); background: #ecede0; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: .75rem; }
-.stats label { font-size: .85rem; font-weight: 700; }
-meter { display: block; width: 100%; height: 16px; accent-color: var(--ink); }
-meter::-webkit-meter-optimum-value { background: var(--olive); }
-.people, .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 8px; padding: 0; list-style: none; }
-.people li, .slots li { background: var(--sand); padding: 9px; border: 1px solid var(--line); }
-.people .identified { background: #ecede0; border: 2px solid var(--olive); }
-.people .out { opacity: .45; text-decoration: line-through; }
-.stamp { display: inline-block; border: 4px double var(--ocre); color: var(--ocre-fonce); padding: 12px 16px; font: bold 1.45rem Newsreader, Georgia, serif; transform: rotate(-3deg); margin: 7px 5px 16px; }
-.stamp s { text-decoration-thickness: 5px; text-decoration-color: var(--dark); }
-.score { font: bold clamp(2.3rem, 6vw, 4rem)/1 Newsreader, Georgia, serif; color: var(--ink); }
-details { margin-top: 12px; border: 1px solid var(--line); background: var(--paper); padding: 0 12px; }
-summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 700; color: var(--ink); }
-pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
-.copy-text { display: block; width: 100%; min-height: 150px; border: 1px solid var(--line); padding: 9px; font: inherit; }
-.block { width: 100%; text-align: left; margin-bottom: 6px; }
-.block[draggable="true"], [data-dropitem] { cursor: grab; }
-.drop { border: 2px dashed var(--line); padding: 9px; margin: 8px 0; }
-.drop:focus-within, .drop.over { border-color: var(--ink); }
-.preview { background: #eaf0f6; padding: 12px; margin-top: 12px; }
-.preview table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: .86rem; }
-.preview th, .preview td { text-align: left; padding: 5px; border-bottom: 1px solid #b8c7d5; }
-.report-row { border-top: 1px solid var(--line); padding: 13px 0; }
-.report-row p { margin: 0; }
-.report-row .actions button { font-size: .83rem; padding: .35rem .55rem; }
-.source { background: #eaf0f6; border-left: 3px solid var(--ink); padding: 10px; margin-top: 8px; }
-.progress { margin: 10px 0; padding-left: 1.4rem; }
-.progress li { padding: 5px; }
-.small { font-size: .87rem; color: var(--muted); }
-.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[hidden] { display: none !important; }
-.mobile-feedback { display: none; }
-@media (max-width: 670px) {
-  .mobile-feedback { display: block; }
-  .split { grid-template-columns: minmax(0, 1fr); }
-  .steps { gap: 2px 10px; }
-  .card { min-height: 114px; display: grid; align-content: center; }
-  .choice > button { flex: 1 1 85px; font-size: .88rem; }
-}
-  </style>
+  <link rel="stylesheet" href="mission.css">
 </head>
 <body>
-  <header class="masthead">
+<header class="masthead">
     <div class="masthead-inner">
       <div class="masthead-brand"><span class="masthead-mark" aria-hidden="true">É</span>émile</div>
       <a class="masthead-return" href="../atelier/index.html">Retour au bureau</a>
     </div>
   </header>
-  <main>
-    <p class="meta">P4 · Niveau 1 · 5 min</p>
-    <h1>Collable ? Caviarde !</h1>
-    <ol class="steps" id="steps" aria-label="Étapes de la mission"></ol>
-    <div id="scene"></div>
-    <div class="visually-hidden" id="live" role="status"></div>
-  </main>
-  <script>
-'use strict';
-
-const takeaway = {
-  "caveat": "Les libellés exacts de certains réglages et les conditions de Vibe Team restent à confirmer. Vérifie la politique de confidentialité de l’outil et les usages autorisés par ta boîte.",
-  "title": "Feu tricolore des données",
-  "sheet": "FEU TRICOLORE DES DONNÉES — avant de coller dans une IA\n(Émile · version du 11/12/2026)\n\n1. TRIE (3 secondes)\nVERT — je colle\n  · ce qui est déjà public (annonce publiée, chiffres officiels, site web)\n  · mes propres textes sans nom ni chiffre interne\n  · des données fictives ou agrégées (« 34 jours d'absence en mars »)\nORANGE — je caviarde d'abord\n  · noms, prénoms, mails, téléphones, adresses de clients, collègues, candidats\n  · comptes rendus, mails, entretiens, réclamations\n  · chiffres internes non publics\nROUGE — je ne colle pas dans une IA grand public\n  · mots de passe, identifiants, codes d'accès, clés\n  · numéro de sécurité sociale, IBAN, numéro de carte, pièce d'identité\n  · données sensibles (art. 9 RGPD) quand elles sont le cœur du document :\n    santé, origine raciale ou ethnique, opinions politiques, convictions\n    religieuses ou philosophiques, appartenance syndicale, données génétiques,\n    données biométriques, vie sexuelle ou orientation sexuelle\n  · infractions et condamnations pénales (art. 10 RGPD)\n  · secret professionnel, documents sous accord de confidentialité\n  → seule porte de sortie : un outil validé par ta boîte pour cet usage\n\n2. CAVIARDE (avant de coller, jamais après)\n  · Remplace les noms par des étiquettes : [Client A], [Salarié B], [site].\n  · Garde le rôle s'il compte : « le médecin du travail », « la directrice ».\n  · Garde le besoin, retire le diagnostic : « pas de charge > 10 kg »,\n    pas « hernie discale ».\n  · Supprime ce qui ne sert pas à la tâche.\n  · Test du voisin : quelqu'un qui connaît la personne la reconnaîtrait-il ?\n    (« la seule boulangerie du village », « son beau-frère associé »)\n\n3. COLLE, PUIS REMETS LES VRAIS NOMS DANS TA MESSAGERIE, PAS DANS L'IA\n\n4. RÈGLE TON OUTIL (ceinture de sécurité, pas permis de tout coller)\nChatGPT (offres perso Gratuit, Go, Plus, Pro)\n  · Paramètres > Contrôles des données > désactive « Améliorer le modèle\n    pour tous » (activé par défaut).\n  · Discussion temporaire : pas d'historique, pas de mémoire, pas\n    d'entraînement ; conservée jusqu'à 30 jours pour la sécurité.\n  · Offres Business, Enterprise, Edu : pas d'entraînement par défaut.\nClaude (offres perso Free, Pro, Max)\n  · Paramètres > Confidentialité > désactive « Help improve Claude ».\n    Activé : conversations conservées jusqu'à 5 ans ; désactivé : 30 jours.\n  · Chat incognito : hors historique et hors mémoire, pas d'entraînement.\n  · Offres Team et Enterprise : conditions commerciales, hors de ce réglage.\nVibe, ex-Le Chat (Mistral, offres individuelles)\n  · Entraînement activé par défaut.\n  · Web : admin.mistral.ai > Vibe > Privacy > désactive « Allow your\n    interactions to be used to train our models ».\n  · Mobile : Settings > Data & Account Controls > décoche « Enable data\n    sharing ».\n  · Chat temporaire : hors historique et hors base de connaissances.\n  · Offre Enterprise : pas d'entraînement par défaut.\nPartout : ne mets pas de pouce haut ou bas sur une conversation de travail.\nUn avis envoyé peut faire entrer la conversation dans l'entraînement,\nmême réglage coupé.\n\n5. LA VRAIE RÈGLE : celle de ta boîte. Question à poser à ta DSI ou à\nton DPO : « Quel outil d'IA ai-je le droit d'utiliser, et pour quelles données ? »",
-  "prompt": "Le texte ci-dessous est entièrement fictif. Je m'entraîne à anonymiser avant de coller un document dans une IA.\n\n1. Liste toutes les informations qui permettent de reconnaître une personne, directement (nom, mail…) ou indirectement (combinaison de détails).\n2. Signale celles qui sont des données sensibles au sens de l'article 9 du RGPD.\n3. Propose une version caviardée, avec des étiquettes [Client A], [Personne B], [lieu], qui garde tout ce qui est utile pour la tâche suivante : préparer un rendez-vous sur l'étalement d'une dette fiscale.\n4. Liste ce qui, dans ta version, pourrait encore permettre de reconnaître quelqu'un.\n\nTexte :\n« Rendez-vous avec Gérard Lemoine (gerard.lemoine@mail.example), 61 ans, seul garagiste de Villiers-sur-Orge, mardi 14 h. Il sort d'une chimiothérapie et a dû fermer six semaines. Sa fille Inès, qui tient la comptabilité, sera présente. Chiffre d'affaires en baisse de 22 %. Il souhaite étaler 18 400 € de dette fiscale sur 12 mois. Il est conseiller municipal d'opposition et craint que ça se sache. »",
-  "intro": "Utilise uniquement le texte fictif ci-dessous pour cet essai. Pour les réglages de ton outil, ouvre la section 4 de la fiche.",
-  "checks": [
-    "L'IA a-t-elle repéré « seul garagiste de [ville] » comme un détail qui le trahit, pas seulement son nom ?",
-    "A-t-elle traité la chimiothérapie (santé) et le mandat d'opposition (opinion politique) comme sensibles, et les a-t-elle retirés ?",
-    "A-t-elle gardé ce qui sert au rendez-vous : la baisse de 22 %, les 18 400 € sur 12 mois, la fermeture de six semaines ?"
-  ]
-};
-const cards = [
-  [
-    1,
-    "L'annonce du poste de cariste, déjà publiée sur votre site",
-    "right",
-    "Elle est publique. Colle sans arrière-pensée.",
-    "Ressources humaines"
-  ],
-  [
-    2,
-    "Les chiffres publics de l'emploi dans ta région",
-    "right",
-    "Publié, pas de personne derrière : vert.",
-    "Ressources humaines"
-  ],
-  [
-    3,
-    "Ton brouillon de relance de facture, sans nom ni montant",
-    "right",
-    "Rien à cacher ici : c'est exactement le bon réflexe d'écrire comme ça.",
-    "Cabinet comptable"
-  ],
-  [
-    4,
-    "Le mail d'un client du cabinet qui conteste ses honoraires, avec son nom et son adresse",
-    "up",
-    "Le fond t'intéresse, pas son adresse. Remplace par [Client A] et garde le litige.",
-    "Cabinet comptable"
-  ],
-  [
-    5,
-    "Le compte rendu de l'entretien annuel d'un collègue",
-    "up",
-    "Pseudonymise, retire les détails qui le trahissent, et l'IA peut t'aider à reformuler.",
-    "Ressources humaines"
-  ],
-  [
-    6,
-    "Le mail d'un candidat qui demande ses vendredis après-midi pour raison religieuse",
-    "up",
-    "La religion est une donnée sensible, mais ta question porte sur l'horaire. Écris \"contrainte d'horaire le vendredi après-midi\" : la demande tient toujours.",
-    "Ressources humaines"
-  ],
-  [
-    7,
-    "Le tableau des absences de l'équipe, avec noms et motifs (maladie, enfant malade…)",
-    "left",
-    "Des noms et de la santé, ensemble : ça ne part pas. Si tu veux une analyse, donne un total sans noms ni motifs (« 34 jours d'absence en mars »).",
-    "Ressources humaines"
-  ],
-  [
-    8,
-    "Les identifiants de connexion au logiciel de paie",
-    "left",
-    "Un mot de passe ne se colle nulle part. Jamais.",
-    "Ressources humaines"
-  ],
-  [
-    9,
-    "Le numéro de sécurité sociale d'un salarié",
-    "left",
-    "Piège de juriste : il n'est pas dans la liste de l'article 9, mais son usage est strictement encadré en France. Et l'IA n'en a jamais besoin.",
-    "Ressources humaines"
-  ],
-  [
-    10,
-    "Le bilan non publié d'un client du cabinet, avec son nom",
-    "left",
-    "Ici, ce n'est pas d'abord le RGPD : c'est le secret professionnel du cabinet. C'est ta boîte qui dit quel outil peut le voir.",
-    "Cabinet comptable"
-  ]
+<main>
+  <small>Environ 5 min · Mission bêta</small>
+  <h1>Collable ? Caviarde !</h1>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="mission.js"></script>
+<script>
+"use strict";
+const fragments = [
+  { text: "K. · identifiant d’équipe 04", kind: "direct" },
+  { text: "seul cariste de nuit à Vénissieux", kind: "indirect" },
+  { text: "aménagement de poste", kind: "useful" },
+  { text: "sans port de charge de plus de 10 kg", kind: "health" },
+  { text: "passage en horaires de jour", kind: "useful" },
+  { text: "Karim", kind: "direct" }
 ];
-const tips = {
-  "s1": "L'IA n'a pas besoin de son nom. Tu le remettras à la fin, dans ta messagerie.",
-  "s2": "Elle donne le nom et l'entreprise, et elle ne sert à rien.",
-  "s14": "Ah ! Tu avais masqué le diagnostic dans le texte… et il était écrit en haut, dans le nom du fichier. Les en-têtes et les pièces jointes parlent aussi.",
-  "s3": "Toi aussi, tu es une donnée personnelle.",
-  "s4": "Garde le rôle, il compte : c'est un avis officiel. Le nom, lui, ne sert à rien.",
-  "s5": "Une date de reprise seule ne trahit personne, et elle sert au planning.",
-  "s6": "Le diagnostic, c'est de la santé, et il ne sert à rien ici. Ce qui compte, c'est la restriction, pas la maladie.",
-  "s7": "C'est le cœur de ta demande. Elle reste liée à la santé : elle ne passe que parce que plus rien ne permet de reconnaître la personne.",
-  "s8": "C'est la question à traiter.",
-  "s9": "Appartenance syndicale : donnée sensible, et sans rapport avec l'aménagement.",
-  "s10": "L'IA ne va pas l'appeler.",
-  "s11": "Rouge vif. Et la mutuelle, c'est un autre sujet : traite-le hors IA.",
-  "s12": "Utile : passer de nuit à jour change tout dans le plan.",
-  "s13": "Avec \"cariste de nuit\", le nom du site suffit à le reconnaître."
-};
-const villageTips = {
-  "f1": "Seul, l'âge ne fait tomber que deux cartes.",
-  "f2": "\"La seule\" + un nom de village, c'est une adresse.",
-  "f3": "C'est l'info utile du rendez-vous.",
-  "f4": "Double peine : ça le rend reconnaissable au village, et c'est de la santé.",
-  "f5": "Un lien familial précis, ça se raconte au comptoir.",
-  "f6": "C'est l'objet du rendez-vous."
-};
+const policy = `<p><strong>Règle de l’entreprise fictive</strong> · Seul l’assistant RH interne est autorisé ici, uniquement pour préparer une liste de tâches générique. Retire les identifiants, les détails qui permettent de reconnaître le salarié et les informations de santé.</p>`;
+let masked, pasted;
 
-const scene = document.querySelector('#scene');
-const steps = document.querySelector('#steps');
-const live = document.querySelector('#live');
-const esc = value => String(value).replace(/[&<>"']/g, character => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-})[character]);
-
-function button(label, action, value = '', attrs = '') {
-  return `<button type="button" data-action="${action}" data-value="${esc(value)}" ${attrs}>${label}</button>`;
+function start(focus) {
+  masked = new Set();
+  pasted = false;
+  edit(focus ? "h2" : false);
 }
 
-function note(text) {
-  return `<aside class="note"><b>Émile</b> ${text}</aside>`;
+function visibleText() {
+  return fragments.map(({text}, i) => masked.has(i) ? "[masqué]" : text);
 }
 
-function announce(text) {
-  live.textContent = text;
+function mail(values) {
+  return `<p>Bonjour,</p><p>Peux-tu préparer la reprise ? Dossier ${values[0]}, ${values[1]}. Prévoir un ${values[2]}, ${values[3]}, et un ${values[4]}.</p>
+    <p>Merci,<br>${values[5]}</p>`;
 }
 
-function view(stage, heading, body, move = false) {
-  steps.innerHTML = stages.map((label, index) =>
-    `<li ${index === stage ? 'aria-current="step"' : index < stage ? 'class="done"' : ''}>${label}</li>`
-  ).join('');
-  scene.innerHTML = `<h2 tabindex="-1" id="stage-title">${heading}</h2>${body}`;
-  if (move) {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    scene.querySelector('h2').focus({ preventScroll: true });
-  }
-}
-
-function refresh(render, control, selector) {
-  const key = control?.dataset.action;
-  const value = control?.dataset.value;
-  render();
-  if (selector) {
-    scene.querySelector(selector)?.focus({ preventScroll: true });
-  } else if (key) {
-    [...scene.querySelectorAll('[data-action]')].find(element =>
-      element.dataset.action === key && element.dataset.value === value && !element.disabled
-    )?.focus({ preventScroll: true });
-  }
-}
-
-function routeCard(items, index, remaining, caption, choices, reply) {
-  const card = items[index];
-  return `<section class="sheet" aria-labelledby="stage-title">
-    ${remaining !== '' ? `<span class="pill">${remaining}</span>` : ''}
-    <p class="small">${caption}</p>
-    <div class="card" data-swipe>
-      <p class="eyebrow">${index + 1} / ${items.length} · ${card[4]}</p>
-      <h3>${esc(card[1])}</h3>
-    </div>
-    <div class="actions choice">${choices.map(([label, value]) => button(label, 'route', value, reply ? 'disabled' : '')).join('')}</div>
-    ${reply ? `${reply}${button(index + 1 === items.length ? 'Terminer la manche' : 'Carte suivante', 'next-card', '', 'class="primary"')}` : ''}
-  </section>`;
-}
-
-let swipeStart;
-scene.addEventListener('pointerdown', event => {
-  const card = event.target.closest('[data-swipe]');
-  if (!card || !event.isPrimary || event.button !== 0) return;
-  card.setPointerCapture(event.pointerId);
-  swipeStart = [event.clientX, event.clientY];
-});
-scene.addEventListener('pointercancel', () => { swipeStart = undefined; });
-scene.addEventListener('pointerup', event => {
-  if (!swipeStart || !event.isPrimary) return;
-  const dx = event.clientX - swipeStart[0];
-  const dy = event.clientY - swipeStart[1];
-  swipeStart = undefined;
-  const route = Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 42
-    ? (dx > 0 ? 'right' : 'left')
-    : dy < -42 && Math.abs(dy) > Math.abs(dx) ? 'up' : '';
-  if (route) scene.querySelector(`[data-action="route"][data-value="${route}"]`)?.click();
-});
-
-const stampKey = "emile-tampon:Feutre noir";
-
-function toolsCard() {
-  return `<details id="outil"><summary>${takeaway.title}</summary>
-    <pre>${esc(takeaway.sheet)}</pre>
-    <p class="small">${takeaway.caveat}</p>
-    ${button('Copier la fiche', 'copy', 'sheet')}
-    <textarea class="copy-text" id="sheet" aria-label="Texte de la fiche" readonly hidden>${esc(takeaway.sheet)}</textarea>
-  </details>
-  <details><summary>Essaie dans ton outil</summary>
-    <p>${takeaway.intro}</p>
-    <textarea class="copy-text" id="prompt" aria-label="Consigne à copier" readonly>${esc(takeaway.prompt)}</textarea>
-    <div class="actions links">
-      ${button('Copier la consigne', 'copy', 'prompt')}
-      <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
-      <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
-      <a href="https://chat.mistral.ai/" target="_blank" rel="noopener noreferrer">Vibe</a>
-      <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini</a>
-    </div>
-    <h3 style="margin-top: 1rem">À vérifier après l’essai</h3>
-    <ol>${takeaway.checks.map(check => `<li>${check}</li>`).join('')}</ol>
-  </details>
-  <p class="small" id="copy-status" role="status"></p>`;
-}
-
-async function copy(id) {
-  const field = document.getElementById(id);
-  const status = document.querySelector('#copy-status');
-  try {
-    await navigator.clipboard.writeText(field.value);
-    status.textContent = 'Texte copié.';
-  } catch {
-    field.hidden = false;
-    field.focus();
-    field.select();
-    status.textContent = 'Texte sélectionné. Copie-le avec ton appareil.';
-    try {
-      if (document.execCommand('copy')) status.textContent = 'Texte copié.';
-    } catch {
-      // La sélection reste disponible pour la copie manuelle.
-    }
-  }
-}
-
-
-const stages = ['Tri', 'Feutre', 'Voisin', 'Raccourci', 'Tampon'];
-const choices = [['← Je garde', 'left'], ['↑ À l’atelier', 'up'], ['Je colle →', 'right']];
-const colors = { left: 'rouge · je garde', up: 'orange · atelier', right: 'vert · je colle' };
-const segments = {
-  s1: ['Karim Belkacem', '[Salarié A]', '[Salarié B]'],
-  s2: ['<k.belkacem@transports-ravel.example>'],
-  s14: ['arret_hernie_discale_KBelkacem.pdf'],
-  s3: ['Nadia', '[moi]', '[RH]'],
-  s4: ['le Dr Fabre, médecin du travail', 'le médecin du travail', 'un interlocuteur'],
-  s5: ['6 janvier'],
-  s6: ['hernie discale'],
-  s7: ['Je ne peux pas porter de charges de plus de 10 kg pendant 3 mois.'],
-  s8: ['sur la préparation de commandes, en horaires de jour'],
-  s9: ['Comme je suis délégué CGT'],
-  s10: ['06 •• •• •• ••'],
-  s11: ['1 84 03 99 999 999 99'],
-  s12: ['cariste, équipe de nuit'],
-  s13: ['entrepôt de Vénissieux', '[site]', '[entrepôt]']
-};
-const useful = ['s5', 's7', 's8', 's12'];
-const red = { s6: 'diagnostic médical', s9: 'appartenance syndicale', s11: 'numéro de sécurité sociale', s14: 'nom de la pièce jointe (diagnostic et nom)' };
-const risk = Object.keys(segments).filter(id => !useful.includes(id));
-let card = 0;
-let tri = 0;
-let routeReply = '';
-let edit;
-let first;
-let retry = false;
-let villagePoints = 0;
-let shortcutPoints = 0;
-let shortcutReply = '';
-let village;
-let sideGame;
-
-function renderTri(move) {
-  view(0, 'La pile du matin', routeCard(cards, card, '', 'Lundi, 8 h 50. Balaie le dossier dans une direction ou touche un bouton.', choices, routeReply), move);
-}
-
-function sortCard(route) {
-  const [, , correct, coach] = cards[card];
-  if (correct === route) tri++;
-  let result = correct === route ? 'Bon aiguillage.' : `À orienter vers ${colors[correct]}.`;
-  if (route === 'right' && correct !== 'right') {
-    result = correct === 'up' ? 'Simulation d’envoi · des informations personnelles sont parties.' :
-      ['34 lignes, 12 noms et 9 motifs médicaux', 'des accès à la paie', 'un numéro d’identification', 'un bilan non publié et le nom du client'][card - 6] + ' : transmis à l’éditeur dans la simulation.';
-  } else if (route === 'left' && correct === 'right') result = 'Tu viens de te priver d’aide pour rien.';
-  routeReply = `<p class="${correct === route ? 'good' : 'bad'}"><strong>${esc(result)}</strong></p>${note(esc(coach))}`;
-  announce(result + ' ' + coach);
-  refresh(renderTri, null, '[data-action="next-card"]');
-}
-
-function legend() {
-  view(0, 'Le feu tricolore', `<section class="sheet"><p class="pill">${tri} / 10 dossiers bien orientés</p>
-    <p><b class="good">Vert · Je colle.</b> Public, fictif ou agrégé et autorisé par ta boîte.</p>
-    <p><b>Orange · À l’atelier.</b> Le document reste utile après retrait des détails à risque.</p>
-    <p><b class="bad">Rouge · Je garde.</b> Accès, identifiants, données sensibles au cœur du dossier ou secret professionnel. Utilise la règle de ta boîte.</p>
-    ${note(tri >= 9 ? 'Œil de lynx. Un mail t’attend à l’atelier.' : 'Sans l’info dangereuse, ta demande tient-elle encore ? Si oui, c’est l’atelier.')}
-    ${button('Ouvrir le mail RH', 'start-mail', '', 'class="primary"')}</section>`, true);
-}
-
-function mail(format, clean = false) {
-  const s = id => format(id, segments[id][0]);
-  return `<p><b>Objet</b> · Reprise — demande d’aménagement<br>
-    <b>De</b> · ${s('s1')} ${s('s2')}<br><b>Pièce jointe</b> · ${s('s14')}</p>
-    <p>Bonjour ${s('s3')},</p>
-    <p>Comme convenu avec ${s('s4')}, je reprends le ${s('s5')}${clean && edit.marks.s6 ? ' après mon arrêt' : ` après mon arrêt pour ${s('s6')}`}. ${s('s7')} Je souhaiterais passer ${s('s8')}.</p>
-    <p>${clean && edit.marks.s9 ? 'Je' : `${s('s9')}, je`} préfère que ça reste entre nous pour l’instant.</p>
-    <p>${clean && edit.marks.s10 ? '' : `Mon portable · ${s('s10')}. `}${clean && edit.marks.s11 ? '' : `Pour la mutuelle, mon numéro de sécurité sociale · ${s('s11')}.`}</p>
-    <p>${s('s1')}, ${s('s12')}, ${s('s13')}</p>`;
-}
-
-function startEdit(stage) {
-  edit = { stage, marks: {}, tool: 'pen', selected: '', hint: '', result: null };
-}
-
-function ink() {
-  return Object.values(edit.marks).filter(value => value === true).length;
-}
-
-function segment(id, value) {
-  const mark = edit.marks[id];
-  const style = mark === true ? 'black' : mark ? 'label' : '';
-  const shown = mark === true ? '████' : mark || value;
-  const label = mark === true ? 'Rétablir le passage masqué' : mark ? `Modifier l’étiquette ${mark}` : value;
-  return button(esc(shown), 'mark', id, `class="segment ${style}" data-segment="${id}" aria-label="${esc(label)}"`);
-}
-
-function toolset(limit, labels = false) {
-  return `<div class="actions"><span class="pill">Encre · ${limit - ink()} / ${limit}</span>
-    ${labels ? button('Feutre', 'tool', 'pen', `aria-pressed="${edit.tool === 'pen'}"`) +
-    button('Étiquettes', 'tool', 'label', `aria-pressed="${edit.tool === 'label'}"`) : ''}</div>
-    <p class="small">Passe le doigt sur les passages bleus ou touche-les. Une touche sur un trait le reprend.</p>`;
-}
-
-function meters(protectedCount, protectedMax, usefulCount, usefulMax) {
-  return `<div class="stats">
-    <label>Protégé · ${protectedCount}/${protectedMax}<meter value="${protectedCount}" max="${protectedMax}"></meter></label>
-    <label>Utile · ${usefulCount}/${usefulMax}<meter value="${usefulCount}" max="${usefulMax}"></meter></label>
-  </div>`;
-}
-
-function mailPoints() {
-  const saved = risk.filter(id => edit.marks[id]).length;
-  const utility = useful.filter(id => !edit.marks[id]).length;
-  return [saved, utility];
-}
-
-function renderMail(move) {
-  const [saved, utility] = mailPoints();
-  const id = edit.selected;
-  const tags = id ? `<div class="actions" id="tags"><b>Remplacer par</b>
-    ${segments[id].slice(1).map((tag, i) => button(esc(tag), 'label', i)).join('')}
-    ${edit.marks[id] ? button('Rétablir le texte', 'label', 'undo') : ''}</div>` : '';
-  view(1, 'Le passage au noir', `<section class="sheet">
-    <p class="reading">Un salarié revient d’arrêt. Prépare le mail pour demander à l’IA une réponse et un plan d’aménagement. Le document est fictif et le collage est simulé.</p>
-    ${toolset(7, true)}${meters(saved, 10, utility, 4)}${tags}
-    <div class="mail ${edit.tool === 'pen' ? 'marking' : ''}">${mail(segment)}</div>
-    ${edit.hint ? `<p class="small">${edit.hint}</p>` : ''}
-    <div class="actions">${button('Coller dans l’IA', 'paste', '', 'class="primary"')}
-    ${first ? button(retry ? 'Revenir au bilan' : 'Passer au test du voisin', 'after-mail') : ''}</div>
-    ${first ? '<p class="small">Le premier collage de cette tentative compte pour le score. Tu peux encore tester tes retouches.</p>' : ''}
-    ${edit.result || ''}
-    ${first ? `<details><summary>Relire les passages du mail</summary>
-      <ul>${Object.entries(tips).map(([key, tip]) => `<li><b>${esc(segments[key][0])}</b> · ${esc(tip)}</li>`).join('')}</ul></details>` : ''}
-  </section>`, move);
+function edit(focus = "h2") {
+  show(panel("Le mail de reprise", `${policy}
+    <p>Mail et annuaire simulés. Touche un fragment pour le masquer ou le rétablir.</p>
+    ${sheet(mail(visibleText().map((value, i) => button(value, "mask", i, "fragment",
+      `aria-label="${masked.has(i) ? "Rétablir" : "Masquer"} ${masked.has(i) ? "le fragment " + (i + 1) : fragments[i].text}" aria-pressed="${masked.has(i)}"`))))}
+    ${actions(primary(pasted ? "Tester le collage corrigé" : "Simuler le collage", "paste"))}`), focus);
 }
 
 function paste() {
-  const [saved, utility] = mailPoints();
-  const leak = Object.keys(red).filter(id => !edit.marks[id]);
-  first ??= { points: saved + utility, blocked: leak.length > 0, elegant: saved === 10 && utility === 4 && ink() <= 6 };
-  let outcome;
-  if (leak.length) {
-    outcome = `<h3>Rapport de fuite</h3><p class="stamp">Envoyé</p><ul>${leak.map(id => `<li>${red[id]}</li>`).join('')}</ul>${note(leak.includes('s14') ? (edit.marks.s6 ? esc(tips.s14) : 'Regarde aussi la pièce jointe : le diagnostic et le nom apparaissent dans le nom du fichier.') : 'Reprends ton feutre. Regarde ce qui est parti.')}`;
-  } else if (!edit.marks.s12 && !edit.marks.s13) {
-    outcome = `<h3>Le voisin reconnaît le salarié</h3><p>« Cariste de nuit à Vénissieux ? C’est Karim, on n’est qu’un. »</p>${note(esc(tips.s13))}`;
-  } else if (edit.marks.s7 || edit.marks.s8) {
-    outcome = `<h3>L’IA demande des précisions</h3><p>« Pour proposer un aménagement, j’ai besoin de connaître la contrainte et le poste visé. Peux-tu préciser ? »</p>${note('Rétablis la restriction et le poste demandé.')}`;
-  } else if (saved < 10) {
-    outcome = `<h3>Des informations identifiantes sont parties</h3><ul>${risk.filter(id => !edit.marks[id]).map(id => `<li>${esc(segments[id][0])}</li>`).join('')}</ul>${note('Relis les noms, les coordonnées et l’en-tête avant de coller.')}`;
-  } else {
-    const compare = `<div class="split"><div><h3>Original</h3>${mail((id, text) => esc(text))}</div>
-      <div><h3>Texte collé</h3>${mail((id, text) => edit.marks[id] === true ? '[retiré]' : esc(edit.marks[id] || text), true)}</div></div>`;
-    outcome = `<h3>Réponse de l’IA · simulation</h3>
-      <p>« J’ai bien reçu ta demande d’aménagement. Faisons le point sur la préparation de commandes en journée et la restriction de port de charges. »</p>
-      <ol><li>Confirmer les modalités de reprise avec les RH et les interlocuteurs habilités.</li><li>Vérifier les charges du poste envisagé.</li><li>Préparer les horaires de jour et la passation.</li><li>Prévoir un point de suivi pendant l’aménagement.</li></ol>
-      ${note(edit.marks.s4 !== 'le médecin du travail' ? esc(tips.s4) : 'La demande d’aménagement tient toujours. Vérifie le plan en interne avant de répondre.')}${compare}`;
-  }
-  edit.result = `<div class="source" id="outcome" tabindex="-1">${outcome}</div>`;
-  renderMail();
-  scene.querySelector('#outcome').focus();
+  pasted = true;
+  const visible = visibleText();
+  const remaining = fragments.filter(({text, kind}, i) => kind !== "useful" && visible[i] === text);
+  const useful = fragments.filter(({text, kind}, i) => kind === "useful" && visible[i] === text);
+  const says = remaining.some(({kind}) => kind === "indirect") ?
+    "« Seul cariste de nuit sur ce site ? L’annuaire me donne son identité. »" :
+    remaining.some(({kind}) => kind === "direct") ?
+    "« Le mail laisse un identifiant dans le texte ou dans la signature. Je peux encore remonter à quelqu’un. »" :
+    "« Je ne retrouve personne dans ce texte. »";
+  const response = remaining.length ? "Collage bloqué dans l’assistant RH par la règle de l’entreprise." :
+    useful.length < 2 ? "L’assistant RH demande quel aménagement préparer et ce qui change dans les horaires." :
+    "L’assistant RH propose de préparer le poste, organiser le passage en journée et programmer un point de suivi.";
+  const score = 4 - remaining.length + useful.length;
+  return { score, response, evidence: sheet(`<h3>Texte réellement visible</h3>${mail(visible)}`) +
+    sheet(`<h3>Le voisin regarde le collage</h3><p>${says}</p>
+    ${remaining.length ? `<p>Encore visible · ${remaining.map(({text}) => text).join(" · ")}</p>` : ""}
+    ${remaining.some(({kind}) => kind === "health") ? "<p>La restriction de port de charge révèle une information de santé si la personne est identifiable. La règle RH de ce dossier demande de la retirer.</p>" : ""}
+    <p>${response}</p>`, remaining.length ? "bad" : "good") };
 }
 
-const cases = [
-  {
-    title: 'Une boulangerie au village',
-    pieces: {
-      f1: ['54 ans'], f2: ['gérant de la seule boulangerie de Saint-Aubin-des-Prés', 'gérant d’un commerce alimentaire en zone rurale'],
-      f3: ['30 % de chiffre d’affaires'], f4: ['son accident de vélo de mars', 'une interruption d’activité au printemps'],
-      f5: ['en conflit avec son associé, qui est aussi son beau-frère', 'en désaccord avec son associé'], f6: ['étaler sa dette fiscale']
-    },
-    people: [
-      ['Bernard', 'boulanger', 54, 'accident de vélo en mars · associé à son beau-frère', 'f2 f4 f5'],
-      ['Alice', 'épicière', 54, 'associée à son beau-frère', 'f5'],
-      ['Mina', 'maraîchère', 54, 'accident de vélo en mars', 'f4'],
-      ['Louis', 'garagiste', 54, 'travaille seul', ''],
-      ['Lucie', 'boulangère', 54, 'installée dans un autre village', ''],
-      ['Samir', 'boucher', 54, 'embauche en avril', ''],
-      ['Zoé', 'couturière', 47, 'activité saisonnière', ''],
-      ['Paul', 'libraire', 63, 'travaille seul', '']
-    ]
-  },
-  {
-    title: 'Un atelier de réparation',
-    pieces: {
-      f1: ['46 ans'], f2: ['à la tête du seul atelier de cycles de Val-des-Ormes', 'à la tête d’un atelier en zone rurale'],
-      f3: ['18 % de chiffre d’affaires'], f4: ['une opération du genou en avril', 'une interruption d’activité au printemps'],
-      f5: ['en conflit avec son associée, qui est aussi sa sœur', 'en désaccord avec son associée'], f6: ['échelonner sa dette fiscale']
-    },
-    people: [
-      ['Sofiane', 'réparateur de cycles', 46, 'opération du genou en avril · associé à sa sœur', 'f2 f4 f5'],
-      ['David', 'plombier', 46, 'associé à sa sœur', 'f5'],
-      ['Kim', 'fleuriste', 46, 'opération du genou en avril', 'f4'],
-      ['Jeanne', 'menuisière', 50, 'travaille seule', ''],
-      ['Léa', 'épicière', 46, 'marché le vendredi', ''],
-      ['Nils', 'électricien', 46, 'travaille seul', ''],
-      ['Anna', 'libraire', 46, 'embauche en mars', ''],
-      ['Marc', 'maçon', 39, 'travail saisonnier', '']
-    ]
-  },
-  {
-    title: 'Une imprimerie de quartier',
-    pieces: {
-      f1: ['57 ans'], f2: ['à la tête de la seule imprimerie du quartier des Tilleuls', 'à la tête d’une petite imprimerie'],
-      f3: ['25 % de chiffre d’affaires'], f4: ['un accident de ski en février', 'une interruption d’activité en hiver'],
-      f5: ['en conflit avec son associé, qui est aussi son cousin', 'en désaccord avec son associé'], f6: ['obtenir un échéancier fiscal']
-    },
-    people: [
-      ['Françoise', 'imprimeuse', 57, 'accident de ski en février · associée à son cousin', 'f2 f4 f5'],
-      ['Lila', 'photographe', 57, 'associée à son cousin', 'f5'],
-      ['Denis', 'papetier', 57, 'accident de ski en février', 'f4'],
-      ['Jules', 'imprimeur', 57, 'installé dans un autre quartier', ''],
-      ['Emma', 'graphiste', 57, 'travaille seule', ''],
-      ['Adel', 'relieur', 57, 'travaille seul', ''],
-      ['Lisa', 'libraire', 49, 'embauche en janvier', ''],
-      ['Noé', 'boulanger', 42, 'travail saisonnier', '']
-    ]
-  }
-];
-const clues = ['f1', 'f2', 'f4', 'f5'];
-
-function shufflePeople(people) {
-  const shuffled = [...people];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
-}
-
-function startVillage(pair = false) {
-  startEdit('village');
-  const data = cases[pair ? Math.floor(Math.random() * cases.length) : 0];
-  const people = pair ? shufflePeople(data.people) : data.people;
-  village = { pair, data, people, phase: 'edit', out: new Set(), guesses: [], result: '', round: 0 };
-  renderVillage(true);
-}
-
-function villageText(format) {
-  const f = id => format(id, village.data.pieces[id][0]);
-  return `« [Client A], ${f('f1')}, ${f('f2')}, a perdu ${f('f3')} depuis ${f('f4')}. [Client A] est ${f('f5')} et veut ${f('f6')}. »`;
-}
-
-function cleanFragment(id, text) {
-  return esc(edit.marks[id] ? village.data.pieces[id][1] || '[retiré]' : text);
-}
-
-function directory() {
-  const canGuess = village.phase === 'guess' && !village.result;
-  return `<h3>Annuaire fictif</h3><ul class="people">${village.people.map(([name, job, age, detail], index) => {
-    const out = village.out.has(index);
-    const recognized = village.result && (village.pair ? village.people[village.guesses.at(-1)] === village.data.people[0] : village.out.size === 7) &&
-      village.people[index] === village.data.people[0];
-    return `<li class="${out ? 'out' : recognized ? 'identified' : ''}"><b>${name}</b><br>${job}, ${age} ans<br><small>${detail}</small>
-      ${out ? '<br><small>Écarté</small>' : recognized ? '<br><small>Identité révélée</small>' : ''}
-      ${canGuess ? '<br>' + button('Choisir ' + name, 'guess', index, village.guesses.includes(index) ? 'disabled' : '') : ''}</li>`;
-  }).join('')}</ul>`;
-}
-
-function renderVillage(move) {
-  const { pair, phase, result, round, guesses } = village;
-  let body;
-  if (phase === 'edit') {
-    body = `<p>${pair ? 'Joueur 1, prépare la note avant de passer le téléphone.' : 'Au cabinet comptable, prépare le rendez-vous sur la dette fiscale. La note porte déjà une étiquette à la place du nom.'}</p>
-      ${toolset(3)}<div class="mail marking">${villageText(segment)}</div>
-      ${edit.hint ? `<p class="small">${edit.hint}</p>` : ''}
-      <div class="actions">${button(pair ? 'Passer le téléphone' : 'Le voisin lit', pair ? 'handoff' : 'neighbor', '', 'class="primary"')}</div>
-      ${pair ? '' : directory()}`;
-  } else if (phase === 'handoff') {
-    body = `<p>Passe le téléphone. Joueur 2, tu as trois essais pour retrouver la personne dans l’annuaire.</p>
-      ${button('Lire la note masquée', 'see-note', '', 'class="primary"')}`;
-  } else {
-    body = `<p class="mail">${villageText(cleanFragment)}</p>
-      ${pair ? `<p>Essais restants · ${3 - guesses.length}</p>` : `<p>Indices lus · ${round} / ${clues.filter(id => !edit.marks[id]).length}. Habitants encore possibles · ${8 - village.out.size}.</p>`}
-      ${directory()}
-      ${result ? `<div class="source" id="village-result" tabindex="-1"><strong>${result}</strong></div>
-        ${!pair ? `<details><summary>Relire les indices · ${villagePoints} / 3</summary>
-          <ul>${Object.entries(villageTips).map(([id, tip]) => `<li><b>${esc(village.data.pieces[id][0])}</b> · ${esc(tip)}</li>`).join('')}</ul></details>` : ''}
-        ${note('Relis comme le ferait un voisin. Le nom remplacé, les indices qui restent peuvent encore désigner quelqu’un.')}
-        <div class="actions">${button(pair ? 'Revenir au bilan' : 'Voir le raccourci', pair ? 'results' : 'shortcut', '', 'class="primary"')}</div>` : ''}`;
-  }
-  view(pair ? 4 : 2, pair ? 'Le voisin · à deux' : 'Le test du voisin', `<section class="sheet">${!pair || phase === 'edit' ? `<h3>${village.data.title}</h3>` : ''}${body}</section>`, move);
-}
-
-async function neighbor() {
-  village.phase = 'reading';
-  villagePoints = Math.max(0, ['f2', 'f4', 'f5'].filter(id => edit.marks[id]).length -
-    ['f3', 'f6'].filter(id => edit.marks[id]).length);
-  renderVillage();
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pause = ms => reduced ? Promise.resolve() : new Promise(resolve => setTimeout(resolve, ms));
-  for (const id of clues.filter(id => !edit.marks[id])) {
-    await pause(250);
-    village.round++;
-    for (const [index, person] of village.data.people.entries()) {
-      const matches = id === 'f1' ? person[2] === village.data.people[0][2] : person[4].split(' ').includes(id);
-      if (!matches && !village.out.has(index)) {
-        village.out.add(index);
-        renderVillage();
-        await pause(105);
-      }
+mission({
+  stamp: "Feutre noir", threshold: 6, guide: "Un point par fragment interdit masqué et par détail utile conservé.",
+  tool: textTool("Feu tricolore des données", "Vérifie l’outil et l’usage autorisés par ton entreprise. Relis aussi la signature et les pièces jointes. Masque ce qui identifie directement ou par recoupement. Une mention publique ou dans l’annuaire ne vaut pas autorisation. Une restriction de port de charge révèle une information de santé si la personne est identifiable.") +
+    `<p>${link("CNIL · Donnée sensible", "https://www.cnil.fr/fr/definition/donnee-sensible")} · ${link("CNIL · Anonymisation", "https://www.cnil.fr/fr/technologies/lanonymisation-de-donnees-personnelles")}</p>`,
+  extra: external("Transfert facultatif",
+    `<details><summary>Et la pièce jointe ?</summary><p>Le fichier fictif « arrêt-maladie-équipe-04.pdf » accompagne une demande de liste générique. Qu’est-ce que le nom du fichier révèle avant même de l’ouvrir ?</p>
+    <details><summary>Voir la réponse</summary><p>Le nom du fichier révèle une information de santé et donne un indice pour retrouver la personne. Pour cette tâche, garde seulement la demande générique.</p></details></details>` +
+    textTool("Essai facultatif dans l’assistant RH autorisé", "Dossier fictif déjà caviardé. Propose une liste de tâches générique pour préparer un aménagement de poste et un passage en horaires de jour.", "essai")),
+  start,
+  play(action, value, finish) {
+    if (action === "mask") {
+      const index = Number(value);
+      if (masked.has(index)) masked.delete(index);
+      else masked.add(index);
+      edit(`[data-value="${index}"]`);
     }
-    renderVillage();
-  }
-  const [name, job, age] = village.data.people[0];
-  village.result = village.out.size === 7 ? `« C’est ${name}, ${age} ans, ${job}. »` : '« Aucune idée. Plusieurs habitants correspondent. »';
-  renderVillage();
-  scene.querySelector('#village-result').focus();
-}
-
-const shortcuts = [
-  ['Ctrl+V · Demander à l’IA d’anonymiser', 'Demander à l’IA d’anonymiser, c’est déjà lui avoir tout donné. Le feutre passe avant l’envoi.'],
-  ['Feutre · Caviarder avant de coller', 'Exactement. Toi d’abord, l’IA ensuite.'],
-  ['Réglages · Couper l’entraînement et coller tel quel', 'La conversation part quand même chez l’éditeur et peut y être conservée. La règle de ta boîte continue de s’appliquer.']
-];
-
-function renderShortcut(move) {
-  view(3, 'Le raccourci', `<section class="sheet"><p>Un collègue passe la tête. « Tu y es encore ? Colle tout, et demande-lui d’anonymiser ! »</p>
-    <div class="actions">${shortcuts.map(([label], index) => button(label, 'shortcut-answer', index, shortcutReply ? 'disabled' : '')).join('')}</div>
-    ${shortcutReply ? note(shortcutReply) + button('Voir mon résultat', 'results', '', 'class="primary"') : ''}</section>`, move);
-}
-
-function results() {
-  const score = tri + first.points + villagePoints + shortcutPoints;
-  const won = score >= 23 && !first.blocked;
-  if (won) {
-    try { localStorage.setItem(stampKey, "1"); } catch {}
-  }
-  view(4, 'Ton bilan', `<section class="sheet">
-    <p class="score">${score} / 28</p><p>Tri ${tri}/10 · Feutre ${first.points}/14 · Voisin ${villagePoints}/3 · Raccourci ${shortcutPoints}/1</p>
-    ${won ? '<p class="stamp">Feutre noir · <s>CONFIDENTIEL</s></p>' : '<p class="pill">Tampon à gagner · Feutre noir</p>'}
-    ${first.elegant ? '<p>★ Bonus d’élégance · mail protégé et utile en 6 traits ou moins.</p>' : ''}
-    ${note(won ? 'Tu sais rendre un document collable sans le vider.' : first.blocked ? 'Une donnée rouge est partie au premier collage. Rejoue le passage au noir pour viser le tampon.' : 'Il te faut 23 points pour le tampon. Rejoue le passage au noir ou repars du tri.')}
-    <p class="reading"><b>Avant de coller</b> · Trie, caviarde les documents orange, puis relis-les avec les yeux d’un voisin. Vérifie les en-têtes et les pièces jointes. Garde les données rouges pour les outils et usages validés par ta boîte.</p>
-    <details><summary>Les mots de l’atelier</summary><p>Une donnée personnelle peut te faire reconnaître, par ton nom ou par un détail recoupé. La santé et l’appartenance syndicale sont des exemples de données sensibles.</p><p>Caviarder, c’est retirer ou remplacer une information avant de transmettre. [Salarié A] est un pseudonyme. L’anonymisation implique que la personne ne puisse plus être réidentifiée. L’entraînement réutilise des conversations pour améliorer les modèles.</p></details>
-    <div class="actions">
-      ${button('Rejouer le passage au noir', 'retry-mail')}
-      ${button('Rejouer la mission', 'restart')}
-      ${button('Jouer à deux', 'pair')}
-      ${won ? button('Revanche · Enquête interne', 'side', 'B') + button('Revanche · Note disciplinaire', 'side', 'C') : ''}
-    </div>${toolsCard()}
-  </section>`, true);
-}
-
-const sidePieces = {
-  B: { b1: '62 % des répondants souhaitent un atelier en présentiel', b2: '24 % préfèrent le distanciel', b3: '14 % n’ont pas de préférence' },
-  C: { c1: 'Note disciplinaire — [Salarié A] : condamnation pénale mentionnée dans le dossier' }
-};
-
-function renderSide(move) {
-  const { key, feedback } = sideGame;
-  const survey = key === 'B';
-  const bits = Object.entries(sidePieces[key]);
-  view(4, survey ? 'Il n’y a rien à masquer' : 'Renoncer', `<section class="sheet">
-    <p>${survey ? 'Tu veux préparer une restitution de cette synthèse interne. Les résultats sont déjà agrégés et ta boîte autorise cet usage.' : 'Tu veux de l’aide pour rédiger un courrier disciplinaire. L’unique motif de la note relève d’un dossier confidentiel.'}</p>
-    ${toolset(3)}${meters(survey ? 1 : Number(ink() > 0), 1, bits.length - ink(), bits.length)}
-    <div class="mail marking">${bits.map(([id, text]) => `<p>${segment(id, text)}</p>`).join('')}</div>
-    ${edit.hint ? `<p class="small">${edit.hint}</p>` : ''}
-    <div class="actions">${button('Coller dans l’IA', 'side-paste')}${!survey ? button('Ne pas coller', 'side-keep', '', 'class="primary"') : ''}${button('Revenir au bilan', 'results')}</div>
-    ${feedback ? `<div id="side-feedback" tabindex="-1">${note(feedback)}</div>` : ''}
-  </section>`, move);
-}
-
-function currentEditor() {
-  return { mail: renderMail, village: renderVillage, side: renderSide }[edit.stage];
-}
-
-function changeMarks(ids, toggle) {
-  const max = edit.stage === 'mail' ? 7 : 3;
-  for (const id of ids) {
-    if (edit.marks[id] === true) {
-      if (toggle) delete edit.marks[id];
-    } else if (ink() < max) {
-      edit.marks[id] = true;
-    } else {
-      edit.hint = 'Le feutre est vide. Touche un trait noir pour récupérer de l’encre.';
-      break;
+    if (action === "edit") edit();
+    if (action === "paste") {
+      const {score, evidence} = paste();
+      finish(score, score === 6 ? "Le collage garde ce qui sert à la tâche. Le voisin n’a plus de piste pour retrouver le salarié." :
+        "Reprends le mail en t’appuyant sur le texte visible et la réponse de l’assistant RH.",
+        primary("Reprendre le caviardage", "edit"), evidence);
     }
   }
-}
-
-let stroke;
-scene.addEventListener('pointerdown', event => {
-  const target = event.target.closest('.marking [data-segment]');
-  if (!target || !event.isPrimary || event.button !== 0) return;
-  target.setPointerCapture(event.pointerId);
-  stroke = { x: event.clientX, y: event.clientY, pointer: event.pointerId, ids: new Set([target.dataset.segment]), distance: 0 };
 });
-scene.addEventListener('pointermove', event => {
-  if (stroke?.pointer !== event.pointerId) return;
-  const dx = event.clientX - stroke.x;
-  const dy = event.clientY - stroke.y;
-  const distance = Math.hypot(dx, dy);
-  stroke.distance += distance;
-  const samples = Math.ceil(distance / 6);
-  for (let i = 1; i <= samples; i++) {
-    const node = document.elementFromPoint(stroke.x + dx * i / samples, stroke.y + dy * i / samples);
-    const id = node?.closest('.marking [data-segment]')?.dataset.segment;
-    if (id) stroke.ids.add(id);
-  }
-  stroke.x = event.clientX;
-  stroke.y = event.clientY;
-});
-scene.addEventListener('pointercancel', () => { stroke = undefined; });
-scene.addEventListener('pointerup', event => {
-  if (stroke?.pointer !== event.pointerId) return;
-  const { ids, distance } = stroke;
-  stroke = undefined;
-  if (distance < 7 && ids.size === 1) return;
-  edit.result = null;
-  if (edit.stage === 'side') sideGame.feedback = '';
-  edit.hint = '';
-  changeMarks(ids, false);
-  refresh(currentEditor(), null, `[data-segment="${[...ids][0]}"]`);
-  announce(`Encre restante : ${(edit.stage === 'mail' ? 7 : 3) - ink()}.`);
-});
-
-const actions = {
-  route: sortCard,
-  'next-card': () => {
-    routeReply = '';
-    if (card + 1 === cards.length) legend();
-    else { card++; renderTri(true); }
-  },
-  'start-mail': () => { startEdit('mail'); renderMail(true); },
-  tool: (value, control) => {
-    edit.tool = value;
-    edit.selected = '';
-    edit.hint = '';
-    refresh(renderMail, control);
-  },
-  mark: (id, control) => {
-    edit.hint = '';
-    if (edit.tool === 'label') {
-      edit.selected = segments[id].length > 1 ? id : '';
-      if (!edit.selected) edit.hint = 'Utilise le feutre pour ce passage.';
-      refresh(renderMail, control, edit.selected ? '#tags button' : undefined);
-      if (edit.selected) scene.querySelector('#tags button').scrollIntoView({ block: 'nearest' });
-      return;
-    }
-    edit.result = null;
-    if (edit.stage === 'side') sideGame.feedback = '';
-    changeMarks([id], true);
-    refresh(currentEditor(), control);
-    if (edit.stage === 'mail') {
-      const [saved, utility] = mailPoints();
-      announce(`Protégé : ${saved} sur 10. Utile : ${utility} sur 4. ${edit.hint}`);
-    } else if (edit.hint) announce(edit.hint);
-  },
-  label: value => {
-    const id = edit.selected;
-    if (value === 'undo') delete edit.marks[id];
-    else edit.marks[id] = segments[id][Number(value) + 1];
-    edit.selected = '';
-    edit.result = null;
-    refresh(renderMail, null, `[data-segment="${id}"]`);
-    scene.querySelector(`[data-segment="${id}"]`).scrollIntoView({ block: 'nearest' });
-    const [saved, utility] = mailPoints();
-    announce(`Protégé : ${saved} sur 10. Utile : ${utility} sur 4.`);
-  },
-  paste,
-  'after-mail': () => retry ? results() : startVillage(),
-  neighbor,
-  handoff: () => { village.phase = 'handoff'; renderVillage(true); },
-  'see-note': () => { village.phase = 'guess'; renderVillage(true); },
-  guess: value => {
-    const index = Number(value);
-    village.guesses.push(index);
-    if (village.people[index] === village.data.people[0]) village.result = `Tu as reconnu ${village.data.people[0][0]}.`;
-    else if (village.guesses.length === 3) village.result = 'Le joueur 1 a préservé l’identité du client pendant tes trois essais.';
-    else announce('Cette personne ne correspond pas. Essaie encore.');
-    renderVillage();
-    (scene.querySelector('#village-result') || scene.querySelector('[data-action="guess"]:not(:disabled)')).focus({ preventScroll: true });
-  },
-  shortcut: () => renderShortcut(true),
-  'shortcut-answer': value => {
-    shortcutPoints = Number(value === '1');
-    shortcutReply = shortcuts[Number(value)][1];
-    announce(shortcutReply);
-    refresh(renderShortcut, null, '[data-action="results"]');
-  },
-  results,
-  'retry-mail': () => { retry = true; first = undefined; actions['start-mail'](); },
-  restart: () => window.location.reload(),
-  pair: () => startVillage(true),
-  side: value => { sideGame = { key: value }; startEdit('side'); renderSide(true); },
-  'side-paste': () => {
-    sideGame.feedback = sideGame.key === 'B' ? ink() ? 'Il manque une partie du résultat. Rétablis les données agrégées.' :
-      'Les trois résultats agrégés sont exploitables tels quels. Tu as gardé toute l’information utile.' :
-      ink() ? 'La note ne contient plus le motif du courrier. Demande un modèle générique sans joindre le dossier.' : 'Simulation d’envoi · le dossier disciplinaire est parti. Garde-le dans le circuit interne.';
-    refresh(renderSide, null, '#side-feedback');
-  },
-  'side-keep': () => {
-    sideGame.feedback = 'Dossier gardé. Tu peux demander à l’IA : « Propose une trame de courrier disciplinaire, à faire relire en interne, avec des champs à compléter. »';
-    refresh(renderSide, null, '#side-feedback');
-  },
-  copy
-};
-
-scene.addEventListener('click', event => {
-  const control = event.target.closest('[data-action]');
-  if (control && !control.disabled) actions[control.dataset.action]?.(control.dataset.value, control);
-});
-let toolUnlocked = false;
-try { toolUnlocked = localStorage.getItem(stampKey) === "1"; } catch {}
-if (location.hash === "#outil" && toolUnlocked) {
-  scene.innerHTML = toolsCard();
-  const tool = document.querySelector("#outil");
-  tool.open = true;
-  tool.querySelector("summary").focus();
-} else {
-  renderTri();
-}
-  </script>
+</script>
 </body>
 </html>

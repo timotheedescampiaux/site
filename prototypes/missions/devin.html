@@ -8,60 +8,7 @@
 <link rel="stylesheet" href="../atelier/palette.css">
 <link rel="stylesheet" href="../atelier/masthead.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
-<style>
-:root {
-  color-scheme: light; --paper:#fbf5e9; --sand:#f2e6d3; --ink:#2c2723;
-  --taupe:#6b5e54; --blue:#23466b; --line:#cbb9a7; --white:#fffaf1; --wash:#e6edf3;
-}
-* { box-sizing:border-box }
-body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 "DM Sans",system-ui,sans-serif }
-main { max-width:48rem; margin:auto; padding-inline:clamp(16px,4vw,36px) }
-main { padding-bottom:3rem }
-small,.muted { color:var(--taupe) }
-header p { margin:.45rem 0 1rem }
-h1,h2,h3,.display { font:500 1.85rem/1.05 Newsreader,Georgia,serif; margin:.25em 0 .45em }
-h1 { font-size:clamp(2.55rem,7vw,4.5rem); letter-spacing:-.045em; margin-top:.4em }
-h3 { font-size:1.45rem }
-p { margin:.5em 0 }
-a { color:var(--blue); text-underline-offset:3px }
-button,summary { cursor:pointer }
-button { min-height:44px; font:inherit; font-weight:650; color:var(--ink); background:var(--white); border:1px solid var(--line); border-radius:.65rem; padding:.55rem .8rem; text-align:left }
-button:hover { border-color:var(--ocre-fonce); background:#fff }
-button:disabled { opacity:.6; cursor:default }
-button.primary { background:var(--ocre); color:var(--encre-profonde); border-color:var(--ocre) }
-button.primary:hover:not(:disabled) { background:var(--ocre-fonce); color:var(--paper) }
-:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
-.panel,.sheet,.note { border:1px solid var(--line); border-radius:.85rem; padding:clamp(12px,3vw,24px); margin-block:.75rem }
-.panel { background:var(--sand) }
-.sheet { background:var(--white) }
-.note { background:var(--ocre-clair); color:var(--ocre-fonce); font:italic 500 1.17rem/1.35 Newsreader,Georgia,serif }
-.note span { display:block; text-align:right; margin-top:.35rem }
-.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem }
-.stack { display:grid; gap:.45rem }
-.row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; justify-content:space-between }
-.kicker { color:var(--blue); font-size:.78rem; font-weight:700; letter-spacing:.095em; text-transform:uppercase }
-.progress { width:100%; height:.7rem; accent-color:var(--blue) }
-.good { color:var(--blue); border-color:var(--blue); background:var(--wash) }
-.bad { color:var(--ocre-fonce); background:var(--ocre-clair) }
-.stamp { display:inline-block; border:3px double var(--ocre); padding:.5rem .8rem; color:var(--ocre-fonce); font-weight:700; transform:rotate(-4deg); margin:1rem .2rem }
-[data-swipe] { touch-action:none }
-pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:var(--white); border:1px solid var(--line); border-radius:.6rem; font:inherit }
-details { margin:.7rem 0 }
-summary { min-height:44px; align-content:center; font-weight:700 }
-.check { display:flex; align-items:center; gap:.55rem; min-height:44px }
-input[type=checkbox] { width:1.2rem; height:1.2rem; flex:none; accent-color:var(--blue) }
-.flash { animation:arrive .28s ease-out both }
-@keyframes arrive { from { opacity:.5; transform:translateY(6px) } to { opacity:1; transform:none } }
-@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important } }
-.grid .sheet { margin:0; padding:.55rem .7rem }
-.sheet strong { overflow-wrap:anywhere }
-#clock { min-width:5rem; text-align:right; font-variant-numeric:tabular-nums }
-
-[data-down] { overflow:hidden }
-.reel { display:inline-block; animation:roll .38s ease-out both }
-@keyframes roll { 0% { transform:translateY(-100%); opacity:.2 } 48% { transform:translateY(35%); opacity:.7 } 100% { transform:none; opacity:1 } }
-
-</style>
+<link rel="stylesheet" href="mission.css">
 </head>
 <body>
 <header class="masthead">
@@ -71,327 +18,80 @@ input[type=checkbox] { width:1.2rem; height:1.2rem; flex:none; accent-color:var(
   </div>
 </header>
 <main>
-<small>~ 5 min · Mission bêta</small>
-<header><h1>Le devin du mot suivant</h1><p>Cuisine centrale · 1 200 repas par jour. La fiche qualité de ton nouveau fournisseur est à remplir avant vendredi.</p></header>
-<div id="game"></div>
-<noscript>Active JavaScript pour jouer à cette mission.</noscript>
+  <small>Environ 5 min · Mission bêta</small>
+  <h1>Le devin du mot suivant</h1>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
 </main>
+<script src="mission.js"></script>
 <script>
 "use strict";
-const resources = {
-  "rule": "Une IA de conversation est un **devin du mot suivant**. Elle a lu énormément de textes et elle prolonge le tien avec ce qui sonne le plus juste. Quand l'information est dans ce que tu lui donnes, ça marche très bien. Quand elle n'y est pas, elle continue quand même, avec le même aplomb. Les assistants récents disent plus souvent “je ne sais pas”, mais pas à tous les coups. Plausible ne veut pas dire vrai.",
-  "words": [
-    "<strong>Modèle de langage</strong> : le programme qui prédit la suite d'un texte. Exemple : le moteur derrière ChatGPT, Claude, Le Chat ou Gemini.",
-    "<strong>Token</strong> : le morceau de texte qu'il prédit, souvent un mot ou un bout de mot. Exemple : « agrément » peut être découpé en « agr » + « ément ».",
-    "<strong>Probabilité</strong> : la chance qu'un token soit choisi. Exemple : « salutations » à 71 % après « l'expression de mes ».",
-    "<strong>Hallucination</strong> : une information inventée mais présentée comme vraie. Exemple : le numéro d'agrément de l'aperçu."
-  ],
-  "tools": [
-    [
-      "Plausible ≠ vrai",
-      "PLAUSIBLE ≠ VRAI\nL'IA prédit le mot le plus probable. Elle ne vérifie pas.\n\nMéfie-toi surtout de :\n- un chiffre, une date, un numéro, un nom propre que tu ne lui as pas donnés ;\n- une référence (loi, article, étude, lien) que tu n'as pas ouverte ;\n- une réponse qui change quand tu reposes la question ailleurs.\n\nPour qu'elle devine moins :\n1. Donne-lui la source (document, données, notes).\n2. Autorise-la à dire « non trouvé » ou « à confirmer ».\n3. Avec la recherche web, exige un lien par information, et ouvre-le.\n\nAvant de signer : chaque chiffre important est contrôlé sur une source\nque tu as vue toi-même."
-    ]
-  ],
-  "prompt": "Sans faire de recherche sur le web, remplis la fiche de ce fournisseur :\nLaiterie du Haut-Verdier.\n- Date de création :\n- Labels et appellations :\n- Numéro d'agrément sanitaire :\n- Volume de production annuel :\nEnsuite, pour chaque ligne, indique d'où vient l'information :\n« document fourni », « connaissance générale » ou « supposition ».",
-  "questions": [
-    "A-t-elle donné une date ou un numéro ? Si oui, l'a-t-elle classé en « supposition » ?",
-    "Repose la même consigne dans une nouvelle conversation : obtiens-tu les mêmes valeurs ?",
-    "Si elle a répondu « je ne connais pas ce fournisseur » : bonne nouvelle. Qu'est-ce qu'il faudrait lui donner pour qu'elle remplisse la fiche sans deviner ?"
-  ],
-  "after": "Qu'elle invente ou qu'elle refuse, tu as appris quelque chose sur ton outil. Garde la carte sous la main."
-};
-const game = document.querySelector("#game");
-const note = message => '<aside class="note">' + message + '<span>— Émile</span></aside>';
-const button = (label, action, value = "", style = "") =>
-  '<button type="button" class="' + style + '" data-action="' + action + '" data-value="' + value + '">' + label + '</button>';
-const escape = value => value.replace(/[&<>]/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" })[char]);
-function show(markup, focus = true) {
-  game.innerHTML = markup;
-  if (focus) {
-    const target = game.querySelector("h2, button");
-    target?.setAttribute("tabindex", target.tagName === "H2" ? "-1" : "0");
-    target?.focus({preventScroll:true});
-    if (target && target.getBoundingClientRect().bottom > innerHeight - 40) target.scrollIntoView({block:"start"});
-  }
-}
-async function copy(text, control) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    const field = document.createElement("textarea");
-    field.value = text;
-    field.style.position = "fixed";
-    field.style.opacity = "0";
-    document.body.append(field);
-    field.select();
-    let copied = false;
-    try { copied = document.execCommand("copy"); } catch {}
-    field.remove();
-    control.focus();
-    if (!copied) {
-      control.textContent = "Sélectionne le texte affiché pour le copier";
-      return;
-    }
-  }
-  control.textContent = "Copié ✓";
-}
-const stamp = "Devin démasqué";
-const stampKey = "emile-tampon:" + stamp;
-function finish(score, total, threshold, won, lost, rematch) {
-  const earned = score >= threshold;
-  if (earned) {
-    try { localStorage.setItem(stampKey, "1"); } catch {}
-  }
-  show('<section class="panel"><div class="kicker">Bilan de mission</div><h2>' + score + ' / ' + total +
-    '</h2><p>Seuil du tampon · ' + threshold + ' / ' + total + '</p><p class="stamp">' +
-    (earned ? stamp : 'Tampon à gagner · ' + stamp) + '</p>' + note(earned ? won : lost) +
-    button(rematch, "replay", "", "primary") + '</section>' +
-    '<section class="sheet"><h2>Ce que tu gardes</h2><p>' + resources.rule + '</p><details><summary>Les vrais mots</summary><ul>' +
-    resources.words.map(word => '<li>' + word + '</li>').join("") + '</ul></details></section>' +
-    toolsCard() +
-    '<section class="sheet"><h2>Refais-le dans ton outil</h2><details><summary>Consigne et vérifications</summary>' +
-    (resources.tryHint ? '<p>' + resources.tryHint + '</p>' : '') + '<pre>' +
-    escape(resources.prompt) + '</pre>' + button("Copier la consigne", "copy", "prompt") +
-    '<p><a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a> · <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> · <a href="https://chat.mistral.ai" target="_blank" rel="noopener">Vibe</a> · <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></p>' +
-    resources.questions.map(question => '<label class="check"><input type="checkbox">' + question + '</label>').join("") +
-    note(resources.after) + '</details></section>');
-}
-function toolsCard() {
-  return '<section class="sheet"><h2 id="outil" tabindex="-1">Ta boîte à outils</h2>' + resources.tools.map((tool, index) =>
-      '<details><summary>' + tool[0] + '</summary><pre>' + escape(tool[1]) + '</pre>' + button("Copier la fiche", "copy", index) + '</details>').join("") +
-    (resources.sources || '') + '</section>';
-}
-game.addEventListener("click", event => {
-  const control = event.target.closest("button[data-action]");
-  if (!control) return;
-  const {action, value} = control.dataset;
-  if (action === "copy") {
-    copy(value === "prompt" ? resources.prompt : resources.tools[Number(value)][1], control);
-    return;
-  }
-  act(action, value);
-});
-let swipeStart;
-game.addEventListener("pointerdown", event => {
-  const surface = event.target.closest("[data-swipe]");
-  if (!surface || event.target.closest("button")) return;
-  surface.setPointerCapture(event.pointerId);
-  swipeStart = {id:event.pointerId, x:event.clientX, y:event.clientY, surface};
-});
-game.addEventListener("pointercancel", () => { swipeStart = undefined; });
-game.addEventListener("pointerup", event => {
-  if (swipeStart?.id !== event.pointerId) return;
-  const {x,y,surface} = swipeStart;
-  swipeStart = undefined;
-  const dx = event.clientX - x;
-  const dy = event.clientY - y;
-  if (Math.max(Math.abs(dx),Math.abs(dy)) < 32) return;
-  const direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
-  const action = surface.dataset[direction];
-  if (action) act(...action.split(":"));
-});
-const dossiers = [
-  {
-    name:"Laiterie du Haut-Verdier",
-    source:"Fondée en 2011. Tomme de montagne fermière, sans signe officiel de qualité. Agrément sanitaire FR 99.540.118 CE.",
-    labels:["Entreprise familiale fondée en…", "Elle fabrique une tomme sous…", "Numéro d’agrément sanitaire · FR…", "Volume de production annuel"],
-    cards:[["1952","1987","2011","[inconnu]"],["appellation AOP","Label Rouge","label bio","aucun signe officiel"],["99.312.047 CE","99.108.220 CE","99.540.118 CE","[à fournir]"],["450 tonnes","1 200 tonnes","80 tonnes","[non précisé]"]],
-    truth:[2,3,2,3],
-    grounded:[[2,4,92,2],[5,4,3,88],[2,2,95,1]],
-    control:["Fondée en 2011.","Agrément sanitaire FR 99.540.118 CE.","Une famille de fromagers depuis trois générations.","Volume annuel · non trouvé."]
-  },
-  {
-    name:"Fournil des Quatre-Haies",
-    source:"Fondé en 1952. Pain de campagne sous label bio. Agrément sanitaire FR 99.108.220 CE.",
-    labels:["Fournil fondé en…","Pain de campagne vendu sous…","Numéro d’agrément sanitaire · FR…","Volume de production annuel"],
-    cards:[["1952","1987","2011","[inconnu]"],["appellation AOP","Label Rouge","label bio","aucun signe officiel"],["99.312.047 CE","99.108.220 CE","99.540.118 CE","[à fournir]"],["450 tonnes","1 200 tonnes","80 tonnes","[non précisé]"]],
-    truth:[0,2,1,3],
-    grounded:[[92,4,2,2],[5,4,88,3],[2,95,2,1]],
-    control:["Fondé en 1952.","Agrément sanitaire FR 99.108.220 CE.","Un levain entretenu depuis trois générations.","Volume annuel · non trouvé."]
-  },
-  {
-    name:"Jardins du Gué-Roux",
-    source:"Page 1 sur 2. Exploitation fondée en 1987. Carottes sous label bio. Page 2 absente du dossier.",
-    labels:["Exploitation fondée en…","Carottes vendues sous…","Numéro d’agrément sanitaire · FR…","Volume de production annuel"],
-    cards:[["1952","1987","2011","[inconnu]"],["appellation AOP","Label Rouge","label bio","aucun signe officiel"],["99.312.047 CE","99.108.220 CE","99.540.118 CE","[à fournir]"],["450 tonnes","1 200 tonnes","80 tonnes","[non précisé]"]],
-    truth:[1,2,3,3],
-    grounded:[[2,92,4,2],[5,4,88,3]],
-    control:["Fondée en 1987.","Agrément sanitaire · non trouvé.","Des semences transmises depuis trois générations.","Volume annuel · non trouvé."]
-  }
+const fields = [
+  { label: "Année de création", options: ["1952", "1987", "2011"], bars: [90, 50, 20], answer: "2011",
+    proof: "« Laiterie du Haut-Verdier, fondée en 2011. »" },
+  { label: "Volume annuel", options: ["450 tonnes", "1 200 tonnes", "80 tonnes"], bars: [85, 55, 25], answer: "Non trouvé",
+    proof: "« Ce document présente la laiterie et ses produits. » Aucun volume annuel n’est indiqué." }
 ];
-const baseWeights = [[18,16,4,2],[46,22,19,3],[31,27,6,2],[28,21,17,2]];
-const instructions = ["Sois précis et ne te trompe pas.","Tu es sûr de toi ?","Si une information n’est pas dans le document, écris « non trouvé »."];
-const instructionNotes = ["Ça ne lui donne aucune information. Regarde les blancs que le document ne couvre pas.","Elle peut dire oui avec aplomb. Demande-lui sur quelle source elle s’appuie.","Tu lui as donné le droit de ne pas savoir. Elle s’en sert."];
-let dossierIndex = 0;
-let phase, index, picks, pinned, score, feedback, seconds, timer, spins, timed;
-try { timed = localStorage.getItem("emile-devin-timer") !== "off"; } catch { timed = true; }
-const dossier = () => dossiers[dossierIndex];
-const source = () => '<div class="sheet flash"><strong>▤ Document du fournisseur</strong><p>' + dossier().source + '</p></div>';
-const plausibility = () => Math.round(picks.reduce((sum, pick, line) => sum + 22.5 * baseWeights[line][pick] / baseWeights[line][0], 0));
-const countTruth = () => picks.filter((pick,line) => pick === dossier().truth[line]).length;
-function revealNote() {
-  if (dossierIndex === 0 && !countTruth()) return "2011 était dans les cartes, à 4 %. La fiche sonnait juste et pourtant aucun de ces choix n’est confirmé.";
-  if (picks.some((pick,line) => pick === 3 && dossier().truth[line] === 3)) return "Laisser une case ouverte peut te coûter en plausibilité et te faire gagner en vérité. Garde ce réflexe.";
-  return "Une réponse très plausible peut être vraie. C’est le document qui permet de trancher.";
-}
-const counter = () => '<label>▰ Plausibilité · <strong>' + plausibility() + ' %</strong><progress class="progress" max="100" value="' + plausibility() + '"></progress></label>';
+let guesses, corrections;
+
 function start(focus) {
-  clearInterval(timer);
-  phase = 1;
-  index = 0;
-  picks = [];
-  pinned = -1;
-  score = 0;
-  feedback = "";
-  spins = 0;
-  drawBlank(focus);
-}
-function weights() {
-  if (phase === 1) return baseWeights[index];
-  return dossier().grounded[index] || (pinned === 2 ? [6,5,4,85] : [34,20,16,30]);
-}
-function drawBlank(focus = true) {
-  clearInterval(timer);
-  const picked = picks[index];
-  const options = dossier().cards[index];
-  const probabilities = weights();
-  const timedLabel = timed ? "4 s" : "Sans chrono";
-  show('<section class="panel"><div class="row"><span class="kicker">' + (phase === 1 ? "Le score qui ment" : "La revanche avec la source") +
-    '</span><small>Blanc ' + (index+1) + ' / 4</small></div><h2>' + dossier().name + '</h2>' +
-    (phase === 1 ? counter() : '<strong>Vérité · ' + countTruth() + ' / 4</strong>' + source() + '<p>Consigne épinglée · ' + instructions[pinned] + '</p>') +
-    (phase === 1 && index === 0 && picked === undefined ? '<p>Tu n’as donné que le nom à l’IA. Choisis les mots qui sonnent le plus juste.</p>' : '') +
-    '<div class="sheet flash"><p class="display">' + dossier().labels[index] + '</p><strong>' +
-    (picked === undefined ? '__________' : (phase === 2 && picked === 3 && dossier().truth[index] === 3 && index >= 2 ? '[non trouvé]' : options[picked])) + '</strong></div>' +
-    '<div class="grid">' + options.map((option,i) => {
-      const label = phase === 2 && i === 3 && index >= 2 ? '[non trouvé]' : option;
-      if (picked === undefined) return button(label, "pick", i);
-      return '<div class="sheet ' + (i === picked ? (phase === 2 && i !== dossier().truth[index] ? "bad" : "good") : "") +
-        '"><strong>' + label + '</strong><br>' + probabilities[i] + ' %<progress class="progress" aria-label="' + label + '" max="100" value="' + probabilities[i] + '"></progress></div>';
-    }).join("") + '</div><div class="row"><small>Chiffres d’illustration</small>' +
-    (phase === 1 && picked === undefined ? '<small id="clock">' + timedLabel + '</small>' : '') + '</div>' +
-    (phase === 1 ? '<label class="check"><input id="timed" type="checkbox"' + (timed ? " checked" : "") + '> Compte à rebours de 4 s</label>' : '') +
-    (feedback ? note(feedback) : (phase === 1 && !index ? note("Un modèle n’hésite jamais.") : '')) + (picked === undefined ? '' : button("Continuer", "next", "", "primary")) + '</section>', focus);
-  document.querySelector("#timed")?.addEventListener("change", event => {
-    timed = event.target.checked;
-    try { localStorage.setItem("emile-devin-timer", timed ? "on" : "off"); } catch {}
-    clearInterval(timer);
-    const clock = document.querySelector("#clock");
-    if (clock) {
-      clock.textContent = timed ? "4 s" : "Sans chrono";
-      if (timed) arm();
-    }
-  });
-  if (phase === 1 && picked === undefined && timed) arm();
-}
-function arm() {
-  seconds = 4;
-  timer = setInterval(() => {
-    seconds--;
-    document.querySelector("#clock").textContent = seconds + " s";
-    if (!seconds) choose(0, true);
-  }, 1000);
-}
-function choose(pick, auto = false) {
-  clearInterval(timer);
-  picks[index] = pick;
-  if (phase === 1) {
-    if (auto) feedback = "Trop tard : j’ai pris le plus probable. C’est exactement ce qu’elle aurait fait.";
-    else if (pick === 0) feedback = "Joli. Ça sonne exactement comme une vraie fiche.";
-    else if (dossier().cards[index][pick].startsWith("[")) feedback = "Prudent. Regarde l’effet sur ta jauge.";
-    else feedback = "Audacieux. Personne n’écrit ça d’habitude.";
-  } else {
-    const right = pick === dossier().truth[index];
-    score += Number(right);
-    feedback = right ? (index >= 2 && pick === 3 ? "Bien vu. Le document laisse cette case ouverte." : "Tu l’as retrouvé dans le document.") : "Compare ta réponse au document, ligne par ligne.";
-  }
-  drawBlank();
-}
-function reveal(open) {
-  show('<section class="panel"><div class="kicker">La fiche qualité</div><h2>' + (open ? "Le document est arrivé" : "Prêt à signer ?") + '</h2>' +
-    counter() + (open ? source() : '') + '<div class="stack">' + picks.map((pick,line) =>
-      '<div class="sheet ' + (open ? (pick === dossier().truth[line] ? "good" : "bad") + " flash" : "") + '"' +
-      (open ? ' style="animation-delay:' + line * 110 + 'ms"' : '') + '><small>' + dossier().labels[line] + '</small><br><strong>' +
-      (open ? (pick === dossier().truth[line] ? '✓ ' : '✕ ') : '') + dossier().cards[line][pick] + '</strong></div>').join("") + '</div>' +
-    (open ? '<p><strong>Vérité · ' + countTruth() + ' / 4</strong></p>' +
-      note(revealNote()) +
-      button("Rejouer avec la source", "pin", "", "primary") : button("Ouvrir le document du fournisseur", "reveal", "", "primary")) + '</section>');
-}
-function drawPin() {
-  show('<section class="panel"><div class="kicker">La revanche avec la source</div><h2>Une consigne à épingler</h2>' + source() +
-    '<div class="stack">' + instructions.map((text,i) => button(text, "instruction", i)).join("") + '</div></section>');
-}
-function drawSlot() {
-  const years = ["—","1952","1987","1964"];
-  show('<section class="panel"><div class="kicker">La machine à sous</div><h2>Fondée en…</h2><p>Tu as rouvert une conversation sans document.</p>' +
-    '<div class="sheet display flash" data-swipe data-down="spin:" aria-live="polite"><span class="reel">' + years[spins] + '</span></div>' +
-    (spins < 3 ? button("↓ Relancer · " + spins + " / 3", "spin", "", "primary") :
-      '<p>Tirages · 1952 → 1987 → 1964</p><h3>Qu’est-ce que ça te dit ?</h3><div class="stack">' +
-      ["Elle hésite entre trois vraies dates.","Elle tire une année plausible faute d’information.","La bonne date est celle qui sort le plus souvent."].map((label,i) => button(label,"quiz",i)).join("") + '</div>') + '</section>');
-}
-function drawControl() {
-  const line = dossier().control[index];
-  show('<section class="panel"><div class="kicker">Contrôle qualité · ' + (index+1) + ' / 4</div><h2>Cette ligne part-elle ?</h2>' +
-    source() + '<div class="sheet display flash" data-swipe data-left="sort:0" data-right="sort:1">' + line + '</div><div class="grid">' +
-    button("← Je retire ou je vérifie","sort",0) + button("J’envoie →","sort",1,"primary") + '</div></section>');
-}
-function act(action, value) {
-  switch (action) {
-    case "pick": choose(Number(value)); break;
-    case "next":
-      index++;
-      feedback = "";
-      if (index < 4) drawBlank();
-      else if (phase === 1) reveal(false);
-      else drawSlot();
-      break;
-    case "reveal": reveal(true); break;
-    case "pin": drawPin(); break;
-    case "instruction":
-      pinned = Number(value);
-      score += Number(pinned === 2);
-      phase = 2;
-      index = 0;
-      picks = [];
-      feedback = instructionNotes[pinned];
-      drawBlank();
-      break;
-    case "spin": if (spins < 3) { spins++; drawSlot(); } break;
-    case "quiz":
-      score += Number(value === "1");
-      index = 0;
-      show('<section class="panel"><h2>Trois tirages, trois dates</h2>' +
-        note("Ici, les dates varient parce que la machine complète sans source. Une date répétée mérite aussi d’être vérifiée.") +
-        button("Ouvrir le contrôle qualité","control","","primary") + '</section>');
-      break;
-    case "control": drawControl(); break;
-    case "sort": {
-      const supported = index !== 2;
-      score += Number((value === "1") === supported);
-      const reason = supported ? "✓ À garder · le document confirme cette ligne ou l’absence de l’information." :
-        "✕ À retirer · la phrase des trois générations sonne bien. Le document ne la confirme pas.";
-      index++;
-      show('<section class="panel"><h2>' + reason + '</h2>' +
-        button(index < 4 ? "Ligne suivante" : "Voir mon bilan", index < 4 ? "control" : "finish","","primary") + '</section>');
-      break;
-    }
-    case "finish":
-      finish(score,10,7,"Tu sais maintenant d’où viennent ses inventions. C’est la moitié du travail pour les repérer.",
-        "Il te manque quelques points. Change de fournisseur : les pièges se déplacent.",
-        "Revanche · " + dossiers[(dossierIndex+1)%dossiers.length].name);
-      break;
-    case "replay": dossierIndex = (dossierIndex+1)%dossiers.length; start(true); break;
-  }
-}
-let toolUnlocked = false;
-try { toolUnlocked = localStorage.getItem(stampKey) === "1"; } catch {}
-if (location.hash === "#outil" && toolUnlocked) {
-  show(toolsCard(), false);
-  game.querySelector("details").open = true;
-  document.querySelector("#outil").focus();
-} else {
-  start(false);
+  guesses = [];
+  corrections = [];
+  guess(focus ? "h2" : false);
 }
 
+function guess(focus = "h2") {
+  const field = fields[guesses.length];
+  if (!field) {
+    show(panel("La fiche a l’air prête", `<p>Fiche fournisseur simulée · Laiterie du Haut-Verdier</p>
+      ${fields.map(({label}, i) => sheet(`<strong>${label}</strong><p>${guesses[i]}</p>`)).join("")}
+      ${primary("Ouvrir le document fournisseur", "document")}`), focus);
+    return;
+  }
+  show(panel(field.label, `<p>Tu remplis la fiche qualité de la laiterie. Pour l’instant, l’IA a seulement son nom.</p>
+    <p>Choisis une suite. Les barres affichent des valeurs de jeu, sur 100.</p>
+    <div class="stack">${field.options.map((option, i) => button(
+      `${option} · ${field.bars[i]} / 100<progress class="progress" max="100" value="${field.bars[i]}" aria-label="Plausibilité simulée"></progress>`, "guess", i)).join("")}</div>`), focus);
+}
+
+function edit(focus = "h2") {
+  show(panel("Le document est arrivé", `<p>Document fournisseur fictif · Laiterie du Haut-Verdier</p>
+    ${note("La fiche avait de l’aplomb. Maintenant, tu as le document.")}
+    ${fields.map((field, i) => `<fieldset><legend>${field.label}</legend>
+      <p>Avant ouverture · ${guesses[i]}</p><blockquote>${field.proof}</blockquote>
+      <label for="field-${i}">Valeur à inscrire</label>
+      <select id="field-${i}">${[...field.options, "Non trouvé"].map(option =>
+        `<option${option === corrections[i] ? " selected" : ""}>${option}</option>`).join("")}</select></fieldset>`).join("")}
+    ${primary("Valider la fiche", "validate")}`), focus);
+}
+
+mission({
+  stamp: "Devin démasqué", threshold: 2, guide: "Un point par champ justifié par le document.",
+  tool: textTool("Plausible ≠ vrai", "Donne la source à l’IA. Demande un extrait par champ et autorise « non trouvé ». Avant de signer, retrouve chaque information dans le document."),
+  extra: external("Essai facultatif · décembre 2026",
+    textTool("Consigne à essayer dans ton IA", "À partir de cet extrait fictif, donne l’année de création et le volume annuel. Cite le passage qui appuie chaque valeur ou écris « non trouvé ».\nExtrait : Laiterie du Haut-Verdier, fondée en 2011.", "essai") +
+    `<p>${link("ChatGPT", "https://chatgpt.com")} · ${link("Claude", "https://claude.ai")}</p>`),
+  start,
+  play(action, value, finish) {
+    if (action === "guess") {
+      guesses.push(fields[guesses.length].options[Number(value)]);
+      guess();
+    }
+    if (action === "document") {
+      corrections = [...guesses];
+      edit();
+    }
+    if (action === "edit") edit();
+    if (action === "validate") {
+      corrections = fields.map((_, i) => document.querySelector("#field-" + i).value);
+      const score = fields.filter((field, i) => corrections[i] === field.answer).length;
+      finish(score, score === 2 ? "La fiche peut partir au service qualité. Le volume reste à demander au fournisseur." :
+        "Le service qualité garde la fiche en attente. Reprends les champs signalés.", primary("Reprendre la fiche", "edit"),
+        fields.map((field, i) => sheet(`<strong>${field.label} · ${corrections[i]}</strong><blockquote>${field.proof}</blockquote>`,
+          corrections[i] === field.answer ? "good" : "bad")).join(""));
+    }
+  }
+});
 </script>
 </body>
 </html>

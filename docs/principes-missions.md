@@ -46,7 +46,7 @@
 
 ## Règles ajoutées après la revue de ChatGPT (avis 006, validées le 11 déc.)
 12. **Le tampon suit le résultat professionnel.** Une donnée interdite, une promesse inventée ou un chiffre sans preuve bloque le tampon. Le joueur peut reprendre la décision en cause.
-13. **Une première partie = un dossier, une révélation.** Les exercices de transfert et l'essai externe passent après, en option.
+13. **Une première partie = un dossier, une révélation.** Vise cinq minutes sur téléphone au premier essai. Les exercices de transfert et l’essai externe passent après le tampon, en option.
 14. **La scène répond au geste.** On montre le passage modifié, la réaction du destinataire ou la conséquence.
-15. **Les règles sont sous les yeux.** Les coûts sont affichés avant l'action, la preuve est à côté de la phrase, et un bouton double chaque geste de glissement. Le joueur a le temps de lire.
-16. **Le simulé est marqué.** Les chiffres fictifs sont signalés à l'endroit où ils guident le choix, et les indications par outil sont datées.
+15. **Les règles sont sous les yeux.** Les coûts sont affichés avant l'action, la preuve est à côté de la phrase, et un bouton double chaque geste de glissement ou de feutre. Le compte à rebours est désactivé par défaut.
+16. **Le simulé est marqué.** Les chiffres fictifs sont signalés à l'endroit où ils guident le choix, et les indications par outil portent la mention « décembre 2026 ».
