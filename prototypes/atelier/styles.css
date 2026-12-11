@@ -182,7 +182,13 @@ button:disabled { background: var(--cream-200); color: var(--taupe-600); border-
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   background: var(--cream-200);
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
 }
+/* Survol : la carte se colore (pas de soulignement) */
+.track:hover { background: var(--ocre-clair); border-color: var(--ocre); transform: translateY(-2px); }
+.track:hover .track-open { color: var(--ocre-fonce); }
+.track:hover svg { color: var(--ocre-fonce); }
+@media (prefers-reduced-motion: reduce) { .track, .track:hover { transition: none; transform: none; } }
 .track svg, .track-detail .intro svg { color: var(--taupe-600); }
 .track:focus-within { outline: 2px solid var(--ocre-fonce); outline-offset: 2px; }
 .track-open {
@@ -196,7 +202,7 @@ button:disabled { background: var(--cream-200); color: var(--taupe-600); border-
   cursor: pointer;
 }
 .track-open::after { content: ""; position: absolute; inset: 0; }
-.track-open:focus-visible, .track-open:hover { text-decoration: underline; }
+.track-open { text-decoration: none; transition: color .15s ease; }
 .track-open:focus-visible { outline: none; }
 .tool-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); }
 .dashboard-tool textarea { min-height: 106px; margin-top: 8px; }

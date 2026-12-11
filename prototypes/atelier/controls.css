@@ -11,6 +11,5 @@
 a.primary, a.secondary { display: inline-flex; align-items: center; text-decoration: none; }
 .primary { background: var(--ocre); color: var(--encre-profonde); }
 .primary:enabled:hover, a.primary:hover { background: var(--ocre-fonce); color: #FBF5E9; }
-.primary:enabled:hover, a.primary:hover, .secondary:enabled:hover, a.secondary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .secondary { color: var(--ocre-fonce); background: #FBF5E9; }
 .secondary:enabled:hover, a.secondary:hover { background: var(--ocre-clair); }
