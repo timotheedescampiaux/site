@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Émile · Planche des monogrammes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&amp;family=Newsreader:opsz,wght@6..72,500;6..72,600&amp;display=swap">
+<style>
+  :root {
+    --cream: #FBF5E9;
+    --sand: #F2E6D3;
+    --ink: #2C2723;
+    --clay: #963D2C;
+    --taupe: #6B5E54;
+    --rule: #D8C7B3;
+    --serif: Newsreader, Georgia, serif;
+    --sans: "DM Sans", Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.5 var(--sans); }
+  h1, h2, p, figure { margin: 0; }
+  h1, h2 { font: 500 1rem/1 var(--serif); letter-spacing: -.035em; }
+  h1 { font-size: clamp(2.75rem, 8vw, 6rem); }
+  h2 { font-size: clamp(2rem, 4vw, 3rem); }
+  .wrap { width: min(1140px, calc(100% - 2 * clamp(16px, 5vw, 64px))); margin-inline: auto; }
+  .masthead { padding-block: clamp(2rem, 6vw, 5rem) clamp(1.5rem, 4vw, 3rem); border-bottom: 1px solid var(--rule); }
+  .masthead p { margin-top: .75rem; color: var(--taupe); }
+  .board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); padding-block: clamp(1.25rem, 4vw, 3rem); }
+  .study { display: flex; flex-direction: column; border: 1px solid var(--rule); }
+  .stage {
+    display: grid;
+    place-items: center;
+    min-height: clamp(10rem, 23vw, 15rem);
+    background: repeating-linear-gradient(0deg, transparent 0 27px, #dfcfb9 27px 28px), var(--sand);
+  }
+  .stage .mark { width: clamp(96px, 13vw, 144px); height: auto; }
+  .details { flex: 1; padding: clamp(1rem, 3vw, 1.75rem); display: flex; flex-direction: column; gap: .75rem; }
+  .details p { color: var(--taupe); max-width: 43ch; }
+  .specimens { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; margin-top: auto; padding-top: .65rem; }
+  .specimens figure { display: grid; gap: .5rem; }
+  figcaption { color: var(--taupe); font-size: .75rem; font-weight: 700; }
+  .samples { display: flex; align-items: center; gap: .625rem; min-height: 52px; }
+  .size { display: grid; justify-items: center; gap: .2rem; font-size: .75rem; color: var(--taupe); }
+  .size img, .app .mark { display: block; }
+  .app { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--rule); border-radius: 13px; }
+  .app.clay { background: var(--clay); border-color: var(--clay); color: var(--cream); --accent: var(--cream); }
+  .lockup { margin-top: .65rem; padding-top: .85rem; border-top: 1px solid var(--rule); display: grid; gap: .45rem; }
+  .signature { display: flex; align-items: center; gap: .55rem; padding: .55rem .75rem; background: var(--cream); }
+  .signature.ink { background: var(--ink); color: var(--cream); --accent: var(--cream); }
+  .signature > .mark { width: 36px; height: 36px; flex: none; }
+  .wordmark { font: 500 2.4rem/1 var(--serif); letter-spacing: -.045em; }
+  .mark { display: block; }
+  @media (max-width: 690px) { .board { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="masthead wrap">
+  <h1>Monogrammes d’Émile</h1>
+  <p>Quatre pistes pour accompagner le logotype « émile » · Variante A</p>
+</header>
+<main class="board wrap" aria-label="Comparaison des monogrammes">
+  <article class="study" data-mark="initiale" aria-labelledby="initiale">
+    <div class="stage"></div>
+    <div class="details">
+      <h2 id="initiale">é typographique</h2>
+      <p>L’accent terre cuite devient la note d’Émile, et le contre-poinçon du « é » laisse passer le fond à 16 px.</p>
+    </div>
+  </article>
+  <article class="study" data-mark="crochet" aria-labelledby="crochet">
+    <div class="stage"></div>
+    <div class="details">
+      <h2 id="crochet">Le crochet de marge</h2>
+      <p>Le crochet et l’ondulation reprennent la note en marge de la variante A, avec deux traits espacés qui restent distincts à 16 px.</p>
+    </div>
+  </article>
+  <article class="study" data-mark="combine" aria-labelledby="combine">
+    <div class="stage"></div>
+    <div class="details">
+      <h2 id="combine">é + crochet</h2>
+      <p>Le « é » prend place dans la note en marge, avec un espace entre la lettre et les traits pour garder les trois éléments visibles à 16 px.</p>
+    </div>
+  </article>
+  <article class="study" data-mark="soulignement" aria-labelledby="soulignement">
+    <div class="stage"></div>
+    <div class="details">
+      <h2 id="soulignement">é souligné</h2>
+      <p>Un trait terre cuite souligne l’initiale comme un mot à retenir, et son angle droit reste visible sous le « é » à 16 px.</p>
+    </div>
+  </article>
+</main>
+<script>
+  const cream = '#FBF5E9';
+  const clay = '#963D2C';
+  const bracket = 'M7 5H4V28H7';
+  const wave = 'M13 28C16 26 19 30 22 28S26 26 28 27';
+  // Le plein à gauche et l’empattement en bec reprennent le dessin de Newsreader.
+  const serifE = 'M26 18.8H10.4C10.6 23.9 13.3 27.1 17.8 27.1C21 27.1 23.4 25.5 25.1 22.4L26.3 22.9L25.1 26.1L24.3 25.9C22.5 28.2 19.8 29.3 16.5 29.3C10.2 29.3 5.8 25.1 5.8 19.4C5.8 13.4 10.3 9.2 16.4 9.2C22.1 9.2 26 12.6 26 18.8ZM10.5 16.8H21C22 16.8 22.3 16.3 22.1 15.4C21.6 12.6 19.5 11 16.6 11C13.4 11 11 13.3 10.5 16.8Z';
+
+  function stroke(path, width, color = 'currentColor') {
+    return `<path d="${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+
+  function letter(accent, transform = 'translate(0 0)') {
+    return `<g transform="${transform}"><path d="${serifE}" fill="currentColor" fill-rule="evenodd"/>${stroke('M14 6.9L19.8 3.5', 2.8, accent)}</g>`;
+  }
+
+  const marks = {
+    initiale: (micro, accent) => letter(accent),
+    crochet: (micro, accent) => stroke(bracket + ' ' + wave, micro ? 3.2 : 2, accent),
+    combine: (micro, accent) => stroke(bracket + ' ' + wave, micro ? 2.6 : 1.8, accent)
+      + letter('currentColor', 'translate(7.2 .5) scale(.78)'),
+    soulignement: (micro, accent) => letter('currentColor', 'translate(2.8 -.5) scale(.82)')
+      + stroke('M8 27.8H24V25.8', micro ? 2.9 : 1.8, accent)
+  };
+
+  function markSvg(content, size = 38) {
+    return `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true">${content}</svg>`;
+  }
+
+  function favicon(draw, size) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32" color="${cream}"><rect width="32" height="32" rx="6" fill="${clay}"/><g transform="translate(2 2) scale(.875)">${draw(true, cream)}</g></svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
+  const wordmark = '<span class="wordmark">émile</span>';
+
+  document.querySelectorAll('[data-mark]').forEach(study => {
+    const draw = marks[study.dataset.mark];
+    const mark = markSvg(draw(false, 'var(--accent, var(--clay))'));
+    study.querySelector('.stage').innerHTML = mark;
+    study.querySelector('.details').insertAdjacentHTML('beforeend', `
+      <div class="specimens">
+        <figure>
+          <figcaption>Icône d’appli</figcaption>
+          <div class="samples">
+            <span class="app clay" role="img" aria-label="Fond terre cuite">${mark}</span>
+            <span class="app" role="img" aria-label="Fond crème">${mark}</span>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>Favicon</figcaption>
+          <div class="samples">
+            ${[32, 16].map(size => `<span class="size"><img src="${favicon(draw, size)}" width="${size}" height="${size}" alt=""><span>${size} px</span></span>`).join('')}
+          </div>
+        </figure>
+      </div>
+      <figure class="lockup">
+        <figcaption>Verrouillage avec « émile »</figcaption>
+        <div class="signature" role="img" aria-label="émile sur fond crème">${mark}${wordmark}</div>
+        <div class="signature ink" role="img" aria-label="émile sur fond encre">${mark}${wordmark}</div>
+      </figure>`);
+  });
+
+  const tabIcon = document.createElement('link');
+  tabIcon.rel = 'icon';
+  tabIcon.type = 'image/svg+xml';
+  tabIcon.href = favicon(marks.initiale, 32);
+  document.head.append(tabIcon);
+</script>
+</body>
+</html>
