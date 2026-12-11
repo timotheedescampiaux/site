@@ -200,9 +200,13 @@ function startMission(id) {
   showReportMission();
 }
 
+const missionQuit = document.getElementById("mission-quit");
+missionQuit?.addEventListener("click", () => showDashboard());
+
 function showDashboard(moveFocus = true) {
   closeMission?.();
   closeMission = undefined;
+  if (missionQuit) missionQuit.hidden = true;
   const data = engine.getDashboard();
   const {next, parcours, totals, toolbox, week, isNew, review} = data;
   const level = data.level === "Usage" ? "Pratique" : data.level;
@@ -213,6 +217,8 @@ function showDashboard(moveFocus = true) {
 
   const resume = element("section", "", "resume");
   resume.append(element("p", `Bonjour, ${firstName} !`, "greeting"));
+  const scene = document.querySelector("#desk-scene");
+  const resumeText = element("div", "", "resume-text");
   if (next) {
     resume.append(
       element("p", isNew ? "Ta première mission" : "On reprend ?", "meta"),
@@ -224,6 +230,11 @@ function showDashboard(moveFocus = true) {
   } else {
     resume.append(element("h2", "Tu es à jour."),
       element("p", "En attendant les prochaines missions, ressors un outil de ta boîte."));
+  }
+  if (scene) {
+    resumeText.append(...resume.childNodes);
+    resume.classList.add("resume-with-scene");
+    resume.append(resumeText, scene.content.cloneNode(true));
   }
 
   const overview = element("div", "", "overview");
@@ -360,6 +371,7 @@ function toolCard(tool, {compact = false} = {}) {
 function showReportMission() {
   closeMission?.();
   brandLine.hidden = true;
+  if (missionQuit) missionQuit.hidden = false;
   const answers = {};
   const blocks = [];
   let correction;

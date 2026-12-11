@@ -22,7 +22,7 @@ function mission({id, title, takeaway, stamp, threshold, total = threshold, prev
       const {score, errors, summary} = result();
       const earned = score >= threshold;
       if (earned) {
-        try { localStorage.setItem(key, "1"); } catch {}
+        try { localStorage.setItem(key, "1"); if (!localStorage.getItem(key + ":at")) localStorage.setItem(key + ":at", String(Date.now())); } catch {}
       }
       return EmileScreens.debrief({
         score, total, stamp, earned, summary, errors,

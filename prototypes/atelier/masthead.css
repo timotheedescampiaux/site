@@ -22,7 +22,15 @@
   color: var(--ocre);
   font: 400 1.35em/1 "DM Serif Display", Georgia, serif;
 }
+/* [hidden] doit gagner sur display:inline-flex */
+.masthead-return[hidden] { display: none; }
 .masthead-return {
+  margin-left: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   min-height: 44px;

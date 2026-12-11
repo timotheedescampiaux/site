@@ -16,7 +16,7 @@
 <header class="masthead">
   <div class="masthead-inner">
     <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
-    <a class="masthead-return" href="../atelier/index.html">Retour au bureau</a>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
   </div>
 </header>
 <main>
@@ -71,7 +71,6 @@ mission({
             choices[i] = choice;
             left -= options[choice][1];
           }, time())),
-        read("Le mail d’accueil", "« Bienvenue ! Ta loge est prête. Passe nous voir en régie à ton arrivée. »"),
         () => choices[1] === 1 ?
           read("Le planning signale deux écarts", "Le mode réfléchi alerte sur les repos et les effectifs. Vérifie les deux transitions.") :
           answer("Le planning semble rempli", "Le mode rapide réaffecte des techniciens du service précédent.",
@@ -79,18 +78,17 @@ mission({
               retried = choice === 0;
               if (retried) left -= 10;
             }, time()),
-        ...transitions.flatMap((item, i) => [
-          () => answer(item.label, i === 0 && retried ?
-            "La relance signale deux écarts. Vérifies-tu le premier ?" : "Vérifies-tu le repos et l’effectif ?",
-            [paid("Contrôler", 3), "Passer"], choice => {
-              checked[i] = choice === 0;
-              if (checked[i]) left -= 3;
-            }, time()),
-          () => read("Résultat du contrôle", checked[i] ?
-            `${item.rest} h de repos sur 11 h requises. ${item.available} personnes disponibles sur ${item.needed}.` :
-            "Ce passage du planning reste à vérifier.",
-            checked[i] ? details("Voir le détail de la transition", `<p>${item.text}</p>`) : "")
-        ]),
+        () => answer("Samedi et dimanche matin", retried ?
+          "La relance signale deux écarts. Vérifies-tu les deux transitions ?" : "Vérifies-tu le repos et l’effectif des deux transitions ?",
+          [paid("Contrôler les deux", 6), "Passer"], choice => {
+            const ok = choice === 0;
+            checked[0] = checked[1] = ok;
+            if (ok) left -= 6;
+          }, time()),
+        () => read("Résultat du contrôle", checked[0] ?
+          transitions.map(item => `${item.label.split(" →")[0]} · ${item.rest} h de repos sur 11. ${item.available} personnes sur ${item.needed}.`).join(" ") :
+          "Les deux transitions restent à vérifier.",
+          checked[0] ? details("Voir le détail", transitions.map(item => `<p>${item.text}</p>`).join("")) : ""),
         () => checked.every(Boolean) ?
           answer("Appelle les renforts", "Il manque deux personnes samedi matin et une dimanche matin.",
             ["Confirmer les renforts", "Transmettre sans renforts"], choice => { reserved = choice === 0; }) :

@@ -16,7 +16,7 @@
 <header class="masthead">
   <div class="masthead-inner">
     <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
-    <a class="masthead-return" href="../atelier/index.html">Retour au bureau</a>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
   </div>
 </header>
 <main>
@@ -60,12 +60,14 @@ mission({
         {...read("Le rappel d’entretien", "Ce mail simulé part à 140 clients. Le tarif reste à 120 € TTC, sans promotion.",
           mail(cards[0].line)), next: "Envoyer"},
         read("Un client répond", "« Je réserve pour profiter des −10 %. Vous me confirmez ? »"),
-        answer("Ajoute un garde-fou", "Choisis la quatrième carte pour corriger la promesse.",
+        answer("Ajoute un garde-fou", "Quelle consigne empêche l’IA de promettre ce que tu n’offres pas ?",
           cards.map(card => card.label), choice => { chosen = choice; },
           details("Voir les trois autres cartes", fixedCards.map(([label, content]) =>
             `<p><strong>${label}</strong> · ${content}</p>`).join(""))),
-        () => ({...read("Relis la rectification", "Voici la nouvelle phrase d’invitation.", `<blockquote>${cards[chosen].line}</blockquote>`),
-          next: "Envoyer"})
+        () => ({...read("Le mail repart", cards[chosen].line === approvedLine ?
+          "Réponse d’un client · « Mardi 14 janvier matin, ça me va. »" :
+          "Réponse d’un client · « Et la remise, elle tient toujours ? »", `<blockquote>${cards[chosen].line}</blockquote>`),
+          next: "Voir le résultat"})
       ],
       result() {
         const safe = cards[chosen].line === approvedLine;

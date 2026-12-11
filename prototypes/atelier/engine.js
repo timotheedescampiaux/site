@@ -135,7 +135,11 @@
   function isDone(id) {
     const st = standaloneMissions[id];
     const ok = done.has(id) || Boolean(st && earnedStamp(st));
-    if (ok && !saved.stampedAt[id] && !demo) { saved.stampedAt[id] = Date.now(); recordActivity(); }
+    if (ok && !saved.stampedAt[id] && !demo) {
+      let at = 0;
+      try { at = Number(window.localStorage.getItem(st ? st.key + ":at" : "")) || 0; } catch {}
+      saved.stampedAt[id] = at || Date.now(); recordActivity();
+    }
     return ok;
   }
 
@@ -210,13 +214,16 @@
 
   function getDashboard() {
     const P = programme(), all = P.flatMap(p => p.modules);
-    const firstPlayable = ["m-chasse", "m-devin", "m-assemble"].map(id => all.find(m => m.id === id)).find(m => m && m.status === "disponible");
-    const next = firstPlayable || all.find(m => m.status === "disponible");
-    const nextInfo = next && J()[next.id];
-    const completed = all.filter(m => m.status === "fait").length;
     const states = P.map(trackState);
     const solid = states.filter(s => s === "Rodé" || s === "Acquis").length;
     const derived = solid >= 3 ? 2 : solid >= 1 ? 1 : 0;
+    const levelIndex = Math.max(startingLevel, derived);
+    /* Même règle que l'onboarding : l'ordre des missions dépend du niveau (EMILE_ORDRE, programme.js). */
+    const order = (window.EMILE_ORDRE || [])[levelIndex] || [];
+    const firstPlayable = order.map(id => all.find(m => m.id === id)).find(m => m && m.status === "disponible");
+    const next = firstPlayable || all.find(m => m.playable && m.status === "disponible") || all.find(m => m.status === "disponible");
+    const nextInfo = next && J()[next.id];
+    const completed = all.filter(m => m.status === "fait").length;
     const playable = all.filter(m => m.playable);
     return {
       next: next && { moduleId: next.id, missionId: next.missionId || (nextInfo && nextInfo.mission), standalone: next.standalone,
@@ -229,7 +236,7 @@
         beta: p.modules.filter(m => m.beta).length, modules: p.modules })),
       totals: { done: completed, total: all.length, tools: toolbox.length,
                 stamps: playable.filter(m => m.status === "fait").length, playable: playable.length },
-      level: LADDER[Math.max(startingLevel, derived)],
+      level: LADDER[levelIndex],
       levels: LADDER.slice(),
       trackLevels: LEVELS.slice(),
       review: getReview(),
@@ -246,7 +253,7 @@
     const i = toolbox.findIndex(x => x.title === tool.title);
     if (i >= 0) toolbox.splice(i, 1);
     toolbox.unshift(tool);
-    if (m.moduleId && !saved.stampedAt[m.moduleId]) saved.stampedAt[m.moduleId] = Date.now();
+    if (m.moduleId && done.has(m.moduleId) && !saved.stampedAt[m.moduleId]) saved.stampedAt[m.moduleId] = Date.now();
     recordActivity();
     return r;
   }

@@ -131,3 +131,11 @@ window.EMILE_REVISIONS = {
     choices: ["Je garde le moins cher.", "Je compare tels quels.", "J'ajoute « montants HT » au brief commun et je relance la fiche concernée."], answer: 2,
     explain: "Une règle commune dans le brief rend les fiches comparables. Puis on retrouve le montant dans le devis avant de valider." }
 };
+
+/* Ordre de recommandation des missions jouables, par niveau (0 Découverte, 1 Pratique, 2 Autonome).
+   Le premier élément de chaque liste est aussi la mission proposée à la fin de l'onboarding. */
+window.EMILE_ORDRE = [
+  ["m-chasse", "m-devin", "m-assemble", "m-rapide", "m-collable", "m-recherche", "m-skills", "m-sousagents"],
+  ["m-collable", "m-assemble", "m-recherche", "m-rapide", "m-chasse", "m-devin", "m-skills", "m-sousagents"],
+  ["m-skills", "m-sousagents", "m-recherche", "m-collable", "m-rapide", "m-assemble", "m-chasse", "m-devin"]
+];

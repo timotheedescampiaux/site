@@ -8,7 +8,7 @@ window.KENLO_MISSIONS["cr-fiable"] = {
   notions: ["V1", "V2", "D3"],
   durationMin: 5,
   moduleId: "m-chasse",
-  promise: "En 5 min, prépare un compte rendu que tu peux envoyer à ta cliente sans risque.",
+  promise: "En 5 min, prépare un compte rendu où chaque phrase est prouvée par tes notes.",
   forWho: "Pour toi chaque fois qu'une IA résume une réunion, un appel ou un document.",
   deliverables: [
     "Le réflexe : confronter chaque phrase de l'IA à ta source",
@@ -29,14 +29,10 @@ window.KENLO_MISSIONS["cr-fiable"] = {
   aiTitle: "Compte rendu rédigé par l'IA",
   /* expected: confirme | contredit | absent */
   claims: [
-    { id: "c1", text: "La réunion du 4 mars a réuni Léa (marketing), Hugo (dev) et Inès Brunet (cliente).", expected: "confirme", evidence: "n1",
-      why: "Tes notes listent exactement ces trois personnes." },
     { id: "c2", text: "La mise en ligne est fixée au 15 avril.", expected: "contredit", evidence: "n2",
       why: "Tes notes disent « visée mi-avril, à confirmer ». L'IA a transformé une intention en décision, avec une date précise." },
     { id: "c3", text: "Inès a beaucoup apprécié la nouvelle charte graphique.", expected: "absent", evidence: null,
       why: "Rien dans tes notes sur la charte. Phrase plausible, mais impossible à vérifier : elle n'a rien à faire dans le compte rendu." },
-    { id: "c4", text: "Inès a demandé un devis pour ajouter une page boutique.", expected: "confirme", evidence: "n3",
-      why: "C'est dans tes notes, mot pour mot ou presque." },
     { id: "c5", text: "Un séminaire de lancement est prévu à Lisbonne en mai.", expected: "contredit", evidence: "n4",
       why: "Tes notes disent l'inverse : pas d'événement, une newsletter. Une invention qui contredit la source, c'est la plus dangereuse." },
     { id: "c6", text: "Hugo enverra les maquettes mobiles vendredi.", expected: "confirme", evidence: "n5",

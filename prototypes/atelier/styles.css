@@ -298,3 +298,22 @@ button:disabled { background: var(--cream-200); color: var(--taupe-600); border-
 .earned .achievement-seal svg { opacity: 1; transform: rotate(-6deg); }
 .earned .achievement-seal path { stroke-width: 1.75; }
 .achievement:hover .achievement-seal { border-color: #6B5E54; }
+
+/* Illustration du bureau (compte rendu, crayon, café), restaurée après 024 */
+.resume-with-scene { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 32px; align-items: center; }
+.desk-scene { display: block; width: 100%; height: auto; background: #23466B; border-radius: var(--radius, 6px); }
+.desk-scene path, .desk-scene circle { fill: none; stroke: var(--taupe-600, #7D6A5A); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.desk-scene .desk-grain { stroke: var(--sand-600); }
+.desk-scene > .desk-grain { stroke: var(--cream-200); opacity: .32; }
+.desk-scene .desk-shade { fill: var(--ink-900); stroke: none; opacity: .18; }
+.desk-scene .desk-paper { fill: var(--cream-200); }
+.desk-scene .desk-card { fill: var(--taupe-400); }
+.desk-scene .desk-pencil { fill: var(--ocre, #A9772A); }
+.desk-scene .desk-coffee { fill: var(--ink-900); }
+.desk-scene .desk-steam { stroke: var(--sand-200); }
+.desk-scene .desk-clay { stroke: var(--ocre-fonce, #7A5520); stroke-width: 2.5; }
+.desk-scene text { fill: var(--ink-900); stroke: none; font: 500 24px var(--serif); }
+@media (max-width: 760px) {
+  .resume-with-scene { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .desk-scene { max-width: 440px; }
+}
