@@ -203,6 +203,40 @@ function startMission(id) {
 const missionQuit = document.getElementById("mission-quit");
 missionQuit?.addEventListener("click", () => showDashboard());
 
+/* Panneaux « Ton niveau » et « Ta semaine », restaurés d'avant 024 (retour du fondateur). */
+const levelSubtitles = {
+  Découverte: "Tu soulèves le capot. Rien ne peut casser.",
+  Pratique: "Dix minutes gagnées par-ci, un mail réglé par-là.",
+  Autonome: "Tu sais quoi lui confier, et quoi garder pour toi.",
+  Avancé: "De « réponds-moi » à « occupe-t’en ».",
+  Référent: "Quand un collègue demande « tu ferais comment ? », c’est à toi qu’il le demande."
+};
+function weekStamps(week) {
+  const stamps = element("ol", "", "week-stamps");
+  stamps.setAttribute("role", "img");
+  stamps.setAttribute("aria-label", `Objectif de la semaine : ${week.thisWeek} sessions sur ${week.weekGoal}`);
+  for (let index = 0; index < week.weekGoal; index++) {
+    const earned = index < week.thisWeek;
+    const stamp = element("li", "", earned ? "week-stamp earned" : "week-stamp");
+    if (earned) {
+      stamp.innerHTML = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M7 17L13 23Q19 15 26 8"/></svg>';
+    } else stamp.append(element("span", String(index + 1)));
+    stamps.append(stamp);
+  }
+  return stamps;
+}
+function weekMessage({thisWeek, weeks}) {
+  if (thisWeek === 0 && weeks.at(-1) === 0 && new Date().getDay() === 1) {
+    return "Nouvelle semaine, compteur à zéro. On reprend tranquillement ?";
+  }
+  return [
+    "Semaine neuve. Cinq minutes suffisent pour remplir la première case.",
+    "Première case remplie. C’est souvent la plus difficile.",
+    "Plus qu’une session pour boucler ta semaine.",
+    "Semaine bouclée. Tout ce qui suit est du bonus."
+  ][thisWeek] ?? `${thisWeek} sessions cette semaine. Tu prends de l’avance.`;
+}
+
 function showDashboard(moveFocus = true) {
   closeMission?.();
   closeMission = undefined;
@@ -240,12 +274,20 @@ function showDashboard(moveFocus = true) {
   const overview = element("div", "", "overview");
   const weekPanel = documentPanel("Ta semaine");
   weekPanel.append(
-    element("p", `${week.thisWeek} / ${week.weekGoal} sessions`),
-    meter(week.thisWeek, week.weekGoal, `Objectif de la semaine : ${week.thisWeek} sessions sur ${week.weekGoal}`)
+    element("p", "Trois sessions courtes valent mieux qu’un marathon.", "subtitle"),
+    element("p", `${week.thisWeek} / ${week.weekGoal} sessions`, "stat-value"),
+    weekStamps(week),
+    element("p", weekMessage(week), "muted")
   );
   const levelPanel = documentPanel("Ton niveau");
-  levelPanel.append(element("p", level));
-  overview.append(weekPanel, levelPanel);
+  const ladder = element("ol", "", "level-ladder");
+  for (const name of data.levels.map(name => name === "Usage" ? "Pratique" : name)) {
+    const rung = element("li", name);
+    if (name === level) rung.setAttribute("aria-current", "step");
+    ladder.append(rung);
+  }
+  levelPanel.append(element("p", level, "level-badge"), element("p", levelSubtitles[level] || "", "subtitle"), ladder);
+  overview.append(levelPanel, weekPanel);
 
   const tracks = element("section", "", "dashboard-section");
   const tracksHeading = element("div", "", "section-heading");

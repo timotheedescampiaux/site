@@ -317,3 +317,34 @@ button:disabled { background: var(--cream-200); color: var(--taupe-600); border-
   .resume-with-scene { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .desk-scene { max-width: 440px; }
 }
+
+/* Ton niveau / Ta semaine : version détaillée et visuelle */
+.overview .subtitle { margin-top: 4px; color: var(--taupe-600, #7D6A5A); }
+.overview .muted { margin-top: 6px; font-size: .92rem; color: var(--taupe-600, #7D6A5A); }
+.stat-value { margin-top: 10px; font-size: 1.3rem; font-weight: 700; color: var(--ink-900); }
+.level-badge {
+  display: inline-block; margin-top: 8px; padding: .3rem .8rem; border-radius: 999px;
+  background: #23466B; color: var(--cream-200); font-weight: 700;
+}
+.level-ladder { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; counter-reset: rung; }
+.level-ladder li {
+  position: relative; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 999px;
+  font-size: .8rem; color: var(--taupe-600, #7D6A5A); background: transparent;
+}
+.level-ladder li + li::before { content: ""; position: absolute; left: -7px; top: 50%; width: 6px; border-top: 1px solid var(--rule); }
+.level-ladder [aria-current] { border-color: var(--ocre); background: var(--ocre-clair); color: var(--ink-900); font-weight: 700; }
+.week-stamps { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 4px; padding: 0; list-style: none; }
+.week-stamp {
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border: 1px dashed var(--taupe-400); border-radius: 3px 7px 4px 6px;
+  color: var(--taupe-400); font-size: .85rem;
+}
+.week-stamp.earned {
+  border: 2px double var(--ocre); outline: 1px solid currentColor; outline-offset: -5px;
+  color: var(--ocre-fonce); transform: rotate(-5deg); animation: week-set .35s ease-out both;
+}
+.week-stamp:nth-child(even).earned { transform: rotate(6deg); }
+.week-stamp path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes week-set { from { opacity: 0; transform: scale(1.24) rotate(-11deg); } }
+@media (prefers-reduced-motion: reduce) { .week-stamp.earned { animation: none; } }
+@media (max-width: 600px) { .overview { grid-template-columns: minmax(0, 1fr) !important; gap: 24px; } }
