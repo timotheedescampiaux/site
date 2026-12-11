@@ -288,7 +288,7 @@ function showDashboard(moveFocus = true) {
   section.append(resume, overview);
   if (dashboardView === "b") tracks.append(dailyTip());
   if (dashboardView === "c") section.append(stampCollection(parcours), dailyTip());
-  section.append(tracks, tools, dashboardSelector());
+  section.append(tracks, tools);
 }
 
 const moduleStatuses = {
