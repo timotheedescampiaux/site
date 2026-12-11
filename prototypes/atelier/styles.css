@@ -415,3 +415,27 @@ button:disabled { background: var(--cream-200); color: var(--taupe-600); border-
 /* Outils de la boîte : soulèvement au survol */
 .tool-card, .tool-grid > .panel { transition: transform .2s ease, box-shadow .2s ease; }
 .tool-card:hover, .tool-grid > .panel:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(44, 39, 35, .08); }
+
+/* ---- Tampons sur une ligne qui défile ---- */
+.stamp-strip {
+  overflow: hidden;
+  padding-block: 8px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.stamp-strip .achievement-stamps {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 24px;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  animation: stamp-scroll var(--strip-duration, 30s) linear infinite;
+}
+.stamp-strip .achievement-stamps > li { flex: 0 0 112px; opacity: 1; animation: none; }
+.stamp-strip:hover .achievement-stamps, .stamp-strip:focus-within .achievement-stamps { animation-play-state: paused; }
+@keyframes stamp-scroll { to { transform: translateX(calc(-50% - 12px)); } }
+.stamp-strip.static { overflow-x: auto; scroll-snap-type: x proximity; -webkit-mask-image: none; mask-image: none; }
+.stamp-strip.static .achievement-stamps { animation: none; }
+.stamp-strip.static .achievement-stamps > li { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) { .stamp-strip .achievement-stamps { animation: none !important; } }

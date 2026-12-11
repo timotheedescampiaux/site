@@ -6,7 +6,7 @@ window.EMILE_ENJEUX = {
   "m-chasse": [
     { titre: "Une réunion, et après ?", texte: "Remettre ses notes au propre, c'est souvent un quart d'heure. Pendant que la réunion suivante commence." },
     { titre: "L'IA le rédige en 30 secondes", texte: "Tu colles tes notes. Elle rend un compte rendu clair, avec les actions. Chaque semaine, ce temps-là est gagné." },
-    { titre: "Mais c'est toi qui signes", texte: "Parfois, elle comble les trous avec du plausible : une date ferme, un avis inventé. Tu vas apprendre à le voir, puis à l'éviter." }
+    { titre: "Bien briefée, elle n'invente pas", texte: "Mal briefée, elle comble les trous : une date ferme, un avis inventé. Trois consignes suffisent pour un compte rendu qui peut partir." }
   ],
   "m-devin": [
     { titre: "Elle répond à tout, tout de suite", texte: "Remplir une fiche, résumer, préparer : l'IA te fait gagner un temps fou sur ce qui demande des mots." },

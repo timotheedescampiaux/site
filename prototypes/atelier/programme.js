@@ -31,7 +31,7 @@ window.KENLO_PROGRAMME = [
     ["m-biblio", "Ta bibliothèque", "ranger et réutiliser tes meilleures demandes", 2, "E", "Bibliothèque de départ", true, false, null]
   ]},
   { id: "P4", name: "Vérifier et protéger", short: "Vérifier", color: "corail", modules: [
-    ["m-chasse", "Chasse à l'invention", "classer chaque phrase : confirmé, contredit, absent", 1, "J", "Consigne de compte rendu fiable", true, true, "cr-fiable"],
+    ["m-chasse", "Écrire un compte rendu avec l'IA", "de tes notes à un compte rendu prêt à partir, sans invention", 1, "J", "Consigne de compte rendu fiable", true, true, "cr-fiable"],
     ["m-source", "Remonte à la source", "vérifier une citation en 2 clics", 2, "J", "Checklist des sources", true, false, null],
     ["m-total", "Le total faux", "l'IA range, le tableur calcule", 2, "J", "Formule de contrôle", true, false, null],
     ["m-fabrique", "Vrai, faux, fabriqué", "repérer image, voix ou capture générées", 2, "J", "Indices fiables", false, false, null],
@@ -86,8 +86,8 @@ window.KENLO_PROGRAMME = [
    Lu par l'atelier (engine.js) et par l'inscription (onboarding/app.js).
    mission : mission intégrée à l'atelier ; href : page autonome (chemin relatif à atelier/ ou onboarding/). */
 window.EMILE_JOUABLES = {
-  "m-chasse":     { mission: "cr-fiable", title: "Un compte rendu fiable", stamp: "Premier compte rendu fiable",
-                    promise: "Vérifie un compte rendu écrit par l'IA avant de l'envoyer." },
+  "m-chasse":     { mission: "cr-fiable", title: "Écrire un compte rendu avec l'IA", stamp: "Premier compte rendu fiable",
+                    promise: "Fais rédiger ton compte rendu par l'IA en 30 secondes, sans qu'elle invente." },
   "m-devin":      { href: "../missions/devin.html", key: "emile-tampon:Devin démasqué", stamp: "Devin démasqué",
                     title: "Le devin du mot suivant", promise: "Repère les inventions dans une fiche fournisseur." },
   "m-rapide":     { href: "../missions/rapide-reflechi.html", key: "emile-tampon:Bon tempo", stamp: "Bon tempo",

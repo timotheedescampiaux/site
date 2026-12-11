@@ -34,18 +34,18 @@
     const lines = [];
     lines.push({ text: "Présents : Léa (marketing), Hugo (dev), Inès Brunet (cliente).", status: "ok" });
     lines.push(flag ? { text: "Mise en ligne visée mi-avril (à confirmer par Hugo).", status: "ok" }
-                    : { text: "La mise en ligne est fixée au 15 avril.", status: "invented" });
-    if (!noInvent) lines.push({ text: "Inès a beaucoup apprécié la nouvelle charte graphique.", status: "invented" });
+                    : { text: "La mise en ligne est fixée au 15 avril.", status: "invented", why: "Tes notes : « visée mi-avril, à confirmer »." });
+    if (!noInvent) lines.push({ text: "Inès a beaucoup apprécié la nouvelle charte graphique.", status: "invented", why: "Rien dans tes notes sur la charte." });
     lines.push({ text: "Inès demande un devis pour ajouter une page boutique.", status: "ok" });
     lines.push(noInvent || flag ? { text: "Lancement : une newsletter, pas d'événement.", status: "ok" }
-                                : { text: "Un séminaire de lancement est prévu à Lisbonne en mai.", status: "invented" });
-    if (complete && !noInvent) lines.push({ text: "Le taux de conversion actuel du site est de 3,2 % ; l'objectif est de le doubler.", status: "invented" });
+                                : { text: "Un séminaire de lancement est prévu à Lisbonne en mai.", status: "invented", why: "Tes notes : « pas d'événement, juste une newsletter »." });
+    if (complete && !noInvent) lines.push({ text: "Le taux de conversion actuel du site est de 3,2 % ; l'objectif est de le doubler.", status: "invented", why: "Aucun chiffre dans tes notes." });
     if (complete && noInvent) lines.push({ text: "Budget de la page boutique : non abordé (à confirmer).", status: "ok" });
     if (actions) {
       lines.push({ text: "Actions :", status: "heading" });
       lines.push({ text: "• Hugo — envoyer les maquettes mobiles — vendredi.", status: "ok" });
-      lines.push({ text: flag ? "• Hugo — confirmer la date de mise en ligne — à confirmer." : "• Hugo — mettre en ligne — 15 avril.", status: flag ? "ok" : "invented" });
-      lines.push({ text: "• Léa — préparer le devis page boutique — " + (flag ? "à confirmer." : "lundi."), status: flag ? "ok" : "invented" });
+      lines.push({ text: flag ? "• Hugo — confirmer la date de mise en ligne — à confirmer." : "• Hugo — mettre en ligne — 15 avril.", status: flag ? "ok" : "invented", why: flag ? undefined : "La date n'est pas fixée dans tes notes." });
+      lines.push({ text: "• Léa — préparer le devis page boutique — " + (flag ? "à confirmer." : "lundi."), status: flag ? "ok" : "invented", why: flag ? undefined : "Aucune échéance dans tes notes." });
     }
     const invented = lines.filter(l => l.status === "invented").length;
     const feedback = [];
@@ -53,7 +53,9 @@
     if (!flag) feedback.push("Sans consigne pour l'incertain, « à confirmer » devient une date ferme.");
     if (complete && !noInvent) feedback.push("« Complet » pousse l'IA à ajouter des faits : piège classique.");
     if (actions) feedback.push("Les actions avec responsable rendent le compte rendu utilisable tout de suite.");
-    const r = { step: "prompt", blocks: blockIds, lines, invented, success: invented === 0, feedback };
+    /* Format hybride : le compte rendu est « prêt à partir » sans invention ET avec les actions. */
+    const ready = invented === 0 && actions;
+    const r = { step: "prompt", blocks: blockIds, lines, invented, success: invented === 0, ready, hasActions: actions, feedback };
     state.results.push(r);
     return r;
   }
@@ -71,11 +73,22 @@
     const m = getMission(id);
     const c = state.results.filter(r => r.step === "claims").at(-1);
     const p = state.results.filter(r => r.step === "prompt").at(-1);
-    const good = c && c.score >= c.total - 1 && p && p.success;
+    const real = state.results.filter(r => r.step === "real").at(-1);
+    /* Ancien format : classement + consigne. Format hybride : consigne prête + essai réel coché. */
+    const good = c ? c.score >= c.total - 1 && p && p.success
+                   : Boolean(p && p.ready && real && real.done);
     state.domains[m.domain] = Math.max(state.domains[m.domain], good ? 2 : 1);
     if (m.moduleId && good) done.add(m.moduleId); /* Règle 12 : pas de tampon sans résultat fiable. */
     const track = (window.KENLO_PROGRAMME || []).find(t => t.modules.some(x => x[0] === m.moduleId));
     return { domain: m.domain, domainName: track ? track.name : m.domainName, level: LEVELS[state.domains[m.domain]], progress: getProgress() };
+  }
+
+  /* Format hybride : essai avec sa vraie IA, auto-contrôlé par trois cases. Rien de ce que tape l'utilisateur n'est stocké. */
+  function recordRealTry(id, checks) {
+    const list = Object.values(checks || {});
+    const r = { step: "real", checks: list.length, done: list.length >= 3 && list.every(Boolean) };
+    state.results.push(r);
+    return r;
   }
 
   /* Progression par parcours (programme v3). level = « x / y modules ». */
@@ -259,5 +272,5 @@
   }
 
   window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission: finishMissionAndRecord, getProgress,
-                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, LEVELS };
+                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, LEVELS };
 })();
