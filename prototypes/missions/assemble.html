@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assemble ta demande · Émile</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
 <style>
 :root {
-  color-scheme: light; --paper:#fbf5e9; --sand:#f2e6d3; --ink:#2c2723; --clay:#963d2c;
+  color-scheme: light; --paper:#fbf5e9; --sand:#f2e6d3; --ink:#2c2723;
   --taupe:#6b5e54; --blue:#23466b; --line:#cbb9a7; --white:#fffaf1; --wash:#e6edf3;
 }
 * { box-sizing:border-box }
 body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 "DM Sans",system-ui,sans-serif }
-main, .mast { max-width:48rem; margin:auto; padding-inline:clamp(16px,4vw,36px) }
+main { max-width:48rem; margin:auto; padding-inline:clamp(16px,4vw,36px) }
 main { padding-bottom:3rem }
-.mast { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding-block:.65rem; border-bottom:1px solid var(--line) }
-.brand { font:500 2.1rem/1 Newsreader,Georgia,serif; color:var(--clay) }
 small,.muted { color:var(--taupe) }
 header p { margin:.45rem 0 1rem }
 h1,h2,h3,.display { font:500 1.85rem/1.05 Newsreader,Georgia,serif; margin:.25em 0 .45em }
@@ -25,14 +26,15 @@ p { margin:.5em 0 }
 a { color:var(--blue); text-underline-offset:3px }
 button,summary { cursor:pointer }
 button { min-height:44px; font:inherit; font-weight:650; color:var(--ink); background:var(--white); border:1px solid var(--line); border-radius:.65rem; padding:.55rem .8rem; text-align:left }
-button:hover { border-color:var(--clay); background:#fff }
+button:hover { border-color:var(--ocre-fonce); background:#fff }
 button:disabled { opacity:.6; cursor:default }
-button.primary { background:var(--clay); color:white; border-color:var(--clay) }
+button.primary { background:var(--ocre); color:var(--encre-profonde); border-color:var(--ocre) }
+button.primary:hover:not(:disabled) { background:var(--ocre-fonce); color:var(--paper) }
 :focus-visible { outline:3px solid var(--blue); outline-offset:3px }
 .panel,.sheet,.note { border:1px solid var(--line); border-radius:.85rem; padding:clamp(12px,3vw,24px); margin-block:.75rem }
 .panel { background:var(--sand) }
 .sheet { background:var(--white) }
-.note { background:var(--wash); color:var(--blue); font:italic 500 1.17rem/1.35 Newsreader,Georgia,serif }
+.note { background:var(--ocre-clair); color:var(--ocre-fonce); font:italic 500 1.17rem/1.35 Newsreader,Georgia,serif }
 .note span { display:block; text-align:right; margin-top:.35rem }
 .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem }
 .stack { display:grid; gap:.45rem }
@@ -40,8 +42,8 @@ button.primary { background:var(--clay); color:white; border-color:var(--clay) }
 .kicker { color:var(--blue); font-size:.78rem; font-weight:700; letter-spacing:.095em; text-transform:uppercase }
 .progress { width:100%; height:.7rem; accent-color:var(--blue) }
 .good { color:var(--blue); border-color:var(--blue); background:var(--wash) }
-.bad { color:#802f21; background:#f6e2d9 }
-.stamp { display:inline-block; border:3px double currentColor; padding:.5rem .8rem; color:var(--blue); font-weight:700; transform:rotate(-4deg); margin:1rem .2rem }
+.bad { color:var(--ocre-fonce); background:var(--ocre-clair) }
+.stamp { display:inline-block; border:3px double var(--ocre); padding:.5rem .8rem; color:var(--ocre-fonce); font-weight:700; transform:rotate(-4deg); margin:1rem .2rem }
 [data-swipe] { touch-action:none }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75rem; background:var(--white); border:1px solid var(--line); border-radius:.6rem; font:inherit }
 details { margin:.7rem 0 }
@@ -64,14 +66,20 @@ input[type=checkbox] { width:1.2rem; height:1.2rem; flex:none; accent-color:var(
 .blocks li { border-radius:.3rem; padding:.5rem }
 .tone-0 { background:#fffaf1 }
 .tone-1 { background:#e6edf3 }
-.tone-2 { background:#f6e2d9 }
+.tone-2 { background:var(--ocre-clair) }
 .tone-3 { background:#e8dbcc }
 
 </style>
 </head>
 <body>
-<div class="mast"><span class="brand">Émile.</span><small>~ 5 min · Mission bêta</small></div>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-brand"><span class="masthead-mark" aria-hidden="true">É</span>émile</div>
+    <a class="masthead-return" href="../atelier/index.html">Retour au bureau</a>
+  </div>
+</header>
 <main>
+<small>~ 5 min · Mission bêta</small>
 <header><h1>Assemble ta demande</h1><p>Plomberie-chauffage · 140 clients à prévenir pour les entretiens de janvier et février. Ton premier mail est déjà sur la table.</p></header>
 <div id="game"></div>
 <noscript>Active JavaScript pour jouer à cette mission.</noscript>
@@ -134,10 +142,12 @@ async function copy(text, control) {
   }
   control.textContent = "Copié ✓";
 }
-function finish(score, total, threshold, stamp, won, lost, rematch) {
+const stamp = "Demande carrée";
+const stampKey = "emile-tampon:" + stamp;
+function finish(score, total, threshold, won, lost, rematch) {
   const earned = score >= threshold;
   if (earned) {
-    try { localStorage.setItem("emile-tampon:" + stamp, "1"); } catch {}
+    try { localStorage.setItem(stampKey, "1"); } catch {}
   }
   show('<section class="panel"><div class="kicker">Bilan de mission</div><h2>' + score + ' / ' + total +
     '</h2><p>Seuil du tampon · ' + threshold + ' / ' + total + '</p><p class="stamp">' +
@@ -145,15 +155,18 @@ function finish(score, total, threshold, stamp, won, lost, rematch) {
     button(rematch, "replay", "", "primary") + '</section>' +
     '<section class="sheet"><h2>Ce que tu gardes</h2><p>' + resources.rule + '</p><details><summary>Les vrais mots</summary><ul>' +
     resources.words.map(word => '<li>' + word + '</li>').join("") + '</ul></details></section>' +
-    '<section class="sheet"><h2>Ta boîte à outils</h2>' + resources.tools.map((tool, index) =>
-      '<details><summary>' + tool[0] + '</summary><pre>' + escape(tool[1]) + '</pre>' + button("Copier la fiche", "copy", index) + '</details>').join("") +
-    (resources.sources || '') + '</section>' +
+    toolsCard() +
     '<section class="sheet"><h2>Refais-le dans ton outil</h2><details><summary>Consigne et vérifications</summary>' +
     (resources.tryHint ? '<p>' + resources.tryHint + '</p>' : '') + '<pre>' +
     escape(resources.prompt) + '</pre>' + button("Copier la consigne", "copy", "prompt") +
     '<p><a href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT</a> · <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a> · <a href="https://chat.mistral.ai" target="_blank" rel="noopener">Vibe</a> · <a href="https://gemini.google.com" target="_blank" rel="noopener">Gemini</a></p>' +
     resources.questions.map(question => '<label class="check"><input type="checkbox">' + question + '</label>').join("") +
     note(resources.after) + '</details></section>');
+}
+function toolsCard() {
+  return '<section class="sheet"><h2 id="outil" tabindex="-1">Ta boîte à outils</h2>' + resources.tools.map((tool, index) =>
+      '<details><summary>' + tool[0] + '</summary><pre>' + escape(tool[1]) + '</pre>' + button("Copier la fiche", "copy", index) + '</details>').join("") +
+    (resources.sources || '') + '</section>';
 }
 game.addEventListener("click", event => {
   const control = event.target.closest("button[data-action]");
@@ -371,14 +384,22 @@ function act(action,value) {
       break;
     }
     case "finish":
-      finish(score,7,6,"Demande carrée","Objectif, contexte, format, garde-fou : tes demandes ont maintenant quatre coins solides.",
+      finish(score,7,6,"Objectif, contexte, format, garde-fou : tes demandes ont maintenant quatre coins solides.",
         "Tu y es presque. Regarde ce que l’IA a ajouté dans les places que tu as laissées libres.",
         variant ? "Rejouer · Le mail de rappel" : "Revanche · Le SMS de report");
       break;
     case "replay": variant = 1 - variant; start(true); break;
   }
 }
-start(false);
+let toolUnlocked = false;
+try { toolUnlocked = localStorage.getItem(stampKey) === "1"; } catch {}
+if (location.hash === "#outil" && toolUnlocked) {
+  show(toolsCard(), false);
+  game.querySelector("details").open = true;
+  document.querySelector("#outil").focus();
+} else {
+  start(false);
+}
 
 </script>
 </body>

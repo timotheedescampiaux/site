@@ -1,0 +1,35 @@
+.masthead {
+  border-bottom: 1px solid var(--ocre);
+  color: #2C2723;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+.masthead-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: min(1120px, calc(100% - 40px));
+  min-height: 69px;
+  margin-inline: auto;
+}
+.masthead-brand {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font: 500 2.45rem/.95 Newsreader, Georgia, serif;
+  letter-spacing: -.055em;
+}
+.masthead-mark {
+  color: var(--ocre);
+  font: 400 2rem/1 "DM Serif Display", Georgia, serif;
+}
+.masthead-return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ocre-fonce);
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+@media (max-width: 480px) {
+  .masthead-inner { gap: 12px; }
+}

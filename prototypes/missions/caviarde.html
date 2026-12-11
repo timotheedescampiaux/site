@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Collable ? Caviarde ! · Émile</title>
+  <link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+  <link rel="stylesheet" href="../atelier/palette.css">
+  <link rel="stylesheet" href="../atelier/masthead.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
   <style>
 :root {
   color-scheme: light;
@@ -15,22 +19,17 @@
   --sand: #f2e6d3;
   --line: #cfbea9;
   --olive: #455640;
-  --clay: #963d2c;
-  --yellow: #efdbab;
-  font: 1rem/1.5 system-ui, sans-serif;
+  --yellow: var(--ocre-clair);
+  font: 1rem/1.5 "DM Sans", system-ui, sans-serif;
   color: var(--dark);
   background: var(--cream);
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: radial-gradient(#79624c25 .65px, transparent .8px) 0 0 / 7px 7px; min-height: 100vh; }
-header { border-bottom: 1px solid var(--line); background: var(--paper); }
-.mast, main { width: min(970px, calc(100% - 32px)); margin: auto; }
-.mast { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { font: bold 1.9rem Georgia, serif; letter-spacing: -.06em; color: var(--ink); }
-.brand::before { content: 'é'; display: inline-grid; place-items: center; width: 33px; height: 33px; margin-right: 8px; color: var(--paper); background: var(--ink); border-radius: 50%; font-style: italic; font-size: 1.35rem; vertical-align: 3px; }
+main { width: min(970px, calc(100% - 32px)); margin: auto; }
 .meta, .eyebrow { font-size: .73rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 750; color: var(--muted); }
 main { padding: clamp(18px, 4vw, 40px) 0 48px; }
-h1, h2, h3 { font-family: Georgia, serif; line-height: 1.08; margin: 0 0 .55em; color: var(--ink); }
+h1, h2, h3 { font-family: Newsreader, Georgia, serif; line-height: 1.08; margin: 0 0 .55em; color: var(--ink); }
 h1 { font-size: clamp(2rem, 6vw, 4.25rem); letter-spacing: -.05em; margin-bottom: .25em; }
 h2 { font-size: clamp(1.55rem, 4vw, 2.25rem); letter-spacing: -.035em; }
 h3 { font-size: 1.24rem; }
@@ -44,7 +43,7 @@ p { margin: 0 0 .8rem; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .split > .sheet { margin-top: 0; }
 .reading { max-width: 68ch; }
-.note { margin: 14px 0; background: #ecede0; color: #34452f; border-left: 3px solid var(--olive); padding: 10px 13px; }
+.note { margin: 14px 0; background: var(--ocre-clair); color: var(--ocre-fonce); border-left: 3px solid var(--ocre); padding: 10px 13px; }
 .note b { margin-right: .5em; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 0; }
 .actions > * { max-width: 100%; }
@@ -54,14 +53,16 @@ button, .links a {
   cursor: pointer; text-decoration: none; overflow-wrap: anywhere;
 }
 button:hover:not(:disabled), .links a:hover { background: #e4ebf2; color: var(--ink); }
-button.primary, button[aria-pressed="true"] { background: var(--ink); color: white; }
+button[aria-pressed="true"] { background: var(--ink); color: white; }
+button.primary { background: var(--ocre); color: var(--encre-profonde); border-color: var(--ocre); }
+button.primary:hover:not(:disabled) { background: var(--ocre-fonce); color: var(--cream); }
 button:disabled { opacity: .65; cursor: default; }
-:focus-visible { outline: 3px solid #a46715; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--ocre); outline-offset: 2px; }
 .card { background: var(--sand); border: 1px solid var(--line); padding: clamp(16px, 4vw, 38px); margin: 10px 0; touch-action: none; }
 .card h3 { font-size: clamp(1.4rem, 4vw, 2.1rem); margin-bottom: 0; }
 .pill { display: inline-block; background: var(--yellow); color: var(--dark); padding: 4px 9px; border-radius: 2px; font-weight: 700; font-size: .83rem; }
 .good { color: var(--olive); }
-.bad { color: var(--clay); }
+.bad { color: var(--ocre-fonce); }
 .mail { background: white; border: 1px solid var(--line); padding: 12px; margin-top: 12px; }
 .segment { display: inline-block; max-width: 100%; text-align: left; padding: 2px 5px; border: 0; border-bottom: 1px dashed var(--ink); border-radius: 0; min-width: 0; min-height: 0; background: #eaf0f6; color: var(--ink); font-weight: 550; box-decoration-break: clone; line-height: 1.85; }
 .marking .segment { touch-action: none; user-select: none; }
@@ -75,9 +76,9 @@ meter::-webkit-meter-optimum-value { background: var(--olive); }
 .people li, .slots li { background: var(--sand); padding: 9px; border: 1px solid var(--line); }
 .people .identified { background: #ecede0; border: 2px solid var(--olive); }
 .people .out { opacity: .45; text-decoration: line-through; }
-.stamp { display: inline-block; border: 4px double var(--ink); color: var(--ink); padding: 12px 16px; font: bold 1.45rem Georgia, serif; transform: rotate(-3deg); margin: 7px 5px 16px; }
+.stamp { display: inline-block; border: 4px double var(--ocre); color: var(--ocre-fonce); padding: 12px 16px; font: bold 1.45rem Newsreader, Georgia, serif; transform: rotate(-3deg); margin: 7px 5px 16px; }
 .stamp s { text-decoration-thickness: 5px; text-decoration-color: var(--dark); }
-.score { font: bold clamp(2.3rem, 6vw, 4rem)/1 Georgia, serif; color: var(--ink); }
+.score { font: bold clamp(2.3rem, 6vw, 4rem)/1 Newsreader, Georgia, serif; color: var(--ink); }
 details { margin-top: 12px; border: 1px solid var(--line); background: var(--paper); padding: 0 12px; }
 summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 700; color: var(--ink); }
 pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -102,7 +103,6 @@ pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 670px) {
   .mobile-feedback { display: block; }
   .split { grid-template-columns: minmax(0, 1fr); }
-  .mast { min-height: 54px; }
   .steps { gap: 2px 10px; }
   .card { min-height: 114px; display: grid; align-content: center; }
   .choice > button { flex: 1 1 85px; font-size: .88rem; }
@@ -110,8 +110,14 @@ pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
-  <header><div class="mast"><span class="brand">Émile</span><span class="meta">P4 · Niveau 1 · 5 min</span></div></header>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-brand"><span class="masthead-mark" aria-hidden="true">É</span>émile</div>
+      <a class="masthead-return" href="../atelier/index.html">Retour au bureau</a>
+    </div>
+  </header>
   <main>
+    <p class="meta">P4 · Niveau 1 · 5 min</p>
     <h1>Collable ? Caviarde !</h1>
     <ol class="steps" id="steps" aria-label="Étapes de la mission"></ol>
     <div id="scene"></div>
@@ -305,8 +311,10 @@ scene.addEventListener('pointerup', event => {
   if (route) scene.querySelector(`[data-action="route"][data-value="${route}"]`)?.click();
 });
 
+const stampKey = "emile-tampon:Feutre noir";
+
 function toolsCard() {
-  return `<details><summary>${takeaway.title}</summary>
+  return `<details id="outil"><summary>${takeaway.title}</summary>
     <pre>${esc(takeaway.sheet)}</pre>
     <p class="small">${takeaway.caveat}</p>
     ${button('Copier la fiche', 'copy', 'sheet')}
@@ -663,6 +671,9 @@ function renderShortcut(move) {
 function results() {
   const score = tri + first.points + villagePoints + shortcutPoints;
   const won = score >= 23 && !first.blocked;
+  if (won) {
+    try { localStorage.setItem(stampKey, "1"); } catch {}
+  }
   view(4, 'Ton bilan', `<section class="sheet">
     <p class="score">${score} / 28</p><p>Tri ${tri}/10 · Feutre ${first.points}/14 · Voisin ${villagePoints}/3 · Raccourci ${shortcutPoints}/1</p>
     ${won ? '<p class="stamp">Feutre noir · <s>CONFIDENTIEL</s></p>' : '<p class="pill">Tampon à gagner · Feutre noir</p>'}
@@ -838,7 +849,16 @@ scene.addEventListener('click', event => {
   const control = event.target.closest('[data-action]');
   if (control && !control.disabled) actions[control.dataset.action]?.(control.dataset.value, control);
 });
-renderTri();
+let toolUnlocked = false;
+try { toolUnlocked = localStorage.getItem(stampKey) === "1"; } catch {}
+if (location.hash === "#outil" && toolUnlocked) {
+  scene.innerHTML = toolsCard();
+  const tool = document.querySelector("#outil");
+  tool.open = true;
+  tool.querySelector("summary").focus();
+} else {
+  renderTri();
+}
   </script>
 </body>
 </html>

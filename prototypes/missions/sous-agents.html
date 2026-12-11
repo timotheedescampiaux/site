@@ -4,16 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sous-agents · Ton équipe | Émile</title>
+    <link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+    <link rel="stylesheet" href="../atelier/palette.css">
+    <link rel="stylesheet" href="../atelier/masthead.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,650&display=swap");
       :root {
         color-scheme: light;
-        --cream: #f8f3e8;
-        --sand: #efe4d2;
+        --cream: #fbf5e9;
+        --sand: #f2e6d3;
         --paper: #fffcf5;
-        --ink: #282321;
-        --clay: #92472f;
-        --taupe: #65584e;
+        --ink: #2c2723;
+        --taupe: #6b5e54;
         --blue: #23466b;
         --line: #d9c9b5;
       }
@@ -29,32 +31,11 @@
           system-ui,
           sans-serif;
       }
-      header {
-        border-bottom: 1px solid var(--line);
-      }
-      nav,
       main {
         width: min(100% - 36px, 840px);
         margin: auto;
       }
-      nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        min-height: 60px;
-      }
-      nav a {
-        color: var(--blue);
-        font-size: 0.88rem;
-      }
-      .brand {
-        font:
-          650 1.65rem Newsreader,
-          Georgia,
-          serif;
-        text-decoration: none;
-      }
+      .mission-peer { color: var(--blue); font-size: .88rem; }
       main {
         padding: 26px 0 48px;
       }
@@ -79,7 +60,7 @@
         margin: 0.45em 0 0.8em;
       }
       .eyebrow {
-        color: var(--clay);
+        color: var(--ocre-fonce);
         font-weight: 700;
         font-size: 0.77rem;
         letter-spacing: 0.1em;
@@ -110,7 +91,7 @@
       .slip {
         background: var(--sand);
         padding: 14px;
-        border-left: 3px solid var(--clay);
+        border-left: 3px solid var(--ocre-fonce);
         border-radius: 0 8px 8px 0;
         margin: 12px 0;
         overflow-wrap: anywhere;
@@ -145,14 +126,15 @@
         border-color: var(--blue);
         background: #eaf0f6;
       }
-      button.primary,
       button[aria-pressed="true"] {
         background: var(--blue);
         color: white;
         border-color: var(--blue);
       }
+      button.primary { background: var(--ocre); color: var(--encre-profonde); border-color: var(--ocre); }
+      button.primary:hover:not(:disabled) { background: var(--ocre-fonce); color: var(--cream); }
       :focus-visible {
-        outline: 3px solid var(--clay);
+        outline: 3px solid var(--ocre-fonce);
         outline-offset: 3px;
       }
       .note {
@@ -166,7 +148,7 @@
           serif;
       }
       .note b {
-        color: var(--clay);
+        color: var(--ocre-fonce);
         white-space: nowrap;
       }
       .ledger {
@@ -180,15 +162,15 @@
         padding: 8px 11px;
         background: #f3eee4;
         border-radius: 7px;
-        border-left: 3px solid var(--clay);
+        border-left: 3px solid var(--ocre-fonce);
       }
       .ledger li.good {
         border-color: var(--blue);
       }
       .stamp {
         display: inline-block;
-        border: 3px double currentColor;
-        color: var(--clay);
+        border: 3px double var(--ocre);
+        color: var(--ocre-fonce);
         padding: 6px 12px;
         border-radius: 7px;
         font-weight: 700;
@@ -234,13 +216,14 @@
     </style>
   </head>
   <body>
-    <header>
-      <nav aria-label="Navigation">
-        <a class="brand" href="../atelier/index.html">Émile</a>
-        <a href="skills.html">Mission Skills →</a>
-      </nav>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="masthead-brand"><span class="masthead-mark" aria-hidden="true">É</span>émile</div>
+        <a class="masthead-return" href="../atelier/index.html">Retour au bureau</a>
+      </div>
     </header>
     <main>
+      <a class="mission-peer" href="skills.html">Mission Skills →</a>
       <p class="eyebrow">Niveau 3 · Environ 5 min</p>
       <h1>Sous-agents · Ton équipe</h1>
       <div class="hud" aria-live="polite">

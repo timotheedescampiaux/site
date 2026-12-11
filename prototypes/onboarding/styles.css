@@ -5,7 +5,6 @@
   --edge: #d6c1a9;
   --ink: #2c2723;
   --muted: #6b5e54;
-  --clay: #9C5A2E;
   --blue: #23466b;
   --wash: #e4ebee;
   --serif: Newsreader, Georgia, serif;
@@ -22,7 +21,7 @@ body { margin: 0; }
 .masthead-inner { min-height: 4.75rem; display: flex; align-items: center; gap: 1.25rem; justify-content: space-between; }
 .masthead p { margin: 0; color: var(--muted); font-size: .82rem; text-align: right; }
 .brand { display: flex; align-items: center; gap: .55rem; font: 500 2rem/1 var(--serif); }
-.brand span { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; font: 1.7rem "DM Serif Display", Georgia, serif; background: var(--clay); color: white; border-radius: 3px; }
+.brand span { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; font: 1.7rem "DM Serif Display", Georgia, serif; background: var(--ocre); color: var(--encre-profonde); border-radius: 3px; }
 main { padding-block: clamp(2rem, 6vw, 5rem); }
 .narrow { max-width: 38rem; margin-inline: auto; }
 .welcome { display: grid; align-items: center; gap: clamp(2rem, 6vw, 6rem); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
@@ -43,8 +42,8 @@ button, .primary, .link {
   border-radius: 4px; background: var(--paper); color: var(--ink); cursor: pointer;
 }
 button:enabled:hover { border-color: var(--blue); }
-.primary { display: inline-flex; align-items: center; justify-content: center; background: var(--clay); color: white; border-color: transparent; font-weight: 700; text-decoration: none; }
-.primary:hover { background: #7A4522; }
+.primary { display: inline-flex; align-items: center; justify-content: center; background: var(--ocre); color: var(--encre-profonde); border-color: transparent; font-weight: 700; text-decoration: none; }
+.primary:hover { background: var(--ocre-fonce); color: var(--cream); }
 .primary:disabled { background: var(--sand); color: var(--muted); cursor: default; }
 .link { display: flex; align-items: center; width: fit-content; text-align: left; padding-inline: 0; color: var(--blue); background: transparent; border: 0; text-decoration: underline; text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
@@ -55,10 +54,10 @@ h1:focus { outline: none; }
 .ink-line { width: 75%; height: 1px; background: var(--edge); }
 .ink-line:nth-of-type(4) { width: 90%; }
 .annotation { justify-self: end; color: var(--blue); font: italic 1.1rem var(--serif); text-decoration: underline wavy; text-underline-offset: .25em; }
-.note { margin-block: 1.5rem; border-left: 3px solid var(--clay); padding: .8rem 1rem; background: var(--sand); }
+.note { margin-block: 1.5rem; border-left: 3px solid var(--ocre); padding: .8rem 1rem; background: var(--ocre-clair); }
 .desk .note { margin: 0; background: var(--paper); }
 .note blockquote { font: italic 1.2rem/1.35 var(--serif); }
-.note figcaption { color: var(--clay); font-size: .82rem; font-weight: 700; margin-top: .5rem; }
+.note figcaption { color: var(--ocre-fonce); font-size: .82rem; font-weight: 700; margin-top: .5rem; }
 .reassurance { display: flex; gap: 1.25rem 2.5rem; flex-wrap: wrap; border-top: 1px solid var(--edge); margin: 2rem 0 0; padding: 1rem 0 0 1.1rem; color: var(--muted); font-size: .9rem; }
 .providers { display: grid; gap: .55rem; margin-top: 1.25rem; }
 .demo, small { color: var(--muted); font-size: .85rem; }
@@ -68,8 +67,8 @@ h1:focus { outline: none; }
 .field { display: grid; gap: .3rem; margin-bottom: .85rem; }
 label { font-weight: 600; }
 input, select { min-width: 0; min-height: 44px; width: 100%; padding: .55rem .65rem; border: 1px solid var(--muted); border-radius: 4px; color: var(--ink); background: var(--paper); }
-[aria-invalid="true"] { border: 2px solid var(--clay); }
-.error { color: var(--clay); margin-bottom: .85rem; }
+[aria-invalid="true"] { border: 2px solid var(--ocre-fonce); }
+.error { color: var(--ocre-fonce); margin-bottom: .85rem; }
 .error:empty { margin: 0; }
 .steps { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 1rem; margin-bottom: 1.4rem; }
 .steps span { color: var(--blue); text-decoration: underline wavy; text-underline-offset: .3em; }

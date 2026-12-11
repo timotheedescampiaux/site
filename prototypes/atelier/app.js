@@ -241,11 +241,12 @@ function stampCollection(parcours) {
 function missionStamps(parcours) {
   const collection = element("section", "", "stamp-collection");
   const badges = element("ul", "", "achievement-stamps");
-  for (const module of parcours.flatMap(track => track.modules).filter(module => module.standalone)) {
+  for (const { trackId, module } of parcours.flatMap(track => track.modules
+    .filter(module => module.standalone).map(module => ({ trackId: track.id, module })))) {
     const earned = module.status === "fait";
     const badge = element("li", "", earned ? "achievement earned" : "achievement");
     const seal = element("span", "", "achievement-seal");
-    seal.append(emblem(trackEmblems.P6));
+    seal.append(emblem(trackEmblems[trackId]));
     badge.append(seal, missionControl(module, module.standalone.stamp),
       element("span", earned ? "Gagné" : "À gagner", "achievement-status"));
     badges.append(badge);
@@ -254,9 +255,9 @@ function missionStamps(parcours) {
   return collection;
 }
 
-function missionControl(module, label) {
-  if (!module.standalone) return button(label, () => startMission(module.missionId));
-  const link = element("a", label);
+function missionControl(module, label, style) {
+  if (!module.standalone) return button(label, () => startMission(module.missionId), style);
+  const link = element("a", label, style);
   link.href = module.standalone.href;
   return link;
 }
@@ -309,7 +310,7 @@ function showDashboard(moveFocus = true) {
       element("h3", next.title),
       element("p", next.promise, "resume-promise"),
       element("p", `${next.module} · ${next.durationMin} min`, "meta"),
-      missionControl(next, "Lancer la mission")
+      missionControl(next, "Lancer la mission", "primary")
     );
   } else {
     resumeCopy.append(element("h3", "Tu es à jour."), element("p", placement
@@ -405,7 +406,7 @@ function showTrack(track, recommendedModule) {
   const section = mountScreen(track.name);
   section.firstChild.append(element("p", trackSubtitles[track.id], "subtitle"),
     element("p", `${track.done} / ${track.total} modules terminés · ${track.beta} en bêta`, "meta"));
-  if (!track.modules.some(module => module.missionId)) {
+  if (!track.modules.some(module => module.missionId || module.standalone)) {
     section.firstChild.append(element("p", "Ce parcours arrive bientôt. Émile y travaille."));
   }
   section.className = "track-detail";
@@ -420,7 +421,7 @@ function showTrack(track, recommendedModule) {
     if (module.status === "bientot" && !module.standalone) item.append(element("p", "Inclus dans la bêta, en cours d’écriture.", "muted"));
     if (module.status === "plus_tard") item.append(element("p", "Hors bêta, il arrive dans une prochaine version.", "muted"));
     if (module.status === "disponible" || module.standalone) {
-      item.append(missionControl(module, module.status === "fait" ? "Rejouer" : "Commencer"));
+      item.append(missionControl(module, module.status === "fait" ? "Rejouer" : "Commencer", "primary"));
     } else if (module.status === "valide" && module.missionId) {
       item.append(button("Voir la mission", () => startMission(module.missionId), "secondary"));
     }

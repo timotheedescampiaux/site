@@ -99,6 +99,16 @@
 
   /* ---- Programme et tableau de bord ---- */
   const standaloneMissions = {
+    "m-devin": { href: "../missions/devin.html", key: "emile-tampon:Devin démasqué", threshold: 1,
+      stamp: "Devin démasqué", promise: "Repère les inventions dans une fiche fournisseur." },
+    "m-rapide": { href: "../missions/rapide-reflechi.html", key: "emile-tampon:Bon tempo", threshold: 1,
+      stamp: "Bon tempo", promise: "Choisis le bon mode pour chaque tâche de la régie." },
+    "m-assemble": { href: "../missions/assemble.html", key: "emile-tampon:Demande carrée", threshold: 1,
+      stamp: "Demande carrée", promise: "Assemble les quatre blocs d’une demande utile." },
+    "m-collable": { href: "../missions/caviarde.html", key: "emile-tampon:Feutre noir", threshold: 1,
+      stamp: "Feutre noir", promise: "Trie les données et caviarde ce qui doit l’être." },
+    "m-recherche": { href: "../missions/recherche.html", key: "emile-tampon:Tête chercheuse", threshold: 1,
+      stamp: "Tête chercheuse", promise: "Cadre une recherche et vérifie les sources du rapport." },
     "m-skills": { href: "../missions/skills.html", key: "emile.missions.skills.best", threshold: 15,
       stamp: "Procédure prête", promise: "Prépare une fiche qui se lance au bon moment." },
     "m-sousagents": { href: "../missions/sous-agents.html", key: "emile.missions.sous-agents.best", threshold: 12,
@@ -128,9 +138,7 @@
 
   /* Démo : profil fictif avec un peu d'historique, pour voir un tableau de bord « vivant ». */
   function loadDemoProfile() {
-    ["m-devin", "m-assemble", "m-collable", "m-savoir"].forEach(id => done.add(id));
-    toolbox.push({ title: "Gabarit en 4 blocs", from: "Assemble ta demande", text: "Objectif : …\nContexte : …\nFormat : …\nGarde-fou : si une info manque, écris « à confirmer »." },
-                 { title: "Feu tricolore des données", from: "Collable ? Caviarde !", text: "Vert : public. Orange : anonymise (Client A…). Rouge : jamais (santé, paie, mots de passe)." });
+    done.add("m-savoir");
     state.domains.C = 2; state.domains.D = 2; state.domains.P = 2;
     state.streak = { weekGoal: 3, thisWeek: 2, weeks: [3, 2, 3, 1, 2] };
   }
