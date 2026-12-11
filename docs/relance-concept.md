@@ -67,7 +67,7 @@ Après les trois agents et l'avis de ChatGPT, rendu sans connaître notre recomm
 - **Accueil** : la mission du jour, 5 minutes.
   - Une mission est un brief réel, fait de 2 ou 3 jeux qui s'enchaînent : ce qu'on corrige à l'étape 1 se retrouve dans le résultat final.
   - Elle se termine par un outil rangé dans la Boîte à outils.
-- **Progression** : un écran sobre, avec un niveau nommé et les 8 domaines. Chaque domaine porte l'état « À découvrir », « En pratique », « À confirmer » ou « Acquis ».
+- **Progression** : un écran sobre, avec un niveau nommé et les 8 domaines. Chaque domaine porte l'état « À découvrir », « En cours », « En pratique » ou « Acquis ».
 - **Entrée** : une première mission jouable en 90 secondes, alignée sur la promesse de la publicité. Il n'y a pas de test séparé.
 - **Le pari de confiance** devient une question ponctuelle, « Tu es sûr ? », posée avant la correction.
 - **Chasse à l'invention** : on compare à une source et on classe chaque phrase en confirmé, contredit ou absent des notes. Ça remplace le chrono.

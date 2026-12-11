@@ -2,7 +2,7 @@
 (function () {
   const M = () => window.KENLO_MISSIONS;
   const state = { results: [], domains: { C:0, F:0, E:0, D:0, V:0, P:0, M:0, X:0 } };
-  const LEVELS = ["À découvrir", "En pratique", "À confirmer", "Acquis"];
+  const LEVELS = ["À découvrir", "En cours", "En pratique", "Acquis"]; /* Acquis : 2 réussites espacées, dont une en production */
 
   function getMission(id) { return M()[id]; }
 
