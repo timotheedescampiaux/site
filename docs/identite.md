@@ -75,3 +75,12 @@
 - **Couleurs** : celles d'**Établi** (sable, crème, terre cuite, olive, ocre doux). Rejet de la palette Enclair : trop de couleurs, trop vives. Règle : peu de couleurs, désaturées, chaleureuses.
 - **Nom** : ni Enclair, ni Établi, ni Jalon, ni Aplomb. Il faut un **nom international** (prononçable en anglais, espagnol, allemand, italien, français).
 - Suite : brief 004 (planche fusion, ChatGPT) et avis 004 (noms internationaux, ChatGPT à l'aveugle) + recherche de noms avec vérification des domaines.
+
+## Recherche de noms internationaux (agent naming + ChatGPT, 11/12/2026)
+
+- Aucun .com court libre (50+ testés). Prévoir .fr / .ai + fallback getNOM.com ou rachat.
+- Marques (EUIPO, INPI, WIPO) **non vérifiées** : moteurs inaccessibles depuis l'environnement.
+- Shortlist agent : **Manivo** (main + vivant ; manivo.com en vente, .fr/.io/.ai libres), **Tamiso** (tamis : trier le vrai du faux ; .fr/.io/.ai libres), **Fabeo** (faber, l'artisan ; .fr/.app/.io libres, homonyme suédois classe 35), Opello, Glosel (proche de « Glozel »), Dedalo (= labyrinthe en espagnol).
+- ChatGPT (à l'aveugle) : top 3 Foliwerk, Tramivo, Margiform ; cite aussi Manivo, avec une plateforme numérique homonyme (manivo.co) à vérifier.
+- Écartés pour conflit : Annoto, Rubrio, Manicule, Ciselo, Margel.
+- Recadrage fondateur : la mission est large (se servir de l'IA dans son travail), pas « relire l'IA ». Le nom doit porter la pratique, pas seulement la vérification.
