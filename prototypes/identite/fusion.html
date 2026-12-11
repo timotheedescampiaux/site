@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planche d’identité</title>
+<title>Émile · Planche d’identité</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <style>
   :root {
@@ -11,10 +11,9 @@
     --sand: #F2E6D3;
     --ink: #2C2723;
     --clay: #963D2C;
-    --olive: #6B5E54; /* taupe : remplace l’olive, rejeté par le fondateur */
-    --ochre: #D6A24B;
+    --taupe: #6B5E54;
     --rule: color-mix(in srgb, var(--ink) 26%, transparent);
-    --wash: color-mix(in srgb, var(--ochre) 27%, var(--cream));
+    --wash: color-mix(in srgb, var(--clay) 13%, var(--cream));
     --serif: Newsreader, Georgia, serif;
     --sans: "DM Sans", Arial, sans-serif;
   }
@@ -24,7 +23,7 @@
     color: var(--ink);
     background:
       radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 8%, transparent) .45px, transparent .8px) 0 0 / 5px 7px,
-      radial-gradient(circle at 3px 2px, color-mix(in srgb, var(--olive) 8%, transparent) .4px, transparent .8px) 0 0 / 7px 5px,
+      radial-gradient(circle at 3px 2px, color-mix(in srgb, var(--taupe) 8%, transparent) .4px, transparent .8px) 0 0 / 7px 5px,
       var(--cream);
     font: 1rem/1.55 var(--sans);
   }
@@ -38,7 +37,7 @@
   [id] { scroll-margin-top: 1.25rem; }
   .wrap { width: min(1160px, calc(100% - 2 * clamp(18px, 5vw, 64px))); margin-inline: auto; }
   .meta { font-size: .75rem; line-height: 1.4; font-weight: 700; letter-spacing: .105em; text-transform: uppercase; }
-  .muted { color: var(--olive); }
+  .muted { color: var(--taupe); }
   .top, .footer { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem 1.5rem; flex-wrap: wrap; }
   .top { border-bottom: 1px solid var(--rule); padding-block: 1.4rem; }
   nav { display: flex; flex-wrap: wrap; gap: .5rem 1.35rem; }
@@ -47,7 +46,7 @@
   .hero, .section { padding-block: clamp(2.4rem, 6vw, 5rem); border-bottom: 1px solid var(--rule); }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .7fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: center; }
   .hero .meta { margin-bottom: 1.4rem; }
-  .hero p:last-child { font: italic clamp(1.5rem, 3vw, 2.25rem)/1.15 var(--serif); }
+  .hero .mission-line { font: italic clamp(1.5rem, 3vw, 2.25rem)/1.15 var(--serif); }
   .sign-sheet {
     position: relative;
     min-height: 248px;
@@ -107,13 +106,13 @@
   .toolbox a:focus-visible { outline-color: var(--cream); }
   .tray { position: relative; z-index: 0; margin: .85rem 0 .4rem .3rem; padding: .65rem .8rem; background: var(--cream); color: var(--ink); }
   .tray svg { display: block; }
-  .tray::before, .tray::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--olive); background: var(--sand); z-index: -1; }
+  .tray::before, .tray::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--taupe); background: var(--sand); z-index: -1; }
   .tray::before { transform: rotate(-9deg); }
   .tray::after { transform: rotate(5deg); }
   .journey-title { margin-block: 1.5rem .8rem; }
   .tracks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 0; padding: 0; list-style: none; }
   .track { display: grid; grid-template-rows: auto 1fr auto; gap: .45rem; padding: .8rem; background: var(--sand); font-size: .9375rem; line-height: 1.3; }
-  .track svg { color: var(--olive); }
+  .track svg { color: var(--taupe); }
   .track strong { font-weight: 700; }
   .mission { background: var(--cream); border: 1px solid var(--rule); }
   .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
@@ -127,18 +126,41 @@
   .flag { color: var(--ink); background: var(--wash); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   .circled { position: relative; display: inline-block; white-space: nowrap; }
   .circled svg { position: absolute; inset: -12% -10%; width: 120%; height: 125%; color: var(--clay); pointer-events: none; }
-  .source { align-self: end; padding: .35rem 0 .35rem 1rem; border-left: 2px solid var(--clay); font-size: .9375rem; }
+  .mission-margin { align-self: end; display: grid; gap: 1.2rem; }
+  .emile-note {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: .65rem;
+    color: var(--clay);
+    font: italic 1.3rem/1.2 var(--serif);
+  }
+  .emile-note svg { width: 27px; height: 27px; transform: rotate(-8deg); }
+  .emile-note figcaption { grid-column: 2; font-size: 1.05rem; }
+  .emile-note figcaption::after {
+    content: "";
+    display: block;
+    inline-size: 2.75rem;
+    block-size: .28rem;
+    border-top: 1px solid currentColor;
+    border-radius: 50%;
+    transform: rotate(-5deg);
+  }
+  .resume .emile-note { margin-block: .85rem; }
+  .source { padding: .35rem 0 .35rem 1rem; border-left: 2px solid var(--clay); font-size: .9375rem; }
   .source .meta { display: block; margin-bottom: .4rem; color: var(--clay); }
   .kit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tool blockquote { border-left: 2px solid var(--olive); padding-left: .9rem; margin-top: 1rem; }
+  .tool blockquote { border-left: 2px solid var(--taupe); padding-left: .9rem; margin-top: 1rem; }
   .components { border: 1px solid var(--rule); background: var(--cream); }
   .components h3 { margin-bottom: 1rem; }
   .samples { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-bottom: 1.1rem; }
   label { display: block; font-weight: 700; margin-bottom: .3rem; }
-  input { display: block; width: 100%; min-height: 44px; border: 1px solid var(--olive); border-radius: 0; background: var(--cream); color: var(--ink); padding: .55rem .75rem; font: inherit; }
-  input::placeholder { color: var(--olive); opacity: 1; }
+  input { display: block; width: 100%; min-height: 44px; border: 1px solid var(--taupe); border-radius: 0; background: var(--cream); color: var(--ink); padding: .55rem .75rem; font: inherit; }
+  input::placeholder { color: var(--taupe); opacity: 1; }
   .voice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
-  .voice p { padding-top: .7rem; border-top: 2px solid var(--olive); font: italic 1.45rem/1.2 var(--serif); }
+  .voice figure { padding-top: .7rem; border-top: 2px solid var(--taupe); }
+  .voice figcaption { margin-bottom: .45rem; }
+  .voice blockquote { font: italic 1.45rem/1.2 var(--serif); }
   .footer { padding-block: 1.2rem 1.8rem; }
   @media (max-width: 720px) {
     .hero, .system, .dashboard, .mission-body, .kit { grid-template-columns: minmax(0, 1fr); }
@@ -164,18 +186,18 @@
     <a href="#signes">Signes</a>
     <a href="#tableau">Tableau de bord</a>
     <a href="#mission">Mission</a>
-    <a href="#fiche">Fiche outil</a>
+    <a href="#fiche">Fiche d’atelier</a>
+    <a href="#voix">Voix</a>
   </nav>
 </header>
 <main class="wrap">
   <section class="hero" aria-labelledby="nom">
     <div>
-      <p class="meta muted">La page annotée × l’atelier</p>
-      <h1 id="nom" data-brand></h1>
-      <p>L’IA, en pratique. 5 minutes pour t’en servir vraiment, dans ton travail.</p>
+      <h1 id="nom">Émile</h1>
+      <p class="mission-line">Ton compagnon de pratique pour l'IA.</p>
     </div>
     <figure class="sign-sheet fold">
-      <div class="stamp" data-sign="principal"></div>
+      <div class="stamp" data-sign="principal" role="img" aria-label="Tampon É"></div>
       <figcaption class="meta">Monogramme principal</figcaption>
       <div class="favicon-preview">
         <img id="favicon-preview" width="32" height="32" alt="">
@@ -188,11 +210,11 @@
     <h2 id="signes">Signes et matières</h2>
     <div class="variants" aria-label="Variantes du logo">
       <figure class="variant fold">
-        <div class="lockup"><span data-sign="marge"></span><span data-brand></span></div>
+        <div class="lockup"><span data-sign="marge"></span><span>émile</span></div>
         <figcaption class="meta muted">Variante A · Note en marge</figcaption>
       </figure>
       <figure class="variant fold">
-        <div class="lockup"><span data-sign="onglet"></span><span data-brand></span></div>
+        <div class="lockup"><span data-sign="onglet"></span><span>Émile</span></div>
         <figcaption class="meta muted">Variante B · Fiche à onglet</figcaption>
       </figure>
     </div>
@@ -204,8 +226,7 @@
           <div><dt><span class="swatch" style="--swatch: var(--sand)"></span>Sable</dt><dd>#F2E6D3 · Fiches</dd></div>
           <div><dt><span class="swatch" style="--swatch: var(--ink)"></span>Encre</dt><dd>#2C2723 · Texte</dd></div>
           <div><dt><span class="swatch" style="--swatch: var(--clay)"></span>Terre cuite</dt><dd>#963D2C · Action</dd></div>
-          <div><dt><span class="swatch" style="--swatch: var(--olive)"></span>Taupe</dt><dd>#6B5E54 · Repères, pictos</dd></div>
-          <div><dt><span class="swatch" style="--swatch: var(--ochre)"></span>Ocre</dt><dd>#D6A24B · Surlignage dilué</dd></div>
+          <div><dt><span class="swatch" style="--swatch: var(--taupe)"></span>Taupe</dt><dd>#6B5E54 · Repères, pictos</dd></div>
         </dl>
       </div>
       <div>
@@ -225,6 +246,11 @@
         <span class="meta tab">Reprendre</span>
         <h3>Un compte rendu fiable</h3>
         <p>En 5 min, vérifie une date avant d’envoyer ton compte rendu.</p>
+        <figure class="emile-note">
+          <span data-sign="note"></span>
+          <blockquote>Content de te revoir. On reprend ton compte rendu&nbsp;?</blockquote>
+          <figcaption>Émile</figcaption>
+        </figure>
         <p class="facts meta muted"><span>5 min</span><span>Niveau Usage</span><span>Semaine 2 / 3</span></p>
         <a class="button" href="#mission">Reprendre <span aria-hidden="true">→</span></a>
       </article>
@@ -256,12 +282,19 @@
           <h3>Point projet</h3>
           <blockquote>
             <p>La cliente a validé la structure de la page d’accueil.</p>
-            <p><mark class="flag" aria-describedby="source">La mise en ligne est fixée au <span class="circled">15 avril<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M79 5C63 0 19 1 7 14C-4 29 17 38 48 36C75 35 99 28 96 17C95 9 85 6 75 4" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></span>.</mark></p>
+            <p><mark class="flag" aria-describedby="note-emile source">La mise en ligne est fixée au <span class="circled">15 avril<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M79 5C63 0 19 1 7 14C-4 29 17 38 48 36C75 35 99 28 96 17C95 9 85 6 75 4" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></span>.</mark></p>
           </blockquote>
         </div>
-        <aside class="source" id="source">
-          <span class="meta">Source · Note de réunion</span>
-          <p>Mise en ligne visée mi-avril, date à confirmer par l’équipe projet.</p>
+        <aside class="mission-margin" aria-label="En marge du compte rendu">
+          <figure class="emile-note" id="note-emile">
+            <span data-sign="note"></span>
+            <blockquote>Regarde la date ici&nbsp;: la note dit mi-avril.</blockquote>
+            <figcaption>Émile</figcaption>
+          </figure>
+          <div class="source" id="source">
+            <span class="meta">Source · Note de réunion</span>
+            <p>Mise en ligne visée mi-avril, date à confirmer par l’équipe projet.</p>
+          </div>
         </aside>
       </div>
     </div>
@@ -289,26 +322,46 @@
   </section>
 
   <section class="section" aria-labelledby="voix">
-    <h2 id="voix">La voix</h2>
+    <h2 id="voix">La voix d’Émile</h2>
     <div class="voice">
-      <p>« La date mérite un coup d’œil. »</p>
-      <p>« La source dit “mi-avril”. Garde cette précision dans ton compte rendu. »</p>
-      <p>« Garde la consigne dans ta boîte à outils pour la prochaine réunion. »</p>
+      <figure>
+        <figcaption class="meta muted">Comment ça marche</figcaption>
+        <blockquote>« Pose deux fois la même question. Qu’est-ce qui change dans la réponse&nbsp;? »</blockquote>
+      </figure>
+      <figure>
+        <figcaption class="meta muted">Choisir et régler son outil</figcaption>
+        <blockquote>« Essaie la même tâche dans deux outils. Lequel te laisse le moins de retouches&nbsp;? »</blockquote>
+      </figure>
+      <figure>
+        <figcaption class="meta muted">Bien demander</figcaption>
+        <blockquote>« Essaie avec ta propre consigne. Ajoute un exemple du résultat que tu veux. »</blockquote>
+      </figure>
+      <figure>
+        <figcaption class="meta muted">Vérifier et protéger</figcaption>
+        <blockquote>« La note dit mi-avril. Garde cette formulation dans ton compte rendu. »</blockquote>
+      </figure>
+      <figure>
+        <figcaption class="meta muted">Agents et délégation</figcaption>
+        <blockquote>« Confie le tri à ton agent. Demande-lui de te montrer sa liste avant de déplacer les fichiers. »</blockquote>
+      </figure>
+      <figure>
+        <figcaption class="meta muted">Construire ses outils</figcaption>
+        <blockquote>« Bien vu. Garde cette fiche, elle te resservira pour ton prochain modèle. »</blockquote>
+      </figure>
     </div>
   </section>
 </main>
 <footer class="footer wrap">
-  <span class="meta" data-brand></span>
+  <span class="meta">Émile</span>
   <a href="#haut">Retour en haut ↑</a>
 </footer>
 
 <script>
-  const BRAND = 'Nomen';
-
   const signs = {
-    principal: 'M9 24V8L23 24V8 M5 17C4 9 17 4 25 8C34 13 29 23 20 26C13 29 6 25 5 21',
-    marge: 'M10 24V8L23 24V8 M7 5H4V28H7 M13 28C16 26 19 30 22 28S26 26 28 27',
-    onglet: 'M5 9H23L28 14V27H5Z M8 9V5H18V9 M11 22V13L22 22V13'
+    principal: 'M21 10L11 11L10 23L21 22M11 16L19 16M15 7L19 3 M5 17C4 9 17 5 25 8C34 13 29 23 20 26C13 29 6 25 5 21',
+    marge: 'M22 9L12 10L11 24L22 23M12 16H20M16 6L20 3 M7 5H4V28H7 M13 28C16 26 19 30 22 28S26 26 28 27',
+    onglet: 'M5 9H23L28 14V27H5Z M8 9V5H18V9 M21 14H12V23H21M12 18H19M16 12L19 10',
+    note: 'M24 10C19 8 10 10 9 14C8 17 13 17 18 16C11 17 6 21 8 24C10 28 20 25 25 22M16 7L21 3'
   };
 
   const journeys = [
@@ -326,10 +379,6 @@
     return `<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   }
 
-  document.title = `${BRAND} · Planche d’identité`;
-  document.querySelectorAll('[data-brand]').forEach(element => {
-    element.textContent = BRAND;
-  });
   document.querySelectorAll('[data-sign]').forEach(element => {
     element.innerHTML = emblem(signs[element.dataset.sign]);
   });
