@@ -131,3 +131,13 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - La terre cuite #963D2C est remplacée par le **caramel #9C5A2E**, avec un foncé #7A4522 et un clair #F3E3D3. Contraste du texte crème sur caramel : environ 5:1.
 - Alternative gardée en réserve si le caramel paraît terne : cuivre #A8572A.
 - Appliqué au prototype (014), à l'inscription (018) et à la page d'accueil (019). Reste à appliquer à la mascotte et aux missions 015 à 017.
+
+## Décisions du 11 déc. (suite) : ocre doré et carnet
+- **Accent : ocre doré #A9772A**, choisi parmi les variantes ocre, cuivre et sienne. Le caramel est abandonné.
+  - Le texte crème sur ocre doré n'est pas lisible (3,6:1). Le texte des boutons ocre passe donc en encre profonde #17130F (4,7:1), le rendu que le fondateur a aimé sur la planche.
+  - Ocre foncé #7A5520 pour le texte et les liens en ocre de moins de 24 px.
+  - Ocre clair #F1E2C4 pour les aplats.
+- **Mascotte : le carnet seul**, pour le tableau de bord. La figure au tablier est abandonnée.
+- Les 4 expressions de la v4 sont validées.
+- Crayon : option 1 « glissé sous l'élastique », redessinée plus réaliste, vertical et parallèle au dos (brief 022).
+- Corrections de ChatGPT sur les missions (avis 006) : validées par le fondateur (brief 023).

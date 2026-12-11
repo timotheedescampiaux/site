@@ -43,3 +43,10 @@
 - **Test de positionnement conservé au début**, **sous forme de jeu**, qui ne peut valider que **quelques paliers** (pas tout le programme). Remplace la décision antérieure « pas de test séparé ».
 - **Ton** : ajouter du fun dans les textes (sous-titres sous les sections et sous les niveaux), à la manière de Back Market ou d'Alan : complice, malin, chaleureux, mais pro.
 - **Graphisme** : trop monotone avec 3 couleurs → élargir la palette (brief 009).
+
+## Règles ajoutées après la revue de ChatGPT (avis 006, validées le 11 déc.)
+12. **Le tampon suit le résultat professionnel.** Une donnée interdite, une promesse inventée ou un chiffre sans preuve bloque le tampon. Le joueur peut reprendre la décision en cause.
+13. **Une première partie = un dossier, une révélation.** Les exercices de transfert et l'essai externe passent après, en option.
+14. **La scène répond au geste.** On montre le passage modifié, la réaction du destinataire ou la conséquence.
+15. **Les règles sont sous les yeux.** Les coûts sont affichés avant l'action, la preuve est à côté de la phrase, et un bouton double chaque geste de glissement. Le joueur a le temps de lire.
+16. **Le simulé est marqué.** Les chiffres fictifs sont signalés à l'endroit où ils guident le choix, et les indications par outil sont datées.
