@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Émile · Quatre directions pour la mascotte</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+  :root {
+    --blue: #23466b;
+    --dark: #172e46;
+    --cream: #fffcf5;
+    --paper: #fbf5e9;
+    --sand: #efe4ce;
+    --clay: #963d2c;
+    --text: #2c2723;
+    --line: #cec0a3;
+    --serif: Newsreader, Georgia, serif;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--text); font: 1rem/1.5 "DM Sans", system-ui, sans-serif; }
+  h1, h2, h3, p, figure { margin: 0; }
+  h1, h2, h3, .scene strong { font-family: var(--serif); font-weight: 500; }
+  a { color: inherit; text-underline-offset: .23em; }
+  a:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+  .wrap { width: min(71rem, calc(100% - 2.5rem)); margin-inline: auto; }
+  .masthead { background: var(--blue); color: var(--cream); padding-block: 3.4rem 2.8rem; }
+  .masthead a:focus-visible { outline-color: var(--cream); }
+  .identity { letter-spacing: .17em; text-transform: uppercase; font-size: .78rem; font-weight: 700; }
+  h1 { font-size: clamp(3.1rem, 8vw, 6.9rem); letter-spacing: -.06em; line-height: .97; margin-block: .9rem; }
+  .masthead p:last-of-type { max-width: 35rem; }
+  .index { display: flex; flex-wrap: wrap; gap: .65rem 1.45rem; margin-top: 1.65rem; }
+  .direction { padding-block: clamp(2.4rem, 6vw, 5.3rem); border-bottom: 1px solid var(--line); }
+  h2 { color: var(--dark); font-size: clamp(2.25rem, 5vw, 4.4rem); line-height: 1; letter-spacing: -.04em; }
+  .direction > p { max-width: 51rem; margin: .75rem 0 1.45rem; }
+  .characters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .character { background: var(--cream); border: 1px solid var(--line); }
+  .display { display: grid; place-items: center; min-height: 17rem; overflow: hidden; background: var(--ground); }
+  .display svg { display: block; width: min(100%, 21rem); height: auto; }
+  .etch { --ground: #efe4ce; }
+  .geo { --ground: #dce6ef; }
+  .riso { --ground: #f6e8e0; }
+  .cut { --ground: #f2e6d3; }
+  .details { padding: clamp(.75rem, 3vw, 1.35rem); }
+  h3 { color: var(--dark); font-size: 1.9rem; line-height: 1.1; }
+  .expressions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; margin-block: 1rem; }
+  .expressions figure { text-align: center; font-size: .77rem; font-weight: 600; }
+  .expressions svg { display: block; width: 100%; height: auto; margin-bottom: .32rem; background: var(--ground); }
+  .applications { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem; }
+  .applications figcaption { font-size: .75rem; margin-bottom: .35rem; font-weight: 700; }
+  .scene { display: flex; align-items: center; gap: .45rem; background: var(--paper); border-left: 3px solid var(--blue); padding: .5rem; overflow-wrap: anywhere; }
+  .scene svg { flex: none; }
+  .scene strong { font-size: 1.18rem; color: var(--dark); line-height: 1.1; }
+  .scene p { font-size: .72rem; line-height: 1.25; margin-top: .22rem; }
+  .avatar svg { display: block; width: 48px; height: 48px; background: var(--ground); border-radius: 50%; }
+  .recommendation { padding-block: 3.5rem; max-width: 44rem; margin-right: auto; }
+  .recommendation p { margin-block: .85rem 1rem; }
+  @media (max-width: 780px) {
+    .characters { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 440px) {
+    .wrap { width: calc(100% - 2rem); }
+    .masthead { padding-block: 2.1rem; }
+    .display { min-height: 0; }
+    .expressions figure { font-size: .69rem; }
+  }
+</style>
+</head>
+<body id="haut">
+<header class="masthead">
+  <div class="wrap">
+    <p class="identity">Émile · Étude de mascotte</p>
+    <h1>Deux figures,<br>quatre styles</h1>
+    <p>Le carnet d’atelier et la figure non genrée au tablier, en bleu d’encre et terre cuite.</p>
+    <nav class="index" aria-label="Directions artistiques">
+      <a href="#etch">Gravure</a><a href="#geo">Géométrie</a><a href="#riso">Risographie</a><a href="#cut">Papier découpé</a><a href="#choix">Recommandation</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div id="directions"></div>
+  <section class="recommendation" id="choix" aria-labelledby="choix-titre">
+    <h2 id="choix-titre">Le carnet géométrique</h2>
+    <p>Retenir le carnet géométrique pour l’interface. Le dos relié et l’étiquette restent lisibles à 48 px, la silhouette évoque les fiches de pratique et les aplats facilitent la déclinaison des expressions. La gravure peut signer les illustrations éditoriales de plus grand format.</p>
+    <a href="#haut">Retour en haut ↑</a>
+  </section>
+</main>
+<script>
+  const blue = '#23466B';
+  const dark = '#172E46';
+  const mid = '#537898';
+  const light = '#B8CADB';
+  const cream = '#FFFCF5';
+  const paper = '#FBF5E9';
+  const sand = '#EFE4CE';
+  const clay = '#963D2C';
+  const warm = '#C88061';
+
+  const path = (d, fill, attrs = '') => `<path d="${d}" fill="${fill}" ${attrs}/>`;
+  const line = (d, stroke = dark, width = 1.5) => path(d, 'none', `stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"`);
+  const rect = (x, y, width, height, fill, rx = 0) =>
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${rx}" fill="${fill}"/>`;
+  const ellipse = (cx, cy, rx, ry, fill) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"/>`;
+  const outlined = (d, fill, width = 1.3) => path(d, fill, `stroke="${blue}" stroke-width="${width}" stroke-linejoin="round"`);
+
+  const moods = [
+    { label: 'Accueil', tilt: -3, brow: 'M-14 -10q4 -2 8 -1M5 -11q5 -1 8 1', gaze: 0, mouth: 'M-6 8l7 1 5 -2' },
+    { label: 'Réflexion', tilt: -9, brow: 'M-14 -10l8 3M5 -13l8 -2', gaze: -2, mouth: 'M-4 9l6 1' },
+    { label: 'Bravo', tilt: 5, brow: 'M-14 -13l8 -2M5 -15l8 2', gaze: 0, mouth: 'M-6 9l8 0 4 -2' },
+    { label: 'Attention ici', tilt: 8, brow: 'M-14 -12l8 3M5 -12l8 -3', gaze: 2, mouth: 'M-4 10h8' }
+  ];
+
+  function face({ brow, gaze, mouth }, ink = dark, browWidth = 1.95) {
+    const eyes = [-10, 9].map(x => `
+      ${line(`M${x - 3} -3l6 -1`, blue, 1.2)}
+      ${ellipse(x + gaze, -2, 1.2, 1.65, ink)}
+    `).join('');
+    return line(brow, ink, browWidth) + eyes + line(mouth, ink, 1.45);
+  }
+
+  function engraving(person, mood, id) {
+    const hatch = `url(#${id}-hatch)`;
+    const pencil = outlined('M95 52l21 -35 5 -3 3 3 -21 39z', sand)
+      + path('M114 20l6 -6 4 3 -5 7z', clay) + line('M102 47l15 -25', blue, .8);
+    const book = pencil
+      + outlined('M38 32l57 -8q8 0 9 8l10 61q1 7 -6 9l-56 12q-16 2 -19 -12l-8 -59q0 -8 13 -11z', paper)
+      + outlined('M31 32l65 -9q6 -1 8 6l9 57q0 6 -6 7l-61 12q-12 2 -14 -9l-8 -56q0 -6 7 -8z', blue)
+      + path('M28 34l11 -2 10 71q-14 5 -17 -7l-8 -56q0 -4 4 -6z', dark)
+      + path('M40 33l55 -8 7 5 9 55 -5 7 -57 10z', hatch)
+      + outlined('M48 42l46 -7 7 44 -47 9z', paper)
+      + line('M51 45l41 -7 6 39 -42 8zM42 104q4 4 11 3l57 -12M53 110l54 -11', blue, .7)
+      + path('M87 103l8 -2 2 15 -5 -3 -4 5z', clay)
+      + `<g transform="translate(74 62) rotate(-8)">${face(mood, dark, 1.35)}</g>`;
+    const apron = outlined('M18 116q2 -20 16 -28l25 -10h29l23 9q16 7 20 29z', paper)
+      + outlined('M47 84l8 -4 9 20h26l7 -20 8 4 -7 32H53z', blue)
+      + path('M59 103h34v13H59zM23 111q5 -18 22 -23l7 28H20zM102 115l7 -25q15 6 19 25z', hatch)
+      + line('M61 110h32M72 108v8', light, .75)
+      + path('M85 114l3 -13 2 1 -3 12z', clay)
+      + outlined('M65 70h23v14q-11 10 -23 0z', sand);
+    const head = outlined('M49 49q-4 -17 8 -24 9 -11 24 -8 21 3 24 22l-5 25 -47 2z', blue)
+      + path('M51 44q1 -16 17 -22l17 -2q13 3 17 18l-20 -6 -26 15z', hatch)
+      + outlined('M55 41l12 -6 14 2 12 -4 7 11 -1 19q-5 18 -23 19 -19 -2 -24 -18z', paper)
+      + path('M55 49l4 19 13 13q-16 -3 -20 -17zM91 69l8 -14v10q-5 13 -19 16z', hatch)
+      + line('M77 52l-2 9 4 1', blue, .85)
+      + `<g transform="translate(76 58)">${face(mood, dark, 1.35)}</g>`;
+    return `<defs><pattern id="${id}-hatch" patternUnits="userSpaceOnUse" width="4.8" height="4.8" patternTransform="rotate(33)">
+      <path d="M0 0v5M2 0v5" stroke="#85A0B9" stroke-width=".55"/>
+    </pattern></defs>
+    ${line('M14 118h121m-113 4h34m39 0h34', blue, .65)}
+    ${person === 'carnet'
+      ? `<g transform="rotate(${mood.tilt} 75 72)">${book}</g>`
+      : `${apron}<g transform="rotate(${mood.tilt} 76 78)">${head}</g>`}`;
+  }
+
+  function geometry(person, mood) {
+    const book = path('M98 60l18 -42 8 3 -18 42z', dark)
+      + path('M116 18l7 -5 1 8z', clay)
+      + rect(28, 36, 78, 77, dark, 4) + rect(37, 83, 68, 26, cream, 2)
+      + rect(34, 30, 76, 72, blue, 3) + rect(29, 30, 11, 72, mid, 2)
+      + rect(51, 43, 48, 43, cream, 2) + rect(51, 43, 48, 4, light)
+      + path('M85 104h9v14l-4.5 -4 -4.5 4z', clay)
+      + `<g transform="translate(75 66)">${face(mood)}</g>`;
+    const apron = rect(21, 84, 110, 35, mid, 4)
+      + path('M44 84h9l8 13h30l8 -13h9l-7 35H51z', blue)
+      + rect(66, 104, 22, 15, dark, 2) + rect(80, 101, 4, 12, clay, 1)
+      + rect(66, 70, 20, 21, light, 2);
+    const head = rect(51, 23, 50, 53, dark, 17)
+      + path('M54 44h13l10 -7h21v21a22 22 0 0 1 -44 0z', cream)
+      + rect(54, 34, 38, 4, mid, 1)
+      + `<g transform="translate(76 56)">${face(mood)}</g>`;
+    return ellipse(76, 117, 61, 5, light)
+      + (person === 'carnet'
+        ? `<g transform="rotate(${mood.tilt} 75 73)">${book}</g>`
+        : `${apron}<g transform="rotate(${mood.tilt} 76 76)">${head}</g>`);
+  }
+
+  function print(person, mood, id) {
+    const grain = `filter="url(#${id}-grain)"`;
+    const screen = `url(#${id}-screen)`;
+    const cover = 'M36 28l58 -5q12 0 13 12l5 54q1 6 -9 9l-60 7q-12 1 -14 -10l-5 -53q-1 -12 12 -14z';
+    const book = path('M94 62l20 -43 7 2 -17 45z', clay, grain)
+      + outlined('M40 75l70 6 1 19q-1 6 -8 7l-62 7q-11 0 -12 -12z', cream)
+      + path(cover, clay, 'transform="translate(3 2)" opacity=".65"')
+      + path(cover, blue, grain)
+      + path('M35 30l14 -2 7 75 -13 2z', screen)
+      + path('M47 43l47 -5 5 42 -47 5z', cream)
+      + path('M90 106l8 -1 1 13 -4 -3 -4 4z', clay, grain)
+      + `<g transform="translate(73 63) rotate(-6)">${face(mood, blue)}</g>`;
+    const apronInk = 'M43 86l10 -4 10 15h26l8 -15 10 5 -5 30H51z';
+    const apron = path('M17 117q7 -30 35 -34h49q24 6 32 34z', blue, grain)
+      + path('M17 117q7 -30 35 -34h49q24 6 32 34z', screen)
+      + path(apronInk, clay, 'transform="translate(3 1)"')
+      + path(apronInk, blue, grain)
+      + rect(66, 70, 20, 18, cream) + line('M64 106h24v10', cream, .85)
+      + path('M83 115l3 -13 3 1 -3 12z', clay);
+    const hair = 'M50 48q-5 -14 8 -24 9 -8 24 -7 21 3 21 23l-2 16H51z';
+    const head = path(hair, clay, 'transform="translate(3 2)"')
+      + path(hair, blue, grain)
+      + path('M52 39q3 -15 24 -19 17 0 24 14l-27 -2z', screen)
+      + path('M54 45q6 -4 15 -8 15 4 29 0l1 19q-2 24 -21 25 -22 -1 -24 -25z', cream)
+      + `<g transform="translate(76 57)">${face(mood, blue)}</g>`;
+    return `<defs>
+      <filter id="${id}-grain" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="13" result="noise"/>
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.3 0 0 0 .18" result="density"/>
+        <feComposite in="SourceGraphic" in2="density" operator="in"/>
+      </filter>
+      <pattern id="${id}-screen" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(24)">
+        <circle cx="1" cy="1" r=".75" fill="${cream}" opacity=".66"/>
+      </pattern>
+    </defs>
+    ${path('M15 112l116 -4 -2 11 -113 2z', clay, `opacity=".16" ${grain}`)}
+    ${person === 'carnet'
+      ? `<g transform="rotate(${mood.tilt} 75 72)">${book}</g>`
+      : `${apron}<g transform="rotate(${mood.tilt} 76 78)">${head}</g>`}`;
+  }
+
+  function collage(person, mood, id) {
+    const laid = `filter="url(#${id}-paper)"`;
+    const book = path('M92 55l19 -39 10 4 -18 40z', dark, laid)
+      + path('M111 16l8 -4 2 8z', warm)
+      + path('M26 40l72 -10 13 13 4 59 -72 15 -14 -10z', sand, laid)
+      + path('M32 88l78 -10 3 20 -70 13 -10 -6z', cream, laid)
+      + path('M23 36l77 -12 9 10 3 58 -72 14 -10 -10z', blue, laid)
+      + path('M23 36l12 -2 12 70 -7 2 -10 -10z', mid, laid)
+      + path('M46 45l48 -8 5 43 -46 9z', paper, laid)
+      + path('M85 105l10 -2 2 15 -6 -2 -4 4z', clay, laid)
+      + `<g transform="translate(72 63) rotate(-8)">${face(mood)}</g>`;
+    const apron = path('M18 116l10 -22 22 -12 46 1 25 10 11 21 -43 5z', light, laid)
+      + path('M46 85l9 -4 9 15 24 1 10 -15 9 4 -7 31 -46 2z', blue, laid)
+      + path('M62 104l29 -1 -3 15H65z', mid, laid)
+      + path('M79 112l4 -11 4 1 -3 10z', clay, laid)
+      + path('M65 70l21 -1 2 15 -13 5 -10 -6z', sand, laid);
+    const head = path('M49 44l4 -15 10 -8 21 -4 15 9 6 14 -5 24 -45 -1z', dark, laid)
+      + path('M54 43l12 -5 12 2 14 -6 8 9 -2 21 -7 11 -14 7 -17 -7 -8 -13z', paper, laid)
+      + path('M55 37l8 -10 17 -5 14 5 -8 3 -12 -1z', mid, laid)
+      + `<g transform="translate(76 57)">${face(mood)}</g>`;
+    return `<defs>
+      <filter id="${id}-paper" x="-20%" y="-25%" width="145%" height="155%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="8" result="noise"/>
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 .22 0 0 0 0 .19 0 0 0 0 .16 .34 0 0 0 0" result="fiber"/>
+        <feComposite in="fiber" in2="SourceAlpha" operator="in" result="texture"/>
+        <feBlend in="SourceGraphic" in2="texture" mode="multiply"/>
+        <feDropShadow dx="1.3" dy="2.1" stdDeviation="1.25" flood-color="${dark}" flood-opacity=".36"/>
+      </filter>
+    </defs>
+    ${path('M14 113l119 -5 4 13 -119 1z', sand, laid)}
+    ${person === 'carnet'
+      ? `<g transform="rotate(${mood.tilt} 75 72)">${book}</g>`
+      : `${apron}<g transform="rotate(${mood.tilt} 76 78)">${head}</g>`}`;
+  }
+
+  const directions = [
+    { id: 'etch', title: 'Gravure éditoriale', draw: engraving,
+      note: 'Les hachures et les filets d’encre évoquent les illustrations en marge d’un manuel, avec un coût élevé pour redessiner les tailles et les postures.' },
+    { id: 'geo', title: 'Géométrie moderne', draw: geometry,
+      note: 'Les aplats et les volumes modulaires donnent à Émile la clarté d’un outil de travail, avec un coût faible pour décliner les poses et les formats.' },
+    { id: 'riso', title: 'Risographie', draw: print,
+      note: 'Les deux encres, le grain et le calage décalé rappellent une petite édition d’atelier, avec un coût moyen pour régler la densité et le décalage à chaque taille.' },
+    { id: 'cut', title: 'Papier découpé', draw: collage,
+      note: 'Les bords francs et les ombres de couches suggèrent un atelier où l’on compose à la main, avec un coût élevé pour recomposer les calques et leurs ombres à chaque pose.' }
+  ];
+  const people = [
+    { id: 'carnet', title: 'Le carnet d’atelier', crop: '19 17 110 110' },
+    { id: 'tablier', title: 'La figure au tablier', crop: '27 12 98 98' }
+  ];
+
+  function drawing(direction, person, mood, variant) {
+    const id = `${direction.id}-${person.id}-${variant}`;
+    const view = variant === 'portrait' || variant === 'scene' ? '0 0 150 132' : person.crop;
+    const attributes = {
+      portrait: 'role="img" aria-label="Portrait en grand"',
+      avatar: 'width="48" height="48" aria-hidden="true"',
+      scene: 'width="54" height="48" aria-hidden="true"'
+    };
+    return `<svg viewBox="${view}" ${attributes[variant] || 'aria-hidden="true"'} focusable="false">
+      ${direction.draw(person.id, mood, id)}
+    </svg>`;
+  }
+
+  function character(direction, person) {
+    const welcome = moods[0];
+    return `<article class="character" aria-labelledby="${direction.id}-${person.id}">
+      <div class="display">${drawing(direction, person, welcome, 'portrait')}</div>
+      <div class="details">
+        <h3 id="${direction.id}-${person.id}">${person.title}</h3>
+        <div class="expressions">${moods.map((mood, index) => `<figure>
+          ${drawing(direction, person, mood, `expression-${index}`)}
+          <figcaption>${mood.label}</figcaption>
+        </figure>`).join('')}</div>
+        <div class="applications">
+          <figure>
+            <figcaption>Tableau de bord</figcaption>
+            <div class="scene">
+              ${drawing(direction, person, welcome, 'scene')}
+              <div><strong>Bonjour, Sacha&nbsp;!</strong><p>On reprend ton compte rendu&nbsp;?</p></div>
+            </div>
+          </figure>
+          <figure class="avatar">
+            <figcaption>Avatar · 48 px</figcaption>
+            ${drawing(direction, person, welcome, 'avatar')}
+          </figure>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  document.querySelector('#directions').innerHTML = directions.map(direction => `
+    <section class="direction ${direction.id}" id="${direction.id}" aria-labelledby="${direction.id}-titre">
+      <h2 id="${direction.id}-titre">${direction.title}</h2>
+      <p>${direction.note}</p>
+      <div class="characters">${people.map(person => character(direction, person)).join('')}</div>
+    </section>`
+  ).join('');
+</script>
+</body>
+</html>
