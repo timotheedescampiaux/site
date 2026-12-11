@@ -94,7 +94,18 @@ function meter(value, max, label) {
   return progress;
 }
 
-const demoName = "Sacha";
+function readPlacement() {
+  try {
+    const value = JSON.parse(sessionStorage.getItem("emile.onboarding.placement"));
+    if (value && typeof value.name === "string" && Array.isArray(value.modules)) return value;
+  } catch {
+    // Le bureau reste consultable si le stockage du navigateur est indisponible.
+  }
+  return null;
+}
+
+const placement = readPlacement();
+const firstName = placement?.name ?? "Sacha";
 const dashboardViews = {
   a: "Le bureau d’Émile",
   b: "Le carnet de route",
@@ -116,8 +127,8 @@ function dashboardGreeting({next, toolbox, week}) {
   if (toolbox[0]) observations.push(`Tu peux ressortir « ${toolbox[0].title} » de ta boîte à outils.`);
   observations.push(next
     ? `On reprend avec « ${next.module} » ?`
-    : "Tu as fait le tour des missions disponibles.");
-  greeting.append(element("p", `Bonjour, ${demoName} !`, "handwritten"), emileNote(observations.join(" ")));
+    : placement ? "Tu peux explorer les parcours depuis ton bureau." : "Tu as fait le tour des missions disponibles.");
+  greeting.append(element("p", `Bonjour, ${firstName} !`, "handwritten"), emileNote(observations.join(" ")));
   return greeting;
 }
 
@@ -231,7 +242,9 @@ function showDashboard(moveFocus = true) {
       button("Commencer", () => startMission(next.missionId))
     );
   } else {
-    resumeCopy.append(element("h2", "Tu es à jour"), element("p", "Tu as terminé les missions disponibles."));
+    resumeCopy.append(element("h2", "Tu es à jour"), element("p", placement
+      ? "Les prochaines missions sont en préparation."
+      : "Tu as terminé les missions disponibles."));
   }
   const greeting = dashboardGreeting(data);
   if (dashboardView === "a") {
@@ -293,12 +306,13 @@ function showDashboard(moveFocus = true) {
 
 const moduleStatuses = {
   fait: "Fait",
+  valide: "Validé au tour de chauffe",
   disponible: "Disponible",
   bientot: "Bientôt (bêta)",
   plus_tard: "Plus tard"
 };
 
-function showTrack(track) {
+function showTrack(track, recommendedModule) {
   const section = mountScreen(track.name, `${track.done} / ${track.total} modules terminés · ${track.beta} en bêta`);
   section.className = "track-detail";
   section.firstChild.prepend(emblem(trackEmblems[track.id]));
@@ -311,10 +325,18 @@ function showTrack(track) {
     item.append(heading, element("p", `Niveau ${module.level}`, "meta"), element("p", `Tu sauras… ${module.skill}`));
     if (module.status === "disponible") {
       item.append(button("Commencer", () => startMission(module.missionId)));
+    } else if (module.status === "valide" && module.missionId) {
+      item.append(button("Voir la mission", () => startMission(module.missionId), "secondary"));
     }
     modules.append(item);
+    if (module.id === recommendedModule) {
+      item.dataset.recommended = "true";
+      item.tabIndex = -1;
+      item.setAttribute("aria-label", `Mission proposée · ${module.title}`);
+    }
   }
   section.append(modules);
+  modules.querySelector("[data-recommended]")?.focus();
 }
 
 function showIntro() {
@@ -847,5 +869,12 @@ function showFinish(result, correction, tool) {
   section.append(recap, toolCard(tool), panel, button("Retour au tableau de bord", () => showDashboard()));
 }
 
-engine.loadDemoProfile();
-showDashboard(false);
+if (placement) engine.loadPlacement(placement);
+else engine.loadDemoProfile();
+
+const entry = new URLSearchParams(window.location.search);
+const track = engine.getDashboard().parcours.find(item => item.id === entry.get("parcours"));
+const firstMission = entry.get("mission");
+if (placement && firstMission && engine.getMission(firstMission)?.id === firstMission) startMission(firstMission);
+else if (placement && track) showTrack(track, entry.get("proposition"));
+else showDashboard(false);

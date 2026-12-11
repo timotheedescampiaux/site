@@ -4,6 +4,9 @@
   const state = { results: [], domains: { C:0, F:0, E:0, D:0, V:0, P:0, M:0, X:0 } };
   const toolbox = [];
   const done = new Set();
+  const placed = new Set();
+  let startingLevel = 0;
+  const LADDER = ["Découverte", "Pratique", "Autonome", "Avancé", "Référent"];
   const LEVELS = ["À découvrir", "Entamé", "Rodé", "Acquis"]; /* Acquis : 2 réussites espacées, dont une en production */
 
   function getMission(id) { return M()[id]; }
@@ -98,9 +101,14 @@
   function programme() {
     return (window.KENLO_PROGRAMME || []).map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
       modules: p.modules.map(([id, title, skill, level, activity, tool, durable, beta, missionId]) =>
-        ({ id, title, skill, level, activity, tool, durable, beta, missionId, status: done.has(id) ? "fait" : missionId ? "disponible" : beta ? "bientot" : "plus_tard" })) }));
+        ({ id, title, skill, level, activity, tool, durable, beta, missionId, status: done.has(id) ? "fait" : placed.has(id) ? "valide" : missionId ? "disponible" : beta ? "bientot" : "plus_tard" })) }));
   }
   function getProgramme() { return programme(); }
+
+  function loadPlacement({ level, modules }) {
+    startingLevel = Math.max(0, LADDER.slice(0, 3).indexOf(level));
+    modules.forEach(id => placed.add(id));
+  }
 
   /* Démo : profil fictif avec un peu d'historique, pour voir un tableau de bord « vivant ». */
   function loadDemoProfile() {
@@ -114,15 +122,17 @@
   function getDashboard() {
     const P = programme(), all = P.flatMap(p => p.modules);
     const next = all.find(m => m.status === "disponible");
+    const completed = all.filter(m => m.status === "fait").length;
+    const missionLevel = completed >= 40 ? 4 : completed >= 25 ? 3 : completed >= 12 ? 2 : completed >= 4 ? 1 : 0;
     return {
       next: next && { moduleId: next.id, missionId: next.missionId, title: getMission(next.missionId).title, module: next.title,
                       promise: getMission(next.missionId).promise, durationMin: getMission(next.missionId).durationMin },
       parcours: P.map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
         total: p.modules.length, done: p.modules.filter(m => m.status === "fait").length,
         beta: p.modules.filter(m => m.beta).length, modules: p.modules })),
-      totals: { done: all.filter(m => m.status === "fait").length, total: all.length, tools: toolbox.length },
-      level: (() => { const n = all.filter(m => m.status === "fait").length; return n >= 40 ? "Référent" : n >= 25 ? "Avancé" : n >= 12 ? "Autonome" : n >= 4 ? "Pratique" : "Découverte"; })(),
-      levels: ["Découverte", "Pratique", "Autonome", "Avancé", "Référent"],
+      totals: { done: completed, total: all.length, tools: toolbox.length },
+      level: LADDER[Math.max(startingLevel, missionLevel)],
+      levels: LADDER.slice(),
       toolbox: toolbox.slice(),
       week: state.streak || { weekGoal: 3, thisWeek: 0, weeks: [] }
     };
@@ -137,5 +147,5 @@
   }
 
   window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission: finishMissionAndRecord, getProgress,
-                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, LEVELS };
+                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, LEVELS };
 })();
