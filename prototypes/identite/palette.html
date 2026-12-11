@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Émile · Trois extensions de palette</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+  :root {
+    --cream: #FBF5E9;
+    --sand: #F2E6D3;
+    --ink: #2C2723;
+    --clay: #963D2C;
+    --taupe: #6B5E54;
+    --line: #CFC1AE;
+    --serif: Newsreader, Georgia, serif;
+    --sans: "DM Sans", Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 1px 1px, #2c272316 .45px, transparent .8px) 0 0 / 5px 7px, var(--cream);
+    color: var(--ink);
+    font: 1rem/1.5 var(--sans);
+  }
+  h1, h2, h3, h4, p, dl, dd, figure, blockquote { margin: 0; }
+  h1, h2, h3, h4 { font: 500 1.55rem/1.07 var(--serif); }
+  h1 { font-size: clamp(2.9rem, 8vw, 6.7rem); letter-spacing: -.06em; }
+  h2 { font-size: clamp(2.45rem, 5vw, 4.4rem); letter-spacing: -.045em; }
+  h3 { font-size: clamp(1.9rem, 4vw, 3rem); letter-spacing: -.035em; }
+  h4 { font-size: clamp(1.5rem, 3vw, 2.25rem); letter-spacing: -.025em; }
+  a { color: var(--clay); text-underline-offset: .22em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
+  [id] { scroll-margin-top: 1.25rem; }
+  svg { display: block; }
+  .wrap { width: min(1120px, calc(100% - 2 * clamp(16px, 5vw, 56px))); margin-inline: auto; }
+  .meta { font-size: .75rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+  .muted { color: var(--taupe); }
+  .top, .foot { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1rem; padding-block: .8rem; }
+  .top { border-bottom: 1px solid var(--line); }
+  .brand { display: inline-flex; gap: .6rem; align-items: center; font: 500 1.65rem/1 var(--serif); }
+  .brand-mark { display: grid; place-items: center; background: var(--clay); color: var(--cream); width: 2.25rem; height: 2.25rem; border-radius: .25rem; transform: rotate(-5deg); }
+  .intro { padding-block: clamp(2rem, 6vw, 4.6rem) 1.6rem; }
+  .intro p { max-width: 60ch; margin-top: 1rem; }
+  .index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .index a { display: grid; gap: .65rem; padding: .8rem 1rem; background: var(--cream); border: 1px solid var(--line); font-weight: 700; }
+  .chips { display: grid; grid-template-columns: repeat(3, 1fr); height: .85rem; }
+  .edition { padding-block: clamp(2.5rem, 6vw, 5rem); border-bottom: 1px solid var(--line); }
+  .edition-head { display: grid; grid-template-columns: 1fr minmax(0, .8fr); gap: .65rem 2rem; align-items: end; padding: clamp(1.05rem, 4vw, 2rem); background: var(--a); }
+  .edition-head p { max-width: 56ch; }
+  .fold { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+  .palette, .sample { margin-top: clamp(1.55rem, 4vw, 2.8rem); }
+  .palette h3, .sample > h3, .tracks-heading { margin-bottom: .8rem; }
+  .swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+  .swatches > div { padding: .65rem; background: var(--cream); border: 1px solid var(--line); min-width: 0; }
+  .swatches dt { font-weight: 700; }
+  .swatches dd { font-size: .875rem; }
+  .swatch { display: block; height: 1.75rem; margin-bottom: .4rem; border: 1px solid #2c272340; }
+  .hex { font-variant-numeric: tabular-nums; }
+  details { margin-top: .9rem; border-block: 1px solid var(--line); background: var(--cream); }
+  summary { padding: .65rem .8rem; min-height: 44px; color: var(--clay); cursor: pointer; font-weight: 700; }
+  .contrast { padding: 0 .8rem .8rem; }
+  .contrast p { margin-bottom: .55rem; font-size: .875rem; }
+  table { border-collapse: collapse; width: 100%; text-align: left; font-size: .875rem; }
+  th, td { padding: .35rem .25rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+  .desk { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); background: var(--sand); align-items: center; }
+  .greeting { padding: clamp(1rem, 4vw, 2.4rem); }
+  .greeting > .meta { margin-bottom: .5rem; }
+  .greeting h4 { font-size: clamp(2rem, 5vw, 3.6rem); }
+  .greeting .emile-note { margin-top: .7rem; }
+  .desk-scene { width: 100%; height: auto; background: var(--a); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+  .desk-grain { stroke-opacity: .28; }
+  .desk-shade { fill: var(--ink); stroke: none; opacity: .18; }
+  .desk-paper { fill: var(--cream); }
+  .desk-card { fill: var(--b); }
+  .desk-clay { stroke: var(--clay); stroke-width: 2; }
+  .desk-pencil { fill: var(--c); }
+  .desk-coffee { fill: var(--ink); }
+  .desk-steam { stroke: var(--sand); }
+  .desk-scene text { fill: var(--ink); stroke: none; font: 20px var(--serif); }
+  .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: .8rem; margin-top: .8rem; }
+  .resume, .stamps { padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid var(--line); background: var(--cream); }
+  .resume h4 { margin-block: .5rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-block: .8rem; }
+  .button { display: inline-flex; align-items: center; min-height: 44px; gap: .65rem; padding: .55rem .9rem; background: var(--clay); color: var(--cream); text-decoration: none; font-weight: 700; }
+  .button:hover { text-decoration: underline; }
+  .stamp-top { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+  .badge { display: inline-block; background: var(--b); padding: .25rem .55rem; }
+  .stamps p { margin-top: .45rem; font-size: .875rem; }
+  .stamp-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+  .stamp-list li { display: grid; justify-items: center; align-content: start; gap: .45rem; text-align: center; font-size: .8rem; font-weight: 700; line-height: 1.25; }
+  .seal { display: grid; place-items: center; width: 3.3rem; aspect-ratio: 1; background: var(--accent); border: 2px dashed var(--ink); border-radius: 49% 51% 45% 48%; transform: rotate(-7deg); }
+  .stamp-list li:nth-child(2) .seal { border-radius: .45rem; transform: rotate(5deg); }
+  .stamp-list li:nth-child(3) .seal { border-radius: 42% 40% 51% 48%; }
+  .tracks-heading { margin-top: 1.35rem; }
+  .tracks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; padding: 0; margin: 0; list-style: none; }
+  .track { display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: .4rem; padding: .75rem; background: var(--sand); font-size: .9375rem; line-height: 1.3; }
+  .track-icon { display: grid; place-items: center; width: 2.5rem; height: 2.35rem; border-radius: .2rem; background: var(--accent); }
+  .mission { border: 1px solid var(--line); background: var(--cream); }
+  .steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; list-style: none; margin: 0; padding: 0; }
+  .steps li { text-align: center; padding: .7rem .15rem; background: var(--sand); font-weight: 700; font-size: .875rem; }
+  .steps [aria-current="step"] { background: var(--c); text-decoration: underline wavy var(--clay) 1px; text-underline-offset: .28em; }
+  .mission-body { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: clamp(1rem, 4vw, 2.5rem); padding: clamp(.9rem, 4vw, 2.5rem); }
+  .excerpt h4 { margin-block: .45rem .7rem; }
+  .excerpt blockquote { font: 400 clamp(1.3rem, 2.7vw, 1.9rem)/1.4 var(--serif); }
+  .excerpt blockquote p + p { margin-top: .55rem; }
+  mark { color: var(--ink); background: var(--c); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .circled { position: relative; display: inline-block; white-space: nowrap; }
+  .circled svg { position: absolute; inset: -9% -8%; width: 116%; height: 120%; color: var(--clay); pointer-events: none; }
+  .mission-margin { align-self: end; display: grid; gap: .8rem; }
+  .emile-note { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .25rem .45rem; font: italic 1.27rem/1.2 var(--serif); }
+  .emile-note svg { color: var(--clay); width: 25px; height: 25px; transform: rotate(-8deg); }
+  .emile-note figcaption { grid-column: 2; font-size: 1rem; }
+  .mission-margin .emile-note { padding: .85rem; background: var(--a); }
+  .source { border-left: 2px solid var(--clay); padding-left: .75rem; font-size: .9rem; }
+  .source .meta { color: var(--clay); }
+  .recommendation { padding-block: clamp(2rem, 6vw, 4rem); border-bottom: 1px solid var(--line); }
+  .recommendation p { margin-top: .7rem; max-width: 68ch; }
+  @media (max-width: 720px) {
+    .edition-head, .desk, .dashboard-grid, .mission-body { grid-template-columns: minmax(0, 1fr); }
+    .swatches, .tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .desk-scene { max-height: 290px; }
+  }
+  @media (max-width: 480px) {
+    .index { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+    .index a { grid-template-columns: 1fr minmax(4rem, 27%); align-items: center; }
+    .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<header class="top wrap" id="haut">
+  <span class="brand"><span class="brand-mark" aria-hidden="true">É</span> Émile</span>
+  <a href="#recommandation">Recommandation</a>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <h1>La palette d’Émile</h1>
+    <p>Trois extensions pour donner du relief au bureau, aux parcours et aux annotations. Chaque piste ajoute trois accents au papier crème, à l’encre brune et à la terre cuite des boutons.</p>
+  </div>
+  <nav class="index" aria-label="Comparer les extensions"></nav>
+  <div id="editions"></div>
+  <section class="recommendation" aria-labelledby="recommandation">
+    <h2 id="recommandation">Retenir Encre &amp; papier</h2>
+    <p>Le bleu ardoise évoque l’encre du stylo et donne une couleur propre au bureau et aux notes d’Émile. Le rose poudré réchauffe les tampons et le badge Usage. Le jaune beurre se lit comme un surligneur sur le compte rendu, jusque dans l’extrait sur mobile.</p>
+    <p>Herbier &amp; pastel donne une ambiance plus douce. Canard &amp; ocre accentue le caractère atelier avec des aplats plus présents.</p>
+  </section>
+</main>
+<footer class="foot wrap"><span>Planche d’identité Émile</span><a href="#haut">Retour en haut ↑</a></footer>
+
+  <template id="desk-scene">
+    <svg class="desk-scene" viewBox="0 0 480 248" aria-hidden="true" focusable="false">
+      <path class="desk-grain" d="M0 44Q112 37 212 44T480 40M0 99Q98 94 216 101T480 94M0 160Q150 151 254 161T480 154M0 214Q110 208 224 216T480 211"/>
+      <g transform="translate(309 128) rotate(10)">
+        <path class="desk-shade" d="M7 8H126V79H7Z"/>
+        <path class="desk-paper" d="M0 0L119 2L118 71L0 72Z"/>
+        <path class="desk-card" d="M14 -12L125 -10L127 57L15 58Z"/>
+        <path d="M26 6L89 5M26 20L104 19M26 32L71 31"/>
+        <path class="desk-clay" d="M85 39L93 46L111 27"/>
+      </g>
+      <g transform="translate(45 35) rotate(-7)">
+        <path class="desk-shade" d="M7 8L202 7L205 188L7 190Z"/>
+        <path class="desk-paper" d="M0 0L194 -1L197 179L-2 181Z"/>
+        <path class="desk-grain" d="M25 46L24 167"/>
+        <text x="17" y="30">Compte rendu</text>
+        <path d="M35 58L147 58M35 72L162 71M35 86L126 85M35 110L157 109M35 125L144 125M35 142L110 142"/>
+        <path class="desk-clay" d="M33 90Q78 93 127 89M127 96Q155 97 168 82L161 83M168 82L168 89M166 116L174 123L185 105M33 151Q70 155 113 149"/>
+      </g>
+      <g transform="translate(279 62) rotate(21)">
+        <path class="desk-pencil" d="M-5 0H5V130L0 145L-5 130Z"/>
+        <path d="M-5 13H5M-5 129H5M-2 140H2"/>
+      </g>
+      <g transform="translate(374 65)">
+        <path class="desk-paper" d="M31 -10C58 -21 63 14 31 13L31 5C49 8 48 -13 31 -3Z"/>
+        <circle class="desk-shade" cx="3" cy="5" r="38"/>
+        <circle class="desk-card" r="36"/>
+        <circle class="desk-coffee" r="26"/>
+        <path class="desk-steam" d="M-17 3Q-10 -11 1 -13M-16 12Q-7 17 0 16"/>
+      </g>
+    </svg>
+  </template>
+
+<script>
+  const base = [
+    ['cream', 'Crème', '#FBF5E9', 'Papier · fond et texte du bouton'],
+    ['sand', 'Sable', '#F2E6D3', 'Fiches et étapes'],
+    ['ink', 'Encre', '#2C2723', 'Texte courant et pictos'],
+    ['clay', 'Terre cuite', '#963D2C', 'Boutons, liens et traits de relecture'],
+    ['taupe', 'Taupe', '#6B5E54', 'Métadonnées sur papier']
+  ];
+
+  const editions = [
+    {
+      id: 'encre-papier',
+      name: 'Encre & papier',
+      rule: 'Le bleu ardoise donne sa couleur au bureau et aux notes de marge. Le rose poudré sert aux tampons et au badge. Le jaune beurre signale les passages à vérifier.',
+      accents: [
+        ['a', 'Bleu ardoise', '#AABBC8', 'Bureau, note de marge, pictos'],
+        ['b', 'Rose poudré', '#E4BDBF', 'Objets du bureau, tampons, badge, pictos'],
+        ['c', 'Jaune beurre', '#EED694', 'Crayon, surlignage, étape active, pictos']
+      ]
+    },
+    {
+      id: 'herbier-pastel',
+      name: 'Herbier & pastel',
+      rule: 'La sauge grisée habille le bureau et les notes. L’abricot colore les tampons et le badge. Le lilas grisé repère les passages à vérifier.',
+      accents: [
+        ['a', 'Sauge grisée', '#ACC2B3', 'Bureau, note de marge, pictos'],
+        ['b', 'Abricot', '#EBBC99', 'Objets du bureau, tampons, badge, pictos'],
+        ['c', 'Lilas grisé', '#D6C5DB', 'Crayon, surlignage, étape active, pictos']
+      ]
+    },
+    {
+      id: 'canard-ocre',
+      name: 'Canard & ocre',
+      rule: 'Le bleu canard patiné habille le bureau et les notes. Le corail clair signe les tampons et le badge. L’ocre doux marque les passages à vérifier.',
+      accents: [
+        ['a', 'Canard patiné', '#88B3B1', 'Bureau, note de marge, pictos'],
+        ['b', 'Corail clair', '#E8ADA1', 'Objets du bureau, tampons, badge, pictos'],
+        ['c', 'Ocre doux', '#DDB779', 'Crayon, surlignage, étape active, pictos']
+      ]
+    }
+  ];
+
+  const textPairs = [
+    ['ink', 'cream'], ['ink', 'sand'], ['ink', 'a'], ['ink', 'b'], ['ink', 'c'],
+    ['taupe', 'cream'], ['taupe', 'sand'], ['clay', 'cream'], ['cream', 'clay']
+  ];
+
+  function luminance(hex) {
+    const rgb = [1, 3, 5].map(offset => {
+      const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  }
+
+  function contrast(first, second) {
+    const light = luminance(first);
+    const dark = luminance(second);
+    return (Math.max(light, dark) + 0.05) / (Math.min(light, dark) + 0.05);
+  }
+
+  function palette(colors) {
+    const byKey = new Map(colors.map(([key, name, hex]) => [key, {name, hex}]));
+    const rows = textPairs.map(([foreground, background]) => {
+      const text = byKey.get(foreground);
+      const fill = byKey.get(background);
+      const ratio = contrast(text.hex, fill.hex).toFixed(2).replace('.', ',');
+      return `<tr><td>${text.name}</td><td>${fill.name}</td><td>${ratio}:1</td></tr>`;
+    }).join('');
+    return `
+      <div class="palette">
+        <h3>Palette complète</h3>
+        <dl class="swatches">
+          ${colors.map(([, name, hex, role]) => `
+            <div>
+              <dt><span class="swatch" style="background:${hex}" aria-hidden="true"></span>${name}</dt>
+              <dd class="hex">${hex}</dd><dd>${role}</dd>
+            </div>`).join('')}
+        </dl>
+        <details>
+          <summary>Contrastes des textes · AA</summary>
+          <div class="contrast">
+            <p>Seuil AA du texte courant à 4,5:1. Ratios calculés sur les aplats de la planche.</p>
+            <table aria-label="Contraste du texte sur son fond">
+              <thead><tr><th scope="col">Texte</th><th scope="col">Fond</th><th scope="col">Ratio</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </details>
+      </div>`;
+  }
+
+  const journeys = [
+    ['Comment ça marche', '2/8', 'M6 16H26M16 6V26M9 9L23 23M9 23L23 9', 'a', 'Comprendre'],
+    ['Choisir et régler son outil', '0/7', 'M6 9H26M6 16H26M6 23H26M12 6V12M21 13V19M15 20V26', 'a'],
+    ['Bien demander', '1/8', 'M5 7H27V21H15L9 26V21H5Z M10 12H22M10 16H18', 'b', 'Bien demander'],
+    ['Vérifier et protéger', '1/8', 'M16 5L26 9V15C26 21 22 25 16 28C10 25 6 21 6 15V9Z M11 16L15 20L21 13', 'c', 'Vérifier'],
+    ['Les super-pouvoirs', '0/8', 'M17 4L7 18H15L14 28L25 13H17Z', 'c'],
+    ['Agents : déléguer', '0/8', 'M5 16H14L23 8H27M14 16L23 24H27M23 5L27 8L24 11M24 21L27 24L23 27', 'b'],
+    ['Construire ses outils', '0/7', 'M6 8H25V26H6Z M6 15H25M15 15V26M10 5V8M20 5V8', 'a'],
+    ['Ton métier et ta veille', '0/9', 'M4 16C10 5 22 5 28 16C22 27 10 27 4 16Z M19 16A3 3 0 1 1 13 16A3 3 0 1 1 19 16', 'c']
+  ];
+
+  function emblem(path) {
+    return `<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+
+  function note(copy, id = '') {
+    return `<figure class="emile-note"${id ? ` id="${id}"` : ''}>
+      ${emblem('M24 10C19 8 10 10 9 14C8 17 13 17 18 16C11 17 6 21 8 24C10 28 20 25 25 22M16 7L21 3')}
+      <blockquote>${copy}</blockquote><figcaption>Émile</figcaption>
+    </figure>`;
+  }
+
+  const desk = document.querySelector('#desk-scene').innerHTML;
+
+  function dashboard(id) {
+    return `
+      <section class="sample" aria-labelledby="${id}-bureau">
+        <h3 id="${id}-bureau">Le bureau d’Émile</h3>
+        <div class="desk fold">
+          <div class="greeting">
+            <p class="meta muted">Tableau de bord</p>
+            <h4>Bonjour, Sacha !</h4>
+            ${note('Content de te revoir. On reprend ton compte rendu&nbsp;?')}
+          </div>
+          ${desk}
+        </div>
+        <div class="dashboard-grid">
+          <div class="resume fold">
+            <p class="meta muted">Reprendre</p>
+            <h4>Un compte rendu fiable</h4>
+            <p>En 5 min, vérifie une date avant d’envoyer ton compte rendu.</p>
+            <p class="facts meta muted"><span>5 min</span><span>Semaine 2 / 3</span></p>
+            <a class="button" href="#${id}-mission">Reprendre <span aria-hidden="true">→</span></a>
+          </div>
+          <section class="stamps fold" aria-labelledby="${id}-tampons">
+            <div class="stamp-top">
+              <h4 id="${id}-tampons">Carte de tampons</h4>
+              <span class="badge meta">Niveau Usage</span>
+            </div>
+            <p>Un tampon au premier module terminé de chaque parcours.</p>
+            <ul class="stamp-list">
+              ${journeys.filter(([, , , , label]) => label).map(([name, , path, accent, label]) => `
+                <li aria-label="${name} · Tampon gagné">
+                  <span class="seal" style="--accent:var(--${accent})">${emblem(path)}</span>
+                  <span>${label}</span>
+                </li>`).join('')}
+            </ul>
+          </section>
+        </div>
+        <h4 class="tracks-heading" id="${id}-parcours">Tes parcours</h4>
+        <ul class="tracks" aria-labelledby="${id}-parcours">
+          ${journeys.map(([name, progress, path, accent]) => `
+            <li class="track fold">
+              <span class="track-icon" style="--accent:var(--${accent})">${emblem(path)}</span>
+              <strong>${name}</strong>
+              <span class="meta muted">${progress}</span>
+            </li>`).join('')}
+        </ul>
+      </section>`;
+  }
+
+  function mission(id) {
+    return `
+      <section class="sample" aria-labelledby="${id}-mission">
+        <h3 id="${id}-mission" tabindex="-1">Un compte rendu fiable</h3>
+        <div class="mission">
+          <ol class="steps" aria-label="Étapes de la mission">
+            <li>Enjeu</li><li aria-current="step">Vérifier</li><li>Corriger</li>
+            <li>Emporter</li><li>Essayer</li><li>Fin</li>
+          </ol>
+          <div class="mission-body">
+            <div class="excerpt">
+              <p class="meta muted">Extrait du compte rendu</p>
+              <h4>Point projet</h4>
+              <blockquote>
+                <p>La cliente a validé la structure de la page d’accueil.</p>
+                <p><mark aria-describedby="${id}-note ${id}-source">La mise en ligne est fixée au <span class="circled">15 avril<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M79 5C63 0 19 1 7 14C-4 29 17 38 48 36C75 35 99 28 96 17C95 9 85 6 75 4" fill="none" stroke="currentColor" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></span>.</mark></p>
+              </blockquote>
+            </div>
+            <aside class="mission-margin" aria-label="En marge du compte rendu">
+              ${note('Regarde la date ici&nbsp;: la note dit mi-avril.', `${id}-note`)}
+              <div class="source" id="${id}-source">
+                <p class="meta">Source · Note de réunion</p>
+                <p>Mise en ligne visée mi-avril, date à confirmer par l’équipe projet.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>`;
+  }
+
+  document.querySelector('.index').innerHTML = editions.map(({id, name, accents}) => `
+    <a href="#${id}">${name}
+      <span class="chips" aria-hidden="true">${accents.map(([, , hex]) =>
+        `<span style="background:${hex}"></span>`).join('')}</span>
+    </a>`).join('');
+
+  document.querySelector('#editions').innerHTML = editions.map(({id, name, rule, accents}) => `
+    <section class="edition" aria-labelledby="${id}" style="${accents.map(([key, , hex]) => `--${key}:${hex}`).join(';')}">
+      <header class="edition-head fold">
+        <h2 id="${id}">${name}</h2>
+        <p>${rule} La terre cuite porte toutes les actions.</p>
+      </header>
+      ${palette([...base, ...accents])}
+      ${dashboard(id)}
+      ${mission(id)}
+    </section>`).join('');
+</script>
+</body>
+</html>
