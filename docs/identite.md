@@ -164,3 +164,12 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - Trois options comparées sur les vrais titres : Newsreader adoucie (recommandée par ChatGPT), Fraunces SOFT 100 / WONK 0 (recommandée par l'audit design) et Literata.
 - **Choix de Claude : Fraunces doux.** C'est la seule option qui réponde à « moins agressif » sans perdre de présence. Newsreader adoucie paraît fade, et Literata ressemble à une police de texte.
 - Le logotype devient É (DM Serif Display, ocre) + « mile » (Fraunces 500).
+
+## 11/12/2026 · Test du fondateur sur l'état 027 : refonte de fond
+
+- **Visuel** : « moche », « il n'y a rien », trop monotone, tout dans les mêmes tons, on lit mal. **Plus de bleu d'encre.** La page de parcours est vide et incompréhensible.
+- **Police** : le Fraunces est abandonné (le « J » est trop bizarre). Toute la typographie est à changer.
+- **Missions** : trop simples, infantilisantes, inutiles, trop d'étapes. Les modules sont le cœur : il faut que les gens apprennent vraiment des choses.
+- **Badge = outil** : une compétence = un badge ; cliquer ouvre une carte de compétence (résumé de la leçon, méthode, prompt, pièges), une collection de petites cartes fun. On ne débloque pas un outil à chaque fois, seulement quand ça a du sens.
+- **Niveaux** : en garder, mais plus nombreux et bien dimensionnés pour tous.
+- Lancés : un audit pédagogique, un audit visuel et un avis de ChatGPT à l'aveugle (avis 010).
