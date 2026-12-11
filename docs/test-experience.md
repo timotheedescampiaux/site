@@ -1,3 +1,5 @@
+> **ARCHIVÉ le 11/12/2026** : la ville et le test en QCM sont abandonnés. La référence actuelle est `docs/relance-concept.md`. Ne pas s’en servir comme base.
+
 # Le test de positionnement, vécu dans la ville (1er décembre 2026)
 
 Séance de travail simulée entre Félix (interaction, téléphone et PC) et Nora (ingénierie pédagogique). Elle prépare la prochaine étape validée par le fondateur : le test de positionnement.

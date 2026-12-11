@@ -1,3 +1,5 @@
+> **ARCHIVÉ le 11/12/2026** : la ville et le test en QCM sont abandonnés. La référence actuelle est `docs/relance-concept.md`. Ne pas s’en servir comme base.
+
 # La ville : vue de progression (1er décembre 2026)
 
 Prototype : `prototypes/ville.html` (artifact https://claude.ai/artifact/9HA5JGRWvA4VobQc3znwes). Équipe : Inès (game design), Félix (interaction), Jade (illustration). Elle répond au retour du fondateur : construire, faire évoluer, choisir ce qu'on ajoute, une ville différente pour chacun, des bâtiments très beaux et un ton sérieux.

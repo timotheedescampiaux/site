@@ -1,3 +1,5 @@
+> **ARCHIVÉ le 11/12/2026** : la ville et le test en QCM sont abandonnés. La référence actuelle est `docs/relance-concept.md`. Ne pas s’en servir comme base.
+
 # La banque d'items du test de positionnement, v1 (1er décembre 2026)
 
 Séance de travail simulée entre **Léon** (psychométrie, tests de positionnement, adaptatif sans IRT lourde) et **Thomas** (formateur IA pour des salariés non techniques, intransigeant sur les faits). Elle livre ce que `test-experience.md` laissait « hors périmètre » : la banque d'items.
