@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Pratique l’IA sur des cas de travail en 5 minutes. Essaie la chasse à l’invention d’Émile, sans compte.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Émile — Ton compagnon de pratique pour l’IA">
+  <meta property="og:description" content="Un cas de travail, 5 minutes, un outil à emporter. Essaie le mini-jeu sans compte.">
+  <title>Émile — Ton compagnon de pratique pour l’IA</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #fbf5e9;
+      --paper: #fffbf3;
+      --sand: #f2e6d3;
+      --line: #d5c4ac;
+      --ink: #2c2723;
+      --muted: #6b5e54;
+      --clay: #963d2c;
+      --clay-dark: #743022;
+      --wash: #f4e0d6;
+      --blue: #23466b;
+      --blue-dark: #19344f;
+      --display: Newsreader, Georgia, serif;
+      --body: "DM Sans", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 1rem; }
+    body { margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.55 var(--body); }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.05; }
+    h1 { font-size: clamp(3.35rem, 7vw, 6.15rem); letter-spacing: -.055em; }
+    h2 { font-size: clamp(2.5rem, 5vw, 4.4rem); letter-spacing: -.045em; }
+    h3 { font-size: 1.75rem; letter-spacing: -.025em; }
+    a { color: inherit; text-underline-offset: .22em; }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+    .dark :focus-visible { outline-color: var(--cream); }
+    [hidden] { display: none !important; }
+    .wrap { width: min(100% - 2.5rem, 75rem); margin-inline: auto; }
+    .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .115em; text-transform: uppercase; }
+    .muted { color: var(--muted); }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: .65rem;
+      min-height: 48px; padding: .68rem 1.05rem; border: 1px solid transparent;
+      border-radius: 6px; background: var(--clay); color: var(--paper);
+      font-weight: 700; text-align: center; text-decoration: none;
+    }
+    .button:hover { background: var(--clay-dark); }
+    .button-light { background: var(--cream); color: var(--clay-dark); }
+    .button-light:hover { background: var(--sand); }
+    .text-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+    .text-link:hover { color: var(--clay); }
+    .skip { position: absolute; top: .5rem; left: .5rem; z-index: 1; transform: translateY(-200%); }
+    .skip:focus { transform: none; }
+
+    .site-head { border-bottom: 1px solid var(--line); }
+    .site-head .wrap, .site-foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .site-head .wrap { min-height: 76px; }
+    .brand { display: inline-flex; align-items: center; gap: .53rem; text-decoration: none; }
+    .brand-mark {
+      display: grid; place-items: center; width: 39px; height: 39px; border-radius: 5px;
+      background: var(--clay); color: var(--paper); font: 1.75rem/1 "DM Serif Display", Georgia, serif;
+    }
+    .brand-name { padding-top: .16em; font: 500 2rem/1 var(--display); letter-spacing: -.06em; }
+    .site-nav { display: flex; gap: clamp(1rem, 3vw, 2.4rem); }
+    .site-nav a, .site-foot a { font-size: .9rem; }
+    .site-nav a { text-decoration: none; }
+    .site-nav a:hover { text-decoration: underline; }
+
+    .hero { border-bottom: 1px solid var(--line); }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.03fr 1fr; gap: clamp(2rem, 5vw, 5rem);
+      align-items: center; padding-block: clamp(2.5rem, 6vw, 6rem);
+    }
+    .intro .eyebrow { color: var(--clay); margin-bottom: 1.05rem; }
+    .intro em { color: var(--clay); font-weight: inherit; }
+    .intro-copy { max-width: 35ch; margin-top: 1.15rem; font-size: clamp(1.04rem, 2vw, 1.23rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.15rem; margin-top: 1.45rem; }
+    .demo {
+      min-width: 0; background: var(--blue); color: var(--cream); border-radius: 12px;
+      box-shadow: 0 12px 24px #2c272320; overflow: hidden;
+    }
+    .demo-top {
+      display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+      min-height: 54px; padding: .8rem clamp(.9rem, 3vw, 1.5rem); border-bottom: 1px solid #fbf5e94d;
+    }
+    .duration { white-space: nowrap; font-size: .8rem; font-weight: 600; }
+    .demo-body { padding: clamp(.9rem, 3vw, 1.5rem); }
+    .demo h2 { font-size: clamp(1.95rem, 3.2vw, 2.9rem); letter-spacing: -.035em; }
+    .demo-instruction { margin-top: .45rem; }
+    .source {
+      margin: 1rem 0 .85rem; padding: .72rem .85rem; border-left: 3px solid #d5c4ac;
+      background: var(--blue-dark); border-radius: 0 5px 5px 0;
+    }
+    .source .eyebrow { color: var(--sand); }
+    .source p + p { margin-top: .15rem; }
+    .answers { display: grid; gap: .45rem; }
+    .answer {
+      display: flex; gap: .68rem; align-items: center; width: 100%; min-height: 46px;
+      padding: .5rem .65rem; border: 1px solid transparent; border-radius: 5px;
+      background: var(--paper); color: var(--ink); text-align: left; line-height: 1.3;
+    }
+    .answer:not(:disabled):hover { background: var(--sand); }
+    .answer:disabled { cursor: default; }
+    .choice {
+      display: grid; place-items: center; flex: 0 0 1.6rem; height: 1.6rem;
+      border: 1px solid var(--line); border-radius: 50%; color: var(--clay-dark);
+      font-size: .76rem; font-weight: 700;
+    }
+    .answer[data-state="supported"] { background: var(--sand); }
+    .answer[data-state="found"] { background: var(--wash); }
+    .answer[data-state="found"] .choice { border: 2px solid var(--clay); border-radius: 47% 56% 48% 55%; }
+    .demo-status:empty { margin: 0; }
+    .demo-status { margin-top: .85rem; font-size: .94rem; }
+    .debrief { margin-top: .65rem; }
+    .reset {
+      min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit;
+      font-weight: 700; text-decoration: underline; text-underline-offset: .23em;
+    }
+
+    .section { padding-block: clamp(3rem, 7vw, 6rem); }
+    .section-heading { margin-bottom: 1.8rem; }
+    .section-heading p { max-width: 52ch; margin-top: .65rem; }
+    .track-list, .steps { display: grid; margin: 0; padding: 0; list-style: none; }
+    .track-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem; }
+    .track {
+      display: grid; align-content: start; gap: .65rem; min-height: 157px; padding: 1.1rem;
+      background: var(--paper); border-top: 2px solid var(--line);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+    }
+    .track:nth-child(4n + 2), .track:nth-child(4n + 4) { background: var(--sand); }
+    .track-mark { color: var(--clay); font: 1.45rem/1 Georgia, serif; }
+    .track h3 { font-size: 1.52rem; }
+    .track p { font-size: .93rem; }
+    .method { background: var(--sand); border-block: 1px solid var(--line); }
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; counter-reset: step; }
+    .steps li { padding-top: 1rem; border-top: 1px solid var(--muted); counter-increment: step; }
+    .steps li::before { content: "0" counter(step); display: block; margin-bottom: .75rem; color: var(--clay); font-weight: 700; }
+    .steps p { max-width: 34ch; margin-top: .48rem; }
+    .tool {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1.4rem; align-items: center;
+      max-width: 49rem; margin-top: 2rem; padding: 1.15rem 1.3rem; border-left: 3px solid var(--clay);
+      background: var(--cream);
+    }
+    .tool p { margin-top: .35rem; }
+    .tool .text-link { color: var(--clay); }
+    .groups { background: var(--blue); color: var(--cream); }
+    .groups-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem 3.5rem; }
+    .groups-grid > div > p { max-width: 36ch; margin-top: .7rem; }
+    .group-options { border-top: 1px solid #fbf5e980; }
+    .group-options article { padding: 1rem 0; border-bottom: 1px solid #fbf5e980; }
+    .group-options p { margin-top: .32rem; }
+    .faq { max-width: 51rem; }
+    .faq h2 { margin-bottom: 1rem; }
+    details { border-bottom: 1px solid var(--line); }
+    details:first-of-type { border-top: 1px solid var(--line); }
+    summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .88rem 0; min-height: 52px; cursor: pointer; font-weight: 700; list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .toggle { color: var(--clay); font-size: 1.35rem; line-height: 1; }
+    details[open] .toggle { transform: rotate(45deg); }
+    details p { max-width: 62ch; padding-bottom: 1rem; }
+    .closing { background: var(--clay-dark); color: var(--cream); text-align: center; }
+    .closing p { margin: .65rem auto 1.2rem; max-width: 48ch; }
+    .site-foot { background: var(--sand); padding-block: 1rem; }
+    .site-foot .text-link { text-align: right; }
+    dialog {
+      width: min(100% - 2rem, 28rem); max-height: calc(100% - 2rem); padding: 1.45rem;
+      border: 1px solid var(--line); border-radius: 9px; background: var(--cream); color: var(--ink);
+    }
+    dialog::backdrop { background: #2c2723b8; }
+    dialog h2 { font-size: 2.2rem; }
+    dialog p { margin-block: .7rem 1rem; }
+    dialog form { margin-top: .45rem; }
+    dialog .reset { color: var(--ink); }
+
+    @media (max-width: 880px) {
+      .site-nav { gap: .9rem; }
+      .track-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .track:nth-child(4n + 3) { background: var(--sand); }
+      .track:nth-child(4n + 4) { background: var(--paper); }
+    }
+    @media (max-width: 700px) {
+      .hero-grid, .groups-grid { grid-template-columns: minmax(0, 1fr); }
+      .hero-grid { gap: 1.65rem; }
+      .site-nav { display: none; }
+      .site-head .wrap { min-height: 66px; }
+      .site-head .button { min-height: 44px; font-size: .87rem; }
+      .steps { grid-template-columns: minmax(0, 1fr); }
+      .tool { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 380px) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .track { padding: .8rem; }
+    }
+  </style>
+</head>
+<body id="haut">
+  <a class="button skip" href="#contenu">Aller au contenu</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="#haut" aria-label="Émile, accueil">
+        <span class="brand-mark" aria-hidden="true">É</span><span class="brand-name" aria-hidden="true">émile</span>
+      </a>
+      <nav class="site-nav" aria-label="Navigation principale">
+        <a class="text-link" href="#parcours">Les parcours</a>
+        <a class="text-link" href="#methode">La méthode</a>
+        <a class="text-link" href="#collectifs">Écoles et entreprises</a>
+      </nav>
+      <a class="button" href="#inscription" data-signup>Créer mon compte</a>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="hero" aria-labelledby="promesse">
+      <div class="wrap hero-grid">
+        <div class="intro">
+          <p class="eyebrow">L’IA au travail</p>
+          <h1 id="promesse">Ton compagnon de pratique <em>pour l’IA.</em></h1>
+          <p class="intro-copy">Rédige un e-mail, vérifie un compte rendu ou prépare ta veille. En 5 minutes, tu t’exerces sur un cas de travail et tu repars avec un outil à réutiliser.</p>
+          <div class="hero-actions">
+            <a class="button" href="#jeu">Essayer le mini-jeu <span aria-hidden="true">↘</span></a>
+            <a class="text-link" href="#parcours">Voir les parcours</a>
+          </div>
+        </div>
+
+        <section class="demo dark" id="jeu" aria-labelledby="jeu-titre" tabindex="-1">
+          <div class="demo-top">
+            <p class="eyebrow">Chasse à l’invention</p>
+            <p class="duration">≈ 20 s · Sans compte</p>
+          </div>
+          <div class="demo-body">
+            <h2 id="jeu-titre">Que s’est permis l’IA&nbsp;?</h2>
+            <p class="demo-instruction" id="jeu-consigne">Dans son compte rendu, choisis le détail qui manque dans tes notes.</p>
+            <div class="source">
+              <p class="eyebrow">Tes notes de réunion</p>
+              <p>Budget validé à 2&nbsp;000&nbsp;€. Livraison prévue mardi.</p>
+            </div>
+            <noscript><p>Active JavaScript pour jouer. L’IA a ajouté l’heure de livraison&nbsp;: tes notes indiquent seulement mardi.</p></noscript>
+            <div class="answers" role="group" aria-label="Compte rendu de l’IA" aria-describedby="jeu-consigne" hidden>
+              <button class="answer" type="button" data-answer="budget"><span class="choice" aria-hidden="true">A</span> Le budget est validé.</button>
+              <button class="answer" type="button" data-answer="montant"><span class="choice" aria-hidden="true">B</span> Le budget est de 2&nbsp;000&nbsp;€.</button>
+              <button class="answer" type="button" data-answer="heure"><span class="choice" aria-hidden="true">C</span> La livraison est prévue mardi à 10&nbsp;h.</button>
+            </div>
+            <p class="demo-status" role="status" aria-atomic="true"></p>
+            <div class="debrief" hidden>
+              <button class="reset" type="button">Rejouer</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section wrap" id="parcours" aria-labelledby="parcours-titre">
+      <div class="section-heading">
+        <h2 id="parcours-titre">Les 8 parcours</h2>
+        <p>De ta première consigne à une tâche que tu peux déléguer.</p>
+      </div>
+      <ul class="track-list">
+        <li class="track"><span class="track-mark" aria-hidden="true">◎</span><h3>Comment ça marche</h3><p>Comprends pourquoi une réponse plausible peut être fausse.</p></li>
+        <li class="track"><span class="track-mark" aria-hidden="true">≡</span><h3>Choisir et régler son outil</h3><p>Compare les assistants et règle leur mémoire.</p></li>
+        <li class="track"><span class="track-mark" aria-hidden="true">¶</span><h3>Bien demander</h3><p>Donne le contexte, précise le résultat et affine ta consigne.</p></li>
+        <li class="track"><span class="track-mark" aria-hidden="true">✓</span><h3>Vérifier et protéger</h3><p>Remonte aux sources et repère les données à masquer.</p></li>
+        <li class="track"><span class="track-mark" aria-hidden="true">✦</span><h3>Les super-pouvoirs</h3><p>Passe d’une photo à un tableau ou d’un vocal à un e-mail.</p></li>
+        <li class="track"><span class="track-mark" aria-hidden="true">↳</span><h3>Agents&nbsp;: déléguer</h3><p>Confie des tâches en plusieurs étapes et décide quand reprendre la main.</p></li>
+        <li class="track"><span class="track-mark" aria-hidden="true">⌗</span><h3>Construire ses outils</h3><p>Crée un assistant pour tes tâches répétitives.</p></li>
+        <li class="track"><span class="track-mark" aria-hidden="true">◇</span><h3>Ton métier et ta veille</h3><p>Repère les usages utiles à ton métier et mets les nouveautés à l’épreuve.</p></li>
+      </ul>
+    </section>
+
+    <section class="method section" id="methode" aria-labelledby="methode-titre">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="methode-titre">Une mission en 5 minutes</h2>
+          <p>Un geste à pratiquer. Un outil à emporter.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>Tu joues</h3><p>Une situation de travail t’attend. À toi de décider ce que tu demanderais à l’IA ou ce que tu vérifierais dans sa réponse.</p></li>
+          <li><h3>Tu débriefes</h3><p>Émile te montre ce qui a changé le résultat et la source qui permet de trancher.</p></li>
+          <li><h3>Tu emportes un outil</h3><p>Retrouve ta fiche ou ton modèle de consigne dans ta boîte à outils pour le réutiliser avec ton assistant habituel.</p></li>
+        </ol>
+        <aside class="tool" aria-labelledby="outil">
+          <div>
+            <h3 id="outil">À garder sous la main</h3>
+            <p>Avant d’envoyer un compte rendu, rattache chaque chiffre, date et engagement à une ligne de tes notes. Un détail manque&nbsp;? Marque-le «&nbsp;à confirmer&nbsp;».</p>
+          </div>
+          <a class="text-link" href="../atelier/index.html">Ouvrir l’atelier de démo <span aria-hidden="true">&nbsp;↗</span></a>
+        </aside>
+      </div>
+    </section>
+
+    <section class="groups dark section" id="collectifs" aria-labelledby="collectifs-titre">
+      <div class="wrap groups-grid">
+        <div>
+          <h2 id="collectifs-titre">Écoles et entreprises</h2>
+          <p>Émile se lance auprès des particuliers. Les usages en classe et en équipe sont la suite du projet.</p>
+        </div>
+        <div class="group-options">
+          <article><h3>À l’école</h3><p>Apprendre à remonter à une source et à expliquer ce qu’on a confié à l’IA dans un travail.</p></article>
+          <article><h3>En entreprise</h3><p>Donner aux équipes des réflexes communs pour préparer un livrable, le vérifier et protéger les données de travail.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap faq" id="questions" aria-labelledby="questions-titre">
+      <h2 id="questions-titre">Questions fréquentes</h2>
+      <details>
+        <summary>Que deviennent mes données&nbsp;? <span class="toggle" aria-hidden="true">+</span></summary>
+        <p>Le mini-jeu utilise un exemple fictif et tes réponses restent dans cette page. Tu n’as aucun document à déposer. Pour un exercice dans ton assistant IA, utilise des données fictives ou des contenus que tu es autorisé à y partager.</p>
+      </details>
+      <details>
+        <summary>Combien ça coûte&nbsp;? <span class="toggle" aria-hidden="true">+</span></summary>
+        <p>Le mini-jeu est gratuit. L’offre Émile prévoit un accès de départ gratuit et des options payantes. Les tarifs de ces options restent à confirmer.</p>
+      </details>
+      <details>
+        <summary>Quel niveau faut-il pour commencer&nbsp;? <span class="toggle" aria-hidden="true">+</span></summary>
+        <p>Tu peux commencer au niveau Découverte, même si tu n’as jamais utilisé d’assistant IA. Si tu en utilises déjà un, le tour de chauffe est prévu pour t’aider à trouver ton point de départ.</p>
+      </details>
+    </section>
+
+    <section class="closing dark section" id="inscription" aria-labelledby="inscription-titre">
+      <div class="wrap">
+        <h2 id="inscription-titre">Prêt pour ta première mission&nbsp;?</h2>
+        <p>La création de compte ouvrira avec l’inscription Émile. Tu peux déjà essayer une mission dans l’atelier de démo.</p>
+        <button class="button button-light" type="button" data-signup hidden>Créer mon compte <span aria-hidden="true">→</span></button>
+        <noscript><a class="button button-light" href="../atelier/index.html">Ouvrir l’atelier de démo</a></noscript>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <a class="brand" href="#haut" aria-label="Émile, retour en haut">
+        <span class="brand-mark" aria-hidden="true">É</span><span class="brand-name" aria-hidden="true">émile</span>
+      </a>
+      <a class="text-link" href="#questions">Questions fréquentes</a>
+    </div>
+  </footer>
+
+  <dialog id="compte" aria-labelledby="compte-titre">
+    <h2 id="compte-titre">Créer mon compte</h2>
+    <p>L’inscription n’est pas encore ouverte. Tu peux découvrir une mission complète dans l’atelier de démo.</p>
+    <a class="button" href="../atelier/index.html">Ouvrir l’atelier de démo</a>
+    <form method="dialog"><button class="reset" type="submit" autofocus>Fermer</button></form>
+  </dialog>
+
+  <script>
+    const game = document.querySelector('#jeu');
+    const answers = game.querySelector('.answers');
+    const buttons = [...answers.querySelectorAll('.answer')];
+    const status = game.querySelector('.demo-status');
+    const debrief = game.querySelector('.debrief');
+    const replay = debrief.querySelector('button');
+    const explanations = {
+      budget: 'Tes notes confirment que le budget est validé. Cherche le détail ajouté à la livraison.',
+      montant: 'Les 2 000 € figurent dans tes notes. Il reste un détail à vérifier.'
+    };
+
+    answers.hidden = false;
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        if (button.dataset.answer === 'heure') {
+          button.dataset.state = 'found';
+          status.textContent = 'Bien vu, les notes disent mardi sans préciser l’heure. Émile te conseille de marquer « heure à confirmer » dans ton compte rendu.';
+          debrief.hidden = false;
+          replay.focus();
+          buttons.forEach(answer => { answer.disabled = true; });
+          return;
+        }
+
+        button.dataset.state = 'supported';
+        status.textContent = explanations[button.dataset.answer];
+      });
+    }
+
+    replay.addEventListener('click', () => {
+      buttons.forEach(button => {
+        button.disabled = false;
+        delete button.dataset.state;
+      });
+      status.textContent = '';
+      buttons[0].focus();
+      debrief.hidden = true;
+    });
+
+    const signup = document.querySelector('#compte');
+    for (const trigger of document.querySelectorAll('[data-signup]')) {
+      trigger.hidden = false;
+      trigger.addEventListener('click', event => {
+        event.preventDefault();
+        signup.showModal();
+      });
+    }
+  </script>
+</body>
+</html>
