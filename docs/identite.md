@@ -159,3 +159,8 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - **Police des titres :** trop agressive, à adoucir.
 - **Hiérarchie :** l'ensemble est encore un peu brouillon. Il faut mettre en valeur l'essentiel et aérer.
 - **Méthode demandée :** un audit par 3 agents (design, pédagogie, produit et croissance), un débat avec ChatGPT, puis la mise en œuvre sans nouvelle validation.
+
+## Police des titres : Fraunces doux (11 déc.)
+- Trois options comparées sur les vrais titres : Newsreader adoucie (recommandée par ChatGPT), Fraunces SOFT 100 / WONK 0 (recommandée par l'audit design) et Literata.
+- **Choix de Claude : Fraunces doux.** C'est la seule option qui réponde à « moins agressif » sans perdre de présence. Newsreader adoucie paraît fade, et Literata ressemble à une police de texte.
+- Le logotype devient É (DM Serif Display, ocre) + « mile » (Fraunces 500).
