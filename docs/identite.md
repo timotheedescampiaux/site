@@ -100,4 +100,4 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - Idée de marque : Émile est **le compagnon** qui t'accompagne pendant la pratique. Les notes en marge de la charte deviennent les notes d'Émile.
 - Domaines (RDAP, 11/12/2026) : **avecemile.fr, avec-emile.fr, avecemile.com, heyemile.fr, emileapp.com, emile.coach libres** ; emile.fr/.ai/.app, emile-ia.fr, heyemile.com, getemile.com, askemile.com pris.
 - Aucune appli d'apprentissage IA nommée « Emile » trouvée en recherche web. Marques INPI/EUIPO/WIPO (classes 9, 41, 42) **à vérifier**.
-- Phrase de mission : à choisir, angle « pratique + accompagnement ».
+- Phrase de mission retenue : **« Ton compagnon de pratique pour l’IA. »**
