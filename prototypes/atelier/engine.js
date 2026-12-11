@@ -77,8 +77,8 @@
 
   /* Progression par parcours (programme v3). level = « x / y modules ». */
   function getProgress() {
-    return (window.KENLO_PROGRAMME || []).map(t => {
-      const n = t.modules.filter(x => done.has(x[0])).length;
+    return programme().map(t => {
+      const n = t.modules.filter(module => module.status === "fait").length;
       return { id: t.id, name: t.name, level: `${n} / ${t.modules.length} modules`, step: n };
     });
   }
@@ -95,10 +95,26 @@
   function getTryLinks(text) { return TOOLS.map(t => ({ id: t.id, name: t.name, href: t.url(text), prefill: t.prefill })); }
 
   /* ---- Programme et tableau de bord ---- */
+  const standaloneMissions = {
+    "m-skills": { href: "../missions/skills.html", key: "emile.missions.skills.best", threshold: 15,
+      stamp: "Procédure prête", promise: "Prépare une fiche qui se lance au bon moment." },
+    "m-sousagents": { href: "../missions/sous-agents.html", key: "emile.missions.sous-agents.best", threshold: 12,
+      stamp: "Dossier comparable", promise: "Répartis douze devis et récupère des fiches comparables." }
+  };
+
+  function earnedStamp(mission) {
+    try { return Number(window.localStorage.getItem(mission.key)) >= mission.threshold; }
+    catch { return false; }
+  }
+
   function programme() {
     return (window.KENLO_PROGRAMME || []).map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
-      modules: p.modules.map(([id, title, skill, level, activity, tool, durable, beta, missionId]) =>
-        ({ id, title, skill, level, activity, tool, durable, beta, missionId, status: done.has(id) ? "fait" : missionId ? "disponible" : beta ? "bientot" : "plus_tard" })) }));
+      modules: p.modules.map(([id, title, skill, level, activity, tool, durable, beta, missionId]) => {
+        const standalone = standaloneMissions[id];
+        const completed = done.has(id) || (standalone && earnedStamp(standalone));
+        return { id, title, skill, level, activity, tool, durable, beta, missionId, standalone,
+          status: completed ? "fait" : missionId || standalone ? "disponible" : beta ? "bientot" : "plus_tard" };
+      }) }));
   }
   function getProgramme() { return programme(); }
 
@@ -114,9 +130,11 @@
   function getDashboard() {
     const P = programme(), all = P.flatMap(p => p.modules);
     const next = all.find(m => m.status === "disponible");
+    const nextMission = next && (next.standalone || getMission(next.missionId));
     return {
-      next: next && { moduleId: next.id, missionId: next.missionId, title: getMission(next.missionId).title, module: next.title,
-                      promise: getMission(next.missionId).promise, durationMin: getMission(next.missionId).durationMin },
+      next: next && { moduleId: next.id, missionId: next.missionId, standalone: next.standalone,
+                      title: nextMission.title || next.title, module: next.title,
+                      promise: nextMission.promise, durationMin: nextMission.durationMin || 5 },
       parcours: P.map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
         total: p.modules.length, done: p.modules.filter(m => m.status === "fait").length,
         beta: p.modules.filter(m => m.beta).length, modules: p.modules })),

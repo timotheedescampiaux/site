@@ -183,6 +183,29 @@ function stampCollection(parcours) {
   return collection;
 }
 
+function missionStamps(parcours) {
+  const collection = element("section", "", "stamp-collection");
+  const badges = element("ul", "", "achievement-stamps");
+  for (const module of parcours.flatMap(track => track.modules).filter(module => module.standalone)) {
+    const earned = module.status === "fait";
+    const badge = element("li", "", earned ? "achievement earned" : "achievement");
+    const seal = element("span", "", "achievement-seal");
+    seal.append(emblem(trackEmblems.P6));
+    badge.append(seal, missionControl(module, module.standalone.stamp),
+      element("span", earned ? "Gagné" : "À gagner", "achievement-status"));
+    badges.append(badge);
+  }
+  collection.append(element("h2", "Tes tampons de mission"), badges);
+  return collection;
+}
+
+function missionControl(module, label) {
+  if (!module.standalone) return button(label, () => startMission(module.missionId));
+  const link = element("a", label);
+  link.href = module.standalone.href;
+  return link;
+}
+
 function dashboardSelector() {
   const nav = element("nav", "", "dashboard-selector");
   nav.setAttribute("aria-label", "Direction du tableau de bord");
@@ -228,7 +251,7 @@ function showDashboard(moveFocus = true) {
       element("h2", next.title),
       element("p", next.promise, "resume-promise"),
       element("p", `${next.module} · ${next.durationMin} min`, "meta"),
-      button("Commencer", () => startMission(next.missionId))
+      missionControl(next, "Commencer")
     );
   } else {
     resumeCopy.append(element("h2", "Tu es à jour"), element("p", "Tu as terminé les missions disponibles."));
@@ -281,14 +304,24 @@ function showDashboard(moveFocus = true) {
   const tools = element("section", "", "dashboard-section toolbox");
   const toolsHeading = element("div", "", "section-heading");
   const toolGrid = element("div", "", "tool-grid");
-  toolsHeading.append(element("h2", "Boîte à outils"), element("p", `${totals.tools} ${totals.tools === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
+  const missionTools = parcours.flatMap(track => track.modules)
+    .filter(module => module.standalone && module.status === "fait");
+  const toolCount = totals.tools + missionTools.length;
+  toolsHeading.append(element("h2", "Boîte à outils"), element("p", `${toolCount} ${toolCount === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
   for (const tool of toolbox) toolGrid.append(toolCard(tool, {compact: true}));
+  for (const module of missionTools) {
+    const card = element("article", "", "panel");
+    const link = element("a", module.tool);
+    link.href = module.standalone.href + "#outil";
+    card.append(link);
+    toolGrid.append(card);
+  }
   tools.append(toolsHeading, toolGrid);
-  if (toolbox.length === 0) toolGrid.append(element("p", "Les outils que tu emportes en mission apparaîtront ici."));
+  if (toolCount === 0) toolGrid.append(element("p", "Les outils que tu emportes en mission apparaîtront ici."));
   section.append(resume, overview);
   if (dashboardView === "b") tracks.append(dailyTip());
   if (dashboardView === "c") section.append(stampCollection(parcours), dailyTip());
-  section.append(tracks, tools);
+  section.append(missionStamps(parcours), tracks, tools);
 }
 
 const moduleStatuses = {
@@ -309,8 +342,8 @@ function showTrack(track) {
     const heading = element("div", "", "module-heading");
     heading.append(element("h2", module.title), element("span", moduleStatuses[module.status], "module-status"));
     item.append(heading, element("p", `Niveau ${module.level}`, "meta"), element("p", `Tu sauras… ${module.skill}`));
-    if (module.status === "disponible") {
-      item.append(button("Commencer", () => startMission(module.missionId)));
+    if (module.status === "disponible" || module.standalone) {
+      item.append(missionControl(module, module.status === "fait" ? "Rejouer" : "Commencer"));
     }
     modules.append(item);
   }
