@@ -11,7 +11,7 @@
     --sand: #F2E6D3;
     --ink: #2C2723;
     --clay: #963D2C;
-    --olive: #515A37;
+    --olive: #6B5E54; /* taupe : remplace l’olive, rejeté par le fondateur */
     --ochre: #D6A24B;
     --rule: color-mix(in srgb, var(--ink) 26%, transparent);
     --wash: color-mix(in srgb, var(--ochre) 27%, var(--cream));
@@ -102,7 +102,7 @@
   }
   .button:hover { text-decoration: underline; text-underline-offset: .2em; }
   .button.secondary { background: var(--cream); color: var(--clay); }
-  .toolbox { background: var(--olive); color: var(--cream); display: grid; align-content: start; justify-items: start; }
+  .toolbox { background: var(--ink); color: var(--cream); display: grid; align-content: start; justify-items: start; }
   .toolbox a { color: var(--cream); font-weight: 700; text-underline-offset: .25em; }
   .toolbox a:focus-visible { outline-color: var(--cream); }
   .tray { position: relative; z-index: 0; margin: .85rem 0 .4rem .3rem; padding: .65rem .8rem; background: var(--cream); color: var(--ink); }
@@ -172,7 +172,7 @@
     <div>
       <p class="meta muted">La page annotée × l’atelier</p>
       <h1 id="nom" data-brand></h1>
-      <p>Apprends à relire, vérifier et corriger les textes produits par l’IA.</p>
+      <p>L’IA, en pratique. 5 minutes pour t’en servir vraiment, dans ton travail.</p>
     </div>
     <figure class="sign-sheet fold">
       <div class="stamp" data-sign="principal"></div>
@@ -204,7 +204,7 @@
           <div><dt><span class="swatch" style="--swatch: var(--sand)"></span>Sable</dt><dd>#F2E6D3 · Fiches</dd></div>
           <div><dt><span class="swatch" style="--swatch: var(--ink)"></span>Encre</dt><dd>#2C2723 · Texte</dd></div>
           <div><dt><span class="swatch" style="--swatch: var(--clay)"></span>Terre cuite</dt><dd>#963D2C · Action</dd></div>
-          <div><dt><span class="swatch" style="--swatch: var(--olive)"></span>Olive</dt><dd>#515A37 · Outils</dd></div>
+          <div><dt><span class="swatch" style="--swatch: var(--olive)"></span>Taupe</dt><dd>#6B5E54 · Repères, pictos</dd></div>
           <div><dt><span class="swatch" style="--swatch: var(--ochre)"></span>Ocre</dt><dd>#D6A24B · Surlignage dilué</dd></div>
         </dl>
       </div>
