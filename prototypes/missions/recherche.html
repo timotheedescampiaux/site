@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recherche approfondie · Émile</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #23466B;
+  --dark: #2c2723;
+  --muted: #65574d;
+  --cream: #fbf5e9;
+  --paper: #fffaf1;
+  --sand: #f2e6d3;
+  --line: #cfbea9;
+  --olive: #455640;
+  --clay: #963d2c;
+  --yellow: #efdbab;
+  font: 1rem/1.5 system-ui, sans-serif;
+  color: var(--dark);
+  background: var(--cream);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(#79624c25 .65px, transparent .8px) 0 0 / 7px 7px; min-height: 100vh; }
+header { border-bottom: 1px solid var(--line); background: var(--paper); }
+.mast, main { width: min(970px, calc(100% - 32px)); margin: auto; }
+.mast { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font: bold 1.9rem Georgia, serif; letter-spacing: -.06em; color: var(--ink); }
+.brand::before { content: 'é'; display: inline-grid; place-items: center; width: 33px; height: 33px; margin-right: 8px; color: var(--paper); background: var(--ink); border-radius: 50%; font-style: italic; font-size: 1.35rem; vertical-align: 3px; }
+.meta, .eyebrow { font-size: .73rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 750; color: var(--muted); }
+main { padding: clamp(18px, 4vw, 40px) 0 48px; }
+h1, h2, h3 { font-family: Georgia, serif; line-height: 1.08; margin: 0 0 .55em; color: var(--ink); }
+h1 { font-size: clamp(2rem, 6vw, 4.25rem); letter-spacing: -.05em; margin-bottom: .25em; }
+h2 { font-size: clamp(1.55rem, 4vw, 2.25rem); letter-spacing: -.035em; }
+h3 { font-size: 1.24rem; }
+p { margin: 0 0 .8rem; }
+.steps { display: flex; flex-wrap: wrap; gap: 4px 15px; margin: 15px 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.steps li { color: var(--muted); padding: 4px 0; font-size: .78rem; }
+.steps [aria-current] { color: var(--ink); font-weight: 750; border-bottom: 3px solid var(--ink); }
+.steps .done { color: var(--olive); }
+.sheet { padding: clamp(15px, 3vw, 27px); background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); box-shadow: 3px 4px 0 var(--sand); overflow-wrap: anywhere; }
+.sheet + .sheet, .note + .sheet { margin-top: 14px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.split > .sheet { margin-top: 0; }
+.reading { max-width: 68ch; }
+.note { margin: 14px 0; background: #ecede0; color: #34452f; border-left: 3px solid var(--olive); padding: 10px 13px; }
+.note b { margin-right: .5em; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 0; }
+.actions > * { max-width: 100%; }
+button, .links a {
+  font: inherit; font-weight: 650; min-height: 44px; min-width: 44px; padding: .45rem .8rem;
+  border: 1px solid var(--ink); border-radius: 4px; color: var(--ink); background: var(--paper);
+  cursor: pointer; text-decoration: none; overflow-wrap: anywhere;
+}
+button:hover:not(:disabled), .links a:hover { background: #e4ebf2; color: var(--ink); }
+button.primary, button[aria-pressed="true"] { background: var(--ink); color: white; }
+button:disabled { opacity: .65; cursor: default; }
+:focus-visible { outline: 3px solid #a46715; outline-offset: 2px; }
+.card { background: var(--sand); border: 1px solid var(--line); padding: clamp(16px, 4vw, 38px); margin: 10px 0; touch-action: none; }
+.card h3 { font-size: clamp(1.4rem, 4vw, 2.1rem); margin-bottom: 0; }
+.pill { display: inline-block; background: var(--yellow); color: var(--dark); padding: 4px 9px; border-radius: 2px; font-weight: 700; font-size: .83rem; }
+.good { color: var(--olive); }
+.bad { color: var(--clay); }
+.mail { background: white; border: 1px solid var(--line); padding: 12px; margin-top: 12px; }
+.segment { display: inline-block; max-width: 100%; text-align: left; padding: 2px 5px; border: 0; border-bottom: 1px dashed var(--ink); border-radius: 0; min-width: 0; min-height: 0; background: #eaf0f6; color: var(--ink); font-weight: 550; box-decoration-break: clone; line-height: 1.85; }
+.marking .segment { touch-action: none; user-select: none; }
+.segment.black, .segment.black:hover:not(:disabled) { background: var(--dark); color: white; }
+.segment.label { color: var(--olive); background: #ecede0; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: .75rem; }
+.stats label { font-size: .85rem; font-weight: 700; }
+meter { display: block; width: 100%; height: 16px; accent-color: var(--ink); }
+meter::-webkit-meter-optimum-value { background: var(--olive); }
+.people, .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 8px; padding: 0; list-style: none; }
+.people li, .slots li { background: var(--sand); padding: 9px; border: 1px solid var(--line); }
+.people .identified { background: #ecede0; border: 2px solid var(--olive); }
+.people .out { opacity: .45; text-decoration: line-through; }
+.stamp { display: inline-block; border: 4px double var(--ink); color: var(--ink); padding: 12px 16px; font: bold 1.45rem Georgia, serif; transform: rotate(-3deg); margin: 7px 5px 16px; }
+.stamp s { text-decoration-thickness: 5px; text-decoration-color: var(--dark); }
+.score { font: bold clamp(2.3rem, 6vw, 4rem)/1 Georgia, serif; color: var(--ink); }
+details { margin-top: 12px; border: 1px solid var(--line); background: var(--paper); padding: 0 12px; }
+summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 700; color: var(--ink); }
+pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy-text { display: block; width: 100%; min-height: 150px; border: 1px solid var(--line); padding: 9px; font: inherit; }
+.block { width: 100%; text-align: left; margin-bottom: 6px; }
+.block[draggable="true"], [data-dropitem] { cursor: grab; }
+.drop { border: 2px dashed var(--line); padding: 9px; margin: 8px 0; }
+.drop:focus-within, .drop.over { border-color: var(--ink); }
+.preview { background: #eaf0f6; padding: 12px; margin-top: 12px; }
+.preview table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: .86rem; }
+.preview th, .preview td { text-align: left; padding: 5px; border-bottom: 1px solid #b8c7d5; }
+.report-row { border-top: 1px solid var(--line); padding: 13px 0; }
+.report-row p { margin: 0; }
+.report-row .actions button { font-size: .83rem; padding: .35rem .55rem; }
+.source { background: #eaf0f6; border-left: 3px solid var(--ink); padding: 10px; margin-top: 8px; }
+.progress { margin: 10px 0; padding-left: 1.4rem; }
+.progress li { padding: 5px; }
+.small { font-size: .87rem; color: var(--muted); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+.mobile-feedback { display: none; }
+@media (max-width: 670px) {
+  .mobile-feedback { display: block; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .mast { min-height: 54px; }
+  .steps { gap: 2px 10px; }
+  .card { min-height: 114px; display: grid; align-content: center; }
+  .choice > button { flex: 1 1 85px; font-size: .88rem; }
+}
+  </style>
+</head>
+<body>
+  <header><div class="mast"><span class="brand">Émile</span><span class="meta">P5 · Niveau 2 · 5 min</span></div></header>
+  <main>
+    <h1>Recherche approfondie</h1>
+    <ol class="steps" id="steps" aria-label="Étapes de la mission"></ol>
+    <div id="scene"></div>
+    <div class="visually-hidden" id="live" role="status"></div>
+  </main>
+  <script>
+'use strict';
+
+const takeaway = {
+  "caveat": "Le libellé français de Research dans Claude, l’accès à la fonction dans Vibe et les quotas chiffrés des offres gratuites restent à confirmer.",
+  "title": "Brief de recherche · contrôle en 3 passes",
+  "sheet": "BRIEF DE RECHERCHE — pour la recherche approfondie\n(Émile · version du 11/12/2026)\n\nAVANT : est-ce le bon mode ?\n  · La réponse tient en une phrase ?         → question simple\n  · La réponse est dans mes fichiers ?       → conversation normale + fichier joint\n  · Il faut croiser beaucoup de sources ?    → recherche approfondie\n\nLE BRIEF (à copier, puis compléter)\nQuestion : [une question, avec périmètre : lieu, taille, période]\nContexte : [à quoi servira le rapport, pour qui, quelle décision en dépend]\nSources : privilégie [sources officielles, primaires, presse spécialisée] ;\n          signale les sources commerciales ou anciennes.\nLivrable : [tableau avec colonnes… / synthèse de N lignes / plan]\nPreuves : pour chaque chiffre, la source, son lien et sa date.\n          Si tu ne trouves pas, écris « non trouvé ».\nHors sujet : [ce que tu ne veux pas : pays, période, type de solution]\n\nPENDANT\n  · Réponds aux questions de clarification : elles font partie du brief.\n  · Si l'outil te montre son plan de recherche, relis-le et corrige-le.\n  · Ne colle rien de confidentiel dans le brief (voir « Feu tricolore »).\n\nAPRÈS : CONTRÔLE EN 3 PASSES\n1. Qui parle ? Parcours la liste des sources : officielle, presse,\n   commerciale, blog, anonyme ? Et de quand date-t-elle ?\n2. La phrase y est-elle ? Pour chaque chiffre que tu vas réutiliser\n   (3 à 5), ouvre le lien et retrouve la phrase. Méfie-toi des\n   fourchettes devenues des chiffres et des projets devenus des règles.\n3. Qu'est-ce qui manque ? Un rapport qui a tout trouvé est suspect.\n   Les « non trouvé » te disent où chercher toi-même.\nRègle d'or : un chiffre que tu n'as pas pu retrouver à la source ne\nva pas dans ta note.\n\nOÙ EST LE BOUTON (au 11/12/2026, à revérifier chaque trimestre)\nChatGPT — « Recherche approfondie » : menu + du champ de saisie,\n  barre latérale, ou /Deepresearch. Gratuit et Go : limité ;\n  Plus : étendu ; Pro : maximal.\nClaude — « Research » : bouton + en bas à gauche, puis Research\n  (recherche web activée). Offres payantes seulement (Pro, Max,\n  Ultra, Team, Enterprise).\nVibe, ex-Le Chat (Mistral) — « Recherche approfondie » (Deep Research) :\n  proposée comme skill dans la nouvelle interface Vibe (déployée\n  depuis le 14/09/2026).\nGemini — « Deep Research » : disponible sans abonnement avec des\n  limites standard ; plus de quota avec AI Plus, AI Pro, AI Ultra.",
+  "prompt": "Question : comment des PME françaises de moins de 50 salariés ont-elles mis en place la semaine de 4 jours depuis 2022 (organisation retenue, effets mesurés, difficultés) ?\nContexte : note de 2 pages pour un comité de direction qui envisage de tester ce rythme ; il nous faut des retours d'expérience concrets, pas des opinions.\nSources : privilégie les sources officielles, les études publiées avec leur méthode et la presse économique ; signale clairement les sources commerciales (cabinets qui vendent un accompagnement, éditeurs de logiciels).\nLivrable : un tableau (entreprise ou étude, secteur, taille, organisation retenue, effets mesurés, source et date), puis 10 lignes de synthèse et une liste des points de vigilance.\nPreuves : pour chaque chiffre, la source, son lien et sa date. Si tu ne trouves pas, écris « non trouvé ».\nHors sujet : les grandes entreprises et les pays hors de France.\nAvant de commencer, pose-moi tes questions si quelque chose n'est pas clair.",
+  "intro": "Active la recherche approfondie et lance le brief. Le rapport peut prendre plusieurs minutes. Tu peux aussi tester le brief dans la recherche web simple.",
+  "checks": [
+    "Prends 3 chiffres du rapport et ouvre leurs liens : retrouves-tu la phrase dans la source, avec le même chiffre ?",
+    "Quelle est la source la plus ancienne, et la plus commerciale ? Le rapport les a-t-il signalées ?",
+    "Y a-t-il au moins un « non trouvé » ? Si le rapport a tout trouvé, cherche ce qu'il a pu combler."
+  ]
+};
+const cards = [
+  [
+    1,
+    "Trouver les horaires d'ouverture de la mairie voisine",
+    "left",
+    "Un jeton pour un horaire, c'est prendre un camion pour acheter du pain.",
+    "Intercommunalité"
+  ],
+  [
+    2,
+    "Comparer comment 5 à 10 intercommunalités rurales ont organisé leur transport à la demande (coût, fréquentation, mode de gestion)",
+    "up",
+    "Beaucoup de sources, un tableau à construire : c'est son terrain.",
+    "Intercommunalité"
+  ],
+  [
+    3,
+    "Calculer le taux de remplissage de la navette à partir de l'export de billetterie",
+    "right",
+    "Tes chiffres sont dans ton fichier, et le calcul, c'est le tableur qui le fait.",
+    "Intercommunalité"
+  ],
+  [
+    4,
+    "Faire le point sur les règles qui encadrent l'allégation « naturel » sur un cosmétique, avec les textes et leurs dates",
+    "up",
+    "Bon usage pour défricher. Mais un sujet juridique se relit ensuite avec quelqu'un dont c'est le métier.",
+    "Cosmétiques bio"
+  ],
+  [
+    5,
+    "Savoir qui préside actuellement ta région",
+    "left",
+    "Une ligne suffit. Vérifie quand même que la source est à jour.",
+    "Intercommunalité"
+  ],
+  [
+    6,
+    "Résumer le compte rendu du dernier conseil communautaire (ton PDF)",
+    "right",
+    "Joins le PDF dans une conversation normale. Le web n'y ajouterait que du bruit.",
+    "Intercommunalité"
+  ],
+  [
+    7,
+    "Trouver la définition officielle du « transport à la demande",
+    "left",
+    "Une définition, une source officielle : la recherche web normale suffit.",
+    "Intercommunalité"
+  ],
+  [
+    8,
+    "Faire un panorama des concurrents européens du shampoing solide : positionnement, prix publics, canaux",
+    "up",
+    "Panorama, plusieurs pays, plusieurs critères : ton dernier jeton est bien placé.",
+    "Cosmétiques bio"
+  ]
+];
+const blocks = [
+  [
+    "Question : comment des intercommunalités rurales françaises de 20 000 à 60 000 habitants ont-elles organisé un transport à la demande depuis 2020 ?",
+    true,
+    "Les exemples étrangers et les métropoles disparaissent du tableau.",
+    "Une question, un périmètre, une période."
+  ],
+  [
+    "Contexte : note pour le bureau communautaire ; nous hésitons entre une gestion en régie et le recours à un exploitant.",
+    true,
+    "Une colonne « mode de gestion » apparaît.",
+    "Dire à quoi ça sert, c'est l'aider à trier."
+  ],
+  [
+    "Sources : privilégie les sites des collectivités, les rapports d'organismes publics et la presse régionale ; signale les sources commerciales.",
+    true,
+    "Les sources passent d'icônes « blog » à « collectivité » ; une source est marquée « commerciale ».",
+    "Tu choisis la qualité des sources avant qu'il parte."
+  ],
+  [
+    "Livrable : un tableau (territoire, année, coût annuel, fréquentation, mode de gestion), puis 10 lignes de synthèse.",
+    true,
+    "Le texte en vrac devient un tableau.",
+    "Un rapport que tu peux réutiliser tel quel."
+  ],
+  [
+    "Pour chaque chiffre : la source, son lien et sa date. Si tu ne trouves pas, écris \"non trouvé\".",
+    true,
+    "Des liens datés apparaissent, et deux cases affichent « non trouvé » au lieu d'un chiffre rond.",
+    "Ta meilleure ligne. \"Non trouvé\" vaut mieux qu'un chiffre inventé."
+  ],
+  [
+    "Fais la recherche la plus complète possible sur le transport.",
+    false,
+    "L'aperçu enfle : 15 pages, trains, vélos, avions…",
+    "\"Tout\" ne cadre rien."
+  ],
+  [
+    "Dis-nous quelle est la meilleure solution pour notre territoire.",
+    false,
+    "Une conclusion péremptoire apparaît, sans budget ni chiffres locaux.",
+    "Elle ne connaît ni ton budget ni tes élus. Demande des éléments pour décider, pas la décision."
+  ],
+  [
+    "Fais vite.",
+    false,
+    "Rien ne change… et une place est perdue.",
+    "Ce mode prend son temps, c'est son intérêt."
+  ],
+  [
+    "Agis comme le meilleur expert mondial du transport rural.",
+    false,
+    "Le ton devient plus pompeux, les sources restent les mêmes.",
+    "Un titre ronflant n'ajoute aucune source."
+  ]
+];
+const report = [
+  [
+    "Le marché européen des cosmétiques solides a atteint 1,2 Md€ en 2025 [1].",
+    "[1] Observatoire européen de la cosmétique durable (fictif), rapport 2026, p. 4 : « estimé entre 0,8 et 1,2 Md€ en 2025 selon les hypothèses ».",
+    "Déformé",
+    "Une fourchette est devenue un chiffre, et c'est le haut de la fourchette. Corrigé, il peut aller en comité."
+  ],
+  [
+    "La vente en ligne représente 35 % des ventes du segment [2].",
+    "[2] La Lettre de la cosmétique (fictive), mars 2026, d'après une étude citée et datée. Extrait : « Les achats en ligne représentent 35 % des ventes de cosmétiques solides. »",
+    "Solide",
+    "Bonne source, bonne date, bonne phrase."
+  ],
+  [
+    "8 consommateurs sur 10 préfèrent désormais les formats solides [3][6].",
+    "[3] Magazine grand public (fictif), 2026 : « selon un sondage du fabricant Conditio (fictif) ». [6] Blog de Conditio, fabricant de machines de conditionnement : « 8 sur 10 préfèrent le solide », sans échantillon ni date d'enquête.",
+    "Fragile",
+    "Ah ! Deux références, et une seule origine : le sondage d'un vendeur de machines. Deux liens ne font pas deux preuves."
+  ],
+  [
+    "L'Allemagne est le premier marché européen du segment [4].",
+    "[4] Étude sectorielle (fictive) publiée en 2019.",
+    "Fragile",
+    "La phrase est au présent, la source date de 2019."
+  ],
+  [
+    "Le prix moyen d'un shampoing solide est de 9,90 €.",
+    "Pas de citation : la loupe est inutile.",
+    "Sans source",
+    "Un chiffre précis sans source, c'est du plausible."
+  ],
+  [
+    "Une nouvelle règle européenne interdit les emballages plastiques des shampoings dès 2027 [5].",
+    "[5] Article de presse (fictif) : « un projet de texte, encore en discussion, pourrait viser les emballages plastiques à partir de 2027 ».",
+    "Déformé",
+    "Un projet en discussion est devenu une interdiction. Remonte au texte officiel avant d'en parler."
+  ],
+  [
+    "En France, les formats solides pèsent 4 % des ventes de shampoing en 2025 [7].",
+    "[7] Statistiques annuelles d'une fédération professionnelle (fictive), 2026, tableau 3 : 4 %.",
+    "Solide",
+    "Source primaire, datée, chiffre identique."
+  ]
+];
+
+const scene = document.querySelector('#scene');
+const steps = document.querySelector('#steps');
+const live = document.querySelector('#live');
+const esc = value => String(value).replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[character]);
+
+function button(label, action, value = '', attrs = '') {
+  return `<button type="button" data-action="${action}" data-value="${esc(value)}" ${attrs}>${label}</button>`;
+}
+
+function note(text) {
+  return `<aside class="note"><b>Émile</b> ${text}</aside>`;
+}
+
+function announce(text) {
+  live.textContent = text;
+}
+
+function view(stage, heading, body, move = false) {
+  steps.innerHTML = stages.map((label, index) =>
+    `<li ${index === stage ? 'aria-current="step"' : index < stage ? 'class="done"' : ''}>${label}</li>`
+  ).join('');
+  scene.innerHTML = `<h2 tabindex="-1" id="stage-title">${heading}</h2>${body}`;
+  if (move) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    scene.querySelector('h2').focus({ preventScroll: true });
+  }
+}
+
+function refresh(render, control, selector) {
+  const key = control?.dataset.action;
+  const value = control?.dataset.value;
+  render();
+  if (selector) {
+    scene.querySelector(selector)?.focus({ preventScroll: true });
+  } else if (key) {
+    [...scene.querySelectorAll('[data-action]')].find(element =>
+      element.dataset.action === key && element.dataset.value === value && !element.disabled
+    )?.focus({ preventScroll: true });
+  }
+}
+
+function routeCard(items, index, remaining, caption, choices, reply) {
+  const card = items[index];
+  return `<section class="sheet" aria-labelledby="stage-title">
+    ${remaining !== '' ? `<span class="pill">${remaining}</span>` : ''}
+    <p class="small">${caption}</p>
+    <div class="card" data-swipe>
+      <p class="eyebrow">${index + 1} / ${items.length} · ${card[4]}</p>
+      <h3>${esc(card[1])}</h3>
+    </div>
+    <div class="actions choice">${choices.map(([label, value]) => button(label, 'route', value, reply ? 'disabled' : '')).join('')}</div>
+    ${reply ? `${reply}${button(index + 1 === items.length ? 'Terminer la manche' : 'Carte suivante', 'next-card', '', 'class="primary"')}` : ''}
+  </section>`;
+}
+
+let swipeStart;
+scene.addEventListener('pointerdown', event => {
+  const card = event.target.closest('[data-swipe]');
+  if (!card || !event.isPrimary || event.button !== 0) return;
+  card.setPointerCapture(event.pointerId);
+  swipeStart = [event.clientX, event.clientY];
+});
+scene.addEventListener('pointercancel', () => { swipeStart = undefined; });
+scene.addEventListener('pointerup', event => {
+  if (!swipeStart || !event.isPrimary) return;
+  const dx = event.clientX - swipeStart[0];
+  const dy = event.clientY - swipeStart[1];
+  swipeStart = undefined;
+  const route = Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 42
+    ? (dx > 0 ? 'right' : 'left')
+    : dy < -42 && Math.abs(dy) > Math.abs(dx) ? 'up' : '';
+  if (route) scene.querySelector(`[data-action="route"][data-value="${route}"]`)?.click();
+});
+
+function toolsCard() {
+  return `<details><summary>${takeaway.title}</summary>
+    <pre>${esc(takeaway.sheet)}</pre>
+    <p class="small">${takeaway.caveat}</p>
+    ${button('Copier la fiche', 'copy', 'sheet')}
+    <textarea class="copy-text" id="sheet" aria-label="Texte de la fiche" readonly hidden>${esc(takeaway.sheet)}</textarea>
+  </details>
+  <details><summary>Essaie dans ton outil</summary>
+    <p>${takeaway.intro}</p>
+    <textarea class="copy-text" id="prompt" aria-label="Consigne à copier" readonly>${esc(takeaway.prompt)}</textarea>
+    <div class="actions links">
+      ${button('Copier la consigne', 'copy', 'prompt')}
+      <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+      <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
+      <a href="https://chat.mistral.ai/" target="_blank" rel="noopener noreferrer">Vibe</a>
+      <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini</a>
+    </div>
+    <h3 style="margin-top: 1rem">À vérifier après l’essai</h3>
+    <ol>${takeaway.checks.map(check => `<li>${check}</li>`).join('')}</ol>
+  </details>
+  <p class="small" id="copy-status" role="status"></p>`;
+}
+
+async function copy(id) {
+  const field = document.getElementById(id);
+  const status = document.querySelector('#copy-status');
+  try {
+    await navigator.clipboard.writeText(field.value);
+    status.textContent = 'Texte copié.';
+  } catch {
+    field.hidden = false;
+    field.focus();
+    field.select();
+    status.textContent = 'Texte sélectionné. Copie-le avec ton appareil.';
+    try {
+      if (document.execCommand('copy')) status.textContent = 'Texte copié.';
+    } catch {
+      // La sélection reste disponible pour la copie manuelle.
+    }
+  }
+}
+
+
+const stages = ['Aiguillage', 'Brief', 'Loupes', 'Comité', 'Tampon'];
+const choices = [['← Question simple', 'left'], ['↑ Recherche approfondie', 'up'], ['Mes fichiers →', 'right']];
+const ways = { left: 'Question simple', up: 'Recherche approfondie', right: 'Mes fichiers' };
+const stamps = ['Solide', 'Déformé', 'Fragile', 'Sans source'];
+const corrected = 'En Europe, le marché des cosmétiques solides est estimé entre 0,8 et 1,2 Md€ en 2025 [1].';
+const reactions = [
+  '« 1,2 milliard ? Le rapport donne une fourchette. On prend le haut ? »',
+  '« Source ? » Tu montres La Lettre de la cosmétique, mars 2026.',
+  '« Ce sondage, c’est celui du fabricant de machines ? »',
+  '« Cette étude date de 2019. On a des chiffres plus récents ? »',
+  '« D’où vient ce prix moyen de 9,90 € ? »',
+  '« Tu peux me montrer le texte adopté ? »',
+  '« Source ? » Tu montres le tableau 3 des statistiques annuelles, 2026.'
+];
+const transport = [
+  ['« 11 400 trajets à la demande en 2024 dans le Pays des Saules [1]. »',
+    '[1] Pays des Saules (31 500 habitants), rapport d’activité 2024 publié en 2025, tableau 6 : 11 400 trajets effectués.', 'Solide',
+    'Le nombre exact figure dans le rapport d’activité. La précision est justifiée.'],
+  ['« La Métropole des Rives est un exemple comparable : 92 000 trajets en 2024 [2]. »',
+    '[2] Observatoire des mobilités, 2025 : 92 000 trajets pour la Métropole des Rives, qui compte 400 000 habitants.', 'Hors périmètre',
+    'Le chiffre existe, mais le territoire dépasse le périmètre de 20 000 à 60 000 habitants.'],
+  ['« Dans les Vallons de Lune, le service est exploité en régie depuis 2022 [3]. »',
+    '[3] Vallons de Lune (25 800 habitants), délibération du 16 juin 2022 et bilan 2024 : le service est lancé en régie.', 'Solide',
+    'La collectivité documente son choix et sa date.'],
+  ['« Le coût par trajet dans le Bocage d’Orme est de 8 € [4]. »',
+    '[4] Bocage d’Orme (42 000 habitants), bilan 2024 : de 8 à 12 € par trajet suivant le secteur.', 'Déformé',
+    'Le rapport a gardé la borne basse. Pour comparer les coûts, conserve la fourchette.']
+];
+let card = 0;
+let tokens = 3;
+let tri = 0;
+let reply = '';
+let brief = [];
+let clarification = '';
+let briefPoints = 0;
+let audit;
+let baseAudit;
+
+function renderTri(move) {
+  view(0, 'L’aiguillage', routeCard(cards, card, `Jetons · ${tokens} / 3`,
+    'Ta semaine, 8 tâches. Balaie la tâche ou choisis sa voie.', choices, reply), move);
+}
+
+function route(value) {
+  const [, , expected, coach] = cards[card];
+  const spent = value === 'up' && tokens > 0;
+  const unavailable = value === 'up' && !spent;
+  if (spent) tokens--;
+  const wasRight = !unavailable && value === expected;
+  if (wasRight) tri++;
+  const verdict = unavailable ? 'Plus de jeton. Cette recherche attendra la semaine prochaine.' :
+    wasRight ? `Tâche envoyée · ${ways[value]}.` : `Cette tâche aurait gagné à passer par « ${ways[expected]} ».`;
+  reply = `<p class="${wasRight ? 'good' : 'bad'}"><strong>${verdict}</strong></p>${note(esc(coach))}`;
+  announce(verdict + ' ' + coach);
+  refresh(renderTri, null, '[data-action="next-card"]');
+}
+
+function preview() {
+  const has = index => brief.includes(index);
+  const rural = has(0);
+  const france = clarification === 'fr' || (rural && clarification !== 'free');
+  const territories = rural && france ? 'France rurale · 20 000–60 000 habitants · depuis 2020' :
+    france ? 'France uniquement · tailles et périodes variées' : 'Exemples français, métropoles et territoires étrangers';
+  const evidence = has(4) ? 'Rapport d’activité, 2025 · lien daté' : 'Source sans date';
+  const locations = [rural ? 'Pays des Saules' : 'Métropole des Rives',
+    france ? 'Vallons de Lune' : 'Comté fictif du Royaume-Uni'];
+  const cost = has(4) ? 'Non trouvé' : '200 000 €';
+  return `<div class="preview" aria-label="Aperçu du rapport">
+    <p><b>${has(8) ? 'Exégèse d’expertise du transport à la demande' : 'Transport à la demande'}</b><br>${territories}</p>
+    ${has(3) ? `<table><thead><tr><th>Territoire</th><th>Coût annuel</th><th>Trajets</th>${has(1) ? '<th>Gestion</th>' : ''}</tr></thead>
+      <tbody><tr><td>${locations[0]} · 2024</td><td>${cost}</td><td>11 400</td>${has(1) ? '<td>Régie</td>' : ''}</tr>
+      <tr><td>${locations[1]} · 2024</td><td>145 000 €</td><td>${has(4) ? 'Non trouvé' : '8 000'}</td>${has(1) ? '<td>Régie</td>' : ''}</tr></tbody></table><p>Synthèse prévue · 10 lignes.</p>` :
+      `<p>Des collectivités expérimentent le transport à la demande. Coûts et fréquentation varient selon les territoires.${has(1) ? ' Mode de gestion relevé : régie ou exploitant.' : ''}${has(4) ? ' Deux données : « non trouvé ».' : ''}</p>`}
+    <p class="small">${has(2) ? 'Collectivité · presse régionale · source commerciale signalée' : 'Billets de blog et documents divers'}<br>${evidence}</p>
+    ${has(5) ? '<p>15 pages prévues · trains, vélos et avions inclus.</p>' : ''}
+    ${has(6) ? '<p>Conclusion proposée · la régie est la meilleure solution, même sans les chiffres locaux.</p>' : ''}
+  </div>`;
+}
+
+function renderBrief(move, response = '') {
+  view(1, 'Le brief à 5 places', `<div class="split">
+    <section class="sheet"><h3>Les blocs disponibles</h3>
+      <p>Le bureau communautaire se réunit dans dix jours. Choisis les consignes utiles. Glisse un bloc vers le brief ou touche-le.</p>
+      <p class="small mobile-feedback">${brief.length} / 5 blocs posés${response ? ' · ' + esc(response) : ''}. <a href="#brief-target">Voir le brief et l’aperçu</a></p>
+      ${blocks.map(([text], index) => brief.includes(index) ? '' : button(esc(text), 'add-block', index,
+        `class="block" draggable="true" data-dropitem="brief" ${brief.length >= 5 ? 'disabled' : ''}`)).join('')}
+    </section>
+    <section class="sheet" id="brief-target"><h3>Ton brief <span class="pill">${brief.length} / 5</span></h3>
+      <ol class="slots drop" data-dropzone="brief">${Array.from({ length: 5 }, (_, i) => {
+        const index = brief[i];
+        return `<li>${index === undefined ? 'Place libre' : esc(blocks[index][0]) + ' <br>' +
+          button('Retirer', 'remove-block', index, `aria-label="Retirer le bloc ${i + 1}"`)}</li>`;
+      }).join('')}</ol>
+      <h3>Aperçu du rapport</h3>${preview()}
+      ${response ? note(esc(response)) : ''}
+      <div class="actions">${button('Relire et lancer', 'clarify', '', 'class="primary"')}</div>
+    </section>
+  </div>`, move);
+}
+
+function addBlock(value) {
+  const index = Number(value);
+  if (brief.includes(index) || brief.length >= 5) return;
+  brief.push(index);
+  announce(blocks[index][2]);
+  renderBrief(false, blocks[index][2] + ' ' + blocks[index][3]);
+  if (!matchMedia('(max-width: 670px)').matches) {
+    scene.querySelector(`[data-action="remove-block"][data-value="${index}"]`).focus({ preventScroll: true });
+  } else {
+    const next = scene.querySelector('[data-action="add-block"]:not(:disabled)');
+    next?.focus({ preventScroll: true });
+    if (!next) {
+      scene.querySelector('[data-action="clarify"]').focus({ preventScroll: true });
+      scene.querySelector('#brief-target').scrollIntoView({ block: 'start' });
+    }
+  }
+}
+
+function clarify(move) {
+  view(1, 'Une précision avant de partir', `<section class="sheet"><p>« Souhaites-tu inclure des exemples hors de France ? »</p>
+    <div class="actions">
+      ${button('Comme tu veux', 'answer', 'free', `aria-pressed="${clarification === 'free'}"`)}
+      ${button('France uniquement · signaler à part un éventuel exemple étranger très documenté', 'answer', 'fr', `aria-pressed="${clarification === 'fr'}"`)}
+      ${button('Ne pas répondre', 'answer', 'skip', `aria-pressed="${clarification === 'skip'}"`)}
+    </div>${preview()}
+    ${clarification === 'free' ? note('Tu lui rends le volant. L’aperçu se remplit d’exemples étrangers.') :
+      clarification === 'skip' ? note('L’outil peut attendre ta réponse ou partir avec ses propres critères.') :
+      clarification === 'fr' ? note('Le périmètre est clair. Tu peux lancer la recherche.') : ''}
+    <div class="actions">${button('Modifier le brief', 'back-brief')}${button('Lancer · 1 jeton de simulation', 'launch', '', `class="primary" ${clarification ? '' : 'disabled'}`)}</div>
+    </section>`, move);
+}
+
+async function launch() {
+  briefPoints = brief.filter(index => blocks[index][1]).length + Number(clarification === 'fr');
+  const phases = ['Plan de recherche', '46 pages consultées', 'Rédaction du rapport'];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  view(1, 'Recherche lancée', `<section class="sheet"><p>Jeton de simulation dépensé.</p>
+    <ol class="progress" id="launch-progress">${phases.map(phase => `<li>${phase}</li>`).join('')}</ol>
+    ${note('En pratique, compte plusieurs minutes. Si l’outil propose un plan, relis-le avant le départ.')}
+    <div id="launch-next"></div></section>`, true);
+  for (const item of scene.querySelectorAll('#launch-progress li')) {
+    if (!reduced) await new Promise(resolve => setTimeout(resolve, 420));
+    item.classList.add('good');
+    item.append(' ✓');
+    announce(item.textContent);
+  }
+  scene.querySelector('#launch-next').innerHTML = button('Ouvrir le rapport marketing', 'start-audit', '', 'class="primary"');
+}
+
+function startAudit(extra = false) {
+  audit = { extra, open: new Set(), marked: {}, picks: [], adjusted: false };
+  renderAudit(true);
+}
+
+function auditRows() {
+  return audit.extra ? transport : report;
+}
+
+function statement(index) {
+  if (index === 0 && audit.adjusted) return corrected;
+  return auditRows()[index][0];
+}
+
+function renderAudit(move) {
+  const rows = auditRows();
+  const budget = audit.extra ? 3 : 4;
+  const labels = audit.extra ? [...stamps, 'Hors périmètre'] : stamps;
+  const marked = Object.keys(audit.marked).length;
+  const ready = marked === rows.length && (audit.extra || audit.picks.length === 3);
+  view(2, audit.extra ? 'Revanche · Transport à la demande' : 'Le rapport sous la loupe', `<section class="sheet">
+    <p class="reading">${audit.extra ?
+      'Reprends ton brief rural. Contrôle quatre affirmations avec trois loupes, et repère l’exemple qui sort du périmètre.' :
+      'Dans une savonnerie bio de 25 salariés, demain c’est le comité de direction. Garde trois chiffres sur ta diapositive. Les citations du rapport sont fictives.'}</p>
+    <p class="pill">Loupes · ${budget - audit.open.size} / ${budget}</p>
+    ${rows.map(([text, source, expected], index) => {
+      const opened = audit.open.has(index);
+      const available = expected !== 'Sans source';
+      const citations = [...text.matchAll(/\[(\d+)\]/g)].map(match => '[' + match[1] + ']').join(' ');
+      const picked = audit.picks.includes(index);
+      return `<article class="report-row" id="line-${index}">
+        <p><b>${index + 1}.</b> ${esc(statement(index))}</p>
+        <div class="actions">${available ? button(opened ? 'Source ouverte ' + citations : '⌕ Ouvrir ' + citations, 'lens', index,
+          opened || audit.open.size >= budget ? 'disabled' : '') : '<span class="small">Aucune citation</span>'}</div>
+        ${opened ? `<div class="source" id="source-${index}" tabindex="-1">${esc(source)}</div>` : ''}
+        <div class="actions" role="group" aria-label="Tampon de la phrase ${index + 1}">
+          ${labels.map(label => button(label, 'stamp', index + '|' + label, `aria-pressed="${audit.marked[index] === label}"`)).join('')}
+        </div>
+        ${!audit.extra && index === 0 && opened && audit.marked[index] === 'Déformé' ?
+          `<div class="actions">${button(audit.adjusted ? 'Rétablir la phrase du rapport' : 'Garder la fourchette corrigée', 'adjust')}</div>` : ''}
+        ${!audit.extra ? `<div class="actions">${button(picked ? 'Retirer de la diapositive' : 'Sur la diapositive', 'pick', index,
+          picked ? '' : `draggable="true" data-dropitem="slide" ${audit.picks.length >= 3 ? 'disabled' : ''}`)}</div>` : ''}
+      </article>`;
+    }).join('')}
+    ${!audit.extra ? `<div class="drop" data-dropzone="slide"><h3>Diapositive · ${audit.picks.length} / 3</h3>
+      ${audit.picks.length ? `<ol>${audit.picks.map(index => `<li>${esc(statement(index))}</li>`).join('')}</ol>` : '<p>Glisse un chiffre ici ou touche « Sur la diapositive ».</p>'}</div>` : ''}
+    <p class="small" id="audit-status">${marked} / ${rows.length} phrases tamponnées.</p>
+    <div class="actions">${button(audit.extra ? 'Voir la correction' : 'Présenter au comité', 'present', '', `class="primary" ${ready ? '' : 'disabled'}`)}
+     ${audit.extra ? button('Revenir au bilan', 'results') : ''}</div>
+  </section>`, move);
+}
+
+function auditPoints() {
+  return auditRows().reduce((total, row, index) => total + Number(audit.marked[index] === row[2]), 0);
+}
+
+function present() {
+  const marks = auditPoints();
+  const supported = index => index === 1 || index === 6 || (index === 0 && audit.adjusted);
+  const valid = audit.picks.filter(supported).length;
+  const verified = audit.picks.every(index => audit.open.has(index));
+  if (!audit.extra) baseAudit = { points: marks + valid, elegant: valid === 3 && verified && audit.open.size <= 3 };
+  view(3, audit.extra ? 'Le rapport de revanche' : 'En comité de direction', `<section class="sheet">
+    ${audit.extra ? `<p class="score">${marks} / ${transport.length}</p>` :
+      `<div class="preview"><h3>Marché des cosmétiques solides</h3><ol>${audit.picks.map(index => `<li>
+        <b>${esc(statement(index))}</b><br><span class="${supported(index) ? 'good' : 'bad'}">${supported(index) && !audit.open.has(index) ? '« Source ? » Le chiffre est exact. Retrouve l’extrait pour pouvoir le montrer.' : index === 0 && audit.adjusted ?
+          '« Source ? » Tu montres le rapport 2026 de l’Observatoire, page 4.' : reactions[index]}</span>
+      </li>`).join('')}</ol></div>`}
+    ${note(audit.extra ? 'Se méfier de tout ne suffit pas. Ouvre la source, vérifie le chiffre et compare le périmètre.' :
+      'Ouvre les sources des chiffres que tu présentes. Même deux liens peuvent remonter à une seule enquête.')}
+    <details><summary>Relire les tampons · ${marks} / ${auditRows().length}</summary>
+      <ol>${auditRows().map(([, , stamp, coach], index) => `<li><b>${esc(stamp)}</b> · Ton choix : ${esc(audit.marked[index])}. ${esc(coach)}</li>`).join('')}</ol>
+    </details>
+    <div class="actions">${button('Voir mon bilan', 'results', '', 'class="primary"')}</div>
+  </section>`, true);
+}
+
+function results() {
+  const score = tri + briefPoints + baseAudit.points;
+  const won = score >= 19 && baseAudit.points >= 7;
+  view(4, 'Ton bilan', `<section class="sheet">
+    <p class="score">${score} / 24</p><p>Aiguillage ${tri}/8 · Brief ${briefPoints}/6 · Rapport ${baseAudit.points}/10</p>
+    ${won ? '<p class="stamp">⌕ Tête chercheuse</p>' : '<p class="pill">Tampon à gagner · Tête chercheuse</p>'}
+    ${baseAudit.elegant ? '<p>★ Bonus d’élégance · trois chiffres solides avec trois loupes ou moins.</p>' : ''}
+    ${note(won ? 'Tu sais briefer un enquêteur et relire son rapport.' : baseAudit.points < 7 ?
+      'Vise au moins 7 sur 10 au rapport. Rejoue le contrôle des sources avant le comité.' : 'Le tampon se gagne à 19 points. Rejoue les décisions qui t’ont coûté des points.')}
+    <p class="reading"><b>Ton réflexe</b> · Réserve ce mode aux questions qui demandent de croiser des sources. Cadre la question, la décision et le format, puis exige un lien daté pour chaque chiffre. Avant le comité, retrouve chaque chiffre à la source.</p>
+    <details><summary>Les mots de l’enquête</summary><p>La recherche approfondie planifie une enquête, lit plusieurs pages et rédige un rapport. La source primaire est le document d’origine, par exemple le rapport annuel d’une collectivité. Une citation indique où chercher la phrase. Une question de clarification aide à définir le périmètre avant le départ.</p></details>
+    <div class="actions">${button('Rejouer le rapport', 'start-audit')}${button('Reprendre le brief', 'back-brief')}${button('Rejouer la mission', 'restart')}
+      ${won ? button('Revanche · Transport à la demande', 'extra') : ''}</div>
+    ${toolsCard()}
+  </section>`, true);
+}
+
+const actions = {
+  route,
+  'next-card': () => {
+    reply = '';
+    if (card + 1 === cards.length) {
+      view(0, 'Tes trois voies', `<section class="sheet"><p class="pill">${tri} / 8 tâches bien orientées</p>
+        ${note('Une réponse courte va sur la voie Question simple. Pour une réponse dans tes documents, ouvre Mes fichiers. Garde tes jetons pour croiser plusieurs sources.')}
+        ${button('Construire le brief', 'back-brief', '', 'class="primary"')}</section>`, true);
+    } else { card++; renderTri(true); }
+  },
+  'back-brief': () => renderBrief(true),
+  'add-block': addBlock,
+  'remove-block': value => {
+    brief = brief.filter(index => index !== Number(value));
+    refresh(renderBrief, null, `[data-action="add-block"][data-value="${value}"]`);
+  },
+  clarify: () => clarify(true),
+  answer: (value, control) => { clarification = value; refresh(clarify, control); },
+  launch,
+  'start-audit': () => startAudit(),
+  lens: value => {
+    audit.open.add(Number(value));
+    refresh(renderAudit, null, `#source-${value}`);
+    announce(`Source ouverte. ${(audit.extra ? 3 : 4) - audit.open.size} loupes restantes.`);
+  },
+  stamp: (value, control) => {
+    const [index, label] = value.split('|');
+    audit.marked[index] = label;
+    if (index === '0' && label !== 'Déformé') audit.adjusted = false;
+    refresh(renderAudit, control);
+  },
+  adjust: (value, control) => { audit.adjusted = !audit.adjusted; refresh(renderAudit, control); },
+  pick: (value, control) => {
+    const index = Number(value);
+    if (audit.picks.includes(index)) audit.picks = audit.picks.filter(item => item !== index);
+    else if (audit.picks.length < 3) audit.picks.push(index);
+    announce(`Diapositive : ${audit.picks.length} chiffres sur 3.`);
+    refresh(renderAudit, control);
+  },
+  present,
+  results,
+  extra: () => startAudit(true),
+  restart: () => window.location.reload(),
+  copy
+};
+
+scene.addEventListener('click', event => {
+  const control = event.target.closest('[data-action]');
+  if (control && !control.disabled) actions[control.dataset.action]?.(control.dataset.value, control);
+});
+
+let dragged;
+scene.addEventListener('dragstart', event => {
+  const control = event.target.closest('[data-dropitem]:not(:disabled)');
+  if (!control) return;
+  dragged = control;
+  event.dataTransfer.setData('text/plain', control.textContent);
+  event.dataTransfer.effectAllowed = 'move';
+});
+scene.addEventListener('dragover', event => {
+  const target = event.target.closest('[data-dropzone]');
+  if (dragged && target?.dataset.dropzone === dragged.dataset.dropitem) {
+    event.preventDefault();
+    target.classList.add('over');
+  }
+});
+scene.addEventListener('dragleave', event => {
+  const target = event.target.closest('[data-dropzone]');
+  if (target && !target.contains(event.relatedTarget)) target.classList.remove('over');
+});
+scene.addEventListener('drop', event => {
+  const target = event.target.closest('[data-dropzone]');
+  if (dragged && target?.dataset.dropzone === dragged.dataset.dropitem) {
+    event.preventDefault();
+    dragged.click();
+  }
+});
+scene.addEventListener('dragend', () => {
+  dragged = undefined;
+  scene.querySelector('.over')?.classList.remove('over');
+});
+
+renderTri();
+  </script>
+</body>
+</html>
