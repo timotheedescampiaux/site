@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Émile · Atelier de pratique</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%224%22%20fill%3D%22%23963D2C%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2226%22%20text-anchor%3D%22middle%22%20font-family%3D%22DM%20Serif%20Display%2C%20Georgia%2C%20serif%22%20font-size%3D%2229%22%20fill%3D%22%23fff%22%3E%C3%89%3C%2Ftext%3E%3C%2Fsvg%3E">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="mission-cr.js"></script>
+  <script defer src="programme.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">É</span>émile</div>
+      <p id="brand-line" class="brand-line">Ton compagnon de pratique pour l'IA.</p>
+    </div>
+  </header>
+  <template id="desk-scene">
+    <svg class="desk-scene" viewBox="0 0 480 248" aria-hidden="true" focusable="false">
+      <path class="desk-grain" d="M0 44Q112 37 212 44T480 40M0 99Q98 94 216 101T480 94M0 160Q150 151 254 161T480 154M0 214Q110 208 224 216T480 211"/>
+      <g transform="translate(309 128) rotate(10)">
+        <path class="desk-shade" d="M7 8H126V79H7Z"/>
+        <path class="desk-paper" d="M0 0L119 2L118 71L0 72Z"/>
+        <path class="desk-paper" d="M14 -12L125 -10L127 57L15 58Z"/>
+        <path d="M26 6L89 5M26 20L104 19M26 32L71 31"/>
+        <path class="desk-clay" d="M85 39L93 46L111 27"/>
+      </g>
+      <g transform="translate(45 35) rotate(-7)">
+        <path class="desk-shade" d="M7 8L202 7L205 188L7 190Z"/>
+        <path class="desk-paper" d="M0 0L194 -1L197 179L-2 181Z"/>
+        <path class="desk-grain" d="M25 46L24 167"/>
+        <text x="17" y="30">Compte rendu</text>
+        <path d="M35 58L147 58M35 72L162 71M35 86L126 85M35 110L157 109M35 125L144 125M35 142L110 142"/>
+        <path class="desk-clay" d="M33 90Q78 93 127 89M127 96Q155 97 168 82L161 83M168 82L168 89M166 116L174 123L185 105M33 151Q70 155 113 149"/>
+      </g>
+      <g transform="translate(279 62) rotate(21)">
+        <path class="desk-pencil" d="M-5 0H5V130L0 145L-5 130Z"/>
+        <path d="M-5 13H5M-5 129H5M-2 140H2"/>
+      </g>
+      <g transform="translate(374 65)">
+        <path class="desk-paper" d="M31 -10C58 -21 63 14 31 13L31 5C49 8 48 -13 31 -3Z"/>
+        <circle class="desk-shade" cx="3" cy="5" r="38"/>
+        <circle class="desk-paper" r="36"/>
+        <circle class="desk-coffee" r="26"/>
+        <path class="desk-steam" d="M-17 3Q-10 -11 1 -13M-16 12Q-7 17 0 16"/>
+      </g>
+    </svg>
+  </template>
+  <main class="frame">
+    <nav id="mission-nav" aria-label="Navigation de la mission" hidden>
+      <ol id="steps" class="steps" aria-label="Étapes de la mission"></ol>
+      <progress id="mission-progress" class="mission-progress" aria-label="Progression de la mission" max="6" value="1"></progress>
+    </nav>
+    <div id="screen"></div>
+    <noscript>Active JavaScript pour pratiquer avec Émile.</noscript>
+  </main>
+</body>
+</html>
