@@ -354,3 +354,64 @@ button:disabled { background: var(--cream-200); color: var(--taupe-600); border-
 @keyframes week-set { from { opacity: 0; transform: scale(1.24) rotate(-11deg); } }
 @media (prefers-reduced-motion: reduce) { .week-stamp.earned { animation: none; } }
 @media (max-width: 600px) { .overview { grid-template-columns: minmax(0, 1fr) !important; gap: 24px; } }
+
+/* ---- Animations du bureau ---- */
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { 0% { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes pencil-bob { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg) translateY(-2px); } }
+@keyframes draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(8deg); } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(169, 119, 42, 0); } 50% { box-shadow: 0 0 0 6px rgba(169, 119, 42, .18); } }
+
+/* Entrée en cascade des blocs du bureau */
+.dashboard > * { animation: rise-in .5s cubic-bezier(.2, .7, .2, 1) both; }
+.dashboard > *:nth-child(2) { animation-delay: .06s; }
+.dashboard > *:nth-child(3) { animation-delay: .12s; }
+.dashboard > *:nth-child(4) { animation-delay: .18s; }
+.dashboard > *:nth-child(5) { animation-delay: .24s; }
+.dashboard > *:nth-child(n+6) { animation-delay: .3s; }
+
+/* Sections plus bas : apparition au défilement (classe posée par app.js) */
+.reveal-ready { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s cubic-bezier(.2, .7, .2, 1); animation: none !important; }
+.reveal-ready.is-visible { opacity: 1; transform: none; }
+.reveal-ready .track, .reveal-ready .achievement-stamps > li { opacity: 0; }
+.reveal-ready.is-visible .track, .reveal-ready.is-visible .achievement-stamps > li { animation: rise-in .45s cubic-bezier(.2, .7, .2, 1) both; }
+.reveal-ready.is-visible :is(.track, .achievement-stamps > li):nth-child(2) { animation-delay: .05s; }
+.reveal-ready.is-visible :is(.track, .achievement-stamps > li):nth-child(3) { animation-delay: .1s; }
+.reveal-ready.is-visible :is(.track, .achievement-stamps > li):nth-child(4) { animation-delay: .15s; }
+.reveal-ready.is-visible :is(.track, .achievement-stamps > li):nth-child(5) { animation-delay: .2s; }
+.reveal-ready.is-visible :is(.track, .achievement-stamps > li):nth-child(6) { animation-delay: .25s; }
+.reveal-ready.is-visible :is(.track, .achievement-stamps > li):nth-child(7) { animation-delay: .3s; }
+.reveal-ready.is-visible :is(.track, .achievement-stamps > li):nth-child(n+8) { animation-delay: .35s; }
+
+/* Illustration vivante : vapeur du café, crayon, annotations qui s'écrivent */
+.desk-scene .desk-steam { animation: steam 2.8s ease-in-out infinite; }
+.desk-scene g:has(.desk-pencil) > * { transform-box: fill-box; transform-origin: 50% 100%; animation: pencil-bob 4s ease-in-out infinite; }
+.desk-scene .desk-clay { stroke-dasharray: 260; animation: draw 1.4s .4s ease-out both; }
+
+/* Bouton principal du bureau : léger halo pour attirer l'œil */
+.resume .primary { animation: glow 2.4s ease-in-out 1.2s 3; }
+.primary, .secondary { transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+.primary:enabled:hover, a.primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(122, 85, 32, .22); }
+.primary:enabled:active, a.primary:active, .secondary:enabled:active { transform: translateY(1px) scale(.98); box-shadow: none; }
+
+/* Niveau : la pastille et l'échelon courant apparaissent */
+.level-badge { animation: pop-in .5s .35s cubic-bezier(.2, .7, .2, 1) both; }
+.level-ladder [aria-current] { animation: pop-in .45s .55s both; }
+
+/* Jauge de la semaine qui se remplit */
+.dashboard-meter { transform-origin: left; animation: fill-x .8s .3s ease-out both; }
+@keyframes fill-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Cartes de parcours : l'icône bouge au survol */
+.track:hover svg { animation: wiggle .5s ease-in-out; }
+
+/* Tampons : petit tour au survol */
+.achievement-seal { transition: transform .25s cubic-bezier(.2, .7, .2, 1), border-color .2s ease, color .2s ease; }
+.achievement:hover .achievement-seal, .achievement:focus-visible .achievement-seal { transform: rotate(-8deg) scale(1.06); border-color: var(--ocre); color: var(--ocre-fonce); }
+.earned .achievement-seal { animation: pop-in .5s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* Outils de la boîte : soulèvement au survol */
+.tool-card, .tool-grid > .panel { transition: transform .2s ease, box-shadow .2s ease; }
+.tool-card:hover, .tool-grid > .panel:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(44, 39, 35, .08); }

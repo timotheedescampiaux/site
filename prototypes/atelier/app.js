@@ -237,6 +237,18 @@ function weekMessage({thisWeek, weeks}) {
   ][thisWeek] ?? `${thisWeek} sessions cette semaine. Tu prends de l’avance.`;
 }
 
+/* Apparition des sections au défilement. Sans IntersectionObserver ou avec mouvement réduit : tout reste visible. */
+function revealOnScroll(root) {
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const targets = [...root.children].filter(node => node.getBoundingClientRect().top > window.innerHeight * .85);
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add("is-visible");
+    observer.unobserve(entry.target);
+  }), {threshold: .12});
+  targets.forEach(node => { node.classList.add("reveal-ready"); observer.observe(node); });
+}
+
 function showDashboard(moveFocus = true) {
   closeMission?.();
   closeMission = undefined;
@@ -322,6 +334,7 @@ function showDashboard(moveFocus = true) {
   if (toolCount === 0) toolGrid.append(element("p", "Ta boîte est encore vide. Chaque mission y range un outil : la première commence à la remplir."));
   if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
   section.append(resume, overview, missionStamps(parcours, totals), tracks, tools, dailyTip(data));
+  revealOnScroll(section);
   if (moveFocus) section.querySelector("h1").focus();
 }
 

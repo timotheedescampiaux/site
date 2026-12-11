@@ -92,3 +92,25 @@
 }
 
 html:has(.short-mission) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+
+/* ---- Animations des écrans courts ---- */
+@keyframes short-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes short-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes short-press { 0% { transform: scale(1); } 40% { transform: scale(.97); } 100% { transform: scale(1); } }
+.short-page:not([hidden]) { animation: short-in .35s cubic-bezier(.2, .7, .2, 1) both; }
+.short-page:not([hidden]) > * { animation: short-up .4s cubic-bezier(.2, .7, .2, 1) both; }
+.short-page:not([hidden]) > *:nth-child(2) { animation-delay: .06s; }
+.short-page:not([hidden]) > *:nth-child(3) { animation-delay: .12s; }
+.short-page:not([hidden]) > *:nth-child(n+4) { animation-delay: .18s; }
+.short-options > * { animation: short-up .35s cubic-bezier(.2, .7, .2, 1) both; }
+.short-options > *:nth-child(2) { animation-delay: .08s; }
+.short-options > *:nth-child(3) { animation-delay: .16s; }
+.short-options > *:nth-child(n+4) { animation-delay: .22s; }
+.short-options button { transition: background-color .15s ease, border-color .15s ease, transform .15s ease; }
+.short-options button:enabled:hover { transform: translateX(3px); }
+.short-options [aria-pressed="true"] { animation: short-press .25s ease-out; }
+.short-progress span { transition: background-color .3s ease, transform .3s ease; }
+.short-progress .current { transform: scale(1.25); }
+@media (prefers-reduced-motion: reduce) {
+  .short-page, .short-page > *, .short-options > *, .short-options button, .short-progress span { animation: none !important; transition: none !important; transform: none !important; }
+}
