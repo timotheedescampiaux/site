@@ -101,3 +101,4 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - Domaines (RDAP, 11/12/2026) : **avecemile.fr, avec-emile.fr, avecemile.com, heyemile.fr, emileapp.com, emile.coach libres** ; emile.fr/.ai/.app, emile-ia.fr, heyemile.com, getemile.com, askemile.com pris.
 - Aucune appli d'apprentissage IA nommée « Emile » trouvée en recherche web. Marques INPI/EUIPO/WIPO (classes 9, 41, 42) **à vérifier**.
 - Phrase de mission retenue : **« Ton compagnon de pratique pour l’IA. »**
+- 11/12 : logotype **variante A (« émile », note en marge)** retenu. Monogramme du tampon (É dessiné) **rejeté** : à refaire (brief 006). Ensuite : application au vrai prototype.
