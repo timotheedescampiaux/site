@@ -117,3 +117,9 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - 11/12 : propositions du rédacteur **validées** : niveau « Usage » → **« Pratique »** (états de parcours : À découvrir / Entamé / Rodé / Acquis), **« consigne »** à l'écran plutôt que « prompt », **« Le débrief »** au lieu de « La correction », **« Retour au bureau »**.
 - 11/12 : **accent retenu : bleu d'encre #23466B** (palette en nuances de la planche 011 + ce seul accent).
 - 11/12 : mascotte v2 : préférées **carnet** et **tablier**, mais traits jugés **enfantins**, et les 4 pistes trop semblables en DA. Souhait : Émile **en bleu d'encre**, et **des directions artistiques vraiment différentes**. Brief 013.
+
+## Mascotte v3 → choix (11 déc.)
+- Direction retenue : **Gravure éditoriale**.
+- Retours du fondateur : plus de joie sur le visage ; le crayon dressé au-dessus du carnet évoque un bras levé, voire un salut nazi → à supprimer ou à coucher.
+- Remarque de Claude : la figure au tablier lisait encore masculin (barbe) → à neutraliser.
+- Brief 020 envoyé à ChatGPT (mascotte-v4, gravure seule, 3 solutions de crayon).
