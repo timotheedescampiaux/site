@@ -276,6 +276,7 @@ function sequence(ready) {
           if (target < 0 || target >= steps.length) return;
           [steps[index], steps[target]] = [steps[target], steps[index]];
           draw(id, delta);
+          ready(true, check);
         });
         move.setAttribute("aria-label", `${label} « ${text} »`);
         move.setAttribute("aria-disabled", String(!steps[index + delta]));
@@ -288,7 +289,8 @@ function sequence(ready) {
   }
   field.append(list);
   draw();
-  ready(true, () => steps.map(([id]) => id).join() === "extract,check,compare");
+  const check = () => steps.map(([id]) => id).join() === "extract,check,compare";
+  ready(false, check);
   return field;
 }
 
@@ -338,21 +340,23 @@ const levels = [
   {
     name: "Découverte",
     subtitle: "Bonne nouvelle : aucune mauvaise habitude à défaire.",
-    note: "On commence par comprendre pourquoi l’IA invente. C’est la base de tout le reste, et ça prend 5 minutes.",
-    mission: "m-devin"
+    note: "On commence par un compte rendu écrit par l’IA : tu repères ce qu’elle a inventé avant de l’envoyer. Cinq minutes.",
+    mission: "m-chasse",
+    fallback: "m-devin"
   },
   {
     name: "Pratique",
     subtitle: "Le niveau Découverte est validé. On ne te fera pas réviser ce que tu sais.",
     note: "Tu demandes déjà avec du contexte. Ton prochain cap : vérifier ce que l’IA affirme avec aplomb. On commence par là ?",
-    mission: "m-chasse",
-    fallback: "m-source"
+    mission: "m-collable",
+    fallback: "m-assemble"
   },
   {
     name: "Autonome",
     subtitle: "C’est le plus haut qu’on puisse valider en 3 minutes. Pour la suite, il faudra le prouver sur pièces.",
-    note: "Tu as de bons réflexes. Je te propose de passer aux agents : c’est là que tu gagneras le plus de temps.",
-    mission: "m-agent"
+    note: "Tu as de bons réflexes. Je te propose de passer aux procédures et aux agents : c’est là que tu gagneras le plus de temps.",
+    mission: "m-skills",
+    fallback: "m-sousagents"
   }
 ];
 
@@ -374,7 +378,9 @@ function showResult(result) {
     item.email === account.email && item.provider === account.provider ? account : item));
   const level = levels[result.level];
   const ids = result.modules;
-  const saved = write("sessionStorage", handoffKey, { name: account.name, level: level.name, modules: ids });
+  const placementData = { name: account.name, level: level.name, modules: ids };
+  write("localStorage", handoffKey, placementData);
+  const saved = write("sessionStorage", handoffKey, placementData);
   const content = document.createDocumentFragment();
   const validated = node("section", "", "acquis");
   validated.append(node("h2", "Tes acquis du tour de chauffe"));
@@ -386,10 +392,12 @@ function showResult(result) {
     validated.append(node("p", "Tu peux explorer toutes les missions depuis le début."));
   }
 
-  const recommendation = modules.find(module => module.id === (ids.includes(level.mission) ? level.fallback : level.mission));
-  const missionHref = recommendation.missionId
-    ? `../atelier/index.html?mission=${recommendation.missionId}`
-    : `../atelier/index.html?parcours=${recommendation.track}&proposition=${recommendation.id}`;
+  const jouables = window.EMILE_JOUABLES || {};
+  const candidates = [level.mission, level.fallback, "m-chasse", "m-devin", ...Object.keys(jouables)];
+  const recommendedId = candidates.find(id => id && jouables[id] && !ids.includes(id)) || "m-chasse";
+  const recommendation = modules.find(module => module.id === recommendedId);
+  const playable = jouables[recommendedId];
+  const missionHref = playable.href || `../atelier/index.html?mission=${playable.mission}`;
 
   const settings = node("details", "", "result-settings");
   const select = node("select");
@@ -405,13 +413,12 @@ function showResult(result) {
 
   content.append(node("h1", `Tu démarres au niveau ${level.name}.`),
     node("p", result.level === result.earnedLevel ? level.subtitle : "Tu as choisi ce niveau dans tes réglages.", "subtitle"),
-    node("p", `${result.earnedLevel} niveaux validés sur 5 · les suivants se gagnent en mission`, "meta"),
+    node("p", result.earnedLevel === 0 ? "Les niveaux se gagnent en mission" : `${result.earnedLevel} niveau${result.earnedLevel > 1 ? "x" : ""} validé${result.earnedLevel > 1 ? "s" : ""} sur 5 · les suivants se gagnent en mission`, "meta"),
     note(level.note), validated,
-    node("p", `Première mission proposée · ${recommendation.title}`, "meta"),
-    ...(recommendation.missionId ? [] : [node("p", "Mission en préparation. Le parcours présente son aperçu.", "demo")]),
+    node("p", `Première mission proposée · ${playable.title || recommendation.title}`, "meta"),
     link("Voir ma première mission", missionHref, "primary"),
     link("Aller à mon bureau", "../atelier/index.html", "link"), settings);
-  if (!saved) content.append(node("p", "Le navigateur bloque le transfert de ton résultat vers le bureau.", "demo"));
+  if (!saved) content.append(node("p", "Ton résultat n’a pas pu être transmis au bureau. Tu peux refaire le tour de chauffe plus tard.", "demo"));
   mount(content).classList.add("result");
 }
 

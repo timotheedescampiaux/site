@@ -81,3 +81,53 @@ window.KENLO_PROGRAMME = [
     ["m-veille", "Ta veille en 10 min par semaine", "suivre l'IA sans y passer ta vie", 1, "E", "Sources et tâche planifiée", false, false, null]
   ]}
 ];
+
+/* Catalogue unique des missions jouables (back, tenu par Claude).
+   Lu par l'atelier (engine.js) et par l'inscription (onboarding/app.js).
+   mission : mission intégrée à l'atelier ; href : page autonome (chemin relatif à atelier/ ou onboarding/). */
+window.EMILE_JOUABLES = {
+  "m-chasse":     { mission: "cr-fiable", title: "Un compte rendu fiable", stamp: "Premier compte rendu fiable",
+                    promise: "Vérifie un compte rendu écrit par l'IA avant de l'envoyer." },
+  "m-devin":      { href: "../missions/devin.html", key: "emile-tampon:Devin démasqué", stamp: "Devin démasqué",
+                    title: "Le devin du mot suivant", promise: "Repère les inventions dans une fiche fournisseur." },
+  "m-rapide":     { href: "../missions/rapide-reflechi.html", key: "emile-tampon:Bon tempo", stamp: "Bon tempo",
+                    title: "Rapide ou réfléchi ?", promise: "Choisis le bon mode pour chaque tâche, puis vérifie." },
+  "m-assemble":   { href: "../missions/assemble.html", key: "emile-tampon:Demande carrée", stamp: "Demande carrée",
+                    title: "Assemble ta demande", promise: "Assemble une demande qui n'invente rien." },
+  "m-collable":   { href: "../missions/caviarde.html", key: "emile-tampon:Feutre noir", stamp: "Feutre noir",
+                    title: "Collable ? Caviarde !", promise: "Trie les données et caviarde ce qui doit l'être." },
+  "m-recherche":  { href: "../missions/recherche.html", key: "emile-tampon:Tête chercheuse", stamp: "Tête chercheuse",
+                    title: "Recherche approfondie", promise: "Cadre une recherche et défends tes chiffres." },
+  "m-skills":     { href: "../missions/skills.html", key: "emile-tampon:Procédure prête", previous: ["emile.missions.skills.best", 15],
+                    stamp: "Procédure prête", title: "Skills : la fiche procédure", promise: "Teste une procédure sur trois demandes." },
+  "m-sousagents": { href: "../missions/sous-agents.html", key: "emile-tampon:Dossier comparable", previous: ["emile.missions.sous-agents.best", 12],
+                    stamp: "Dossier comparable", title: "Sous-agents : ton équipe", promise: "Répartis deux lots et contrôle les montants." }
+};
+
+/* Révisions à J2 : un cas inédit de 30 secondes sur le geste central de chaque mission. */
+window.EMILE_REVISIONS = {
+  "m-chasse": { question: "Ton compte rendu dit « Livraison confirmée lundi ». Tes notes disent « Livraison : Paul vérifie avec le transporteur ». Tu fais quoi ?",
+    choices: ["Je garde : lundi, c'est probable.", "J'écris « livraison lundi, à confirmer par Paul ».", "Je supprime la ligne."], answer: 1,
+    explain: "Une phrase sans appui dans tes notes ne part pas telle quelle. « À confirmer » garde l'information sans l'inventer." },
+  "m-devin": { question: "L'IA te donne, sans source, le numéro SIRET d'un fournisseur. Le format est parfait.",
+    choices: ["Je le redemande : si elle redonne le même, c'est bon.", "Je le recopie, le format est le bon.", "Je le vérifie dans l'annuaire officiel avant de l'utiliser."], answer: 2,
+    explain: "Un format plausible ne prouve rien, et une erreur peut se répéter à l'identique. Sans source, on vérifie." },
+  "m-rapide": { question: "Tu dois reformuler un mail de deux lignes, puis caler un planning de 12 personnes avec des temps de repos.",
+    choices: ["Rapide pour le mail, réfléchi pour le planning, puis je contrôle les repos.", "Rapide pour les deux, ça ira plus vite.", "Réfléchi pour les deux, et j'envoie sans contrôler."], answer: 0,
+    explain: "Le mode réfléchi aide à croiser des contraintes. Il ne dispense pas de contrôler les horaires et les effectifs." },
+  "m-assemble": { question: "Ta demande : « Écris un mail pour annoncer nos horaires d'été. » Qu'est-ce qui manque d'abord ?",
+    choices: ["Le ton : « chaleureux et pro ».", "Le contexte : les horaires et les dates exacts.", "La longueur : « 5 lignes »."], answer: 1,
+    explain: "Sans les horaires, l'IA en propose de plausibles. Le contexte d'abord, puis le garde-fou « si une info manque, écris à confirmer »." },
+  "m-collable": { question: "Tu veux faire résumer un mail RH : « Mme Diallo, en arrêt jusqu'au 12, demande un poste adapté. »",
+    choices: ["Je retire juste le nom.", "Je le colle tel quel, c'est interne.", "J'enlève le nom et l'arrêt, ou je passe par l'outil autorisé par ma boîte."], answer: 2,
+    explain: "Un arrêt de travail est une donnée de santé. Sans le nom, d'autres détails peuvent encore identifier la personne." },
+  "m-recherche": { question: "Le rapport annonce « 62 % des PME utilisent l'IA », avec un lien.",
+    choices: ["J'ouvre la source et je vérifie le chiffre, la date et le périmètre.", "Le lien est là, je le cite.", "Je l'arrondis à « plus de la moitié »."], answer: 0,
+    explain: "Un lien ne prouve ni que la page existe, ni qu'elle dit ce chiffre, ni sur quel périmètre." },
+  "m-skills": { question: "Ta skill « rapport hebdo » se lance dès qu'on demande de résumer n'importe quel mail.",
+    choices: ["J'allonge les instructions.", "Je resserre la description : quand elle sert, et un cas où elle ne sert pas.", "Je supprime la skill."], answer: 1,
+    explain: "C'est la description qui guide le déclenchement. Elle aide l'outil à choisir, sans garantie : on reteste après." },
+  "m-sousagents": { question: "Deux sous-agents te rendent des devis : l'un en HT, l'autre en TTC.",
+    choices: ["Je garde le moins cher.", "Je compare tels quels.", "J'ajoute « montants HT » au brief commun et je relance la fiche concernée."], answer: 2,
+    explain: "Une règle commune dans le brief rend les fiches comparables. Puis on retrouve le montant dans le devis avant de valider." }
+};

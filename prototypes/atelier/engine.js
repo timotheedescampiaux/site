@@ -7,7 +7,7 @@
   const placed = new Set();
   let startingLevel = 0;
   const LADDER = ["Découverte", "Pratique", "Autonome", "Avancé", "Référent"];
-  const LEVELS = ["À découvrir", "Entamé", "Rodé", "Acquis"]; /* Acquis : 2 réussites espacées, dont une en production */
+  const LEVELS = ["À découvrir", "Entamé", "Rodé", "Acquis"]; /* État par parcours, voir trackState() */
 
   function getMission(id) { return M()[id]; }
 
@@ -73,7 +73,7 @@
     const p = state.results.filter(r => r.step === "prompt").at(-1);
     const good = c && c.score >= c.total - 1 && p && p.success;
     state.domains[m.domain] = Math.max(state.domains[m.domain], good ? 2 : 1);
-    if (m.moduleId) done.add(m.moduleId);
+    if (m.moduleId && good) done.add(m.moduleId); /* Règle 12 : pas de tampon sans résultat fiable. */
     const track = (window.KENLO_PROGRAMME || []).find(t => t.modules.some(x => x[0] === m.moduleId));
     return { domain: m.domain, domainName: track ? track.name : m.domainName, level: LEVELS[state.domains[m.domain]], progress: getProgress() };
   }
@@ -98,22 +98,30 @@
   function getTryLinks(text) { return TOOLS.map(t => ({ id: t.id, name: t.name, href: t.url(text), prefill: t.prefill })); }
 
   /* ---- Programme et tableau de bord ---- */
-  const standaloneMissions = {
-    "m-devin": { href: "../missions/devin.html", key: "emile-tampon:Devin démasqué", threshold: 1,
-      stamp: "Devin démasqué", promise: "Repère les inventions dans une fiche fournisseur." },
-    "m-rapide": { href: "../missions/rapide-reflechi.html", key: "emile-tampon:Bon tempo", threshold: 1,
-      stamp: "Bon tempo", promise: "Choisis le bon mode pour chaque tâche de la régie." },
-    "m-assemble": { href: "../missions/assemble.html", key: "emile-tampon:Demande carrée", threshold: 1,
-      stamp: "Demande carrée", promise: "Assemble les quatre blocs d’une demande utile." },
-    "m-collable": { href: "../missions/caviarde.html", key: "emile-tampon:Feutre noir", threshold: 1,
-      stamp: "Feutre noir", promise: "Trie les données et caviarde ce qui doit l’être." },
-    "m-recherche": { href: "../missions/recherche.html", key: "emile-tampon:Tête chercheuse", threshold: 1,
-      stamp: "Tête chercheuse", promise: "Cadre une recherche et vérifie les sources du rapport." },
-    "m-skills": { href: "../missions/skills.html", key: "emile-tampon:Procédure prête", threshold: 1, previous: ["emile.missions.skills.best", 15],
-      stamp: "Procédure prête", promise: "Teste une procédure sur trois demandes." },
-    "m-sousagents": { href: "../missions/sous-agents.html", key: "emile-tampon:Dossier comparable", threshold: 1, previous: ["emile.missions.sous-agents.best", 12],
-      stamp: "Dossier comparable", promise: "Répartis deux lots et contrôle les montants dans les devis." }
-  };
+  const J = () => window.EMILE_JOUABLES || {};
+  const R = () => window.EMILE_REVISIONS || {};
+  const DAY = 86400000;
+  const STORE = "emile.progression.v1";
+  /* Progression persistée : modules faits, boîte à outils, dates des tampons, révisions, jours d'activité. */
+  const saved = { done: [], toolbox: [], stampedAt: {}, reviews: {}, reuse: {}, days: [] };
+  try { Object.assign(saved, JSON.parse(window.localStorage.getItem(STORE)) || {}); } catch {}
+  saved.done.forEach(id => done.add(id));
+  toolbox.push(...saved.toolbox);
+  let demo = false;
+  function persist() {
+    if (demo) return;
+    saved.done = [...done]; saved.toolbox = toolbox.slice();
+    try { window.localStorage.setItem(STORE, JSON.stringify(saved)); } catch {}
+  }
+  const today = () => new Date().toISOString().slice(0, 10);
+  function recordActivity() {
+    const d = today();
+    if (!saved.days.includes(d)) saved.days.push(d);
+    persist();
+  }
+
+  const standaloneMissions = {};
+  Object.entries(J()).forEach(([id, j]) => { if (j.href) standaloneMissions[id] = { ...j, threshold: 1 }; });
 
   function earnedStamp(mission) {
     try {
@@ -123,48 +131,110 @@
     }
     catch { return false; }
   }
+  /* Un module jouable est « fait » quand son tampon est gagné. On date le tampon à sa première détection. */
+  function isDone(id) {
+    const st = standaloneMissions[id];
+    const ok = done.has(id) || Boolean(st && earnedStamp(st));
+    if (ok && !saved.stampedAt[id] && !demo) { saved.stampedAt[id] = Date.now(); recordActivity(); }
+    return ok;
+  }
 
   function programme() {
     return (window.KENLO_PROGRAMME || []).map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
       modules: p.modules.map(([id, title, skill, level, activity, tool, durable, beta, missionId]) => {
         const standalone = standaloneMissions[id];
-        const completed = done.has(id) || (standalone && earnedStamp(standalone));
-        return { id, title, skill, level, activity, tool, durable, beta, missionId, standalone,
-          status: completed ? "fait" : placed.has(id) ? "valide" : missionId || standalone ? "disponible" : beta ? "bientot" : "plus_tard" };
+        const playable = Boolean(J()[id]);
+        return { id, title, skill, level, activity, tool, durable, beta, missionId, standalone, playable,
+          stamp: J()[id] && J()[id].stamp,
+          status: isDone(id) ? "fait" : placed.has(id) ? "valide" : playable ? "disponible" : beta ? "bientot" : "plus_tard" };
       }) }));
   }
   function getProgramme() { return programme(); }
+
+  /* Un seul modèle de progression, par parcours :
+     À découvrir → Entamé (un tampon ou un module validé au tour de chauffe)
+     → Rodé (tous les tampons jouables du parcours) → Acquis (Rodé + révision J2 réussie sur chacun). */
+  function trackState(track) {
+    const playable = track.modules.filter(m => m.playable);
+    if (!playable.length) return null;
+    const stamped = playable.filter(m => m.status === "fait");
+    if (!stamped.length) return track.modules.some(m => m.status === "valide") ? "Entamé" : "À découvrir";
+    if (stamped.length < playable.length) return "Entamé";
+    return playable.every(m => saved.reviews[m.id] && saved.reviews[m.id].passed) ? "Acquis" : "Rodé";
+  }
 
   function loadPlacement({ level, modules }) {
     startingLevel = Math.max(0, LADDER.slice(0, 3).indexOf(level));
     modules.forEach(id => placed.add(id));
   }
 
-  /* Démo : profil fictif avec un peu d'historique, pour voir un tableau de bord « vivant ». */
+  /* Démo : profil fictif, rien n'est enregistré. Utilisé seulement quand personne n'est inscrit. */
   function loadDemoProfile() {
+    demo = true;
     done.add("m-savoir");
-    state.domains.C = 2; state.domains.D = 2; state.domains.P = 2;
     state.streak = { weekGoal: 3, thisWeek: 2, weeks: [3, 2, 3, 1, 2] };
   }
 
+  function week() {
+    if (state.streak) return state.streak;
+    const now = new Date(), monday = new Date(now); monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const weeks = [0, 0, 0, 0, 0];
+    saved.days.forEach(d => {
+      const k = Math.floor((monday - new Date(d + "T00:00:00")) / (7 * DAY)) + 1;
+      if (new Date(d + "T00:00:00") >= monday) return;
+      if (k >= 1 && k <= 5) weeks[5 - k]++;
+    });
+    return { weekGoal: 3, thisWeek: saved.days.filter(d => new Date(d + "T00:00:00") >= monday).length, weeks };
+  }
+
+  /* Révision J2 : due 2 jours après le tampon, une fois. ?revision=maintenant la rend due tout de suite (démo). */
+  function getReview() {
+    const force = new URLSearchParams(window.location.search).get("revision") === "maintenant";
+    const due = Object.keys(R()).filter(id => isDone(id) && !(saved.reviews[id] && saved.reviews[id].passed) &&
+      (force || (saved.stampedAt[id] && Date.now() - saved.stampedAt[id] >= 2 * DAY)));
+    if (!due.length) return null;
+    const id = due[0], r = R()[id];
+    return { moduleId: id, mission: J()[id].title, question: r.question, choices: r.choices.slice() };
+  }
+  function answerReview(moduleId, index) {
+    const r = R()[moduleId];
+    if (!r) return null;
+    const correct = index === r.answer;
+    saved.reviews[moduleId] = { passed: correct || Boolean(saved.reviews[moduleId] && saved.reviews[moduleId].passed), at: Date.now() };
+    recordActivity();
+    return { correct, explain: r.explain, answer: r.choices[r.answer] };
+  }
+  /* Usage déclaré après la révision : « As-tu resservi l'outil depuis ? » */
+  function reportReuse(moduleId, reused) { saved.reuse[moduleId] = { reused: Boolean(reused), at: Date.now() }; persist(); }
+
   function getDashboard() {
     const P = programme(), all = P.flatMap(p => p.modules);
-    const next = all.find(m => m.status === "disponible");
-    const nextMission = next && (next.standalone || getMission(next.missionId));
+    const firstPlayable = ["m-chasse", "m-devin", "m-assemble"].map(id => all.find(m => m.id === id)).find(m => m && m.status === "disponible");
+    const next = firstPlayable || all.find(m => m.status === "disponible");
+    const nextInfo = next && J()[next.id];
     const completed = all.filter(m => m.status === "fait").length;
-    const missionLevel = completed >= 40 ? 4 : completed >= 25 ? 3 : completed >= 12 ? 2 : completed >= 4 ? 1 : 0;
+    const states = P.map(trackState);
+    const solid = states.filter(s => s === "Rodé" || s === "Acquis").length;
+    const derived = solid >= 3 ? 2 : solid >= 1 ? 1 : 0;
+    const playable = all.filter(m => m.playable);
     return {
-      next: next && { moduleId: next.id, missionId: next.missionId, standalone: next.standalone,
-                      title: nextMission.title || next.title, module: next.title,
-                      promise: nextMission.promise, durationMin: nextMission.durationMin || 5 },
-      parcours: P.map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
+      next: next && { moduleId: next.id, missionId: next.missionId || (nextInfo && nextInfo.mission), standalone: next.standalone,
+                      title: (nextInfo && nextInfo.title) || next.title, module: next.title,
+                      promise: (nextInfo && nextInfo.promise) || "", durationMin: 5 },
+      isNew: !demo && playable.every(m => m.status !== "fait") && !saved.days.length,
+      parcours: P.map((p, i) => ({ id: p.id, name: p.name, short: p.short, color: p.color, state: states[i],
         total: p.modules.length, done: p.modules.filter(m => m.status === "fait").length,
+        playable: p.modules.filter(m => m.playable).length,
         beta: p.modules.filter(m => m.beta).length, modules: p.modules })),
-      totals: { done: completed, total: all.length, tools: toolbox.length },
-      level: LADDER[Math.max(startingLevel, missionLevel)],
+      totals: { done: completed, total: all.length, tools: toolbox.length,
+                stamps: playable.filter(m => m.status === "fait").length, playable: playable.length },
+      level: LADDER[Math.max(startingLevel, derived)],
       levels: LADDER.slice(),
+      trackLevels: LEVELS.slice(),
+      review: getReview(),
       toolbox: toolbox.slice(),
-      week: state.streak || { weekGoal: 3, thisWeek: 0, weeks: [] }
+      week: week()
     };
   }
 
@@ -172,10 +242,15 @@
   function finishMissionAndRecord(id) {
     const r = _finish(id), m = getMission(id);
     const t = state.results.filter(x => x.step === "prompt").at(-1);
-    toolbox.unshift({ title: m.toolTitle, from: m.title, text: buildTool(id, t ? t.blocks : []).text });
+    const tool = { title: m.toolTitle, from: m.title, text: buildTool(id, t ? t.blocks : []).text };
+    const i = toolbox.findIndex(x => x.title === tool.title);
+    if (i >= 0) toolbox.splice(i, 1);
+    toolbox.unshift(tool);
+    if (m.moduleId && !saved.stampedAt[m.moduleId]) saved.stampedAt[m.moduleId] = Date.now();
+    recordActivity();
     return r;
   }
 
   window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission: finishMissionAndRecord, getProgress,
-                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, LEVELS };
+                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, LEVELS };
 })();

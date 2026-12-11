@@ -121,7 +121,7 @@ function meter(value, max, label) {
 
 function readPlacement() {
   try {
-    const value = JSON.parse(sessionStorage.getItem("emile.onboarding.placement"));
+    const value = JSON.parse(sessionStorage.getItem("emile.onboarding.placement") || localStorage.getItem("emile.onboarding.placement"));
     if (value && typeof value.name === "string" && Array.isArray(value.modules)) return value;
   } catch {
     // Le bureau reste consultable si le stockage du navigateur est indisponible.
