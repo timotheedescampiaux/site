@@ -1,6 +1,19 @@
 # Principes d'écriture des missions Émile
 
-*Proposés par Claude, à valider par le fondateur. Version 0, 11/12/2026.*
+*Version 1, validée par le fondateur le 11/12/2026. Les sections suivantes gardent l'historique des choix.*
+
+## Principes retenus (v1)
+1. **Une idée à retenir, un outil à emporter.** Une mission peut enchaîner 2 ou 3 gestes s'ils servent la même idée.
+2. **On fait d'abord, on explique ensuite.**
+3. **Un vrai cas de travail**, varié d'une mission à l'autre (métiers, situations).
+4. **On repart avec un outil** dans la boîte à outils.
+5. **Émile coache, il ne corrige pas** : notes courtes, tutoiement, bienveillantes.
+6. **Exact et daté** : noms d'outils et de fonctions vérifiés à l'écriture.
+7. **On parle directement à l'utilisateur** : « tu », mis en situation (« Tu sors d'une réunion… »). **Pas de personnage récurrent.** Accords au masculin générique.
+8. **Déroulé libre par mission**, adapté à son jeu.
+9. **Pratique simulée dans Émile + liens vers les vraies IA** pour essayer.
+10. **Vrais mots, expliqués** en une phrase avec un exemple.
+11. **Score + tampon à gagner** : un seuil de réussite débloque un tampon sur le tableau de bord.
 
 ## Principes proposés
 1. **5 minutes, un seul geste** : chaque mission enseigne une chose.
@@ -22,3 +35,5 @@
 
 ## Principe 1, proposition de reformulation
 « **Une idée à retenir, un outil à emporter.** » Une mission peut enchaîner plusieurs gestes (2 ou 3) s'ils servent la même idée ; ce qui reste unique, c'est ce que la personne retient et ce qu'elle emporte.
+
+- **Fil rouge abandonné** (fondateur) : pas de personnage récurrent ; on s'adresse directement à l'utilisateur au « tu », mis en contexte, avec des cas variés. Prénom de démo de l'utilisateur : **Sacha** (mixte), accords au masculin. Principe 1 reformulé : validé.
