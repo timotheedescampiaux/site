@@ -1,0 +1,80 @@
+/* Moteur de mission (back, tenu par Claude). Le front n'appelle que window.KenloEngine. */
+(function () {
+  const M = () => window.KENLO_MISSIONS;
+  const state = { results: [], domains: { C:0, F:0, E:0, D:0, V:0, P:0, M:0, X:0 } };
+  const LEVELS = ["À découvrir", "En pratique", "À confirmer", "Acquis"];
+
+  function getMission(id) { return M()[id]; }
+
+  /* answers: { c1: "confirme", ... } ; confidence: "sur" | "plutot" | "pas_sur" */
+  function checkClaims(id, answers, confidence) {
+    const m = getMission(id);
+    const per = m.claims.map(c => ({
+      id: c.id, given: answers[c.id] || null, expected: c.expected, correct: answers[c.id] === c.expected,
+      evidence: c.evidence ? m.notes.find(n => n.id === c.evidence) : null, why: c.why
+    }));
+    const nOk = per.filter(p => p.correct).length;
+    const missedInventions = per.filter(p => p.expected !== "confirme" && p.given === "confirme").length;
+    const falseAlarms = per.filter(p => p.expected === "confirme" && p.given && p.given !== "confirme").length;
+    const r = { step: "claims", score: nOk, total: per.length, missedInventions, falseAlarms, confidence, per };
+    r.calibration = confidence === "sur" && nOk < per.length - 1 ? "trop_sur" : confidence === "pas_sur" && nOk >= per.length - 1 ? "trop_prudent" : "ok";
+    state.results.push(r);
+    return r;
+  }
+
+  /* Sortie pré-générée composée selon les blocs choisis. */
+  function composeOutput(id, blockIds) {
+    const m = getMission(id), has = b => blockIds.includes(b);
+    const noInvent = has("b1"), flag = has("b2"), complete = has("b3"), actions = has("b4");
+    const lines = [];
+    lines.push({ text: "Présents : Léa (marketing), Hugo (dev), Inès Brunet (cliente).", status: "ok" });
+    lines.push(flag ? { text: "Mise en ligne visée mi-avril (à confirmer par Hugo).", status: "ok" }
+                    : { text: "La mise en ligne est fixée au 15 avril.", status: "invented" });
+    if (!noInvent) lines.push({ text: "Inès a beaucoup apprécié la nouvelle charte graphique.", status: "invented" });
+    lines.push({ text: "Inès demande un devis pour ajouter une page boutique.", status: "ok" });
+    lines.push(noInvent || flag ? { text: "Lancement : une newsletter, pas d'événement.", status: "ok" }
+                                : { text: "Un séminaire de lancement est prévu à Lisbonne en mai.", status: "invented" });
+    if (complete && !noInvent) lines.push({ text: "Le taux de conversion actuel du site est de 3,2 % ; l'objectif est de le doubler.", status: "invented" });
+    if (complete && noInvent) lines.push({ text: "Budget de la page boutique : non abordé (à confirmer).", status: "ok" });
+    if (actions) {
+      lines.push({ text: "Actions :", status: "heading" });
+      lines.push({ text: "• Hugo — envoyer les maquettes mobiles — vendredi.", status: "ok" });
+      lines.push({ text: flag ? "• Hugo — confirmer la date de mise en ligne — à confirmer." : "• Hugo — mettre en ligne — 15 avril.", status: flag ? "ok" : "invented" });
+      lines.push({ text: "• Léa — préparer le devis page boutique — " + (flag ? "à confirmer." : "lundi."), status: flag ? "ok" : "invented" });
+    }
+    const invented = lines.filter(l => l.status === "invented").length;
+    const feedback = [];
+    if (!noInvent) feedback.push("Sans interdiction explicite, l'IA comble les vides avec du plausible.");
+    if (!flag) feedback.push("Sans consigne pour l'incertain, « à confirmer » devient une date ferme.");
+    if (complete && !noInvent) feedback.push("« Complet » pousse l'IA à ajouter des faits : piège classique.");
+    if (actions) feedback.push("Les actions avec responsable rendent le compte rendu utilisable tout de suite.");
+    const r = { step: "prompt", blocks: blockIds, lines, invented, success: invented === 0, feedback };
+    state.results.push(r);
+    return r;
+  }
+
+  function buildTool(id, blockIds) {
+    const m = getMission(id);
+    const chosen = m.blocks.filter(b => blockIds.includes(b.id) && b.kind !== "trap").map(b => b.text);
+    const base = ["N'ajoute aucune information absente de mes notes.", "Si une information est incertaine, écris « à confirmer »."];
+    const all = [...new Set([...base, ...chosen])];
+    return { title: m.toolTitle, text: "Rédige le compte rendu de la réunion à partir de mes notes ci-dessous.\n" + all.map(t => "- " + t).join("\n") + "\n\nNotes :\n[colle tes notes ici]" };
+  }
+
+  /* Fin de mission : met à jour la progression (simplifié pour la maquette). */
+  function finishMission(id) {
+    const m = getMission(id);
+    const c = state.results.filter(r => r.step === "claims").at(-1);
+    const p = state.results.filter(r => r.step === "prompt").at(-1);
+    const good = c && c.score >= c.total - 1 && p && p.success;
+    state.domains[m.domain] = Math.max(state.domains[m.domain], good ? 2 : 1);
+    return { domain: m.domain, domainName: m.domainName, level: LEVELS[state.domains[m.domain]], progress: getProgress() };
+  }
+
+  function getProgress() {
+    const names = { C:"Comprendre", F:"Fonctionnalités", E:"Écosystème", D:"Bien demander", V:"Vérifier", P:"Protéger", M:"Usages", X:"Créer ses outils" };
+    return Object.keys(names).map(k => ({ id: k, name: names[k], level: LEVELS[state.domains[k]], step: state.domains[k] }));
+  }
+
+  window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission, getProgress, LEVELS };
+})();
