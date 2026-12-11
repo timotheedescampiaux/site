@@ -102,3 +102,12 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - Aucune appli d'apprentissage IA nommée « Emile » trouvée en recherche web. Marques INPI/EUIPO/WIPO (classes 9, 41, 42) **à vérifier**.
 - Phrase de mission retenue : **« Ton compagnon de pratique pour l’IA. »**
 - 11/12 : logotype **variante A (« émile », note en marge)** retenu. Monogramme du tampon (É dessiné) **rejeté** : à refaire (brief 006). Ensuite : application au vrai prototype.
+- 11/12 : monogramme retenu = **forme 12 : « É » majuscule en DM Serif Display** (serif contrasté), blanc sur tampon terre cuite pour l'icône d'appli ; terre cuite sur crème en verrouillage avec « émile » (Newsreader, variante A). Exploration : `prototypes/identite/formes-e.html`.
+
+## Identité Émile v1 (synthèse)
+- Nom : Émile. Phrase : « Ton compagnon de pratique pour l'IA. »
+- Logotype « émile » (Newsreader 500) ; monogramme « É » (DM Serif Display).
+- Palette : crème #FBF5E9, sable #F2E6D3, encre #2C2723, terre cuite #963D2C (seule couleur d'action), taupe #6B5E54. Surlignage : lavis de terre cuite. Ni olive ni ocre.
+- Typo : Newsreader (titres, voix d'Émile), DM Sans (interface), DM Serif Display (monogramme seulement).
+- Signes : notes d'Émile en marge (signées), trait ondulé sous l'étape en cours, cercle à la main, fiches à coin coupé, boîte à outils en encre.
+- Parcours distingués par emblème, pas par couleur.
