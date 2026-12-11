@@ -5,7 +5,7 @@ let missionId;
 let mission;
 const brandLine = document.querySelector("#brand-line");
 const screen = document.querySelector("#screen");
-const steps = document.querySelector("#steps");
+const stepLabel = document.querySelector("#step-label");
 const missionNav = document.querySelector("#mission-nav");
 const stepNames = ["Enjeu", "Vérifier", "Réparer", "Emporter", "Essayer", "Fin"];
 const trackSubtitles = {
@@ -18,16 +18,6 @@ const trackSubtitles = {
   P7: "Ce que tu refais chaque lundi, une IA peut le faire à ta place.",
   P8: "Suivre l’IA en 10 minutes par semaine, pas 10 heures."
 };
-const levelSubtitles = {
-  Découverte: "Tu soulèves le capot. Rien ne peut casser.",
-  Pratique: "Dix minutes gagnées par-ci, un mail réglé par-là.",
-  Autonome: "Tu sais quoi lui confier, et quoi garder pour toi.",
-  Avancé: "De « réponds-moi » à « occupe-t’en ».",
-  Référent: "Quand un collègue demande « tu ferais comment ? », c’est à toi qu’il le demande."
-};
-const stampName = "Premier compte rendu fiable";
-let reportStampEarned = false;
-
 const trackEmblems = {
   P1: "M6 16H26M16 6V26M9 9L23 23M9 23L23 9",
   P2: "M6 9H26M6 16H26M6 23H26M12 6V12M21 13V19M15 20V26",
@@ -38,6 +28,17 @@ const trackEmblems = {
   P7: "M6 8H25V26H6Z M6 15H25M15 15V26M10 5V8M20 5V8",
   P8: "M4 16C10 5 22 5 28 16C22 27 10 27 4 16Z M19 16A3 3 0 1 1 13 16A3 3 0 1 1 19 16"
 };
+const missionEmblems = {
+  "m-chasse": "M16 5L26 9V15C26 21 22 25 16 28C10 25 6 21 6 15V9Z M11 16L15 20L21 13",
+  "m-devin": "M4 16Q16 3 28 16Q16 29 4 16Z M19 16A3 3 0 1 1 13 16A3 3 0 1 1 19 16",
+  "m-rapide": "M17 4L7 18H15L14 28L25 13H17Z",
+  "m-assemble": "M5 8H14V13H18V8H27V24H18V19H14V24H5Z",
+  "m-collable": "M6 8H26V24H6Z M10 12H22M10 16H22M10 20H18",
+  "m-recherche": "M21 13A8 8 0 1 1 5 13A8 8 0 1 1 21 13 M19 19L27 27",
+  "m-skills": "M7 5H25V27H7Z M10 12L12 14L15 10M17 12H22M10 20L12 22L15 18M17 20H22",
+  "m-sousagents": "M16 6H7V26H16M5 12H17V26H5Z M20 8H27V26H20Z M22 13H25M22 18H25"
+};
+const completedReviews = new Set();
 const confidenceOptions = [
   ["sur", "Sûr"],
   ["plutot", "Plutôt"],
@@ -68,7 +69,7 @@ function emblem(path) {
 
 function emileNote(message) {
   const note = element("figure", "", "emile-note");
-  note.append(element("span", "É", "note-monogram"), element("blockquote", message), element("figcaption", "Émile"));
+  note.append(element("blockquote", message), element("figcaption", "Émile"));
   return note;
 }
 
@@ -101,11 +102,7 @@ function mountScreen(title, subtitle = "", moveFocus = true) {
 function startScreen(step, title, subtitle, note) {
   missionNav.hidden = false;
   document.querySelector("#mission-progress").value = step + 1;
-  steps.replaceChildren(...stepNames.map((name, index) => {
-    const item = element("li", name);
-    if (index === step) item.setAttribute("aria-current", "step");
-    return item;
-  }));
+  stepLabel.textContent = `Étape ${step + 1} / ${stepNames.length} · ${stepNames[step]}`;
   const section = mountScreen(title, subtitle);
   if (note) section.firstChild.append(emileNote(note));
   return section;
@@ -131,128 +128,76 @@ function readPlacement() {
 
 const placement = readPlacement();
 const firstName = placement?.name ?? "Sacha";
-const dashboardViews = {
-  a: "Le bureau d’Émile",
-  b: "Le carnet de route",
-  c: "Le panneau d’atelier"
-};
-const requestedView = new URLSearchParams(window.location.search).get("dash");
-let dashboardView = Object.hasOwn(dashboardViews, requestedView) ? requestedView : "a";
 const tips = [
-  ["P3", "Nomme le destinataire et le format attendu dès la première phrase."],
-  ["P2", "Essaie la même petite tâche dans deux outils avant de choisir."],
-  ["P7", "Garde un exemple d’entrée et de sortie avec chaque outil que tu construis."]
+  [0, "Nomme le destinataire et le format attendu dès la première phrase."],
+  [0, "Essaie la même petite tâche dans deux outils avant de choisir."],
+  [2, "Garde un exemple d’entrée et de sortie avec chaque outil que tu construis."]
 ];
 
-function dashboardGreeting({next, toolbox, week}) {
-  const greeting = element("div", "", "dashboard-greeting");
-  const observations = [];
-  if (week.thisWeek > 0) observations.push(`${week.thisWeek} ${week.thisWeek === 1 ? "session" : "sessions"} cette semaine.`);
-  if (toolbox[0]) observations.push(`Tu peux ressortir « ${toolbox[0].title} » de ta boîte à outils.`);
-  if (!next) observations.unshift(placement ? "Tu peux explorer les parcours depuis ton bureau." : "Tu as tout fait. Les prochaines missions sont en atelier.");
-  if (next && observations.length === 0) observations.push(`On reprend avec « ${next.module} » ?`);
-  const now = new Date();
-  const salutation = now.getHours() >= 18 ? `Bonsoir, ${firstName}.` : `Bonjour, ${firstName} !`;
-  if (next && observations.length === 1 && week.thisWeek > 0 && !toolbox[0]) observations.push("On garde le rythme ?");
-  greeting.append(element("p", salutation, "handwritten"), emileNote(observations.slice(0, next ? 2 : 1).join(" ")));
-  return greeting;
-}
-
-function dailyTip() {
+function dailyTip({level, levels}) {
+  const available = tips.filter(([minimum]) => minimum <= levels.indexOf(level));
   const today = new Date();
-  const [trackId, advice] = tips[Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000) % tips.length];
-  const track = engine.getProgramme().find(({id}) => id === trackId);
+  const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+  const [, advice] = available[day % available.length];
   const note = element("aside", "", "daily-tip");
-  note.append(
-    element("span", "É", "brand-mark"),
-    element("h2", "Le conseil du jour d’Émile"),
-    element("p", "Trente secondes, une habitude.", "subtitle"),
-    element("p", advice),
-    element("p", track.name, "meta")
-  );
-  note.firstChild.setAttribute("aria-hidden", "true");
+  note.append(element("h2", "Le conseil du jour"), emileNote(advice));
   return note;
 }
 
-function weekStamps(week) {
-  const stamps = element("ol", "", "week-stamps");
-  stamps.setAttribute("role", "img");
-  stamps.setAttribute("aria-label", `Objectif de la semaine : ${week.thisWeek} sessions sur ${week.weekGoal}`);
-  for (let index = 0; index < week.weekGoal; index++) {
-    const earned = index < week.thisWeek;
-    const stamp = element("li", "", earned ? "week-stamp earned" : "week-stamp");
-    if (earned) stamp.append(emblem("M7 17L13 23Q19 15 26 8"));
-    else stamp.append(element("span", String(index + 1)));
-    stamps.append(stamp);
-  }
-  return stamps;
-}
-
-function weekMessage({thisWeek, weeks}) {
-  if (thisWeek === 0 && weeks.at(-1) === 0 && new Date().getDay() === 1) {
-    return "Nouvelle semaine, compteur à zéro. On reprend tranquillement ?";
-  }
-  return [
-    "Semaine neuve. Cinq minutes suffisent pour remplir la première case.",
-    "Première case remplie. C’est souvent la plus difficile.",
-    "Plus qu’une session pour boucler ta semaine.",
-    "Semaine bouclée. Tout ce qui suit est du bonus."
-  ][thisWeek] ?? `${thisWeek} sessions cette semaine. Tu prends de l’avance.`;
-}
-
-function trackArtwork(track) {
-  const art = element("span", "", "track-art");
-  if (dashboardView !== "a") {
-    const ring = emblem("M16 2.4C23.6 2.2 29.9 8.7 29.7 16.4C29.3 24.5 23.8 29.6 15.8 29.7C8 29.9 2.1 24.2 2.3 16C2.4 8.1 8.4 2.6 16 2.4Z");
-    ring.classList.add("track-ring");
-    const outline = ring.firstChild;
-    const trace = outline.cloneNode();
-    trace.classList.add("track-trace");
-    trace.setAttribute("pathLength", "100");
-    const fill = track.total ? 100 * track.done / track.total : 0;
-    trace.style.setProperty("--fill", fill);
-    if (fill > 0) ring.append(trace);
-    art.append(ring);
-  }
-  art.append(emblem(trackEmblems[track.id]));
-  return art;
-}
-
-function stampCollection(parcours) {
+function missionStamps(parcours, totals) {
   const collection = element("section", "", "stamp-collection");
+  const heading = element("div", "", "section-heading");
+  heading.append(element("h2", "Tes tampons de mission"),
+    element("p", `${totals.stamps} / ${totals.playable}`, "meta"));
   const badges = element("ul", "", "achievement-stamps");
-  for (const track of parcours) {
-    const earned = track.id === "P4" ? reportStampEarned : track.done > 0;
-    const badge = element("li", "", earned ? "achievement earned" : "achievement");
-    const seal = element("span", "", "achievement-seal");
-    seal.append(emblem(trackEmblems[track.id]));
-    badge.append(seal, element("span", track.id === "P4" ? stampName : track.short), element("span", earned ? "Gagné" : "À gagner", "achievement-status"));
-    badge.setAttribute("aria-label", `${track.id === "P4" ? stampName : track.name} · ${earned ? "Tampon gagné" : "Tampon à gagner"}`);
-    badges.append(badge);
-  }
-  collection.append(element("h2", "Tes tampons de réussite"), element("p", "Huit parcours, huit tampons. Ils ne s’achètent pas.", "subtitle"));
-  if (!badges.querySelector(".earned")) {
-    collection.append(element("p", "Pas encore de tampon. Le premier tombe à ta première mission réussie."));
-  }
-  collection.append(badges);
-  return collection;
-}
-
-function missionStamps(parcours) {
-  const collection = element("section", "", "stamp-collection");
-  const badges = element("ul", "", "achievement-stamps");
-  for (const { trackId, module } of parcours.flatMap(track => track.modules
-    .filter(module => module.standalone).map(module => ({ trackId: track.id, module })))) {
+  for (const module of parcours.flatMap(track => track.modules).filter(module => module.playable)) {
     const earned = module.status === "fait";
-    const badge = element("li", "", earned ? "achievement earned" : "achievement");
+    const badge = element("li", "", earned ? "earned" : "");
+    const control = missionControl(module, "", "achievement");
     const seal = element("span", "", "achievement-seal");
-    seal.append(emblem(trackEmblems[trackId]));
-    badge.append(seal, missionControl(module, module.standalone.stamp),
-      element("span", earned ? "Gagné" : "À gagner", "achievement-status"));
+    seal.append(emblem(missionEmblems[module.id]));
+    control.append(seal, element("span", module.stamp),
+      element("span", earned ? " · gagné" : " · à faire", "visually-hidden"));
+    badge.append(control);
     badges.append(badge);
   }
-  collection.append(element("h2", "Tes tampons de mission"), badges);
+  collection.append(heading, badges);
   return collection;
+}
+
+function reviewCard({moduleId, question, choices}) {
+  const card = documentPanel("30 secondes · Révision");
+  card.classList.add("review-card");
+  const body = element("div");
+  const options = element("div", "", "actions");
+  const prompt = element("p", question);
+  prompt.id = "review-question";
+  options.setAttribute("role", "group");
+  options.setAttribute("aria-labelledby", prompt.id);
+  choices.forEach((choice, index) => {
+    options.append(button(choice, () => {
+      const {correct, explain, answer} = engine.answerReview(moduleId, index);
+      const feedback = element("p", `${correct ? "Bonne réponse !" : `Réponse attendue · ${answer}.`} ${explain}`);
+      feedback.tabIndex = -1;
+      const reuse = element("p", "Tu as resservi ton outil depuis ?");
+      reuse.id = "review-reuse";
+      const actions = element("div", "", "actions");
+      actions.setAttribute("role", "group");
+      actions.setAttribute("aria-labelledby", reuse.id);
+      for (const [label, reused] of [["Oui", true], ["Pas encore", false]]) {
+        actions.append(button(label, () => {
+          engine.reportReuse(moduleId, reused);
+          completedReviews.add(moduleId);
+          showDashboard();
+        }, "secondary"));
+      }
+      body.replaceChildren(feedback, reuse, actions);
+      feedback.focus();
+    }, "secondary"));
+  });
+  body.append(prompt, options);
+  card.append(body);
+  return card;
 }
 
 function missionControl(module, label, style) {
@@ -260,27 +205,6 @@ function missionControl(module, label, style) {
   const link = element("a", label, style);
   link.href = module.standalone.href;
   return link;
-}
-
-function dashboardSelector() {
-  const nav = element("nav", "", "dashboard-selector");
-  nav.setAttribute("aria-label", "Direction du tableau de bord");
-  for (const [id, name] of Object.entries(dashboardViews)) {
-    const control = button(name, () => {
-      if (dashboardView === id) return;
-      dashboardView = id;
-      const url = new URL(window.location.href);
-      url.searchParams.set("dash", id);
-      // The in-page switch also works when file URL history is restricted.
-      try { window.history.replaceState(null, "", url); } catch (error) {
-        if (error.name !== "SecurityError") throw error;
-      }
-      showDashboard();
-    }, "dashboard-choice");
-    control.setAttribute("aria-pressed", String(dashboardView === id));
-    nav.append(control);
-  }
-  return nav;
 }
 
 function startMission(id) {
@@ -294,76 +218,52 @@ function startMission(id) {
 function showDashboard(moveFocus = true) {
   missionNav.hidden = true;
   const data = engine.getDashboard();
-  const {next, parcours, totals, toolbox, week} = data;
+  const {next, parcours, totals, toolbox, week, isNew, review} = data;
   const level = data.level === "Usage" ? "Pratique" : data.level;
-  const levels = data.levels.map(name => name === "Usage" ? "Pratique" : name);
-  const section = mountScreen("Tableau de bord", "", moveFocus);
-  section.className = `dashboard dash-${dashboardView}`;
+  const section = mountScreen("Tableau de bord", "", false);
+  section.className = "dashboard dash-a";
+  section.firstChild.className = "visually-hidden";
   brandLine.hidden = false;
 
   const resume = element("section", "", "resume");
-  const resumeCopy = element("div", "", "resume-copy");
-  resumeCopy.append(element("h2", "Reprendre"), element("p", "Là où tu t’étais arrêté.", "subtitle"));
+  resume.append(element("p", `Bonjour, ${firstName} !`, "greeting"));
   if (next) {
-    if (!totals.done) resumeCopy.append(element("p", "Ta première mission t’attend. 5 minutes, un vrai cas de bureau, un outil à emporter."));
-    resumeCopy.append(
-      element("h3", next.title),
+    resume.append(
+      element("p", isNew ? "Ta première mission" : "On reprend ?", "meta"),
+      element("h2", next.title),
       element("p", next.promise, "resume-promise"),
-      element("p", `${next.module} · ${next.durationMin} min`, "meta"),
-      missionControl(next, "Lancer la mission", "primary")
+      element("p", `${next.durationMin} min`, "meta"),
+      missionControl(next, isNew ? "Commencer ma première mission" : "Lancer la mission", "primary")
     );
   } else {
-    resumeCopy.append(element("h3", "Tu es à jour."), element("p", placement
-      ? "Les prochaines missions sont en préparation. En attendant, ressors un outil de ta boîte."
-      : "Les prochaines missions sont en atelier. En attendant, ressors un outil de ta boîte."));
+    resume.append(element("h2", "Tu es à jour."),
+      element("p", "En attendant les prochaines missions, ressors un outil de ta boîte."));
   }
-  const greeting = dashboardGreeting(data);
-  if (dashboardView === "a") {
-    const desk = document.querySelector("#desk-scene").content.cloneNode(true);
-    const deskHeader = element("div", "", "desk-header");
-    deskHeader.append(greeting, desk);
-    section.append(deskHeader);
-  }
-  resume.append(resumeCopy, dashboardView === "a" ? dailyTip() : greeting);
 
   const overview = element("div", "", "overview");
-  const levelPanel = documentPanel("Ton niveau");
-  const ladder = element("ol", "", "level-ladder");
-  for (const name of levels) {
-    const rung = element("li", name);
-    if (name === level) rung.setAttribute("aria-current", "true");
-    ladder.append(rung);
-  }
-  levelPanel.append(element("p", level, "level-badge"), element("p", levelSubtitles[level], "subtitle"), ladder);
-
   const weekPanel = documentPanel("Ta semaine");
   weekPanel.append(
-    element("p", "Trois sessions courtes valent mieux qu’un marathon.", "subtitle"),
-    element("p", `${week.thisWeek} / ${week.weekGoal} sessions`, "stat-value"),
-    dashboardView === "a" ? weekStamps(week) : meter(week.thisWeek, week.weekGoal, `Objectif de la semaine : ${week.thisWeek} sessions sur ${week.weekGoal}`),
-    element("p", weekMessage(week), "muted")
+    element("p", `${week.thisWeek} / ${week.weekGoal} sessions`),
+    meter(week.thisWeek, week.weekGoal, `Objectif de la semaine : ${week.thisWeek} sessions sur ${week.weekGoal}`)
   );
-  overview.append(levelPanel, weekPanel);
+  const levelPanel = documentPanel("Ton niveau");
+  levelPanel.append(element("p", level));
+  overview.append(weekPanel, levelPanel);
 
   const tracks = element("section", "", "dashboard-section");
   const tracksHeading = element("div", "", "section-heading");
-  tracksHeading.append(sectionTitle("Tes parcours", "Commence où ça t’aide, pas où ça commence."), element("p", `${totals.done} / ${totals.total} modules terminés`, "meta"));
-  const grid = element(dashboardView === "b" ? "ol" : "ul", "", "track-grid");
+  tracksHeading.append(element("h2", "Tes parcours"));
+  if (isNew) tracksHeading.append(element("p", `${totals.playable} missions dans la bêta`, "meta"));
+  const grid = element("ul", "", "track-grid");
   for (const track of parcours) {
     const item = element("li", "", "track");
-    const open = button(track.name, () => showTrack(track), "track-open");
-    item.append(trackArtwork(track), open, element("p", trackSubtitles[track.id], "subtitle"));
-    if (dashboardView === "a") {
-      item.append(meter(track.done, track.total, `Avancement · ${track.name}`));
-    }
-    const counts = element("p", "", "track-counts");
-    counts.append(element("span", `${track.done} / ${track.total} faits`), element("span", `${track.beta} en bêta`));
-    item.append(counts);
+    const title = element("h3");
+    title.append(button(track.name, () => showTrack(track), "track-open"));
+    item.append(emblem(trackEmblems[track.id]), title, element("p", trackSubtitles[track.id], "subtitle"));
+    if (track.state) item.append(element("p", track.state, "meta"));
     grid.append(item);
   }
-  tracks.append(tracksHeading);
-  if (!totals.done) tracks.append(element("p", "0 module terminé. Le meilleur moment pour commencer, c’est maintenant."));
-  tracks.append(grid);
+  tracks.append(tracksHeading, grid);
 
   const tools = element("section", "", "dashboard-section toolbox");
   const toolsHeading = element("div", "", "section-heading");
@@ -371,7 +271,7 @@ function showDashboard(moveFocus = true) {
   const missionTools = parcours.flatMap(track => track.modules)
     .filter(module => module.standalone && module.status === "fait");
   const toolCount = totals.tools + missionTools.length;
-  toolsHeading.append(sectionTitle("Boîte à outils", "Tes consignes testées, à portée de main."), element("p", `${toolCount} ${toolCount === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
+  toolsHeading.append(element("h2", "Boîte à outils"), element("p", `${toolCount} ${toolCount === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
   for (const tool of toolbox) toolGrid.append(toolCard(tool, {compact: true}));
   for (const module of missionTools) {
     const card = element("article", "", "panel");
@@ -382,16 +282,9 @@ function showDashboard(moveFocus = true) {
   }
   tools.append(toolsHeading, toolGrid);
   if (toolCount === 0) toolGrid.append(element("p", "Ta boîte est encore vide. Chaque mission y range un outil : la première commence à la remplir."));
-  section.append(resume, overview);
-  if (dashboardView === "b") tracks.append(dailyTip());
-  if (dashboardView === "c") section.append(stampCollection(parcours), dailyTip());
-  else if (reportStampEarned) {
-    const badge = documentPanel("Tampon gagné");
-    badge.classList.add("mission-stamp", "earned");
-    badge.append(element("p", stampName));
-    section.append(badge);
-  }
-  section.append(missionStamps(parcours), tracks, tools);
+  if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
+  section.append(resume, overview, missionStamps(parcours, totals), tracks, tools, dailyTip(data));
+  if (moveFocus) section.querySelector("h1").focus();
 }
 
 const moduleStatuses = {
@@ -405,7 +298,7 @@ const moduleStatuses = {
 function showTrack(track, recommendedModule) {
   const section = mountScreen(track.name);
   section.firstChild.append(element("p", trackSubtitles[track.id], "subtitle"),
-    element("p", `${track.done} / ${track.total} modules terminés · ${track.beta} en bêta`, "meta"));
+    element("p", track.state || "", "meta"));
   if (!track.modules.some(module => module.missionId || module.standalone)) {
     section.firstChild.append(element("p", "Ce parcours arrive bientôt. Émile y travaille."));
   }
@@ -420,10 +313,8 @@ function showTrack(track, recommendedModule) {
     item.append(heading, element("p", `Niveau ${module.level}`, "meta"), element("p", `Tu sauras… ${module.skill.replace("injection de prompt", "injection de consigne")}`));
     if (module.status === "bientot" && !module.standalone) item.append(element("p", "Inclus dans la bêta, en cours d’écriture.", "muted"));
     if (module.status === "plus_tard") item.append(element("p", "Hors bêta, il arrive dans une prochaine version.", "muted"));
-    if (module.status === "disponible" || module.standalone) {
+    if (module.playable) {
       item.append(missionControl(module, module.status === "fait" ? "Rejouer" : "Commencer", "primary"));
-    } else if (module.status === "valide" && module.missionId) {
-      item.append(button("Voir la mission", () => startMission(module.missionId), "secondary"));
     }
     modules.append(item);
     if (module.id === recommendedModule) {
@@ -437,7 +328,7 @@ function showTrack(track, recommendedModule) {
 }
 
 function showIntro() {
-  const section = startScreen(0, mission.title, "Le compte rendu part dans 10 minutes. L’IA l’a écrit. Toi, tu le signes.", mission.preview.note);
+  const section = startScreen(0, mission.title, "", mission.preview.note);
   section.className = "cover";
   const intro = section.firstChild;
   intro.prepend(element("p", `${mission.domainName} · ${mission.durationMin} min`, "meta"));
@@ -466,12 +357,6 @@ function showIntro() {
   const launch = element("div", "", "cover-launch");
   launch.append(element("p", mission.stake), button("Commencer", () => showVerification()));
   section.append(margin, launch);
-}
-
-function sectionTitle(title, subtitle) {
-  const heading = element("div");
-  heading.append(element("h2", title), element("p", subtitle, "subtitle"));
-  return heading;
 }
 
 function documentPanel(title) {
@@ -958,44 +843,38 @@ function showTry(correction, tool) {
     row.append(label);
     list.append(row);
   }
-  checklist.append(list, button("Terminer la mission", () => showFinish(engine.finishMission(missionId), correction, tool)));
+  checklist.append(list, button("Terminer la mission", () => showFinish(correction, tool)));
   section.append(panel, checklist);
 }
 
-function showFinish(result, correction, tool) {
+function showFinish(correction, tool) {
+  engine.finishMission(missionId);
+  const module = engine.getDashboard().parcours.flatMap(track => track.modules)
+    .find(item => item.id === mission.moduleId);
+  const earned = module.status === "fait";
   const section = startScreen(5, "Mission bouclée", "Une idée retenue, un outil emporté.");
-  const earned = correction.score >= 6;
-  reportStampEarned ||= earned;
-  const stamp = documentPanel(stampName);
+  const stamp = documentPanel(module.stamp);
   stamp.classList.add("mission-stamp", earned ? "earned" : "retry");
   const seal = element("span", "", "achievement-seal");
-  seal.append(emblem(trackEmblems.P4));
+  seal.append(emblem(missionEmblems[module.id]));
   stamp.prepend(seal);
   const [scoreTitle, scoreNote] = reportScore(correction);
-  stamp.append(
-    element("p", earned ? "Tampon gagné" : "Tampon raté de peu", "stamp-status"),
-    element("p", earned ? "Il rejoint ta collection, sur ton bureau." : correction.score === 5
-      ? "À une phrase du tampon. Tu sais maintenant où regarder."
-      : "Le tampon t’attend. Les pièges, tu les connais.", "subtitle")
-  );
-  stamp.append(emileNote(earned
-    ? "Le réflexe est pris : la source d’abord, l’IA ensuite."
-    : "Rejoue la vérification seule : tu gardes ta consigne et ta progression."));
-  if (!earned) stamp.append(button("Rejouer", () => {
-    answers = {};
-    showVerification(replayed => showFinish(result, replayed, tool));
-  }));
+  stamp.append(element("p", earned ? "Tampon gagné" : "Tampon en attente", "stamp-status"));
+  if (earned) {
+    stamp.append(element("p", "Il rejoint ta collection, sur ton bureau.", "subtitle"),
+      emileNote("Le réflexe est pris : la source d’abord, l’IA ensuite."));
+  } else if (correction.score >= correction.total - 1) {
+    stamp.append(emileNote("Affûte ta consigne jusqu’à obtenir un compte rendu sans invention."),
+      button("Ajuster la consigne", () => showRepair(correction)));
+  } else {
+    stamp.append(emileNote("Rejoue la vérification seule : tu gardes ta consigne et ta progression."),
+      button("Rejouer", () => {
+        answers = {};
+        showVerification(replayed => showFinish(replayed, tool));
+      }));
+  }
   const recap = documentPanel("Ton tableau de chasse");
   recap.append(element("h3", scoreTitle), emileNote(scoreNote));
-  const panel = documentPanel("Ta progression");
-  panel.append(element("p", `${result.domainName} · ${({ "En cours": "Entamé", "En pratique": "Rodé" })[result.level] ?? result.level}`, "callout"));
-  const progress = element("ul", "", "progress");
-  for (const domain of result.progress) {
-    const card = element("li", "", domain.name === result.domainName ? "earned" : "");
-    card.append(element("strong", domain.name), element("span", domain.level));
-    progress.append(card);
-  }
-  panel.append(progress);
   const spotted = correction.per.filter(item => item.correct && item.expected !== "confirme");
   if (spotted.length) {
     const list = element("ul", "", "recap-list");
@@ -1006,7 +885,7 @@ function showFinish(result, correction, tool) {
   } else {
     recap.append(element("p", "Les affirmations contredites ou absentes des notes restaient à repérer."));
   }
-  section.append(stamp, recap, toolCard(tool), panel, button("Retour au bureau", () => showDashboard()));
+  section.append(stamp, recap, toolCard(tool), button("Retour au bureau", () => showDashboard()));
 }
 
 if (placement) engine.loadPlacement(placement);

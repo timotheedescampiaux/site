@@ -114,7 +114,7 @@ function showAccount(login = false) {
     const accounts = read("localStorage", accountsKey, []);
     const existing = accounts.find(item => item.email === address && !item.provider);
     if (login && !existing) {
-      report("Aucun compte e-mail trouvé à cette adresse dans ce navigateur.", email);
+      report("Aucun compte e-mail trouvé à cette adresse.", email);
       return;
     }
     if (!login && existing) {
@@ -134,7 +134,7 @@ function showAccount(login = false) {
       const accounts = read("localStorage", accountsKey, []);
       const profile = accounts.find(item => item.provider === provider);
       if (login && !profile) {
-        report(`Aucun compte ${provider} trouvé dans ce navigateur.`);
+        report(`Aucun compte ${provider} trouvé.`);
         return;
       }
       enter(profile ?? { name: provider === "Google" ? "Sacha" : "Camille", provider }, accounts);

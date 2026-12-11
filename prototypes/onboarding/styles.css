@@ -2,12 +2,11 @@
   --cream: #fbf5e9;
   --paper: #fffaf1;
   --sand: #f2e6d3;
-  --edge: #d6c1a9;
+  --edge: var(--rule);
   --ink: #2c2723;
   --muted: #6b5e54;
   --blue: #23466b;
   --wash: #e4ebee;
-  --serif: Newsreader, Georgia, serif;
   font: 100%/1.5 "DM Sans", system-ui, sans-serif;
   color: var(--ink);
   background: var(--cream);
@@ -20,20 +19,16 @@ body { margin: 0; }
 .masthead { border-bottom: 1px solid var(--edge); }
 .masthead-inner { min-height: 4.75rem; display: flex; align-items: center; gap: 1.25rem; justify-content: space-between; }
 .masthead p { margin: 0; color: var(--muted); font-size: .82rem; text-align: right; }
-.brand { display: flex; align-items: center; gap: .55rem; font: 500 2rem/1 var(--serif); }
-.brand span { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; font: 1.7rem "DM Serif Display", Georgia, serif; background: var(--ocre); color: var(--encre-profonde); border-radius: 3px; }
 main { padding-block: clamp(2rem, 6vw, 5rem); }
 .narrow { max-width: 38rem; margin-inline: auto; }
 .welcome { display: grid; align-items: center; gap: clamp(2rem, 6vw, 6rem); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 h1, h2, p, figure, blockquote { margin: 0; }
-h1, h2 { font-family: var(--serif); font-weight: 500; }
-h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); line-height: 1.02; letter-spacing: -.035em; margin-bottom: .9rem; }
-.welcome h1 { font-size: clamp(2.65rem, 6vw, 5.25rem); }
-h1 em { display: block; color: var(--blue); font-weight: 400; }
+h1, h2 { font-family: var(--serif); font-weight: 400; }
+h1 { font-size: clamp(2rem, 3.4vw, 2.6rem); line-height: 1.1; letter-spacing: -.015em; margin-bottom: .9rem; }
 h2 { font-size: 1.65rem; line-height: 1.15; }
 p + p { margin-top: .85rem; }
 .lede { max-width: 42ch; font-size: 1.08rem; }
-.subtitle { font: italic 1.4rem/1.25 var(--serif); color: var(--blue); }
+.subtitle { font-size: 1.15rem; color: var(--muted); }
 .meta { color: var(--muted); font-size: .85rem; font-weight: 700; }
 .actions { display: flex; gap: .85rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem; }
 button, input, select { font: inherit; }
@@ -47,13 +42,13 @@ button:enabled:hover { border-color: var(--blue); }
 .primary:disabled { background: var(--sand); color: var(--muted); cursor: default; }
 .link { display: flex; align-items: center; width: fit-content; text-align: left; padding-inline: 0; color: var(--blue); background: transparent; border: 0; text-decoration: underline; text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-h1:focus { outline: none; }
+[tabindex="-1"]:focus { outline: none; }
 .desk { padding: 1.5rem; background: var(--sand); border: 1px solid var(--edge); }
 .paper { display: grid; gap: .7rem; width: min(90%, 17rem); margin: 1rem auto 1.8rem; padding: 1.25rem; background: var(--paper); box-shadow: .35rem .5rem #dfcdb7; transform: rotate(-4deg); }
 .paper-title { font: 1.6rem var(--serif); }
 .ink-line { width: 75%; height: 1px; background: var(--edge); }
 .ink-line:nth-of-type(4) { width: 90%; }
-.annotation { justify-self: end; color: var(--blue); font: italic 1.1rem var(--serif); text-decoration: underline wavy; text-underline-offset: .25em; }
+.annotation { justify-self: end; color: var(--blue); font-size: 1rem; text-decoration: underline wavy; text-underline-offset: .25em; }
 .note { margin-block: 1.5rem; border-left: 3px solid var(--ocre); padding: .8rem 1rem; background: var(--ocre-clair); }
 .desk .note { margin: 0; background: var(--paper); }
 .note blockquote { font: italic 1.2rem/1.35 var(--serif); }
@@ -112,9 +107,14 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
   .welcome { grid-template-columns: 1fr; }
   .desk { display: grid; gap: .8rem; padding: .9rem; }
   .paper { display: none; }
-  .masthead p { max-width: 13ch; }
 }
 .result .meta { margin-top: .75rem; }
 .result .primary { margin-top: .65rem; }
 .steps p { margin: 0; }
 .workflow button[aria-disabled="true"] { color: var(--muted); cursor: default; background: var(--sand); }
+
+.skip-warmup { border-color: var(--muted); text-align: left; font-weight: 700; }
+@media (max-width: 480px) {
+  .masthead-inner { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding-block: 8px; }
+  .masthead p { text-align: left; }
+}

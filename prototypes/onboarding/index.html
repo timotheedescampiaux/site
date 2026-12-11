@@ -6,7 +6,8 @@
   <title>Émile · Le tour de chauffe</title>
   <link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
   <link rel="stylesheet" href="../atelier/palette.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;display=swap">
+  <link rel="stylesheet" href="../atelier/masthead.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,100,0;1,9..144,400,100,0&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
   <script defer src="../atelier/programme.js"></script>
   <script defer src="app.js"></script>
@@ -14,7 +15,7 @@
 <body>
   <header class="masthead">
     <div class="frame masthead-inner">
-      <div class="brand"><span aria-hidden="true">É</span> émile</div>
+      <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
       <p>Ton compagnon de pratique pour l’IA.</p>
     </div>
   </header>
@@ -24,7 +25,7 @@
   <template id="welcome">
     <div class="welcome">
       <div>
-        <h1>Apprends à te servir de l’IA au travail. <em>Cinq minutes à la fois.</em></h1>
+        <h1>Apprends à te servir de l’IA au travail, cinq minutes à la fois.</h1>
         <p class="lede">Des missions courtes sur de vrais cas de bureau : un compte rendu, un mail, un tableau. À chaque fois, tu repars avec un outil prêt à servir.</p>
         <div class="actions"><button type="button" data-go="signup" class="primary">Créer mon compte</button><span class="meta">30 secondes</span></div>
         <button type="button" data-go="login" class="link">J’ai déjà un compte</button>
@@ -56,7 +57,7 @@
       <button type="button" data-provider="Google">Continuer avec Google</button>
       <button type="button" data-provider="Apple">Continuer avec Apple</button>
     </div>
-    <p class="demo">Prototype · Les comptes sont simulés dans ce navigateur.</p>
+    <p class="demo">Prototype · Les comptes sont simulés.</p>
     <p class="divider">ou</p>
     <form novalidate>
       <div id="name-field" class="field">
@@ -67,7 +68,7 @@
       <div class="field">
         <label for="email">Ton e-mail</label>
         <input id="email" name="email" type="email" autocomplete="email" placeholder="sacha@exemple.fr" maxlength="254" required aria-describedby="email-help form-error">
-        <small id="email-help">Pour retrouver ta progression dans ce navigateur.</small>
+        <small id="email-help">Pour retrouver ta progression.</small>
       </div>
       <p id="form-error" class="error" role="alert"></p>
       <button class="primary" type="submit">Continuer</button>
@@ -83,8 +84,10 @@
       <blockquote>Pas de piège. Si tu ne sais pas, dis-le : c’est une réponse utile, pas un aveu.</blockquote>
       <figcaption>Émile</figcaption>
     </figure>
-    <button type="button" class="primary" data-go="play">Lancer le tour de chauffe</button>
-    <button type="button" class="link" data-go="skip">Passer et commencer au niveau Découverte</button>
+    <div class="actions">
+      <button type="button" class="primary" data-go="play">Lancer le tour de chauffe</button>
+      <button type="button" class="skip-warmup" data-go="skip">Passer, je commence au niveau Découverte</button>
+    </div>
   </template>
 </body>
 </html>

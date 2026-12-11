@@ -1,5 +1,5 @@
 .masthead {
-  border-bottom: 1px solid var(--ocre);
+  border-bottom: 1px solid var(--rule);
   color: #2C2723;
   font-family: "DM Sans", system-ui, sans-serif;
 }
@@ -11,16 +11,16 @@
   min-height: 69px;
   margin-inline: auto;
 }
-.masthead-brand {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-  font: 500 2.45rem/.95 Newsreader, Georgia, serif;
-  letter-spacing: -.055em;
+.brand {
+  display: inline-block;
+  font: 500 2rem/1 var(--serif);
+  font-variation-settings: var(--serif-axes);
+  color: #2C2723;
+  white-space: nowrap;
 }
-.masthead-mark {
+.brand-e {
   color: var(--ocre);
-  font: 400 2rem/1 "DM Serif Display", Georgia, serif;
+  font: 400 1.35em/1 "DM Serif Display", Georgia, serif;
 }
 .masthead-return {
   display: inline-flex;
@@ -31,5 +31,5 @@
   text-underline-offset: .2em;
 }
 @media (max-width: 480px) {
-  .masthead-inner { gap: 12px; }
+  .masthead-inner { width: calc(100% - 32px); gap: 12px; }
 }

@@ -10,20 +10,21 @@
   <title>Émile — Ton compagnon de pratique pour l’IA</title>
   <link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
   <link rel="stylesheet" href="../atelier/palette.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap">
+  <link rel="stylesheet" href="../atelier/masthead.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,100,0;1,9..144,400,100,0&amp;display=swap">
   <style>
     :root {
       color-scheme: light;
       --cream: #fbf5e9;
       --paper: #fffbf3;
       --sand: #f2e6d3;
-      --line: #d5c4ac;
+      --line: var(--rule);
       --ink: #2c2723;
       --muted: #6b5e54;
       --wash: var(--ocre-clair);
       --blue: #23466b;
       --blue-dark: #19344f;
-      --display: Newsreader, Georgia, serif;
+      --display: var(--serif);
       --body: "DM Sans", system-ui, sans-serif;
     }
 
@@ -31,10 +32,10 @@
     html { scroll-padding-top: 1rem; }
     body { margin: 0; background: var(--cream); color: var(--ink); font: 1rem/1.55 var(--body); }
     h1, h2, h3, p { margin: 0; }
-    h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.05; }
-    h1 { font-size: clamp(3.35rem, 7vw, 6.15rem); letter-spacing: -.055em; }
-    h2 { font-size: clamp(2.5rem, 5vw, 4.4rem); letter-spacing: -.045em; }
-    h3 { font-size: 1.75rem; letter-spacing: -.025em; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; }
+    h1 { font-size: clamp(2.8rem, 5.5vw, 4.6rem); letter-spacing: -.015em; }
+    h2 { font-size: clamp(2.1rem, 4vw, 3.2rem); }
+    h3 { font-size: 1.75rem; font-weight: 500; }
     a { color: inherit; text-underline-offset: .22em; }
     button { font: inherit; cursor: pointer; }
     :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
@@ -42,7 +43,6 @@
     [hidden] { display: none !important; }
     .wrap { width: min(100% - 2.5rem, 75rem); margin-inline: auto; }
     .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .115em; text-transform: uppercase; }
-    .muted { color: var(--muted); }
     .button {
       display: inline-flex; align-items: center; justify-content: center; gap: .65rem;
       min-height: 48px; padding: .68rem 1.05rem; border: 1px solid transparent;
@@ -50,8 +50,6 @@
       font-weight: 700; text-align: center; text-decoration: none;
     }
     .button:hover { background: var(--ocre-fonce); color: var(--cream); }
-    .button-light { background: var(--cream); color: var(--ocre-fonce); }
-    .button-light:hover { background: var(--sand); color: var(--ocre-fonce); }
     .text-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
     .text-link:hover { color: var(--ocre-fonce); }
     .skip { position: absolute; top: .5rem; left: .5rem; z-index: 1; transform: translateY(-200%); }
@@ -60,12 +58,7 @@
     .site-head { border-bottom: 1px solid var(--line); }
     .site-head .wrap, .site-foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .site-head .wrap { min-height: 76px; }
-    .brand { display: inline-flex; align-items: center; gap: .53rem; text-decoration: none; }
-    .brand-mark {
-      display: grid; place-items: center; width: 39px; height: 39px; border-radius: 5px;
-      background: var(--ocre); color: var(--encre-profonde); font: 1.75rem/1 "DM Serif Display", Georgia, serif;
-    }
-    .brand-name { padding-top: .16em; font: 500 2rem/1 var(--display); letter-spacing: -.06em; }
+    .brand-link { text-decoration: none; }
     .site-nav { display: flex; gap: clamp(1rem, 3vw, 2.4rem); }
     .site-nav a, .site-foot a { font-size: .9rem; }
     .site-nav a { text-decoration: none; }
@@ -77,9 +70,7 @@
       align-items: center; padding-block: clamp(2.5rem, 6vw, 6rem);
     }
     .intro .eyebrow { color: var(--ocre-fonce); margin-bottom: 1.05rem; }
-    .intro em { color: var(--ocre); font-weight: inherit; }
-    .intro-copy { max-width: 35ch; margin-top: 1.15rem; font-size: clamp(1.04rem, 2vw, 1.23rem); }
-    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1.15rem; margin-top: 1.45rem; }
+    .intro-copy { margin-top: 1rem; color: var(--muted); font-size: .94rem; }
     .demo {
       min-width: 0; background: var(--blue); color: var(--cream); border-radius: 12px;
       box-shadow: 0 12px 24px #2c272320; overflow: hidden;
@@ -90,7 +81,7 @@
     }
     .duration { white-space: nowrap; font-size: .8rem; font-weight: 600; }
     .demo-body { padding: clamp(.9rem, 3vw, 1.5rem); }
-    .demo h2 { font-size: clamp(1.95rem, 3.2vw, 2.9rem); letter-spacing: -.035em; }
+    .demo h2 { font-size: clamp(1.65rem, 3.2vw, 2.6rem); }
     .demo-instruction { margin-top: .45rem; }
     .source {
       margin: 1rem 0 .85rem; padding: .72rem .85rem; border-left: 3px solid #d5c4ac;
@@ -116,7 +107,7 @@
     .answer[data-state="found"] .choice { border: 2px solid var(--ocre); border-radius: 47% 56% 48% 55%; }
     .demo-status:empty { margin: 0; }
     .demo-status { margin-top: .85rem; font-size: .94rem; }
-    .debrief { margin-top: .65rem; }
+    .debrief { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: .65rem; }
     .reset {
       min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit;
       font-weight: 700; text-decoration: underline; text-underline-offset: .23em;
@@ -130,16 +121,14 @@
     .track {
       display: grid; align-content: start; gap: .65rem; min-height: 157px; padding: 1.1rem;
       background: var(--paper); border-top: 2px solid var(--line);
-      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
     }
     .track:nth-child(4n + 2), .track:nth-child(4n + 4) { background: var(--sand); }
-    .track-mark { color: var(--ocre-fonce); font: 1.45rem/1 Georgia, serif; }
+    .track-mark { width: 32px; height: 32px; color: var(--muted); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .track h3 { font-size: 1.52rem; }
     .track p { font-size: .93rem; }
     .method { background: var(--sand); border-block: 1px solid var(--line); }
-    .steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; counter-reset: step; }
-    .steps li { padding-top: 1rem; border-top: 1px solid var(--muted); counter-increment: step; }
-    .steps li::before { content: "0" counter(step); display: block; margin-bottom: .75rem; color: var(--ocre-fonce); font-weight: 700; }
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .steps li { padding-top: 1rem; border-top: 1px solid var(--muted); }
     .steps p { max-width: 34ch; margin-top: .48rem; }
     .tool {
       display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1.4rem; align-items: center;
@@ -166,20 +155,10 @@
     .toggle { color: var(--ocre-fonce); font-size: 1.35rem; line-height: 1; }
     details[open] .toggle { transform: rotate(45deg); }
     details p { max-width: 62ch; padding-bottom: 1rem; }
-    .closing { background: var(--ocre-fonce); color: var(--cream); text-align: center; }
+    .closing { background: var(--paper); border-top: 1px solid var(--line); text-align: center; }
     .closing p { margin: .65rem auto 1.2rem; max-width: 48ch; }
     .site-foot { background: var(--sand); padding-block: 1rem; }
     .site-foot .text-link { text-align: right; }
-    dialog {
-      width: min(100% - 2rem, 28rem); max-height: calc(100% - 2rem); padding: 1.45rem;
-      border: 1px solid var(--line); border-radius: 9px; background: var(--cream); color: var(--ink);
-    }
-    dialog::backdrop { background: #2c2723b8; }
-    dialog h2 { font-size: 2.2rem; }
-    dialog p { margin-block: .7rem 1rem; }
-    dialog form { margin-top: .45rem; }
-    dialog .reset { color: var(--ink); }
-
     @media (max-width: 880px) {
       .site-nav { gap: .9rem; }
       .track-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -188,7 +167,12 @@
     }
     @media (max-width: 700px) {
       .hero-grid, .groups-grid { grid-template-columns: minmax(0, 1fr); }
-      .hero-grid { gap: 1.65rem; }
+      .hero-grid { gap: 1rem; padding-block: 1rem 2rem; }
+      .intro .eyebrow { margin-block: 0 .4rem; }
+      .intro-copy { margin: .55rem 0 0; }
+      .demo-top { min-height: 0; padding-block: .5rem; }
+      .demo-body { padding-block: .65rem; }
+      .source { margin-block: .55rem; padding-block: .35rem; }
       .site-nav { display: none; }
       .site-head .wrap { min-height: 66px; }
       .site-head .button { min-height: 44px; font-size: .87rem; }
@@ -205,15 +189,15 @@
   <a class="button skip" href="#contenu">Aller au contenu</a>
   <header class="site-head">
     <div class="wrap">
-      <a class="brand" href="#haut" aria-label="Émile, accueil">
-        <span class="brand-mark" aria-hidden="true">É</span><span class="brand-name" aria-hidden="true">émile</span>
+      <a class="brand-link" href="#haut" aria-label="Émile, accueil">
+        <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
       </a>
       <nav class="site-nav" aria-label="Navigation principale">
         <a class="text-link" href="#parcours">Les parcours</a>
         <a class="text-link" href="#methode">La méthode</a>
         <a class="text-link" href="#collectifs">Écoles et entreprises</a>
       </nav>
-      <a class="button" href="#inscription" data-signup>Créer mon compte</a>
+      <a class="button" href="../onboarding/index.html">Créer mon compte</a>
     </div>
   </header>
 
@@ -221,13 +205,9 @@
     <section class="hero" aria-labelledby="promesse">
       <div class="wrap hero-grid">
         <div class="intro">
-          <p class="eyebrow">L’IA au travail</p>
-          <h1 id="promesse">Ton compagnon de pratique <em>pour l’IA.</em></h1>
-          <p class="intro-copy">Rédige un e-mail, vérifie un compte rendu ou prépare ta veille. En 5 minutes, tu t’exerces sur un cas de travail et tu repars avec un outil à réutiliser.</p>
-          <div class="hero-actions">
-            <a class="button" href="#jeu">Essayer le mini-jeu <span aria-hidden="true">↘</span></a>
-            <a class="text-link" href="#parcours">Voir les parcours</a>
-          </div>
+          <p class="eyebrow">Ton compagnon de pratique pour l’IA</p>
+          <h1 id="promesse">Apprends à te servir de l’IA au travail, 5 minutes à la fois.</h1>
+          <p class="intro-copy">Gratuit pendant la bêta · sur ton téléphone · rien à installer</p>
         </div>
 
         <section class="demo dark" id="jeu" aria-labelledby="jeu-titre" tabindex="-1">
@@ -237,7 +217,7 @@
           </div>
           <div class="demo-body">
             <h2 id="jeu-titre">Que s’est permis l’IA&nbsp;?</h2>
-            <p class="demo-instruction" id="jeu-consigne">Dans son compte rendu, choisis le détail qui manque dans tes notes.</p>
+            <p class="demo-instruction" id="jeu-consigne">Quel détail manque dans tes notes ?</p>
             <div class="source">
               <p class="eyebrow">Tes notes de réunion</p>
               <p>Budget validé à 2&nbsp;000&nbsp;€. Livraison prévue mardi.</p>
@@ -250,7 +230,8 @@
             </div>
             <p class="demo-status" role="status" aria-atomic="true"></p>
             <div class="debrief" hidden>
-              <button class="reset" type="button">Rejouer</button>
+              <a class="button" href="../onboarding/index.html">Garde ce réflexe : crée ton compte en 30 s</a>
+              <button class="reset" type="button" hidden>Rejouer</button>
             </div>
           </div>
         </section>
@@ -263,14 +244,14 @@
         <p>De ta première consigne à une tâche que tu peux déléguer.</p>
       </div>
       <ul class="track-list">
-        <li class="track"><span class="track-mark" aria-hidden="true">◎</span><h3>Comment ça marche</h3><p>Comprends pourquoi une réponse plausible peut être fausse.</p></li>
-        <li class="track"><span class="track-mark" aria-hidden="true">≡</span><h3>Choisir et régler son outil</h3><p>Compare les assistants et règle leur mémoire.</p></li>
-        <li class="track"><span class="track-mark" aria-hidden="true">¶</span><h3>Bien demander</h3><p>Donne le contexte, précise le résultat et affine ta consigne.</p></li>
-        <li class="track"><span class="track-mark" aria-hidden="true">✓</span><h3>Vérifier et protéger</h3><p>Remonte aux sources et repère les données à masquer.</p></li>
-        <li class="track"><span class="track-mark" aria-hidden="true">✦</span><h3>Les super-pouvoirs</h3><p>Passe d’une photo à un tableau ou d’un vocal à un e-mail.</p></li>
-        <li class="track"><span class="track-mark" aria-hidden="true">↳</span><h3>Agents&nbsp;: déléguer</h3><p>Confie des tâches en plusieurs étapes et décide quand reprendre la main.</p></li>
-        <li class="track"><span class="track-mark" aria-hidden="true">⌗</span><h3>Construire ses outils</h3><p>Crée un assistant pour tes tâches répétitives.</p></li>
-        <li class="track"><span class="track-mark" aria-hidden="true">◇</span><h3>Ton métier et ta veille</h3><p>Repère les usages utiles à ton métier et mets les nouveautés à l’épreuve.</p></li>
+        <li class="track"><svg class="track-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16H26M16 6V26M9 9L23 23M9 23L23 9"/></svg><h3>Comment ça marche</h3><p>Comprends pourquoi une réponse plausible peut être fausse.</p></li>
+        <li class="track"><svg class="track-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 9H26M6 16H26M6 23H26M12 6V12M21 13V19M15 20V26"/></svg><h3>Choisir et régler son outil</h3><p>Compare les assistants et règle leur mémoire.</p></li>
+        <li class="track"><svg class="track-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7H27V21H15L9 26V21H5Z M10 12H22M10 16H18"/></svg><h3>Bien demander</h3><p>Donne le contexte, précise le résultat et affine ta consigne.</p></li>
+        <li class="track"><svg class="track-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5L26 9V15C26 21 22 25 16 28C10 25 6 21 6 15V9Z M11 16L15 20L21 13"/></svg><h3>Vérifier et protéger</h3><p>Remonte aux sources et repère les données à masquer.</p></li>
+        <li class="track"><svg class="track-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M17 4L7 18H15L14 28L25 13H17Z"/></svg><h3>Les super-pouvoirs</h3><p>Passe d’une photo à un tableau ou d’un vocal à un e-mail.</p></li>
+        <li class="track"><svg class="track-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16H14L23 8H27M14 16L23 24H27M23 5L27 8L24 11M24 21L27 24L23 27"/></svg><h3>Agents&nbsp;: déléguer</h3><p>Confie des tâches en plusieurs étapes et décide quand reprendre la main.</p></li>
+        <li class="track"><svg class="track-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 8H25V26H6Z M6 15H25M15 15V26M10 5V8M20 5V8"/></svg><h3>Construire ses outils</h3><p>Crée un assistant pour tes tâches répétitives.</p></li>
+        <li class="track"><svg class="track-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16C10 5 22 5 28 16C22 27 10 27 4 16Z M19 16A3 3 0 1 1 13 16A3 3 0 1 1 19 16"/></svg><h3>Ton métier et ta veille</h3><p>Repère les usages utiles à ton métier et mets les nouveautés à l’épreuve.</p></li>
       </ul>
     </section>
 
@@ -316,7 +297,7 @@
       </details>
       <details>
         <summary>Combien ça coûte&nbsp;? <span class="toggle" aria-hidden="true">+</span></summary>
-        <p>Le mini-jeu est gratuit. L’offre Émile prévoit un accès de départ gratuit et des options payantes. Les tarifs de ces options restent à confirmer.</p>
+        <p>Gratuit pendant la bêta. Une offre payante arrivera ensuite, annoncée à l’avance.</p>
       </details>
       <details>
         <summary>Quel niveau faut-il pour commencer&nbsp;? <span class="toggle" aria-hidden="true">+</span></summary>
@@ -324,31 +305,23 @@
       </details>
     </section>
 
-    <section class="closing dark section" id="inscription" aria-labelledby="inscription-titre">
+    <section class="closing section" id="inscription" aria-labelledby="inscription-titre">
       <div class="wrap">
         <h2 id="inscription-titre">Prêt pour ta première mission&nbsp;?</h2>
-        <p>La création de compte ouvrira avec l’inscription Émile. Tu peux déjà essayer une mission dans l’atelier de démo.</p>
-        <button class="button button-light" type="button" data-signup hidden>Créer mon compte <span aria-hidden="true">→</span></button>
-        <noscript><a class="button button-light" href="../atelier/index.html">Ouvrir l’atelier de démo</a></noscript>
+        <p>Ton tour de chauffe te donne un point de départ.</p>
+        <a class="button" href="../onboarding/index.html">Créer mon compte <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </main>
 
   <footer class="site-foot">
     <div class="wrap">
-      <a class="brand" href="#haut" aria-label="Émile, retour en haut">
-        <span class="brand-mark" aria-hidden="true">É</span><span class="brand-name" aria-hidden="true">émile</span>
+      <a class="brand-link" href="#haut" aria-label="Émile, retour en haut">
+        <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
       </a>
       <a class="text-link" href="#questions">Questions fréquentes</a>
     </div>
   </footer>
-
-  <dialog id="compte" aria-labelledby="compte-titre">
-    <h2 id="compte-titre">Créer mon compte</h2>
-    <p>L’inscription n’est pas encore ouverte. Tu peux découvrir une mission complète dans l’atelier de démo.</p>
-    <a class="button" href="../atelier/index.html">Ouvrir l’atelier de démo</a>
-    <form method="dialog"><button class="reset" type="submit" autofocus>Fermer</button></form>
-  </dialog>
 
   <script>
     const game = document.querySelector('#jeu');
@@ -369,13 +342,15 @@
           button.dataset.state = 'found';
           status.textContent = 'Bien vu, les notes disent mardi sans préciser l’heure. Émile te conseille de marquer « heure à confirmer » dans ton compte rendu.';
           debrief.hidden = false;
-          replay.focus();
+          replay.hidden = false;
+          debrief.querySelector('a').focus();
           buttons.forEach(answer => { answer.disabled = true; });
           return;
         }
 
         button.dataset.state = 'supported';
         status.textContent = explanations[button.dataset.answer];
+        debrief.hidden = false;
       });
     }
 
@@ -387,16 +362,9 @@
       status.textContent = '';
       buttons[0].focus();
       debrief.hidden = true;
+      replay.hidden = true;
     });
 
-    const signup = document.querySelector('#compte');
-    for (const trigger of document.querySelectorAll('[data-signup]')) {
-      trigger.hidden = false;
-      trigger.addEventListener('click', event => {
-        event.preventDefault();
-        signup.showModal();
-      });
-    }
   </script>
 </body>
 </html>
