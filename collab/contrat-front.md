@@ -14,6 +14,6 @@ puis il n'utilise que `window.KenloEngine` :
 | `composeOutput(id, blockIds)` | sortie de l'IA pour la demande assemblée (pré-générée) | `{lines[{text, status:"ok"\|"invented"\|"heading"}], invented, success, feedback[string]}` |
 | `buildTool(id, blockIds)` | outil emporté | `{title, text}` (texte multi-ligne à copier) |
 | `finishMission(id)` | fin de mission, met à jour la progression | `{domainName, level, progress[{id, name, level, step}]}` |
-| `getProgress()` | progression des 8 domaines | `[{id, name, level, step 0..3}]` |
+| `getProgress()` | progression des 8 domaines | `[{id, name, level, step 0..3}]` — niveaux : À découvrir, En cours, En pratique, Acquis |
 
 **Le front ne doit pas utiliser** `claims[].expected`, `claims[].why` ou `blocks[].kind` avant la correction. Ces champs viennent du back et ne servent qu'après `checkClaims` ou `composeOutput`. Une modification de contrat se demande à Claude.

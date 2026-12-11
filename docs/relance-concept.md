@@ -1,6 +1,6 @@
 # Relance du concept : jouer pour comprendre (11 déc. 2026)
 
-**Statut** : proposition, en attente du choix du fondateur.
+**Statut** : décidé le 11 déc. 2026 — voir « Décision » en fin de document.
 **Remplace** : la ville 3D (`docs/ville.md`, `docs/app-ville.md`) et le test QCM (`docs/test-items.md`), qui deviennent des archives.
 **Garde** : la mission, les 8 domaines et 53 notions (comme métadonnées), le parcours adaptatif, la vraie IA, le Fil vivant, la rigueur de mesure.
 
@@ -61,3 +61,20 @@
   - une mission « Simulateur » par domaine et par semaine, où l'on fait une vraie tâche avec la vraie IA.
 - **2. L'Atelier** : l'esthétique d'un outil de travail (façon Linear), avec une boîte de briefs réels à traiter. Les jeux servent d'échauffement. Les preuves sont centrales. Il est plus coûteux en IA et en contenu.
 - **3. L'Arène** : le jeu d'abord. Des records par jeu, un défi du lundi avec percentile anonyme, le pari de confiance comme entrée. C'est le plus viral, mais le moins « tableau de bord entreprise ».
+
+## Décision du fondateur (11 déc. 2026)
+Après les trois agents et l'avis de ChatGPT, rendu sans connaître notre recommandation, le fondateur a choisi **l'Atelier, avec une couche de progression** :
+- **Accueil** : la mission du jour, 5 minutes.
+  - Une mission est un brief réel, fait de 2 ou 3 jeux qui s'enchaînent : ce qu'on corrige à l'étape 1 se retrouve dans le résultat final.
+  - Elle se termine par un outil rangé dans la Boîte à outils.
+- **Progression** : un écran sobre, avec un niveau nommé et les 8 domaines. Chaque domaine porte l'état « À découvrir », « En cours », « En pratique » ou « Acquis ».
+- **Entrée** : une première mission jouable en 90 secondes, alignée sur la promesse de la publicité. Il n'y a pas de test séparé.
+- **Le pari de confiance** devient une question ponctuelle, « Tu es sûr ? », posée avant la correction.
+- **Chasse à l'invention** : on compare à une source et on classe chaque phrase en confirmé, contredit ou absent des notes. Ça remplace le chrono.
+- **Assemble ta demande** : l'appel à la vraie IA est réservé à la relance de la demande.
+- **Bêta** : 8 missions, une par domaine, construites sur des moteurs de jeu réutilisés.
+- **Plus tard** : le défi du lundi.
+- **Direction visuelle** (ChatGPT) :
+  - fond ivoire `#F7F6F2`, encre `#192526`, vert `#176454`, ocre pour ce qu'il faut examiner ;
+  - typographies Instrument Sans et IBM Plex Mono.
+- **Première maquette** : la mission « Un compte rendu fiable » (`prototypes/atelier/`). Claude en fait le back, ChatGPT le front.
