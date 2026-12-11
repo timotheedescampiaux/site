@@ -123,3 +123,11 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - Retours du fondateur : plus de joie sur le visage ; le crayon dressé au-dessus du carnet évoque un bras levé, voire un salut nazi → à supprimer ou à coucher.
 - Remarque de Claude : la figure au tablier lisait encore masculin (barbe) → à neutraliser.
 - Brief 020 envoyé à ChatGPT (mascotte-v4, gravure seule, 3 solutions de crayon).
+
+## Palette C : bleu d'encre + caramel (11 déc.)
+- Problème soulevé par le fondateur : crème + bleu d'encre + terre cuite se lisait bleu-blanc-rouge (drapeau français).
+- Planche comparative : A pétrole + terre cuite orangée, B ardoise + terre cuite, C bleu d'encre + caramel.
+- **Choix : C.** Le bleu d'encre #23466B est conservé (le fondateur y tient).
+- La terre cuite #963D2C est remplacée par le **caramel #9C5A2E**, avec un foncé #7A4522 et un clair #F3E3D3. Contraste du texte crème sur caramel : environ 5:1.
+- Alternative gardée en réserve si le caramel paraît terne : cuivre #A8572A.
+- Appliqué au prototype (014), à l'inscription (018) et à la page d'accueil (019). Reste à appliquer à la mascotte et aux missions 015 à 017.
