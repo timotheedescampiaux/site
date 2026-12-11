@@ -111,3 +111,4 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - Typo : Newsreader (titres, voix d'Émile), DM Sans (interface), DM Serif Display (monogramme seulement).
 - Signes : notes d'Émile en marge (signées), trait ondulé sous l'étape en cours, cercle à la main, fiches à coin coupé, boîte à outils en encre.
 - Parcours distingués par emblème, pas par couleur.
+- 11/12 : tableau de bord **direction A « Le bureau d'Émile »** retenue (scène illustrée, « Bonjour, Camille ! », carte de tampons de la semaine, conseil du jour, boîte à outils en panneau perforé). Front ChatGPT fusionné dans `claude/nice-lamport-3wtfg5`.
