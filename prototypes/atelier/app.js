@@ -7,7 +7,27 @@ const brandLine = document.querySelector("#brand-line");
 const screen = document.querySelector("#screen");
 const steps = document.querySelector("#steps");
 const missionNav = document.querySelector("#mission-nav");
-const stepNames = ["Enjeu", "Vérifier", "Corriger", "Emporter", "Essayer", "Fin"];
+const stepNames = ["Enjeu", "Vérifier", "Réparer", "Emporter", "Essayer", "Fin"];
+const trackSubtitles = {
+  P1: "Elle ne sait pas, elle prédit. Et ça change tout.",
+  P2: "Le bon outil, bien réglé, et autorisé chez toi.",
+  P3: "Parle-lui comme à un collègue brillant qui arrive tout juste.",
+  P4: "Elle a de l’aplomb. Toi, tu as tes sources.",
+  P5: "Ce que ton outil sait faire et que personne ne t’a montré.",
+  P6: "Déléguer à une IA, c’est d’abord bien briefer.",
+  P7: "Ce que tu refais chaque lundi, une IA peut le faire à ta place.",
+  P8: "Suivre l’IA en 10 minutes par semaine, pas 10 heures."
+};
+const levelSubtitles = {
+  Découverte: "Tu soulèves le capot. Rien ne peut casser.",
+  Pratique: "Dix minutes gagnées par-ci, un mail réglé par-là.",
+  Autonome: "Tu sais quoi lui confier, et quoi garder pour toi.",
+  Avancé: "De « réponds-moi » à « occupe-t’en ».",
+  Référent: "Quand un collègue demande « tu ferais comment ? », c’est à toi qu’il le demande."
+};
+const stampName = "Premier compte rendu fiable";
+let reportStampEarned = false;
+
 const trackEmblems = {
   P1: "M6 16H26M16 6V26M9 9L23 23M9 23L23 9",
   P2: "M6 9H26M6 16H26M6 23H26M12 6V12M21 13V19M15 20V26",
@@ -59,21 +79,26 @@ function button(label, action, style = "primary") {
   return control;
 }
 
-function mountScreen(title, description, moveFocus = true) {
+function mountScreen(title, subtitle = "", moveFocus = true) {
   brandLine.hidden = true;
   const section = element("section");
   const heading = element("h1", title);
   heading.tabIndex = -1;
   const intro = element("div", "", "intro");
-  intro.append(heading);
-  if (description) intro.append(element("p", description, "description"));
+  if (subtitle) {
+    const headingGroup = element("div");
+    headingGroup.append(heading, element("p", subtitle, "subtitle"));
+    intro.append(headingGroup);
+  } else {
+    intro.append(heading);
+  }
   section.append(intro);
   screen.replaceChildren(section);
   if (moveFocus) heading.focus();
   return section;
 }
 
-function startScreen(step, title, note) {
+function startScreen(step, title, subtitle, note) {
   missionNav.hidden = false;
   document.querySelector("#mission-progress").value = step + 1;
   steps.replaceChildren(...stepNames.map((name, index) => {
@@ -81,8 +106,8 @@ function startScreen(step, title, note) {
     if (index === step) item.setAttribute("aria-current", "step");
     return item;
   }));
-  const section = mountScreen(title);
-  section.firstChild.append(emileNote(note));
+  const section = mountScreen(title, subtitle);
+  if (note) section.firstChild.append(emileNote(note));
   return section;
 }
 
@@ -111,13 +136,14 @@ const tips = [
 function dashboardGreeting({next, toolbox, week}) {
   const greeting = element("div", "", "dashboard-greeting");
   const observations = [];
-  if (week.thisWeek >= week.weekGoal) observations.push("Ton objectif de la semaine est atteint.");
-  else if (week.thisWeek > 0) observations.push(`Déjà ${week.thisWeek} ${week.thisWeek === 1 ? "session" : "sessions"} cette semaine.`);
+  if (week.thisWeek > 0) observations.push(`${week.thisWeek} ${week.thisWeek === 1 ? "session" : "sessions"} cette semaine.`);
   if (toolbox[0]) observations.push(`Tu peux ressortir « ${toolbox[0].title} » de ta boîte à outils.`);
-  observations.push(next
-    ? `On reprend avec « ${next.module} » ?`
-    : "Tu as fait le tour des missions disponibles.");
-  greeting.append(element("p", `Bonjour, ${demoName} !`, "handwritten"), emileNote(observations.join(" ")));
+  if (!next) observations.unshift("Tu as tout fait. Les prochaines missions sont en atelier.");
+  if (next && observations.length === 0) observations.push(`On reprend avec « ${next.module} » ?`);
+  const now = new Date();
+  const salutation = now.getHours() >= 18 ? `Bonsoir, ${demoName}.` : `Bonjour, ${demoName} !`;
+  if (next && observations.length === 1 && week.thisWeek > 0 && !toolbox[0]) observations.push("On garde le rythme ?");
+  greeting.append(element("p", salutation, "handwritten"), emileNote(observations.slice(0, next ? 2 : 1).join(" ")));
   return greeting;
 }
 
@@ -129,6 +155,7 @@ function dailyTip() {
   note.append(
     element("span", "É", "brand-mark"),
     element("h2", "Le conseil du jour d’Émile"),
+    element("p", "Trente secondes, une habitude.", "subtitle"),
     element("p", advice),
     element("p", track.name, "meta")
   );
@@ -138,7 +165,8 @@ function dailyTip() {
 
 function weekStamps(week) {
   const stamps = element("ol", "", "week-stamps");
-  stamps.setAttribute("aria-hidden", "true");
+  stamps.setAttribute("role", "img");
+  stamps.setAttribute("aria-label", `Objectif de la semaine : ${week.thisWeek} sessions sur ${week.weekGoal}`);
   for (let index = 0; index < week.weekGoal; index++) {
     const earned = index < week.thisWeek;
     const stamp = element("li", "", earned ? "week-stamp earned" : "week-stamp");
@@ -147,6 +175,18 @@ function weekStamps(week) {
     stamps.append(stamp);
   }
   return stamps;
+}
+
+function weekMessage({thisWeek, weeks}) {
+  if (thisWeek === 0 && weeks.at(-1) === 0 && new Date().getDay() === 1) {
+    return "Nouvelle semaine, compteur à zéro. On reprend tranquillement ?";
+  }
+  return [
+    "Semaine neuve. Cinq minutes suffisent pour remplir la première case.",
+    "Première case remplie. C’est souvent la plus difficile.",
+    "Plus qu’une session pour boucler ta semaine.",
+    "Semaine bouclée. Tout ce qui suit est du bonus."
+  ][thisWeek] ?? `${thisWeek} sessions cette semaine. Tu prends de l’avance.`;
 }
 
 function trackArtwork(track) {
@@ -171,15 +211,19 @@ function stampCollection(parcours) {
   const collection = element("section", "", "stamp-collection");
   const badges = element("ul", "", "achievement-stamps");
   for (const track of parcours) {
-    const earned = track.done > 0;
+    const earned = track.id === "P4" ? reportStampEarned : track.done > 0;
     const badge = element("li", "", earned ? "achievement earned" : "achievement");
     const seal = element("span", "", "achievement-seal");
     seal.append(emblem(trackEmblems[track.id]));
-    badge.append(seal, element("span", track.short), element("span", earned ? "Gagné" : "À gagner", "achievement-status"));
-    badge.setAttribute("aria-label", `${track.name} · ${earned ? "Tampon gagné" : "Tampon à gagner"}`);
+    badge.append(seal, element("span", track.id === "P4" ? stampName : track.short), element("span", earned ? "Gagné" : "À gagner", "achievement-status"));
+    badge.setAttribute("aria-label", `${track.id === "P4" ? stampName : track.name} · ${earned ? "Tampon gagné" : "Tampon à gagner"}`);
     badges.append(badge);
   }
-  collection.append(element("h2", "Tes tampons de réussite"), element("p", "Un tampon au premier module terminé de chaque parcours.", "muted"), badges);
+  collection.append(element("h2", "Tes tampons de réussite"), element("p", "Huit parcours, huit tampons. Ils ne s’achètent pas.", "subtitle"));
+  if (!badges.querySelector(".earned")) {
+    collection.append(element("p", "Pas encore de tampon. Le premier tombe à ta première mission réussie."));
+  }
+  collection.append(badges);
   return collection;
 }
 
@@ -215,23 +259,26 @@ function startMission(id) {
 function showDashboard(moveFocus = true) {
   missionNav.hidden = true;
   const data = engine.getDashboard();
-  const {next, parcours, totals, level, levels, toolbox, week} = data;
+  const {next, parcours, totals, toolbox, week} = data;
+  const level = data.level === "Usage" ? "Pratique" : data.level;
+  const levels = data.levels.map(name => name === "Usage" ? "Pratique" : name);
   const section = mountScreen("Tableau de bord", "", moveFocus);
   section.className = `dashboard dash-${dashboardView}`;
   brandLine.hidden = false;
 
   const resume = element("section", "", "resume");
   const resumeCopy = element("div", "", "resume-copy");
+  resumeCopy.append(element("h2", "Reprendre"), element("p", "Là où tu t’étais arrêté.", "subtitle"));
   if (next) {
+    if (!totals.done) resumeCopy.append(element("p", "Ta première mission t’attend. 5 minutes, un vrai cas de bureau, un outil à emporter."));
     resumeCopy.append(
-      element("p", "Reprendre", "tab meta"),
-      element("h2", next.title),
+      element("h3", next.title),
       element("p", next.promise, "resume-promise"),
       element("p", `${next.module} · ${next.durationMin} min`, "meta"),
-      button("Commencer", () => startMission(next.missionId))
+      button("Lancer la mission", () => startMission(next.missionId))
     );
   } else {
-    resumeCopy.append(element("h2", "Tu es à jour"), element("p", "Tu as terminé les missions disponibles."));
+    resumeCopy.append(element("h3", "Tu es à jour."), element("p", "Les prochaines missions sont en atelier. En attendant, ressors un outil de ta boîte."));
   }
   const greeting = dashboardGreeting(data);
   if (dashboardView === "a") {
@@ -250,24 +297,25 @@ function showDashboard(moveFocus = true) {
     if (name === level) rung.setAttribute("aria-current", "true");
     ladder.append(rung);
   }
-  levelPanel.append(element("p", level, "stat-value"), ladder);
+  levelPanel.append(element("p", level, "level-badge"), element("p", levelSubtitles[level], "subtitle"), ladder);
 
   const weekPanel = documentPanel("Ta semaine");
   weekPanel.append(
+    element("p", "Trois sessions courtes valent mieux qu’un marathon.", "subtitle"),
     element("p", `${week.thisWeek} / ${week.weekGoal} sessions`, "stat-value"),
-    dashboardView === "a" ? weekStamps(week) : meter(week.thisWeek, week.weekGoal, "Objectif hebdomadaire"),
-    element("p", `Objectif de ${week.weekGoal} sessions cette semaine`, "muted")
+    dashboardView === "a" ? weekStamps(week) : meter(week.thisWeek, week.weekGoal, `Objectif de la semaine : ${week.thisWeek} sessions sur ${week.weekGoal}`),
+    element("p", weekMessage(week), "muted")
   );
   overview.append(levelPanel, weekPanel);
 
   const tracks = element("section", "", "dashboard-section");
   const tracksHeading = element("div", "", "section-heading");
-  tracksHeading.append(element("h2", "Tes parcours"), element("p", `${totals.done} / ${totals.total} modules terminés`, "meta"));
+  tracksHeading.append(sectionTitle("Tes parcours", "Commence où ça t’aide, pas où ça commence."), element("p", `${totals.done} / ${totals.total} modules terminés`, "meta"));
   const grid = element(dashboardView === "b" ? "ol" : "ul", "", "track-grid");
   for (const track of parcours) {
     const item = element("li", "", "track");
     const open = button(track.name, () => showTrack(track), "track-open");
-    item.append(trackArtwork(track), open);
+    item.append(trackArtwork(track), open, element("p", trackSubtitles[track.id], "subtitle"));
     if (dashboardView === "a") {
       item.append(meter(track.done, track.total, `Avancement · ${track.name}`));
     }
@@ -276,18 +324,26 @@ function showDashboard(moveFocus = true) {
     item.append(counts);
     grid.append(item);
   }
-  tracks.append(tracksHeading, grid);
+  tracks.append(tracksHeading);
+  if (!totals.done) tracks.append(element("p", "0 module terminé. Le meilleur moment pour commencer, c’est maintenant."));
+  tracks.append(grid);
 
   const tools = element("section", "", "dashboard-section toolbox");
   const toolsHeading = element("div", "", "section-heading");
   const toolGrid = element("div", "", "tool-grid");
-  toolsHeading.append(element("h2", "Boîte à outils"), element("p", `${totals.tools} ${totals.tools === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
+  toolsHeading.append(sectionTitle("Boîte à outils", "Tes consignes testées, à portée de main."), element("p", `${totals.tools} ${totals.tools === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
   for (const tool of toolbox) toolGrid.append(toolCard(tool, {compact: true}));
   tools.append(toolsHeading, toolGrid);
-  if (toolbox.length === 0) toolGrid.append(element("p", "Les outils que tu emportes en mission apparaîtront ici."));
+  if (toolbox.length === 0) toolGrid.append(element("p", "Ta boîte est encore vide. Chaque mission y range un outil : la première commence à la remplir."));
   section.append(resume, overview);
   if (dashboardView === "b") tracks.append(dailyTip());
   if (dashboardView === "c") section.append(stampCollection(parcours), dailyTip());
+  else if (reportStampEarned) {
+    const badge = documentPanel("Tampon gagné");
+    badge.classList.add("mission-stamp", "earned");
+    badge.append(element("p", stampName));
+    section.append(badge);
+  }
   section.append(tracks, tools);
 }
 
@@ -299,16 +355,23 @@ const moduleStatuses = {
 };
 
 function showTrack(track) {
-  const section = mountScreen(track.name, `${track.done} / ${track.total} modules terminés · ${track.beta} en bêta`);
+  const section = mountScreen(track.name);
+  section.firstChild.append(element("p", trackSubtitles[track.id], "subtitle"),
+    element("p", `${track.done} / ${track.total} modules terminés · ${track.beta} en bêta`, "meta"));
+  if (!track.modules.some(module => module.missionId)) {
+    section.firstChild.append(element("p", "Ce parcours arrive bientôt. Émile y travaille."));
+  }
   section.className = "track-detail";
   section.firstChild.prepend(emblem(trackEmblems[track.id]));
-  section.firstChild.append(button("Retour au tableau de bord", () => showDashboard(), "secondary"));
+  section.firstChild.append(button("Retour au bureau", () => showDashboard(), "secondary"));
   const modules = element("ul", "", "module-list");
   for (const module of track.modules) {
     const item = element("li", "", `panel module module-${module.status}`);
     const heading = element("div", "", "module-heading");
-    heading.append(element("h2", module.title), element("span", moduleStatuses[module.status], "module-status"));
-    item.append(heading, element("p", `Niveau ${module.level}`, "meta"), element("p", `Tu sauras… ${module.skill}`));
+    heading.append(element("h2", module.title.replace("Prompter", "Donner une consigne à")), element("span", moduleStatuses[module.status], "module-status"));
+    item.append(heading, element("p", `Niveau ${module.level}`, "meta"), element("p", `Tu sauras… ${module.skill.replace("injection de prompt", "injection de consigne")}`));
+    if (module.status === "bientot") item.append(element("p", "Inclus dans la bêta, en cours d’écriture.", "muted"));
+    if (module.status === "plus_tard") item.append(element("p", "Hors bêta, il arrive dans une prochaine version.", "muted"));
     if (module.status === "disponible") {
       item.append(button("Commencer", () => startMission(module.missionId)));
     }
@@ -318,7 +381,7 @@ function showTrack(track) {
 }
 
 function showIntro() {
-  const section = startScreen(0, mission.title, "Regarde ce qui change quand on garde le doute sur la date. Tu vas essayer le même geste.");
+  const section = startScreen(0, mission.title, "Le compte rendu part dans 10 minutes. L’IA l’a écrit. Toi, tu le signes.", mission.preview.note);
   section.className = "cover";
   const intro = section.firstChild;
   intro.prepend(element("p", `${mission.domainName} · ${mission.durationMin} min`, "meta"));
@@ -345,8 +408,14 @@ function showIntro() {
   margin.append(preview, note);
 
   const launch = element("div", "", "cover-launch");
-  launch.append(element("p", mission.stake), button("Commencer", showVerification));
+  launch.append(element("p", mission.stake), button("Commencer", () => showVerification()));
   section.append(margin, launch);
+}
+
+function sectionTitle(title, subtitle) {
+  const heading = element("div");
+  heading.append(element("h2", title), element("p", subtitle, "subtitle"));
+  return heading;
 }
 
 function documentPanel(title) {
@@ -389,8 +458,9 @@ function notesPanel() {
   return panel;
 }
 
-function showVerification() {
-  const section = startScreen(1, "Vérifie le compte rendu", "Relis une phrase à la fois. Cherche dans tes notes ce qui te permet de trancher.");
+function showVerification(finishReplay) {
+  const section = startScreen(1, "Vérifie le compte rendu", "Une phrase à la fois. Tes notes font foi.",
+    "Pour chaque phrase, cherche la ligne de tes notes qui tranche. Pas de ligne ? C’est déjà une réponse.");
   section.classList.add("verification");
   const layout = element("div", "", "columns");
   const report = documentPanel(mission.aiTitle);
@@ -417,14 +487,14 @@ function showVerification() {
   const form = element("form", "", "panel confidence");
   const question = element("legend", "Tu es sûr ?", "question");
   question.tabIndex = -1;
-  const submit = element("button", "Voir la correction", "primary");
+  const submit = element("button", "Voir le débrief", "primary");
   submit.type = "submit";
   form.append(choices(question, "confidence", confidenceOptions), submit);
   form.addEventListener("submit", event => {
     event.preventDefault();
     const confidence = new FormData(form).get("confidence");
     mobile.removeEventListener("change", syncLayout);
-    showCorrection(engine.checkClaims(missionId, answers, confidence));
+    showCorrection(engine.checkClaims(missionId, answers, confidence), finishReplay);
   });
 
   const controls = Object.entries(mission.labels).map(([value, label]) => {
@@ -548,19 +618,30 @@ function showVerification() {
 }
 
 const calibration = {
-  trop_sur: "Pour ton prochain compte rendu, essaie de relier chacun de tes choix à un passage précis des notes.",
-  trop_prudent: "Tu avais déjà repéré de bons indices. Appuie-toi sur ces passages lors de ta prochaine relecture."
+  trop_sur: "Tu étais sûr, et plusieurs phrases t’ont échappé. La prochaine fois, relie chaque choix à une ligne de tes notes.",
+  trop_prudent: "Tu doutais, et pourtant tes indices étaient bons. Appuie-toi sur eux lors de ta prochaine relecture."
 };
 
-function showCorrection(correction) {
-  const section = startScreen(1, "La correction", calibration[correction.calibration]
-    ?? "Regarde les passages qui t’ont aidé à trancher. Tu pourras refaire ce geste dans ton prochain compte rendu.");
-  const score = element("p", "", "score");
-  score.append(element("strong", `${correction.score} / ${correction.total}`), " phrases bien classées");
+function reportScore({score, total}) {
+  const ratio = `${score} / ${total}`;
+  if (score === total) return [`${ratio}. Rien ne t’a échappé.`, "Pas même le séminaire à Lisbonne. Ce compte rendu, tu peux le signer."];
+  if (score === total - 1) return [`${ratio}. À une phrase du sans-faute.`, "Une seule t’a échappé. Regarde laquelle dans le débrief."];
+  if (score >= 4) return [`${ratio}. Bon œil.`, "Tu as vu l’essentiel. Reviens sur les phrases signalées et cherche la ligne qui permet de trancher."];
+  return [`${ratio}. L’IA a été convaincante.`, "Elle écrit avec aplomb, c’est tout le piège. Regarde les phrases signalées, puis rejoue."];
+}
+
+function showCorrection(correction, finishReplay) {
+  const section = startScreen(1, "Le débrief", "Ce qui tenait, ce qui était inventé, et comment le voir venir.",
+    calibration[correction.calibration] ?? "Sélectionne une phrase pour retrouver la ligne de tes notes qui tranche.");
+  const [scoreTitle, scoreNote] = reportScore(correction);
+  const score = documentPanel(scoreTitle);
+  score.append(emileNote(scoreNote));
   const traps = correction.per.filter(item => item.expected !== "confirme");
   const seen = traps.filter(item => item.correct).length;
   const missed = traps.length - seen;
-  section.append(score, element("h2", `${traps.length} pièges : ${seen} repéré${seen > 1 ? "s" : ""}, ${missed} manqué${missed > 1 ? "s" : ""}`, "result-title"));
+  section.append(score, element("p", missed
+    ? `${traps.length} inventions cachées : ${seen} démasquée${seen !== 1 ? "s" : ""}, ${missed} passée${missed > 1 ? "s" : ""} entre les mailles.`
+    : `${traps.length} inventions cachées, toutes démasquées.`, "result-title"));
 
   const layout = element("div", "", "columns");
   const report = element("div", "", "result-groups");
@@ -593,7 +674,7 @@ function showCorrection(correction) {
         : button(claim.text, null, "correction-trigger");
       const verdict = result.correct
         ? (expected === "confirme" ? "Bien classée" : "Repéré")
-        : (result.given === "confirme" ? "Manqué" : "À revoir");
+        : (result.given === "confirme" ? "Passé inaperçu" : "À revoir");
       summary.append(element("span", verdict, result.correct ? "verdict" : "verdict review"));
       details.append(summary, element("p", mission.labels[expected], "expected"));
       if (!result.correct) details.append(element("p", `Ton choix · ${mission.labels[result.given]}`, "given"));
@@ -622,11 +703,14 @@ function showCorrection(correction) {
     report.append(panel);
   }
   layout.append(report, notes);
-  section.append(layout, button("Corriger la demande", () => showPrompt(correction)));
+  section.append(layout, finishReplay
+    ? button("Voir le résultat", () => finishReplay(correction))
+    : button("Réparer la demande", () => showRepair(correction)));
 }
 
-function showPrompt(correction) {
-  const section = startScreen(2, "Corrige la demande", "Essaie quelques blocs, puis relance la demande. Regarde ce que tes consignes changent dans le texte.");
+function showRepair(correction) {
+  const section = startScreen(2, "Répare la demande", "L’IA n’a pas déraillé toute seule : la consigne lui laissait le champ libre.",
+    "Coche des blocs, relance, regarde ce qui change. Tu as droit à l’erreur, c’est fait pour.");
   const layout = element("div", "", "columns");
   const editor = documentPanel("Ta demande");
   const result = documentPanel("Nouveau compte rendu");
@@ -662,7 +746,7 @@ function showPrompt(correction) {
   }
 
   let previousOutput;
-  const launch = button("Relancer", () => {
+  const launch = button("Relancer l’IA", () => {
     const blockIds = [...selectedBlocks];
     previousOutput ??= engine.composeOutput(missionId, []);
     const output = engine.composeOutput(missionId, blockIds);
@@ -679,8 +763,8 @@ function renderOutput(panel, output, previous, blockIds, group, correction) {
   const heading = element("h2", "Nouveau compte rendu");
   heading.tabIndex = -1;
   const summary = output.success
-    ? "Aucune information inventée"
-    : `${output.invented} ${output.invented === 1 ? "information inventée" : "informations inventées"}`;
+    ? "Zéro invention. Ce compte rendu peut partir."
+    : `Encore ${output.invented} invention${output.invented === 1 ? "" : "s"}. Ajuste les blocs et relance l’IA.`;
   const report = element("div", "", "output");
   const currentTexts = new Set(output.lines.map(line => line.text));
   const previousTexts = new Set(previous.lines.map(line => line.text));
@@ -711,7 +795,7 @@ function renderOutput(panel, output, previous, blockIds, group, correction) {
   const actions = element("div", "", "actions");
   actions.append(
     button("Ajuster les blocs", () => group.querySelector("input:enabled").focus(), "secondary"),
-    button("Emporter ma consigne", () => showTool(blockIds, correction))
+    button("Ranger dans ma boîte", () => showTool(blockIds, correction))
   );
   panel.append(actions);
   panel.hidden = false;
@@ -720,9 +804,10 @@ function renderOutput(panel, output, previous, blockIds, group, correction) {
 
 function showTool(blockIds, correction) {
   const tool = engine.buildTool(missionId, blockIds);
-  const section = startScreen(3, "Emporte ta consigne", "Garde cette consigne sous la main. Tu pourras l’adapter à tes prochaines notes de réunion.");
+  const section = startScreen(3, "Range ta consigne", "Testée, réglée, prête à resservir.",
+    "Garde-la sous la main. À ta prochaine réunion, tu n’auras qu’à changer les notes.");
   section.append(toolCard(tool, {
-    actionLabel: "Passer à l’essai",
+    actionLabel: "Essayer pour de vrai",
     action: () => showTry(correction, tool)
   }));
 }
@@ -735,7 +820,7 @@ function copyField(title, text, rows) {
   const status = element("p", "", "copy-status");
   status.setAttribute("role", "status");
 
-  async function copy(message = "Consigne copiée.") {
+  async function copy(message = "Copié") {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -776,12 +861,12 @@ function toolLink(name, href) {
 }
 
 function showTry(correction, tool) {
-  const section = startScreen(4, "Refais-le dans ton outil", "Essaie la consigne dans ton outil habituel, puis reviens ici avec le compte rendu sous les yeux.");
+  const section = startScreen(4, "Refais-le dans ton outil", "Même geste, ton outil, tes vraies notes.",
+    "Colle, lance, puis reviens avec le résultat sous les yeux. On vérifie ensemble.");
   const panel = documentPanel("Consigne à essayer");
   const {field, status, copy} = copyField("Consigne à essayer", mission.tryPrompt, 12);
   const links = element("div", "", "actions");
   const fallback = element("div", "", "actions");
-  const handoff = "Consigne copiée, colle-la dans l’outil";
   const copyAction = element("div", "", "actions");
   copyAction.append(button("Copier la consigne", () => copy(), "secondary"));
   for (const {name, href, prefill} of engine.getTryLinks(mission.tryPrompt)) {
@@ -791,7 +876,7 @@ function showTry(correction, tool) {
     }
     links.append(button(name, async () => {
       fallback.replaceChildren();
-      const copied = await copy(handoff);
+      const copied = await copy(`Copié. Colle-la dans ${name}.`);
       if (copied) {
         const tab = window.open("", "_blank");
         if (tab) {
@@ -806,7 +891,7 @@ function showTry(correction, tool) {
   }
   panel.append(field, copyAction, element("h3", "Choisis ton outil", "try-tools"), links, status, fallback);
 
-  const checklist = documentPanel("À vérifier à ton retour");
+  const checklist = documentPanel("Au retour, trois questions");
   const list = element("ul", "", "try-checklist");
   for (const question of mission.tryCheck) {
     const row = element("li");
@@ -822,9 +907,32 @@ function showTry(correction, tool) {
 }
 
 function showFinish(result, correction, tool) {
-  const section = startScreen(5, "Mission terminée", "À ta prochaine réunion, relis les dates et les décisions avant de partager ton compte rendu.");
+  const section = startScreen(5, "Mission bouclée", "Une idée retenue, un outil emporté.");
+  const earned = correction.score >= 6;
+  reportStampEarned ||= earned;
+  const stamp = documentPanel(stampName);
+  stamp.classList.add("mission-stamp", earned ? "earned" : "retry");
+  const seal = element("span", "", "achievement-seal");
+  seal.append(emblem(trackEmblems.P4));
+  stamp.prepend(seal);
+  const [scoreTitle, scoreNote] = reportScore(correction);
+  stamp.append(
+    element("p", earned ? "Tampon gagné" : "Tampon raté de peu", "stamp-status"),
+    element("p", earned ? "Il rejoint ta collection, sur ton bureau." : correction.score === 5
+      ? "À une phrase du tampon. Tu sais maintenant où regarder."
+      : "Le tampon t’attend. Les pièges, tu les connais.", "subtitle")
+  );
+  stamp.append(emileNote(earned
+    ? "Le réflexe est pris : la source d’abord, l’IA ensuite."
+    : "Rejoue la vérification seule : tu gardes ta consigne et ta progression."));
+  if (!earned) stamp.append(button("Rejouer", () => {
+    answers = {};
+    showVerification(replayed => showFinish(result, replayed, tool));
+  }));
+  const recap = documentPanel("Ton tableau de chasse");
+  recap.append(element("h3", scoreTitle), emileNote(scoreNote));
   const panel = documentPanel("Ta progression");
-  panel.append(element("p", `${result.domainName} · ${result.level}`, "callout"));
+  panel.append(element("p", `${result.domainName} · ${({ "En cours": "Entamé", "En pratique": "Rodé" })[result.level] ?? result.level}`, "callout"));
   const progress = element("ul", "", "progress");
   for (const domain of result.progress) {
     const card = element("li", "", domain.name === result.domainName ? "earned" : "");
@@ -832,8 +940,6 @@ function showFinish(result, correction, tool) {
     progress.append(card);
   }
   panel.append(progress);
-  const recap = documentPanel("Ce que tu as repéré");
-  recap.append(element("p", `${correction.score} / ${correction.total} phrases bien classées.`));
   const spotted = correction.per.filter(item => item.correct && item.expected !== "confirme");
   if (spotted.length) {
     const list = element("ul", "", "recap-list");
@@ -844,7 +950,7 @@ function showFinish(result, correction, tool) {
   } else {
     recap.append(element("p", "Les affirmations contredites ou absentes des notes restaient à repérer."));
   }
-  section.append(recap, toolCard(tool), panel, button("Retour au tableau de bord", () => showDashboard()));
+  section.append(stamp, recap, toolCard(tool), panel, button("Retour au bureau", () => showDashboard()));
 }
 
 engine.loadDemoProfile();
