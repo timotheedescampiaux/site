@@ -105,7 +105,7 @@
 | Ton banc d'essai | tester un nouvel outil en 10 min | 2 | Cp | Tes 5 demandes-tests | dur. |
 | Ta veille en 10 min par semaine | suivre l'IA sans y passer ta vie | 1 | E | Sources et tâche planifiée | daté |
 
-**Bilan** : 62 modules, dont environ 60 % durables.
+**Bilan** : 63 modules, dont environ 60 % durables.
 
 ## Correspondance avec le référentiel v2
 - **C → P1.** Le domaine est enrichi : modèles rapides ou de raisonnement, multimodal.

@@ -76,5 +76,62 @@
     return Object.keys(names).map(k => ({ id: k, name: names[k], level: LEVELS[state.domains[k]], step: state.domains[k] }));
   }
 
-  window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission, getProgress, LEVELS };
+  /* ---- Essai dans son outil ---- */
+  const TOOLS = [
+    { id: "chatgpt", name: "ChatGPT", url: q => "https://chatgpt.com/?q=" + encodeURIComponent(q), prefill: true },
+    { id: "claude", name: "Claude", url: q => "https://claude.ai/new?q=" + encodeURIComponent(q), prefill: true },
+    { id: "lechat", name: "Le Chat (Mistral)", url: q => "https://chat.mistral.ai/chat?q=" + encodeURIComponent(q), prefill: true },
+    { id: "gemini", name: "Gemini", url: () => "https://gemini.google.com/app", prefill: false },
+    { id: "copilot", name: "Copilot", url: () => "https://copilot.microsoft.com/", prefill: false }
+  ];
+  /* Renvoie les liens ; si prefill=false, le front doit copier le texte avant d'ouvrir. */
+  function getTryLinks(text) { return TOOLS.map(t => ({ id: t.id, name: t.name, href: t.url(text), prefill: t.prefill })); }
+
+  /* ---- Programme et tableau de bord ---- */
+  const toolbox = [];
+  const done = new Set();
+  function programme() {
+    return (window.KENLO_PROGRAMME || []).map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
+      modules: p.modules.map(([id, title, skill, level, activity, tool, durable, beta, missionId]) =>
+        ({ id, title, skill, level, activity, tool, durable, beta, missionId, status: done.has(id) ? "fait" : missionId ? "disponible" : beta ? "bientot" : "plus_tard" })) }));
+  }
+  function getProgramme() { return programme(); }
+
+  /* Démo : profil fictif avec un peu d'historique, pour voir un tableau de bord « vivant ». */
+  function loadDemoProfile() {
+    ["m-devin", "m-assemble", "m-collable", "m-savoir"].forEach(id => done.add(id));
+    toolbox.push({ title: "Gabarit en 4 blocs", from: "Assemble ta demande", text: "Objectif : …\nContexte : …\nFormat : …\nGarde-fou : si une info manque, écris « à confirmer »." },
+                 { title: "Feu tricolore des données", from: "Collable ? Caviarde !", text: "Vert : public. Orange : anonymise (Client A…). Rouge : jamais (santé, paie, mots de passe)." });
+    state.domains.C = 2; state.domains.D = 2; state.domains.P = 2;
+    state.streak = { weekGoal: 3, thisWeek: 2, weeks: [3, 2, 3, 1, 2] };
+  }
+
+  function getDashboard() {
+    const P = programme(), all = P.flatMap(p => p.modules);
+    const next = all.find(m => m.status === "disponible");
+    return {
+      next: next && { moduleId: next.id, missionId: next.missionId, title: getMission(next.missionId).title, module: next.title,
+                      promise: getMission(next.missionId).promise, durationMin: getMission(next.missionId).durationMin },
+      parcours: P.map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
+        total: p.modules.length, done: p.modules.filter(m => m.status === "fait").length,
+        beta: p.modules.filter(m => m.beta).length, modules: p.modules })),
+      totals: { done: all.filter(m => m.status === "fait").length, total: all.length, tools: toolbox.length },
+      level: (() => { const n = all.filter(m => m.status === "fait").length; return n >= 40 ? "Référent" : n >= 25 ? "Avancé" : n >= 12 ? "Autonome" : n >= 4 ? "Usage" : "Découverte"; })(),
+      levels: ["Découverte", "Usage", "Autonome", "Avancé", "Référent"],
+      toolbox: toolbox.slice(),
+      week: state.streak || { weekGoal: 3, thisWeek: 0, weeks: [] }
+    };
+  }
+
+  const _finish = finishMission;
+  function finishMissionAndRecord(id) {
+    const r = _finish(id), m = getMission(id);
+    if (m.moduleId) done.add(m.moduleId);
+    const t = state.results.filter(x => x.step === "prompt").at(-1);
+    toolbox.unshift({ title: m.toolTitle, from: m.title, text: buildTool(id, t ? t.blocks : []).text });
+    return r;
+  }
+
+  window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission: finishMissionAndRecord, getProgress,
+                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, LEVELS };
 })();
