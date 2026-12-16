@@ -46,7 +46,7 @@ Correction pédagogique relevée par ChatGPT et appliquée : la révision du com
 
 ---
 
-## 2. Les 16 parcours
+## 2. Les 18 parcours
 
 | # | Parcours | Couleur | Objectif (survol) | Tu sauras (survol) | Pour qui | Mission exemple |
 |---|---|---|---|---|---|---|
@@ -66,6 +66,8 @@ Correction pédagogique relevée par ChatGPT et appliquée : la révision du com
 | 14 | **Apprendre et évoluer** | indigo clair #5A64A8 | Apprendre plus vite et préparer la suite de ta carrière. | · apprendre un sujet en 30 minutes · te faire interroger · préparer un entretien d'embauche | Étudiants, reconversions, tous | « Apprendre un sujet en 30 minutes » |
 | 15 | **Automatiser et déléguer** | bleu nuit #2B3A55 | Faire tourner seul ce qui revient chaque semaine, sous contrôle. | · écrire une procédure réutilisable · confier une tâche à un agent · placer les points de contrôle | Utilisateurs réguliers, profils organisés | « Ta procédure réutilisable » |
 | 16 | **Piloter l'IA dans l'équipe** | encre profond #1B3554 | Faire adopter l'IA dans ton équipe, utilement et sans risque. | · repérer les bons cas d'usage · animer une démo · lancer un pilote de 4 semaines | Managers, référents IA, formateurs | « Lancer un pilote de 4 semaines » |
+| 17 | **Produit et technique** | graphite #3E4A56 | Concevoir, coder et tester avec l'IA, sans lui confier le jugement. | · écrire des critères testables · faire relire un changement de code · préparer un test utilisateur | Développeurs, chefs de produit, designers | « Besoin flou → critères testables » |
+| 18 | **Marketing et visibilité** | brique #8A3324 | Attirer, convaincre et mesurer, avec des chiffres qui tiennent. | · écrire une page par intention · lire un entonnoir · être cité par les moteurs | Marketing, communication, indépendants | « Où les visiteurs abandonnent » |
 
 *Les couleurs hors palette de base (bordeaux, bleu acier, gris-bleu, olive, framboise, indigo clair, bleu nuit, encre profond) sont des variantes sobres à valider avec le DA pour le contraste et pour les distinguer de l'ocre doré réservé à l'action.*
 
@@ -90,14 +92,16 @@ Correction pédagogique relevée par ChatGPT et appliquée : la révision du com
 | 14 | Apprendre et évoluer | Un prof particulier, à toute heure. | Pour changer sa façon de travailler |
 | 15 | Automatiser et déléguer | Ce qui revient chaque semaine tourne sans toi. | Pour changer sa façon de travailler |
 | 16 | Piloter l'IA dans l'équipe | Toute l'équipe s'y met, sans casse. | Pour changer sa façon de travailler |
+| 17 | Produit et technique | Plus vite, et toujours testé. | Pour aller plus loin |
+| 18 | Marketing et visibilité | Des chiffres qui tiennent, des pages qui répondent. | Pour aller plus loin |
 
 ---
 
-## 3. Catalogue (193 missions)
+## 3. Catalogue (235 missions)
 
 Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · R Référent. **Durée** en minutes. **Carnet** : outil débloqué, seulement quand c'est légitime (30 au total, section 6). ★ = premiers pas prioritaires (25).
 
-### 1. Premiers gains (12)
+### 1. Premiers gains (13)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-reformule | ★ Ton mail, en mieux, en une minute | Faire raccourcir et clarifier un brouillon sans perdre ta voix | D | 5 | |
@@ -112,6 +116,7 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-vocal | Dicte au lieu de taper | Mémo vocal en marchant → mail propre ⚠ selon l'outil | D | 5 | |
 | m-relance | Corriger le tir au lieu de recommencer | Trois relances qui transforment une réponse moyenne | P | 5 | 5 relances qui marchent |
 | m-3taches | Trouve tes 3 tâches à gagner | Lister tes tâches répétitives et choisir les 3 à confier d'abord | D | 6 | |
+| m-mes-mots | Demande avec tes mots, fautes comprises | Écrire comme tu parles, puis vérifier qu'elle a bien compris | D | 4 | |
 
 ### 2. Écrire et répondre (13)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
@@ -158,11 +163,11 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-doc-etranger | Lire un document en langue étrangère | Comprendre, résumer, signaler les passages ambigus | P | 5 | |
 | m-contrat | Les clauses à surveiller dans un contrat | Repérer durée, résiliation, pénalités, responsabilité ; préparer les questions au juriste ⚠ pas un avis juridique | Au | 7 | |
 | m-ao | Décortiquer un appel d'offres | Exigences, critères, pièces, dates : la grille go / no go | Au | 8 | |
-| m-verbatims | Analyser 200 retours clients | Thèmes, citations représentatives, prudence sur les proportions | Au | 8 | |
+| m-verbatims | Analyser 200 retours clients | Thèmes, chaque conclusion reliée à des citations, prudence sur les proportions | Au | 8 | |
 | m-reglementation | Une réglementation, appliquée à ton cas | Texte officiel → ce qui te concerne, ce qu'il faut confirmer ⚠ | Av | 8 | |
 | m-injection | Le piège dans le document | Repérer une consigne cachée dans un PDF ou une page web | Av | 6 | |
 
-### 5. Tableurs et chiffres (13)
+### 5. Tableurs et chiffres (14)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-formule | ★ La formule Excel que tu cherches | Décrire ton besoin avec 3 lignes d'exemple, obtenir et tester la formule | D | 5 | Demande de formule |
@@ -178,8 +183,9 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-prevision | Ce que les chiffres permettent de prévoir | Projection simple, hypothèses explicites, fourchette plutôt que chiffre | Av | 7 | |
 | m-macro | Une macro écrite par l'IA, testée sur copie | Automatiser une mise en forme répétitive sans casser l'original | Av | 8 | Protocole de test sur copie |
 | m-import | L'import mensuel qui se fait seul | Faire concevoir un import automatique (requêtes ou formules selon ta version) ⚠ | Av | 10 | |
+| m-rapprochement | Deux listes de règlements, les écarts | Rapprocher relevé et factures, repérer manquants et doublons, recompter au tableur | P | 6 | |
 
-### 6. Chercher et vérifier (12)
+### 6. Chercher et vérifier (13)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-fauxdirigeant | ★ L'appel du faux dirigeant | Voix ou visio imitée qui demande un virement urgent : les réflexes | D | 5 | Protocole de contre-appel |
@@ -194,8 +200,9 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-concurrents | Comparer 4 concurrents en un tableau | Grille commune, sources, cases « non trouvé » | Au | 7 | |
 | m-3versions | Trois réponses, une décision | Utiliser plusieurs réponses pour voir ce qui est stable | Au | 5 | |
 | m-hors-domaine | Vérifier une réponse hors de ton domaine | Fiscal, technique, médical : à qui et comment le faire confirmer | Au | 6 | |
+| m-contradictions | Trois sources qui se contredisent | Repérer les désaccords, remonter aux originaux, justifier chaque arbitrage | Au | 6 | |
 
-### 7. Présenter et convaincre (11)
+### 7. Présenter et convaincre (12)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-slides | ★ Plan de présentation en 10 minutes | Du sujet au plan diapo par diapo, avec le message de chacune | D | 6 | |
@@ -209,8 +216,9 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-chiffres-diapo | Des chiffres qui se défendent | Sources, périmètre et formulation de chaque chiffre affiché | Au | 6 | |
 | m-repete | Répète devant un jury simulé | Présenter et recevoir des questions difficiles ⚠ mode vocal selon l'outil | Au | 7 | |
 | m-bilan | Bilan de projet pour la direction | Résultats, écarts, enseignements, suite | Au | 7 | |
+| m-dossier-preuves | Un dossier de financement qui tient sur des preuves | Chaque affirmation reliée à un chiffre sourcé, chaque hypothèse signalée | Av | 8 | |
 
-### 8. Clients et ventes (12)
+### 8. Clients et ventes (13)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-avis | ★ Répondre à un avis négatif en ligne | Réponse publique calme, factuelle, sans donnée client | D | 5 | |
@@ -225,6 +233,7 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-offre-perso | Personnaliser une offre pour 20 clients | Variables, contrôle de chaque envoi, pas de copier-coller raté | Au | 7 | |
 | m-negocie | Préparer une négociation à enjeu | Objectifs, concessions, seuil de rupture : ce que l'IA ne doit pas savoir | Av | 8 | |
 | m-plan-compte | Plan de compte d'un client clé | Situation, interlocuteurs, opportunités, actions | Av | 8 | |
+| m-test-prix | Tester un prix auprès de prospects | Préparer des questions neutres, lire les réponses sans se raconter d'histoire | Au | 6 | |
 
 ### 9. Équipe et RH (12)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
@@ -258,7 +267,7 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-risques | Le registre des risques d'un projet | Risques, probabilité, impact, parade | Au | 7 | |
 | m-temps | Mesurer ton temps gagné | Avant/après sur 3 tâches, sans s'illusionner | Au | 5 | |
 
-### 11. Protéger (12)
+### 11. Protéger (15)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-collable | ★ Avant de coller | Préparer un texte interne : protéger sans rendre inutile | D | 6 | Les 3 questions avant de coller |
@@ -273,12 +282,15 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-droits | Cette image générée, tu peux l'utiliser ? | Droits d'usage d'un contenu généré, dans une brochure ⚠ | Au | 6 | |
 | m-mention | Faut-il dire que c'est fait avec l'IA ? | Quand le mentionner, comment, à qui ⚠ AI Act | Au | 5 | |
 | m-charte | La charte IA de ton équipe | Rédiger des règles simples et applicables | R | 10 | Modèle de charte IA d'équipe |
+| m-poste-partage | Ton compte IA sur un poste partagé | Déconnexion, historique, sessions ouvertes : ne rien laisser derrière toi | D | 4 | |
+| m-mes-droits | Tes droits sur tes données | Demander l'accès, l'export ou l'effacement à un service d'IA ⚠ selon l'outil | P | 5 | |
+| m-souverainete | Où sont tes données, qui y a accès | Distinguer hébergement, contrôle et souveraineté avant de choisir un outil ⚠ daté | Av | 6 | |
 
-### 12. Ton assistant sur mesure (12)
+### 12. Ton assistant sur mesure (16)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-instr | ★ Qu'elle te connaisse | Écrire des instructions perso utiles (faits et préférences vérifiables) | D | 6 | Mes instructions perso |
-| m-telephone | L'IA dans ta poche | Cinq usages en déplacement : photo, voix, traduction | D | 5 | |
+| m-telephone | L'IA dans ta poche | De l'ouverture de l'appli à ta première question, puis photo, voix, traduction | D | 5 | |
 | m-limites | Ce qu'elle fait mal, et quoi faire à la place | Comptages, dates, calculs : reconnaître la tâche et la déléguer au bon outil | P | 5 | |
 | m-projets | Un projet par dossier | Réunir documents, consignes et conversations ⚠ selon l'outil | P | 6 | |
 | m-memoire | Ce qu'elle retient de toi | Voir, corriger, effacer ⚠ selon l'outil | P | 5 | |
@@ -289,6 +301,10 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-deux-ia | Croiser deux assistants sur une question à enjeu | Comparer, repérer les désaccords, trancher | Au | 6 | |
 | m-banc | Tester un nouvel outil en 10 minutes | Cinq demandes-tests tirées de ton vrai travail | Au | 7 | Mes 5 demandes-tests |
 | m-assistant | Ton assistant maison | Créer un assistant personnalisé ou un projet partagé ⚠ selon l'outil | Av | 8 | Fiche de conception d'assistant |
+| m-sans-ia | Quand ne pas utiliser l'IA | Calcul, règle fixe, recherche exacte ou décision humaine : choisir le bon outil, ou aucun | P | 5 | |
+| m-portabilite | Changer d'assistant sans tout perdre | Transférer une procédure d'un outil à l'autre, comparer sur les mêmes cas | Au | 6 | |
+| m-rag | Ta base documentaire répond faux : pourquoi ? | Document absent, périmé, mal découpé ou mal cité : diagnostiquer avant de corriger | Av | 7 | |
+| m-eval | Le banc d'évaluation de ton assistant | Cas normaux, limites et pièges : mesurer avant et après chaque changement de consigne | Av | 8 | |
 
 ### 13. Contenus et visuels (12)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
@@ -306,7 +322,7 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-ligne-edito | Ta ligne éditoriale en une page | Cibles, ton, sujets, interdits | Au | 7 | |
 | m-accessible | Rendre un contenu accessible | Langage clair (FALC), sous-titres, textes alternatifs | Au | 6 | |
 
-### 14. Apprendre et évoluer (12)
+### 14. Apprendre et évoluer (13)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-quiz | Fais-toi interroger | Quiz adaptatif avant un examen, une certification, une réunion | D | 5 | |
@@ -321,12 +337,13 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-memoire-etudes | Mémoire ou rapport de stage | Plan, sources, relecture, sans faire écrire à ta place | Au | 8 | |
 | m-reconversion | Préparer un changement de poste | Compétences transférables, plan d'apprentissage | Au | 7 | |
 | m-veille-ia | Suivre l'IA en 10 minutes par semaine | Sources fiables, tri, essais | P | 5 | |
+| m-ton-metier | Ce que toi seul peux décider | Repérer dans ta tâche ce qui reste ton jugement, ta responsabilité, ta relation | D | 5 | |
 
-### 15. Automatiser et déléguer (13)
+### 15. Automatiser et déléguer (15)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-skills | Ta procédure réutilisable | Procédure en skill, projet ou assistant, testée sur une semaine qui déraille | Au | 8 | Gabarit de procédure |
-| m-planif | Une demande qui tourne chaque lundi | Tâche planifiée : veille ou rapport récurrent ⚠ selon l'outil | Au | 7 | |
+| m-planif | Une demande qui tourne chaque lundi | Tâche planifiée : rapport récurrent sans doublons, reprise après erreur ⚠ selon l'outil | Au | 7 | |
 | m-appli | Une mini-appli en 15 minutes | Calculateur ou formulaire sans coder ⚠ | Au | 10 | |
 | m-copie | Teste sur une copie | Ne jamais lancer une automatisation sur l'original | Av | 5 | |
 | m-chantier | Placer les points de contrôle humains | Où relire dans une chaîne de tâches | Av | 7 | Carte des points de contrôle |
@@ -338,8 +355,10 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-stop | Droits, journal, bouton stop | Ce qu'on autorise, ce qu'on surveille, comment reprendre la main | Av | 7 | Charte de délégation |
 | m-brancher | Brancher un agent à tes outils | Connecteurs et MCP : gain, droits, risques ⚠ | R | 7 | |
 | m-agent-code | Briefer un agent qui code (pour les non-développeurs) | Décrire un petit outil, tester, valider ⚠ | R | 8 | |
+| m-mcp | Ce qu'un connecteur MCP relie, et ce qu'il ne garantit pas | Lire les permissions, limiter les accès, garder la validation humaine ⚠ | Av | 6 | |
+| m-consigne-perimee | La consigne qui a vieilli | Repérer une procédure obsolète, la retester sur tes cas, dater la mise à jour | Av | 5 | |
 
-### 16. Piloter l'IA dans l'équipe (11)
+### 16. Piloter l'IA dans l'équipe (12)
 | id | Mission | La tâche réelle | Niv. | Durée | Carnet |
 |---|---|---|---|---|---|
 | m-decode | Fait, promesse ou marketing ? | Lire une annonce d'outil IA avant d'y croire | Au | 5 | |
@@ -353,10 +372,45 @@ Légende : **Niv.** D Découverte · P Pratique · Au Autonome · Av Avancé · 
 | m-retex | Quand l'IA s'est trompée : le retour d'expérience | Analyser une erreur réelle sans chercher de coupable | R | 7 | |
 | m-licences | Coûts et licences : arbitrer | Qui a besoin de quoi, à quel coût ⚠ tarifs datés | R | 7 | |
 | m-pilote | Lancer un pilote de 4 semaines | Objectif, volontaires, mesure, décision | R | 10 | Fiche de pilote |
+| m-cout-tache | Le coût d'une tâche réussie | Abonnement, usage, relecture et échecs : le vrai coût par résultat utilisable | Av | 6 | |
 
 **Total : 193 missions** (12 + 13 + 12 + 12 + 13 + 12 + 11 + 12 + 12 + 12 + 12 + 12 + 12 + 12 + 13 + 11).
 
 **Où sont passés les anciens modules de théorie** : m-devin devient « Fiche prospect : le sûr et le deviné » (Pratique, parcours 6). m-aplomb est fondu dans m-devin. m-savoir devient m-actu. m-voit devient m-joindre. m-ouvert est fondu dans m-choisir-outil (Avancé). m-multi est fondu dans m-photo-rapide et m-telephone. m-raisonne est fondu dans m-rapide. m-agent (« Chatbot ou agent ? ») est fondu dans m-agent-web. m-carte et m-bouton deviennent des fiches datées dans le Fil, hors catalogue.
+
+### 17. Produit et technique (13)
+| id | Mission | La tâche réelle | Niv. | Durée | Carnet |
+|---|---|---|---|---|---|
+| m-criteres | Besoin flou → critères testables | Transformer une demande en critères d'acceptation vérifiables | P | 6 | |
+| m-code-secrets | Partager du code sans fuite | Retirer clés, mots de passe, données et noms internes avant de demander de l'aide | P | 5 | |
+| m-doc-officielle | Vérifier une proposition technique à la doc | Version, date, exemple officiel : ce qui tient, ce qui a changé | P | 5 | |
+| m-test-utilisateur | Préparer un test utilisateur sans orienter | Tâches, questions neutres, ce qu'on observe | P | 6 | |
+| m-capture | Analyser un écran à partir d'une capture | Hiérarchie, actions, et ce que l'IA ne peut pas voir | P | 5 | |
+| m-formulaire | Des messages d'erreur qui aident | Dire quoi corriger, où et comment, sans culpabiliser | P | 5 | |
+| m-bug | Reproduire un bug à partir de traces | Anonymiser les journaux, faire proposer des hypothèses, les vérifier une à une | Au | 7 | |
+| m-tests-regression | Des tests qui attrapent la régression | Faire écrire des tests, vérifier qu'ils échouent sur le bug puis passent | Au | 7 | |
+| m-diff | Faire relire un changement de code | Hiérarchiser les risques d'un diff, vérifier chaque remarque | Au | 6 | |
+| m-accessibilite | Accessibilité : l'outil et l'humain | Ce qu'un contrôle automatique trouve, ce qu'il faut vérifier soi-même | Au | 6 | |
+| m-charge | Deux parcours, lequel est plus simple ? | Compter étapes, décisions et mémoire demandée, puis tester avec des gens | Au | 6 | |
+| m-archi | Deux architectures, coût et délai | Comparer sous contraintes chiffrées, hypothèses signalées | Av | 8 | |
+| m-revue-code | Ta procédure de revue de code | Une procédure réutilisable, testée sur trois changements passés | Av | 7 | |
+
+### 18. Marketing et visibilité (13)
+| id | Mission | La tâche réelle | Niv. | Durée | Carnet |
+|---|---|---|---|---|---|
+| m-promesse | Des avis clients à la promesse | Tirer d'avis anonymisés une promesse que tu peux prouver | P | 6 | |
+| m-decliner | Un cas client, cinq formats | Post, vidéo courte, newsletter : sans déformer les faits | P | 6 | |
+| m-landing | Une page par intention de visite | Ce que cherche chaque visiteur, la réponse en haut de page | Au | 6 | |
+| m-requetes | Regrouper des recherches par intention | Classer des requêtes françaises, vérifier sur de vrais résultats | Au | 6 | |
+| m-citable | Une réponse que les moteurs peuvent citer | Question, réponse courte, preuve, source, date | Au | 6 | |
+| m-balisage | Contrôler le balisage d'une page | Titre, description, données structurées : l'IA propose, l'outil officiel vérifie | Au | 5 | |
+| m-entonnoir | Où les visiteurs abandonnent | Lire un entonnoir, formuler des hypothèses, choisir un test | Au | 6 | |
+| m-sequence | Des mails de bienvenue déclenchés par l'usage | Quand écrire, quoi dire, quand se taire, avec accord | Au | 6 | |
+| m-activation | Un premier usage qu'on peut mesurer | Définir le moment où l'utilisateur a réussi, et le mesurer | Av | 7 | |
+| m-cohortes | Le retour, par cohorte et par canal | Lire un tableau de cohortes sans conclure trop vite | Av | 7 | |
+| m-canaux | Le coût par utilisateur actif, canal par canal | Comparer des canaux sur ce qui compte, chiffres vérifiés | Av | 6 | |
+| m-reco | Une recommandation utile, et son effet | Proposer au bon moment, mesurer si ça aide vraiment | Av | 6 | |
+| m-visibilite | Mesurer ta visibilité, moteurs et IA | Suivre quelques questions stables, noter qui est cité, dater | Av | 6 | |
 
 ---
 

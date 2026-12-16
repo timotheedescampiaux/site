@@ -95,12 +95,25 @@ Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, s
 ## 6 quinquies. Le test de niveau et le pseudo (validés le 16/12/2026)
 
 - Tant que le test n'est pas fait, une grande carte « Fais ton test de niveau » est la première chose qu'on voit au bureau. Ensuite, une simple ligne « Refaire le test ».
-- **Première visite : test de niveau, puis 2 sessions, puis revenir le lendemain.** Le test d'entrée est court (9 défis, 3 manches de 3, environ 4 min) et place un peu bas. On remonte avec des **tests de palier** façon Duolingo : 4 défis, une erreur permise, aucune baisse en cas d'échec. Objectif du jour : 2 sessions, avec une série de jours. Rappel seulement sur demande.
+- **Première visite : test de niveau (il compte comme la 1re session), puis 1 mission, puis revenir le lendemain** (ajusté après l'audit, §6 sexies). Le test d'entrée est court (9 défis, 3 manches de 3, environ 4 min) et place un peu bas. On remonte avec des **tests de palier** façon Duolingo : 4 défis, une erreur permise, aucune baisse en cas d'échec. Objectif du jour : 2 sessions, avec une série de jours. Rappel seulement sur demande.
 - Le test : 9 défis en 3 manches de 3, aucun QCM (rayer, écrire sa demande, trier dans des bacs, remettre en ordre, régler un curseur de confiance, corriger un chiffre, caviarder). La manche 1 est commune ; ses résultats débloquent les défis des manches 2 puis 3, comme un jeu classé.
 - Une erreur isolée ne fait jamais redescendre : le niveau est estimé sur toutes les réponses. On n'affiche jamais de baisse.
 - Résultat : un palier de départ parmi 12 (Découverte 1 à Avancé 3), avec une fourchette honnête et un profil sur 5 compétences. Référent se prouve en mission. Détails : `docs/test-positionnement.md`.
-- Pseudo unique, choisi juste après l'inscription : 3 à 20 caractères, insensible à la casse, visible des amis quand la partie Communauté ouvrira. Prénom et e-mail restent privés.
+- Pseudo unique, proposé neutre et validé en un geste juste après l'inscription (§6 sexies) : 3 à 20 caractères, insensible à la casse, visible des amis quand la partie Communauté ouvrira. Prénom et e-mail restent privés.
 - Plus tard : Amis et Communauté (comparer son niveau et ses sessions de la semaine avec ses amis et la communauté). Pas encore développé.
+
+## 6 sexies. Suites de l'audit à 10 profils (16/12/2026)
+
+Détail et matrice des souhaits : `docs/audit-10-profils-decisions.md`.
+- **Mini-jeu** : « Quand » exige le jour et l'heure des notes. Tampon « Conforme à tes notes ». Mention « Exercice fictif : aucune IA n'est appelée, rien n'est envoyé ».
+- **Premier jour** : le test de niveau compte comme la 1re session. Premier jour = test + 1 mission. L'objectif reste à 2 sessions par jour, mais une seule session suffit pour la série.
+- **Pseudo** : toujours à l'inscription, mais proposé neutre (jamais tiré du prénom), validé en un geste, privé et modifiable. **Prénom facultatif.**
+- **Niveau** : « Niveau estimé » (test) et « Entraînement (XP sur XP disponibles) » sont affichés séparément. Jamais d'objectif inatteignable.
+- **Compétences** : jamais de pourcentage. Échelle À découvrir, puis À confirmer, puis En bonne voie, puis Solide (3 révisions espacées J2, J7, J21).
+- **Catalogue honnête** : « 8 missions jouables en bêta · 18 parcours en préparation ». Le programme compte 235 modules (2 parcours ajoutés : Produit et technique, Marketing et visibilité).
+- **Confidentialité visible** : polices hébergées localement, pages « Tes données » et « Mentions légales », aucun texte saisi dans les statistiques.
+- **Social** : « Défier un collègue » partage l'exercice, jamais le score. Comparaisons et classements plus tard.
+- **Tests automatisés** : `node --test tests/*.test.js` avant chaque livraison.
 
 ## 7. Méthode de travail
 
