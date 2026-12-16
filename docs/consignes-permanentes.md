@@ -56,7 +56,20 @@ Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, s
 - On n'y range **que des outils débloqués à des paliers où c'est légitime et utile** (un prompt éprouvé, une procédure, un gabarit, une grille). Pas un outil par mission.
 - Une notion de leçon (ex. « plausible ≠ vrai ») n'est **pas** un outil : elle reste dans la leçon.
 - Concept : un **grand cahier** dont on tourne les pages, très dynamique : laisser la souris sur le bord droit fait tourner les pages toutes seules, les éléments apparaissent en douceur, et on peut **rechercher** un outil.
+- *(16/12, remplace le grand cahier)* **Format retenu : une collection de cartes**, toutes visibles sur une seule page et rangées par famille. Une carte gagnée est la plus éclatante de l'album : cadre doré, fond plein de la famille, reflet. Une carte à gagner se montre de dos, à la couleur de sa famille, avec la silhouette et le nom de l'outil. Un clic retourne la carte. La carte gagnée se retourne aussi à la fin de la mission.
 - Les badges restent liés aux compétences : un badge ouvre le résumé de sa leçon.
+
+## 6 bis. Les missions : toujours au format visuel
+
+- *(16/12)* **On manipule des objets, on ne lit pas un questionnaire.** Cartes, feuille, feutre, stylo rouge, loupe, mail qui se tape, enveloppe, réponse qui arrive, tampon. La mission compte rendu v2 sert de référence, et le kit commun est dans `missions/visuel.css` et `visuel.js`.
+- **On sait toujours quoi faire et où on en est.** Une consigne en une phrase, un compteur d'étapes, un bouton d'action explicite (« Envoyer », « Ouvrir la source »… jamais « Suivant » quand une action existe), et « Un indice » après 20 s sans geste.
+- **On voit les conséquences** : une réponse arrive, un tampon tombe, une jauge bouge. Pas de paragraphe d'explication à la place.
+- Quand l'IA garde des erreurs malgré une bonne demande, **on l'annonce** (« 2 erreurs se cachent dans ce mail ») et on compte celles qui ont été trouvées.
+- **Essai « Pour de vrai »** : Émile copie toujours la demande avant d'ouvrir l'outil d'IA, car le pré-remplissage par lien n'est garanti par aucun éditeur.
+
+## 6 ter. Les faits
+
+- Toute affirmation sur un outil réel se vérifie dans les pages d'aide officielles ou auprès de la CNIL. Le registre est `docs/verification-faits-2026-12.md`. **On le refait avant chaque mise en ligne**, et au moins tous les 3 mois.
 
 ## 7. Méthode de travail
 
