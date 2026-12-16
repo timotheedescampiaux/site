@@ -44,6 +44,7 @@ Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, s
 - Les parcours forment **un seul grand visuel** (infographie avec un petit dessin par parcours), qui sert de tableau de bord global : on y voit tous les parcours et sa progression d'un coup d'œil.
 
 - *(16/12)* **Page principale retenue : « Sous-main »** — toute la page est le bureau (table d'encre, feuille de mission scotchée, post-it de la semaine, café, loupe, avion de papier). La carte des parcours y est un plan papier net et lumineux, jamais grisé ni délavé.
+- *(16/12)* **Carte des parcours validée (v034)** — papier crème opaque, 3 familles (5, 6, 5), une station par parcours avec emblème, accroche et jauge, repère « Tu es ici ». On n'y touche plus sans demande.
 
 ## 5. Parcours : comprendre à quoi ça sert, sans charger la page
 
