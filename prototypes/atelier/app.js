@@ -52,7 +52,7 @@ function meter(value, max, label) {
 function readPlacement() {
   try {
     const value = JSON.parse(sessionStorage.getItem("emile.onboarding.placement") || localStorage.getItem("emile.onboarding.placement"));
-    if (value && typeof value.name === "string" && Array.isArray(value.modules)) return value;
+    if (value && Array.isArray(value.modules)) return value;
   } catch {
     // Le bureau reste consultable si le stockage du navigateur est indisponible.
   }
@@ -216,23 +216,68 @@ const tracks = new Map(EMILE_PARCOURS.map(p => [p.id, p]));
 const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 function placementCard() {
-  const done = placement.source === "test";
-  const card = element("section", "", done ? "placement-done" : "placement-invite");
-  const link = element("a", done ? "Refaire le test" : "Commencer le test →");
+  const card = element("section", "", "placement-invite");
+  const link = element("a", "Commencer le test →");
   link.href = "../positionnement/index.html";
-  if (done) {
-    const date = new Date(placement.date).toLocaleDateString("fr-FR", {timeZone: "UTC"});
-    card.append("Test de niveau fait le " + date + " · ", link);
-  } else {
-    const copy = element("div");
-    copy.append(element("h2", "Fais ton test de niveau"),
-      element("p", "9 défis, 4 minutes, zéro QCM. Le test s'adapte à tes réponses, puis tes missions s'adaptent à ton niveau."), link);
-    const art = element("div", "", "placement-art");
-    art.setAttribute("aria-hidden", "true");
-    art.append(element("i"), element("b"));
-    card.append(copy, art);
-  }
+  const copy = element("div");
+  copy.append(element("h2", "Fais ton test de niveau"),
+    element("p", "9 défis, 4 minutes, zéro QCM. Le test s'adapte à tes réponses, puis tes missions s'adaptent à ton niveau."), link);
+  const art = element("div", "", "placement-art");
+  art.setAttribute("aria-hidden", "true");
+  art.append(element("i"), element("b"));
+  card.append(copy, art);
   return card;
+}
+
+function dailyGauge(today) {
+  const gauge = element("span", "", "daily-gauge");
+  const count = Math.min(today.sessions, today.goal);
+  for (let i = 0; i < today.goal; i++) gauge.append(element("i", "", i < count ? "filled" : ""));
+  gauge.append(count + "/" + today.goal + " aujourd'hui");
+  return gauge;
+}
+
+function reminder() {
+  const key = "emile.rappel.v1";
+  const label = element("label", "", "reminder");
+  const input = element("input");
+  input.type = "checkbox";
+  const status = element("small", "Pour penser à ta session. Ce prototype garde ton choix ici, sans envoyer de message.");
+  status.setAttribute("aria-live", "polite");
+  const date = engine.getToday().date;
+  try { input.checked = localStorage.getItem(key) === date; } catch {}
+  input.onchange = () => {
+    try {
+      if (input.checked) localStorage.setItem(key, date);
+      else localStorage.removeItem(key);
+      status.textContent = input.checked ? "Choix enregistré ici. Aucun message ne sera envoyé." : "Choix retiré.";
+    } catch {
+      input.checked = !input.checked;
+      status.textContent = "Stockage indisponible. Choix inchangé.";
+    }
+  };
+  label.append(input, "M'envoyer un rappel demain", status);
+  return label;
+}
+
+function addPalierLinks(panel, level, today) {
+  const {targets, blocked} = palierOptions(placement, level, today);
+  if (blocked) panel.append(element("p", "Fais une mission, puis retente."));
+  if (!targets.length) return;
+  function link(index, text, style) {
+    const a = element("a", text, style);
+    a.href = "../positionnement/index.html?palier=" + index;
+    return a;
+  }
+  panel.append(link(targets[0], "Valider le palier suivant · 4 défis, 2 min", "palier-link"));
+  if (targets.length === 1) return;
+  const choices = element("details", "", "palier-choices");
+  choices.append(element("summary", "Viser plus haut"));
+  for (const index of targets.slice(1)) {
+    const p = level.paliers[index];
+    choices.append(link(index, p.niveau + " " + ["I", "II", "III"][p.echelon - 1], "palier-chip"));
+  }
+  panel.append(choices);
 }
 
 function showDashboard(moveFocus = true) {
@@ -244,15 +289,31 @@ function showDashboard(moveFocus = true) {
   brandLine.hidden = false;
   missionQuit.hidden = true;
   const sheet = element("section", "", "mission-sheet");
-  const label = element("strong", "Je veux progresser");
-  sheet.append(label);
-  if (next) {
-    const m = catalogue.get(next.moduleId);
-    label.textContent += "　·　" + m.duration + " min";
-    sheet.append(element("h2", m.title), element("p", next.promise),
-      missionControl(next, "Commencer　→", "primary"));
+  const today = engine.getToday();
+  const tested = placement?.source === "test";
+  const series = today.streak
+    ? "🔥 " + today.streak + " jour" + (today.streak > 1 ? "s" : "") + " d'affilée"
+    : today.firstDay ? "Série à commencer" : "Nouvelle série aujourd'hui";
+  brandLine.setAttribute("aria-live", "polite");
+  brandLine.replaceChildren(dailyGauge(today), element("span", series));
+  if (tested) {
+    sheet.append(dailyGauge(today));
+    if (today.firstDay && !today.reached) sheet.append(element("p", "Premier jour : 2 sessions et tu as pris le pli"));
+  }
+  if (tested && today.reached) {
+    sheet.append(element("h2", "Objectif du jour atteint"), element("strong", series),
+      element("p", "Reviens demain pour garder ta série"), reminder(),
+      next ? missionControl(next, "Continuer quand même", "continue-day")
+        : button("Continuer quand même", showTracks, "continue-day"));
   } else {
-    sheet.append(element("h2", "Tu es à jour."), button("Voir ma collection →", showNotebook));
+    const title = today.sessions ? "Encore une, et l'objectif du jour est atteint" : "Ta session du jour · 5 min";
+    sheet.append(element("strong", tested ? title : "Je veux progresser"));
+    if (next) {
+      sheet.append(element("h2", catalogue.get(next.moduleId).title), element("p", next.promise),
+        missionControl(next, "Commencer　→", "primary"));
+    } else {
+      sheet.append(element("h2", "Tu es à jour."), button("Voir ma collection →", showNotebook));
+    }
   }
   const scene = element("div", "", "desk-art");
   scene.append(document.querySelector("#still-life").content.cloneNode(true));
@@ -260,8 +321,11 @@ function showDashboard(moveFocus = true) {
   weekPanel.classList.add("week-note");
   weekPanel.append(element("p", week.thisWeek + " / " + week.weekGoal + " sessions", "stat-value"),
     weekStamps(week), element("p", weekMessage(week)));
-  if (placement) section.append(placementCard());
-  section.append(sheet, scene, levelRule(data.palier), weekPanel, trackMap(next?.moduleId));
+  const level = levelRule(data.palier);
+  addPalierLinks(level, data.palier, today);
+  if (placement && !tested) section.append(placementCard());
+  else section.append(sheet, scene);
+  section.append(level, weekPanel, trackMap(next?.moduleId));
   if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
   const shelf = button("", showNotebook, "shelf");
   const count = collection(data).count;
@@ -1001,3 +1065,8 @@ else if (entry.has("carnet")) showNotebook();
 else if (track) showTrack(track, proposal?.id);
 else if (requested) showTracks();
 else showDashboard(false);
+
+// Un retour depuis une mission ou un test peut restaurer l'ancien bureau en mémoire.
+window.addEventListener("pageshow", event => {
+  if (event.persisted && screen.querySelector(".dashboard")) location.reload();
+});

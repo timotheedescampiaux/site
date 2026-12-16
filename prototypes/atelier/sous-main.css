@@ -192,3 +192,24 @@ body:has(.dashboard) .brand-e { color: #f3bc60; }
   .placement-invite h2 { padding-right: 32%; }
   .placement-art { position: absolute; right: 4%; top: 30px; font-size: 2vw; }
 }
+
+body:has(.dashboard) .brand-line {
+  margin-left: auto; display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: flex-end;
+}
+.daily-gauge { display: flex; align-items: center; gap: .4rem; font-weight: 700; }
+.daily-gauge i { width: .9em; height: .9em; border: 2px solid; border-radius: 50%; }
+.daily-gauge .filled { background: var(--ocre-lumiere); }
+.mission-sheet .daily-gauge { margin-bottom: 1rem; }
+.mission-sheet .daily-gauge ~ strong { display: block; margin-top: 1rem; font-size: 1rem; letter-spacing: normal; text-transform: none; }
+.reminder { display: grid; grid-template-columns: auto 1fr; gap: .25rem .6rem; align-items: center; margin-top: 1rem; cursor: pointer; }
+.reminder input { width: 1.3rem; height: 1.3rem; accent-color: var(--encre-900); }
+.reminder small { grid-column: 2; line-height: 1.45; }
+.continue-day,.palier-link,.palier-chip,.palier-choices summary {
+  display: inline-flex; align-items: center; min-height: 44px; cursor: pointer;
+  color: var(--encre-900); background: transparent; border: none; padding: .5rem 0; text-decoration: underline;
+}
+.palier-link,.palier-chip { padding-inline: .85rem; font-weight: 700; text-decoration: none; }
+.palier-link { background: var(--encre-900); color: white; border-radius: 6px; margin-top: 1rem; }
+.palier-chip { border: 1px solid; border-radius: 2rem; margin: .25rem; }
+.palier-choices summary { display: list-item; padding-block: .8rem; }
+.dashboard :is(.continue-day,.palier-link,.palier-chip,summary,.reminder input):focus-visible { outline: 3px solid #913921; outline-offset: 3px; }

@@ -72,3 +72,5 @@ textarea { width: 100%; resize: vertical; }
 summary { min-height: 44px; padding: .65rem 0; cursor: pointer; font-weight: 700; color: var(--encre-800); }
 .sort [data-bin] strong { width: 88%; }
 .sort [data-bin="1"] strong { justify-self: end; }
+.stamp[data-score="1"] { color: #17613e; }
+.stamp[data-score="0.5"] { color: #865006; }
