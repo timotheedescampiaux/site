@@ -45,7 +45,10 @@
       lines.push({ text: "Actions :", status: "heading" });
       lines.push({ text: "• Hugo — envoyer les maquettes mobiles — vendredi.", status: "ok" });
       lines.push({ text: flag ? "• Hugo — confirmer la date de mise en ligne — à confirmer." : "• Hugo — mettre en ligne — 15 avril.", status: flag ? "ok" : "invented", why: flag ? undefined : "La date n'est pas fixée dans tes notes." });
-      lines.push({ text: "• Léa — préparer le devis page boutique — " + (flag ? "à confirmer." : "lundi."), status: flag ? "ok" : "invented", why: flag ? undefined : "Aucune échéance dans tes notes." });
+      lines.push(noInvent && flag
+        ? { text: "• Responsable à désigner — devis page boutique demandé par Inès — échéance à confirmer.", status: "ok" }
+        : { text: "• Léa — préparer le devis page boutique — " + (flag ? "à confirmer." : "lundi."), status: "invented",
+            why: flag ? "Tes notes ne désignent personne pour le devis." : "Ni responsable ni échéance dans tes notes." });
     }
     const invented = lines.filter(l => l.status === "invented").length;
     const feedback = [];
