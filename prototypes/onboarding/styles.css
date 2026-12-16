@@ -118,3 +118,12 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
   .masthead-inner { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding-block: 8px; }
   .masthead p { text-align: left; }
 }
+
+.username { margin-top: 2rem; }
+.username input { min-height: 48px; min-width: 0; }
+.username input[aria-invalid=true] { border-color: #932e26; }
+.username #availability { color: #155739; font-weight: 700; }
+.username:has([aria-invalid=true]) #availability { color: #932e26; }
+.suggestions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: .8rem; }
+.suggestions button { overflow-wrap: anywhere; }
+.username .primary:enabled:not(:hover) { background: var(--ocre-lumiere); }

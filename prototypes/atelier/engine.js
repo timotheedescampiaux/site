@@ -121,7 +121,7 @@
   /* Le profil de démonstration garde sa propre progression, séparée de celle d'un inscrit. */
   const STORE_DEMO = "emile.progression.demo.v1";
   /* Progression persistée : modules faits, boîte à outils, dates des tampons, révisions, jours d'activité. */
-  const saved = { done: [], toolbox: [], stampedAt: {}, reviews: {}, reuse: {}, days: [] };
+  const saved = { done: [], toolbox: [], stampedAt: {}, reviews: {}, reuse: {}, days: [], sessions: {} };
   /* Point unique d'accès au stockage (plan-technique-comptes §5, étape 1).
      Implémentation locale aujourd'hui ; une implémentation distante (Supabase UE) la remplacera sans toucher au reste. */
   const EmileStore = {
@@ -151,7 +151,8 @@
     };
     const tools = [...(a.toolbox || [])];
     for (const t of b.toolbox || []) if (!tools.some(x => x.title === t.title)) tools.push(t);
-    return { done: union("done"), toolbox: tools, stampedAt: firstDate, reviews: latest("reviews"), reuse: latest("reuse"), days: union("days").sort() };
+    return { done: union("done"), toolbox: tools, stampedAt: firstDate, reviews: latest("reviews"), reuse: latest("reuse"), days: union("days").sort(),
+             sessions: Object.fromEntries([...new Set([...Object.keys(a.sessions || {}), ...Object.keys(b.sessions || {})])].map(k => [k, Math.max((a.sessions || {})[k] || 0, (b.sessions || {})[k] || 0)])) };
   }
 
   /* File d'événements locale (plan-beta §3). Rien n'est envoyé tant qu'il n'y a pas de back-end.
@@ -163,10 +164,26 @@
     EmileStore.save(EVENTS, queue.slice(-200));
   }
   const today = () => new Date().toISOString().slice(0, 10);
+  /* Une session = une mission terminée ou une révision faite. Compte par jour pour l'objectif quotidien. */
   function recordActivity() {
     const d = today();
     if (!saved.days.includes(d)) saved.days.push(d);
+    saved.sessions = saved.sessions || {};
+    saved.sessions[d] = (saved.sessions[d] || 0) + 1;
     persist();
+  }
+  /* Objectif du jour (décision du 16/12) : 2 sessions. Le premier jour : test de niveau + 2 sessions,
+     puis revenir le lendemain. Série = jours consécutifs avec au moins une session, jusqu'à aujourd'hui ou hier. */
+  const DAILY_GOAL = 2;
+  function getToday() {
+    const d = today(), n = (saved.sessions || {})[d] || 0;
+    const set = new Set(saved.days);
+    let streak = 0;
+    const cursor = new Date(d + "T00:00:00Z");
+    if (!set.has(d)) cursor.setUTCDate(cursor.getUTCDate() - 1);
+    while (set.has(cursor.toISOString().slice(0, 10))) { streak++; cursor.setUTCDate(cursor.getUTCDate() - 1); }
+    return { date: d, sessions: n, goal: DAILY_GOAL, reached: n >= DAILY_GOAL, remaining: Math.max(0, DAILY_GOAL - n),
+             streak, firstDay: saved.days.length <= 1 && (!saved.days.length || saved.days[0] === d) };
   }
 
   const standaloneMissions = {};
@@ -345,6 +362,6 @@
   }
 
   window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission: finishMissionAndRecord, getProgress,
-                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, getLevel, LEVELS,
+                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, getLevel, getToday, LEVELS,
                          mergeProgress, track };
 })();

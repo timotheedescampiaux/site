@@ -76,7 +76,7 @@ function showAccount(login = false) {
   const email = form.elements.email;
   const error = form.querySelector("#form-error");
   content.querySelector("h1").textContent = login ? "Retrouve ton compte." : "On commence par les présentations.";
-  content.querySelector(".lede").textContent = login ? "Utilise l’adresse ou le bouton de ton inscription." : "Ton prénom et ton e-mail, et c’est tout.";
+  content.querySelector(".lede").textContent = login ? "Utilise l’adresse ou le bouton de ton inscription." : "Ton prénom et ton e-mail, puis un pseudo.";
   content.querySelector("#name-field").hidden = login;
   name.disabled = login;
   email.value = prefilledEmail;
@@ -94,8 +94,8 @@ function showAccount(login = false) {
     account = profile;
     write("localStorage", accountsKey, [...accounts.filter(item =>
       item.email !== profile.email || item.provider !== profile.provider), profile]);
-    if (profile.result) showResult(profile.result);
-    else mount(template("intro"));
+    if (profile.username) openDesk();
+    else showUsername();
   }
 
   form.addEventListener("submit", event => {
@@ -141,6 +141,70 @@ function showAccount(login = false) {
     });
   });
   mount(content);
+}
+
+function openDesk() {
+  const {name, username} = account;
+  const placement = account.test || {name, username, level: "Découverte", modules: [], source: "compte"};
+  write("localStorage", handoffKey, placement);
+  write("sessionStorage", handoffKey, placement);
+  location.assign("../atelier/index.html");
+}
+
+function showUsername() {
+  const section = mount(template("username"));
+  const form = section.querySelector("form");
+  const field = form.elements.username;
+  const status = form.querySelector("#availability");
+  const suggestions = form.querySelector(".suggestions");
+  const reserved = ["emile", "admin", "support", "moderateur", "moderation", "equipe", "contact", "aide"];
+  const normalize = text => text.normalize("NFD").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 18);
+  const base = normalize(account.name) || "carnet";
+  const same = item => item.email === account.email && item.provider === account.provider;
+  field.value = base + Math.floor(10 + Math.random() * 90);
+
+  function check() {
+    const accounts = read("localStorage", accountsKey, []);
+    const taken = new Set(["sacha", "camille", "lea", "hugo", "nadia"]);
+    for (const item of accounts) {
+      if (!same(item) && item.username) taken.add(item.username.toLowerCase());
+    }
+    const value = field.value.toLowerCase();
+    let error = "";
+    if (!/^[a-z0-9_.]{3,20}$/.test(value)) error = "Vérifie la longueur et les caractères autorisés.";
+    else if (reserved.includes(value)) error = "Ce pseudo est réservé.";
+    else if (taken.has(value)) error = "Ce pseudo est déjà pris.";
+    status.textContent = error || "✓ Ce pseudo est disponible.";
+    field.setAttribute("aria-invalid", String(!!error));
+    form.querySelector(".primary").disabled = !!error;
+    suggestions.replaceChildren();
+    if (!error) return accounts;
+
+    const stem = normalize(value) || base;
+    for (let n = 10; suggestions.childElementCount < 2; n++) {
+      const candidate = stem.slice(0, 20 - String(n).length) + n;
+      if (taken.has(candidate)) continue;
+      suggestions.append(button(candidate, () => {
+        field.value = candidate;
+        check();
+        field.focus();
+      }));
+    }
+  }
+
+  field.addEventListener("input", check);
+  check();
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const accounts = check();
+    if (!accounts) return;
+    account.username = field.value.toLowerCase();
+    if (!write("localStorage", accountsKey, [...accounts.filter(item => !same(item)), account])) {
+      status.textContent = "Active le stockage du navigateur pour enregistrer ton pseudo.";
+      return;
+    }
+    openDesk();
+  });
 }
 
 function group(label) {
@@ -444,6 +508,8 @@ if (landingSignup?.email) {
   form.elements.name.value = landingSignup.name ?? "";
   form.elements.email.value = landingSignup.email;
   form.requestSubmit();
+} else if (location.hash === "#inscription") {
+  showAccount();
 } else {
   mount(template("welcome"), true, false);
 }

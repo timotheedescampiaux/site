@@ -279,6 +279,7 @@
     },
     /* réponse : indices des étapes dans l'ordre touché (l'ordre juste est 0, 1, 2…) */
     order(d, ordre) {
+      if (ordre.length < d.etapes.length) return 0;
       let inversions = 0;
       for (let i = 0; i < ordre.length; i++) for (let j = i + 1; j < ordre.length; j++) if (ordre[i] > ordre[j]) inversions++;
       return inversions === 0 ? 1 : inversions === 1 ? 0.5 : 0;

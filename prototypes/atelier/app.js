@@ -215,6 +215,26 @@ const catalogue = new Map(EMILE_CATALOGUE.map(m => [m.id, m]));
 const tracks = new Map(EMILE_PARCOURS.map(p => [p.id, p]));
 const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
+function placementCard() {
+  const done = placement.source === "test";
+  const card = element("section", "", done ? "placement-done" : "placement-invite");
+  const link = element("a", done ? "Refaire le test" : "Commencer le test →");
+  link.href = "../positionnement/index.html";
+  if (done) {
+    const date = new Date(placement.date).toLocaleDateString("fr-FR", {timeZone: "UTC"});
+    card.append("Test de niveau fait le " + date + " · ", link);
+  } else {
+    const copy = element("div");
+    copy.append(element("h2", "Fais ton test de niveau"),
+      element("p", "9 défis, 4 minutes, zéro QCM. Le test s'adapte à tes réponses, puis tes missions s'adaptent à ton niveau."), link);
+    const art = element("div", "", "placement-art");
+    art.setAttribute("aria-hidden", "true");
+    art.append(element("i"), element("b"));
+    card.append(copy, art);
+  }
+  return card;
+}
+
 function showDashboard(moveFocus = true) {
   const data = engine.getDashboard();
   const {next, parcours, totals, week, review} = data;
@@ -240,6 +260,7 @@ function showDashboard(moveFocus = true) {
   weekPanel.classList.add("week-note");
   weekPanel.append(element("p", week.thisWeek + " / " + week.weekGoal + " sessions", "stat-value"),
     weekStamps(week), element("p", weekMessage(week)));
+  if (placement) section.append(placementCard());
   section.append(sheet, scene, levelRule(data.palier), weekPanel, trackMap(next?.moduleId));
   if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
   const shelf = button("", showNotebook, "shelf");

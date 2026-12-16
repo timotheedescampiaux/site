@@ -19,7 +19,9 @@
   const GRID = [];
   for (let t = -4; t <= 4.0001; t += 0.05) GRID.push(+t.toFixed(2));
   const PRIOR_SD = 1.5;
-  const MANCHES = 3, PAR_MANCHE = 5;
+  /* Décision du 16/12 (2e version) : test d'entrée court, 3 manches de 3 défis (≈ 4 min).
+     Le niveau s'affine ensuite par les tests de palier, plus courts encore. */
+  const MANCHES = 3, PAR_MANCHE = 3;
   /* Le test place au plus sur « Avancé 3 » (index 11). Référent se prouve en mission. */
   const PALIER_MAX = 11;
 
@@ -50,16 +52,16 @@
 
   /* Manche suivante : les 5 défis non joués les plus proches de θ,
      au plus 2 par mécanique pour garder de la variété. */
-  function pickManche(pool, used, theta) {
-    const left = pool.filter(it => !used.has(it.id) && !it.fixe)
+  function pickManche(pool, used, theta, size = PAR_MANCHE) {
+    const left = pool.filter(it => !used.has(it.id))
       .sort((x, y) => Math.abs(x.b - theta) - Math.abs(y.b - theta));
     const chosen = [], perMech = {};
     for (const it of left) {
       if ((perMech[it.mech] || 0) >= 2) continue;
       chosen.push(it); perMech[it.mech] = (perMech[it.mech] || 0) + 1;
-      if (chosen.length === PAR_MANCHE) break;
+      if (chosen.length === size) break;
     }
-    for (const it of left) if (chosen.length < PAR_MANCHE && !chosen.includes(it)) chosen.push(it);
+    for (const it of left) if (chosen.length < size && !chosen.includes(it)) chosen.push(it);
     /* On joue du plus facile au plus dur dans la manche : ça monte en tension. */
     return chosen.sort((x, y) => x.b - y.b);
   }
@@ -78,7 +80,8 @@
   function createSession(pool) {
     const fixes = pool.filter(it => it.fixe).sort((x, y) => x.b - y.b);
     const used = new Set(), history = [];
-    let manche = 1, queue = fixes.slice(0, PAR_MANCHE);
+    /* Manche 1 : 3 défis communs bien étalés (facile, moyen, difficile). Les autres défis fixes restent en banque. */
+    let manche = 1, queue = [fixes[0], fixes[Math.floor(fixes.length / 2)], fixes[fixes.length - 1]];
     queue.forEach(it => used.add(it.id));
     let idx = 0;
 
@@ -123,7 +126,41 @@
     };
   }
 
-  const api = { estimate, palierFromTheta, niveauFromPalier, pickManche, createSession, profile, PALIER_MAX, MANCHES, PAR_MANCHE };
+  /* ───────── Tests de palier (façon « passer au niveau » de Duolingo) ─────────
+     4 défis un peu sous le palier visé (ce qu'il faut savoir faire sans hésiter pour l'occuper).
+     Validé avec 3 points sur 4 : une erreur permise. Simulation : réussi 8 fois sur 10 quand on a
+     2 paliers d'avance, 5 sur 10 au niveau exact, 2 sur 10 avec 2 paliers de retard.
+     En cas d'échec : aucune baisse, nouvel essai après une mission. Le joueur peut viser le palier suivant
+     ou en sauter plusieurs (jusqu'à Avancé 3). */
+  const thetaOfPalier = i => -2.75 + 0.5 * i + 0.25; /* centre du palier */
+  function createPalierTest(pool, cible, dejaVus = []) {
+    const target = Math.max(1, Math.min(PALIER_MAX, cible));
+    const used = new Set(dejaVus);
+    const visee = thetaOfPalier(target) - 1;
+    let queue = pickManche(pool, used, visee, 4);
+    if (queue.length < 4) queue = pickManche(pool, new Set(), visee, 4);
+    const history = [];
+    let idx = 0;
+    return {
+      cible: target, total: queue.length,
+      current: () => queue[idx] || null,
+      answer(score) {
+        const it = queue[idx++];
+        history.push({ id: it.id, b: it.b, score: Math.max(0, Math.min(1, Number(score) || 0)), domaine: it.domaine, module: it.module });
+        return { fin: idx >= queue.length, points: history.reduce((t, h) => t + h.score, 0) };
+      },
+      result() {
+        const points = history.reduce((t, h) => t + h.score, 0);
+        const reussi = points >= 3;
+        return { source: "palier", cible: target, reussi, points, sur: queue.length,
+                 /* En cas d'échec, pas de baisse : on garde le palier actuel. */
+                 modules: reussi ? [...new Set(history.filter(h => h.score === 1 && h.module).map(h => h.module))] : [],
+                 reponses: history.map(h => ({ id: h.id, score: h.score })) };
+      }
+    };
+  }
+
+  const api = { estimate, createPalierTest, thetaOfPalier, palierFromTheta, niveauFromPalier, pickManche, createSession, profile, PALIER_MAX, MANCHES, PAR_MANCHE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.EmilePlacement = api;
 })(typeof window !== "undefined" ? window : globalThis);

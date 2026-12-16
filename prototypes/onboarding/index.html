@@ -51,6 +51,20 @@
     </ul>
   </template>
 
+  <template id="username">
+    <h1>Choisis ton pseudo</h1>
+    <p class="lede">Ton pseudo sera visible par tes amis quand la partie Communauté ouvrira. Ton prénom et ton e-mail restent privés.</p>
+    <form class="username">
+      <label class="field">Ton pseudo
+        <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="rules availability">
+      </label>
+      <p id="rules">De 3 à 20 caractères, lettres sans accent, chiffres, _ et .</p>
+      <p id="availability" aria-live="polite"></p>
+      <div class="suggestions"></div>
+      <button class="primary">C'est mon pseudo →</button>
+    </form>
+  </template>
+
   <template id="account">
     <h1></h1>
     <p class="lede"></p>
