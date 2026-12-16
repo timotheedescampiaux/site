@@ -106,11 +106,11 @@
   const TOOLS = [
     { id: "chatgpt", name: "ChatGPT", url: q => "https://chatgpt.com/?q=" + encodeURIComponent(q), prefill: true },
     { id: "claude", name: "Claude", url: q => "https://claude.ai/new?q=" + encodeURIComponent(q), prefill: true },
-    { id: "lechat", name: "Vibe (ex-Le Chat, Mistral)", url: q => "https://chat.mistral.ai/chat?q=" + encodeURIComponent(q), prefill: true },
+    { id: "lechat", name: "Vibe (ex-Le Chat, Mistral)", url: () => "https://chat.mistral.ai/chat", prefill: false },
     { id: "gemini", name: "Gemini", url: () => "https://gemini.google.com/app", prefill: false },
     { id: "copilot", name: "Copilot", url: () => "https://copilot.microsoft.com/", prefill: false }
   ];
-  /* Renvoie les liens ; si prefill=false, le front doit copier le texte avant d'ouvrir. */
+  /* Renvoie les liens. prefill=true : le lien ?q= pré-remplit souvent, sans garantie (non documenté). Le front copie toujours le texte avant d'ouvrir. */
   function getTryLinks(text) { return TOOLS.map(t => ({ id: t.id, name: t.name, href: t.url(text), prefill: t.prefill })); }
 
   /* ---- Programme et tableau de bord ---- */

@@ -952,23 +952,19 @@ function showReportMission() {
     const helpers = element("div", "", "report-tools");
     const {field, status, copy} = copyField(cr.title, cr.prompt, 7);
     page.append(element("p", cr.realTry.instruction), field, button("Copier", () => copy(), "secondary"), status, helpers);
-    for (const {id, name, href, prefill} of engine.getTryLinks(cr.prompt)) {
-      if (prefill) {
-        const link = element("a", id === "lechat" ? "Vibe" : name, "secondary report-chip");
-        link.href = href;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        helpers.append(link);
-      } else {
-        helpers.append(button(name, async () => {
-          const copied = copy();
-          const tab = window.open("about:blank", "_blank");
-          if (tab) tab.opener = null;
-          if (!await copied) tab?.close();
-          else if (tab && !tab.closed) tab.location.replace(href);
-          else status.textContent = "Copié. Autorise les fenêtres pour ouvrir ton IA.";
-        }, "secondary report-chip"));
-      }
+    /* Le pré-remplissage par lien (?q=) n'est documenté par aucun éditeur : on copie toujours le texte avant d'ouvrir. */
+    for (const {id, name, href} of engine.getTryLinks(cr.prompt)) {
+      helpers.append(button(id === "lechat" ? "Vibe" : name, async () => {
+        const copied = copy();
+        const tab = window.open("about:blank", "_blank");
+        if (tab) tab.opener = null;
+        if (!await copied) tab?.close();
+        else if (tab && !tab.closed) {
+          tab.location.replace(href);
+          status.textContent = "Texte copié. Si le champ est vide dans " + name.split(" (")[0] + ", colle-le (Ctrl+V ou appui long).";
+        }
+        else status.textContent = "Copié. Autorise les fenêtres pour ouvrir ton IA.";
+      }, "secondary report-chip"));
     }
     cr.realTry.checks.forEach((text, i) => {
       const label = element("label", "", "report-check");

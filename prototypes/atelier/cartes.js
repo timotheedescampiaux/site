@@ -19,7 +19,7 @@ window.EMILE_CARTES = {
  },
  "m-devin": {
   "nom": "Les zones à risque",
-  "resume": "l'IA ne sait pas, elle prédit. Elle est fiable pour structurer, reformuler et proposer des pistes. Elle devine dès qu'il faut un fait précis et rare : un chiffre, un nom, une date, une citation. Son ton ne change pas quand elle devine. On lui donne la source, on exige le passage, on autorise « non trouvé ».",
+  "resume": "l'IA ne sait pas, elle prédit. Elle est fiable pour structurer, reformuler et proposer des pistes. Elle devine dès qu'il faut un fait précis et rare : un chiffre, un nom, une date, une citation. Son ton change rarement quand elle devine. On lui donne la source, on exige le passage, on autorise « non trouvé ».",
   "methode": [
    "Avant de lire, repère les lignes précises.",
    "Ces lignes-là, tu les prouves ou tu les retires.",
@@ -28,7 +28,7 @@ window.EMILE_CARTES = {
   ],
   "prompt": "Réponds uniquement à partir des documents ci-dessous.\n  Pour chaque information, cite le passage exact.\n  Si l'information n'y est pas, écris « non trouvé » : ne complète pas avec tes connaissances générales.\n  Termine par la liste des « non trouvé », formulés en questions à poser.\n  Documents :\n  [colle ou joins tes documents]",
   "pieges": [
-   "« es-tu sûre ? » ne vérifie rien",
+   "« es-tu sûre ? » n'est pas une vérification",
    "une info juste par hasard reste non prouvée",
    "avec le web, gare aux homonymes."
   ],
@@ -72,7 +72,7 @@ window.EMILE_CARTES = {
  },
  "m-collable": {
   "nom": "Avant de coller",
-  "resume": "ce que tu colles sort de ta boîte, et les règles dépendent de l'outil et de l'offre. Retirer le nom ne suffit pas : le recoupement identifie aussi bien. Généraliser protège en gardant l'utile. Certaines données ne sortent jamais : la santé, les mots de passe, les données bancaires.",
+  "resume": "ce que tu colles sort de ta boîte, et les règles dépendent de l'outil et de l'offre. Retirer le nom ne suffit pas : le recoupement identifie aussi bien. Généraliser protège en gardant l'utile. Certaines données ne se collent jamais dans un assistant d'IA : la santé, les mots de passe, les données bancaires.",
   "methode": [
    "Quel outil est autorisé pour ce document ?",
    "Pour chaque élément : la tâche en a-t-elle besoin ?",
@@ -90,7 +90,7 @@ window.EMILE_CARTES = {
  },
  "m-recherche": {
   "nom": "La recherche qui tient en comité",
-  "resume": "une recherche approfondie fait en 10 minutes une matinée de lecture, mais elle répond à la question posée : une question vague donne une synthèse générique. Avant de reprendre un chiffre, vérifie qu'il parle de la même chose que toi, et qui le dit.",
+  "resume": "une recherche approfondie fait en quelques dizaines de minutes au plus une matinée de lecture, mais elle répond à la question posée : une question vague donne une synthèse générique. Avant de reprendre un chiffre, vérifie qu'il parle de la même chose que toi, et qui le dit.",
   "methode": [
    "Formule la décision, pas le thème.",
    "Donne les questions, les sources acceptées, la période et le format de sortie.",
@@ -135,7 +135,7 @@ window.EMILE_CARTES = {
    "Le contrôle : les cellules qui décident, au tableur.",
    "Écarte ce qui ne couvre pas le besoin avant de comparer les prix."
   ],
-  "prompt": "Lis UNIQUEMENT le document ci-joint et remplis cette grille :\n  - Prix mensuel HT (si prix annuel : /12 ; si prix par passage : × passages/semaine × 52 / 12 ; si TTC : /1,2) — montre le calcul\n  - [Critère 2 : définition]\n  - Inclus / exclus : […]\n  - Engagement, préavis\n  - Validité de l'offre au [date]\n  Pour chaque valeur, cite la ligne exacte du document. Si l'information manque, écris « non précisé ».",
+  "prompt": "Lis UNIQUEMENT le document ci-joint et remplis cette grille :\n  - Prix mensuel HT (si prix annuel : /12 ; si prix par passage : × passages/semaine × 52 / 12 ; si TTC : divise par 1 + le taux de TVA indiqué, soit 1,2 pour 20 %) — montre le calcul\n  - [Critère 2 : définition]\n  - Inclus / exclus : […]\n  - Engagement, préavis\n  - Validité de l'offre au [date]\n  Pour chaque valeur, cite la ligne exacte du document. Si l'information manque, écris « non précisé ».",
   "pieges": [
    "tous les documents dans une conversation",
    "« prix » sans définition",

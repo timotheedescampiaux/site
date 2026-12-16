@@ -12,7 +12,7 @@ window.KENLO_PROGRAMME = [
     ["m-ouvert", "Ouvert, fermé, européen", "open source, open weights, souverain", 2, "Cp", "Fiche des familles de modèles", false, false, null]
   ]},
   { id: "P2", name: "Choisir et régler son outil", short: "Outils", color: "ardoise", modules: [
-    ["m-carte", "La carte des assistants", "qui fait quoi : ChatGPT, Claude, Gemini, Le Chat, Copilot", 1, "Cp", "Tableau comparatif", false, false, null],
+    ["m-carte", "La carte des assistants", "qui fait quoi : ChatGPT, Claude, Gemini, Vibe (ex-Le Chat), Copilot", 1, "Cp", "Tableau comparatif", false, false, null],
     ["m-offres", "Gratuit, payant, entreprise", "où vont tes données selon l'offre", 1, "J", "Mémo des 3 offres", false, false, null],
     ["m-autorise", "L'outil autorisé chez toi", "trouver la règle de ta boîte", 1, "E", "Question type pour la DSI", true, false, null],
     ["m-bouton", "Trouve le bouton", "repérer modèle, outils et historique en 60 s", 1, "C", "Plan de l'interface", false, false, null],

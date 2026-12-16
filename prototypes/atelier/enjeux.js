@@ -14,7 +14,7 @@ window.EMILE_ENJEUX = {
     { titre: "Savoir quand la croire", texte: "Comprendre ça, c'est savoir quoi lui confier tel quel, et quoi vérifier. Tu vas le voir de tes yeux." }
   ],
   "m-rapide": [
-    { titre: "Deux façons de répondre", texte: "La plupart des assistants ont un mode rapide et un mode qui réfléchit plus longtemps avant de répondre." },
+    { titre: "Deux façons de répondre", texte: "La plupart des assistants proposent un mode rapide et un mode qui réfléchit plus longtemps. Selon l'outil et l'offre, tu choisis, ou l'outil choisit pour toi." },
     { titre: "Le bon mode fait gagner du temps", texte: "Rapide pour reformuler un mail. Réfléchi pour un planning, un calcul, des contraintes à croiser." },
     { titre: "Aucun ne dispense de vérifier", texte: "Le mode réfléchi se trompe moins sur les problèmes complexes. Pas jamais. Tu vas choisir, puis contrôler." }
   ],
@@ -29,14 +29,14 @@ window.EMILE_ENJEUX = {
     { titre: "Trente secondes de feutre noir", texte: "Noms, santé, coordonnées, chiffres sensibles : tu vas apprendre à les repérer et à les masquer avant de coller." }
   ],
   "m-recherche": [
-    { titre: "Une matinée de recherche en 10 minutes", texte: "La recherche approfondie lit des dizaines de pages et te rend un rapport sourcé pendant que tu fais autre chose." },
+    { titre: "Des heures de lecture, rendues en un rapport", texte: "La recherche approfondie lit des dizaines de pages et te rend un rapport sourcé pendant que tu fais autre chose." },
     { titre: "Bien cadrée, elle vise juste", texte: "Quoi chercher, sur quel périmètre, pour quelle décision : c'est ce qui fait un rapport utile." },
     { titre: "Un lien n'est pas une preuve", texte: "Avant de défendre un chiffre en réunion, tu ouvres sa source. Tu vas le faire devant le comité." }
   ],
   "m-skills": [
     { titre: "Tu refais la même chose chaque semaine ?", texte: "Rapport hebdo, réponse type, mise en forme maison : tu réexpliques tout à l'IA à chaque fois." },
     { titre: "Une skill, c'est ta procédure rangée", texte: "Tu l'écris une fois. L'outil la ressort quand ta demande correspond." },
-    { titre: "Encore faut-il qu'elle se lance au bon moment", texte: "Tout se joue dans sa description. Tu vas la tester sur trois demandes, et la régler." }
+    { titre: "Encore faut-il qu'elle se lance au bon moment", texte: "Tout se joue dans son nom et sa description. Tu vas la tester sur trois demandes, et la régler." }
   ],
   "m-sousagents": [
     { titre: "Douze devis à comparer", texte: "Lire, extraire, mettre au propre : des heures de travail répétitif, qui se découpent bien." },
