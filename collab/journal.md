@@ -55,5 +55,5 @@
 | D002 | Décision | Mini-jeu d'accroche « La consigne qui change tout » (texte libre, réponse simulée en direct) à la place du QCM | Appliqué, testé | 16/12/2026 |
 | D003 | Décision | Inscription dans la carte du mini-jeu (prénom + e-mail → tour de chauffe direct) et sortie « Voir une demande complète » | Appliqué, testé | 16/12/2026 |
 | D004 | Décision | Correctifs de conversion de la page d'accueil (audit CRO + 5 visiteurs simulés + avis ChatGPT) | Appliqué, testé | 16/12/2026 |
-| D005 | Décision | Test de niveau adaptatif (15 défis, 3 manches, 7 mécaniques, 12 paliers) + pseudo unique + bandeau au bureau | Moteur et contenu faits (Claude), interface en cours (B040) | 16/12/2026 |
-| D006 | Décision | Test d'entrée court (9 défis) + tests de palier (4 défis, 1 erreur permise) + objectif 2 sessions/jour et « reviens demain » | Moteur fait, interface en cours (B041) | 16/12/2026 |
+| D005 | Décision | Test de niveau adaptatif (15 défis, 3 manches, 7 mécaniques, 12 paliers) + pseudo unique + bandeau au bureau | Livré, testé (B040) | 16/12/2026 |
+| D006 | Décision | Test d'entrée court (9 défis) + tests de palier (4 défis, 1 erreur permise) + objectif 2 sessions/jour et « reviens demain » | Livré, testé (B041), publié v31 | 16/12/2026 |
