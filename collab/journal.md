@@ -39,3 +39,10 @@
 | A010 | Avis | Refonte pédagogique (12 missions socle, bug du devis) | Reçu, intégré | 16/12/2026 |
 | A011 | Avis | Programme v4 à l'aveugle (15 parcours, 180 missions) | Fusionné dans `docs/programme-v4.md` | 16/12/2026 |
 | B028 | Brief | Programme v4 à l'écran : bureau, parcours au survol, niveaux 5×3, cartes, Carnet, CR v2 | Livré, testé | 16/12/2026 |
+| B029 | Brief | Tableau de bord one page, carte des parcours, mission CR visuelle | Livré, testé | 16/12/2026 |
+| B030 | Brief | Audit visuel GPT-6.3-Astra, « Ton niveau », visions de page principale | Livré ; « La ligne claire » retenue | 16/12/2026 |
+| B031 | Brief | Intégration « La ligne claire » et correctifs d'audit | Livré, testé | 16/12/2026 |
+| B032 | Brief | Bureau disruptif (Sous-main, Rose des vents, Travelling) | Livré ; Sous-main retenu | 16/12/2026 |
+| B033 | Brief | Bureau carnet (Le voyageur, Les cimes) | Livré, non retenu | 16/12/2026 |
+| B034 | Brief | Sous-main en page principale, carte des parcours refaite | Livré, testé | 16/12/2026 |
+| B035 | Brief | Audit : Carnet mobile page à page, vol des cartes CR, notes à côté du mail | Livré, testé | 16/12/2026 |
