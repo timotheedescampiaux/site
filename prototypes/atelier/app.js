@@ -288,31 +288,67 @@ function searchBox(label, items, describe, result, limit = items.length) {
   return box;
 }
 
-function levelRule({niveau, echelon, label, sousTitre, points, next, index, paliers}) {
-  const panel = documentPanel("Ton niveau · " + points + (points === 1 ? " point" : " points"));
+const levelSubtitles = {
+  Découverte: "Tu soulèves le capot. Rien ne peut casser.",
+  Pratique: "Dix minutes gagnées par-ci, un mail réglé par-là.",
+  Autonome: "Tu sais quoi lui confier, et quoi garder pour toi.",
+  Avancé: "De « réponds-moi » à « occupe-t’en ».",
+  Référent: "Quand un collègue demande « tu ferais comment ? », c’est à toi qu’il le demande."
+};
+const roman = ["I", "II", "III"];
+function levelRule({niveau, echelon, xp, xpFloor, xpNext, levelIndex, next}) {
+  const panel = documentPanel("Ton niveau");
   panel.classList.add("level-rule");
-  panel.append(element("strong", niveau + " · " + echelon + " — " + label), element("p", sousTitre));
-  const rule = element("div", "", "ruler");
-  const bands = element("div", "", "bands");
-  bands.append(...levels.map(level => element("span", level)));
-  const start = paliers[index].points;
-  const fraction = next ? Math.max(0, (points - start) / (next.points - start)) : 0;
-  rule.style.setProperty("--fill", (index + fraction) * 100 / (paliers.length - 1) + "%");
-  paliers.forEach((p, i) => {
-    const name = p.niveau + " · " + p.echelon + " — " + p.label + " · " + p.points + " pts";
-    const mark = element("span", "", p.reached ? "reached" : "");
-    mark.tabIndex = 0;
-    mark.setAttribute("role", "img");
-    mark.setAttribute("aria-label", name);
-    if (i === index) mark.setAttribute("aria-current", "step");
-    mark.append(element("span", name));
-    rule.append(mark);
+  const fraction = next ? Math.min(1, Math.max(0, (xp - xpFloor) / (xpNext - xpFloor))) : 1;
+  const stairs = element("ol", "", "stairs");
+  levels.forEach((name, i) => {
+    const step = element("li", "", i > levelIndex ? "future" : "");
+    step.title = levelSubtitles[name];
+    step.style.setProperty("--rise", i * 17 + "px");
+    const edge = emblem("M0 17V0H100");
+    edge.setAttribute("viewBox", "0 0 100 17");
+    edge.setAttribute("preserveAspectRatio", "none");
+    step.append(edge, element("span", name));
+    if (i === levelIndex) {
+      step.setAttribute("aria-current", "step");
+      const pencil = emblem("M5 27L7 20L23 4Q25 2 27 4L29 6Q30 8 28 10L12 26Z M7 20L12 26M20 7L25 13M4 29H25");
+      const ticks = element("div", "", "ticks");
+      roman.forEach((label, j) => {
+        const tick = element("span", label);
+        tick.style.setProperty("--amount", (j < echelon - 1 ? 100 : j === echelon - 1 ? fraction * 100 : 0) + "%");
+        ticks.append(tick);
+      });
+      step.append(pencil, ticks);
+    }
+    stairs.append(step);
   });
-  panel.append(bands, rule, element("p", next
-    ? "Plus que " + next.missing + (next.missing === 1 ? " point" : " points") + " pour « " + next.label + " »" + (next.condition ? " · " + next.condition : "")
-    : "Dernier échelon atteint !"));
+  const bar = element("div", "", "xp");
+  bar.style.setProperty("--amount", fraction * 100 + "%");
+  panel.append(element("span", niveau + " " + roman[echelon - 1], "level-badge"),
+    element("p", levelSubtitles[niveau]), stairs, bar,
+    element("p", xp + " XP · " + (next ? "plus que " + next.missingXp + " XP pour " +
+      next.niveau + " " + roman[next.echelon - 1] : "Dernier échelon atteint !")));
   return panel;
 }
+
+const stationArt = {
+  p01: trackEmblems.P5,
+  p02: "M3 9H17M3 9L15 18L20 14M3 9V26H28V17M13 22L16 16L26 5L30 9L19 20ZM23 8L27 12",
+  p03: trackEmblems.P3,
+  p04: "M9 4H22L27 9V24H9ZM22 4V9H27M5 8V28H23M13 14H23M13 18H20",
+  p05: "M4 27H29M6 23V15H10V23ZM14 23V10H18V23ZM22 23V5H26V23Z",
+  p06: missionEmblems["m-recherche"] + " M9 13L12 16L17 10",
+  p07: "M3 6H29M5 6V22H27V6M16 22V28M11 28H21M9 17L14 12L18 15L23 10",
+  p08: "M4 11H28V26H4ZM11 11V6H21V11M4 15Q16 21 28 15M14 17V20H18V17",
+  p09: "M15 11A5 5 0 1 1 5 11A5 5 0 1 1 15 11M2 26Q3 11 18 21L19 26M20 7A5 5 0 0 1 20 17M22 20Q29 20 29 26",
+  p10: trackEmblems.P7,
+  p11: trackEmblems.P4,
+  p12: trackEmblems.P2,
+  p13: "M4 5H28V27H4ZM4 22L12 14L19 21L23 17L28 22M24 11A3 3 0 1 1 18 11A3 3 0 1 1 24 11",
+  p14: "M16 9Q10 5 3 7V25Q10 23 16 27Q22 23 29 25V7Q22 5 16 9V27",
+  p15: "M5 16A11 11 0 0 1 25 10L26 4M25 10H19M27 16A11 11 0 0 1 7 22L6 28M7 22H13",
+  p16: "M12 4H20V11H12ZM16 11V16M7 21V16H25V21M3 21H11V28H3ZM21 21H29V28H21Z"
+};
 
 function showDashboard(moveFocus = true) {
   const data = engine.getDashboard();
@@ -324,41 +360,31 @@ function showDashboard(moveFocus = true) {
   missionQuit.hidden = true;
   const hero = element("section", "", "resume resume-with-scene");
   const text = element("div");
-  const doors = element("div", "", "doors");
-  const task = documentPanel("J’ai une tâche à faire");
-  task.append(searchBox("Je dois…", EMILE_CATALOGUE,
-    m => [m.title, m.task, tracks.get(m.parcours).name].join(" "),
-    m => EMILE_JOUABLES[m.id] ? missionControl(m, m.title, "secondary")
-      : button(m.title + " · Bientôt", () => showTrack(tracks.get(m.parcours), m.id), "secondary"), 5));
-  const progress = documentPanel("Je veux progresser");
+  text.append(element("strong", "Je veux progresser"));
   if (next) {
     const m = catalogue.get(next.moduleId);
-    text.append(element("strong", (isNew ? "Ta première mission" : "On reprend ?") + " · " + m.duration + " min"),
+    text.append(element("p", (isNew ? "Ta première mission" : "On reprend ?") + " · " + m.duration + " min"),
       element("h2", m.title), element("p", next.promise, "resume-promise"),
       element("p", "Tu repars avec… " + (m.tool || "une fiche prospect vérifiée")),
       missionControl(next, "Commencer", "primary"));
-    progress.append(missionControl(next, m.title + " →", "secondary"));
   } else {
     text.append(element("h2", "Tu es à jour."), button("Feuilleter le Carnet", showNotebook));
-    progress.append(button("Revoir les missions", showTracks, "secondary"));
   }
   hero.append(text, document.querySelector("#desk-scene").content.cloneNode(true));
-  const explore = documentPanel("J’ai envie d’explorer");
-  explore.append(button("Voir les 16 parcours →", showTracks, "secondary"));
-  doors.append(task, progress, explore);
   const overview = element("div", "", "overview");
   const weekPanel = documentPanel("Ta semaine");
   weekPanel.append(element("p", "Trois sessions courtes valent mieux qu’un marathon.", "subtitle"),
     element("p", week.thisWeek + " / " + week.weekGoal + " sessions", "stat-value"),
     weekStamps(week), element("p", weekMessage(week), "muted"));
   overview.append(levelRule(data.palier), weekPanel);
-  section.append(hero, doors);
+  section.append(hero, overview, trackMap());
   if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
   const shelf = element("section", "", "shelf");
   const count = EMILE_CARNET.filter(t => unlocked(t, data.toolbox)).length;
   shelf.append(element("h2", "Le Carnet"), element("p", count + " / 30 outils"), button("Feuilleter →", showNotebook, "secondary"));
-  section.append(overview, missionStamps(parcours, totals), shelf, dailyTip(data));
+  section.append(missionStamps(parcours, totals), shelf, dailyTip(data));
   revealOnScroll(section);
+  section.querySelectorAll(".stations").forEach(revealOnScroll);
   if (moveFocus) section.querySelector("h1").focus({preventScroll:true});
 }
 
@@ -367,42 +393,38 @@ function completedIds() {
 }
 
 function showTracks() {
-  const root = mountScreen("Parcours", "193 missions à ton rythme. ★ Pour faire tes premiers pas.");
+  showDashboard(false);
+  const heading = screen.querySelector(".atlas h2");
+  heading.focus({preventScroll:true});
+  heading.scrollIntoView();
+}
+
+function trackMap() {
+  const map = element("section", "", "atlas");
+  const title = element("h2", "La carte des parcours");
+  title.tabIndex = -1;
+  map.append(title, element("p", EMILE_CATALOGUE.length + " missions · ★ Pour faire tes premiers pas"));
   const done = completedIds();
-  let expanded;
   for (const family of new Set(EMILE_PARCOURS.map(p => p.famille))) {
-    const section = element("section", "", "family");
-    const grid = element("div", "", "routes");
+    const zone = element("section", "", "zone");
+    const line = element("div", "", "stations");
     for (const p of EMILE_PARCOURS.filter(t => t.famille === family)) {
-      const card = button("", null, "route");
-      let touch = false;
-      card.onpointerdown = e => { touch = e.pointerType === "touch"; };
-      card.onclick = e => {
-        if (touch && e.detail && expanded !== card) {
-          expanded?.classList.remove("expanded");
-          expanded = card;
-          card.classList.add("expanded");
-        } else showTrack(p);
-      };
-      card.style.setProperty("--p", p.color);
+      const station = button("", () => showTrack(p), "station");
+      station.style.setProperty("--p", p.color);
+      station.style.setProperty("--delay", line.children.length * 55 + "ms");
       const n = p.missions.filter(id => done.has(id)).length;
-      const head = element("span", p.id.slice(1) + (p.missions.some(id => catalogue.get(id).star) ? " ★" : ""), "band");
-      head.append(element("span", "↗"));
-      const details = element("span", "", "fold");
-      const body = element("span");
-      for (const [title, lines] of [["Objectif", [p.objectif]], ["Tu sauras", p.saurs.map(s => "• " + s)],
-        ["Pour qui", [p.pourQui]], ["Par exemple :", [p.exemple]]]) {
-        body.append(element("b", title), ...lines.map(line => element("span", line)));
-      }
-      details.append(body);
-      card.append(head, element("strong", p.name), element("span", p.accroche),
-        element("small", n + " / " + p.missions.length + " missions"), meter(n, p.missions.length, p.name), details);
-      grid.append(card);
+      const star = p.missions.some(id => catalogue.get(id).star);
+      if (star) station.setAttribute("aria-label", p.name + " · Premiers pas · " + p.accroche +
+        " · " + n + " missions sur " + p.missions.length);
+      station.append(emblem(stationArt[p.id]), element("strong", p.name + (star ? " ★" : "")),
+        element("span", p.accroche), meter(n, p.missions.length, p.name),
+        element("small", n + " / " + p.missions.length + " missions"));
+      line.append(station);
     }
-    section.append(element("h2", family), grid);
-    root.append(section);
+    zone.append(element("h3", family), line);
+    map.append(zone);
   }
-  revealOnScroll(root);
+  return map;
 }
 
 function showTrack(p, target) {
@@ -413,6 +435,8 @@ function showTrack(p, target) {
   const list = p.missions.map(id => catalogue.get(id)).sort((a, b) => a.level - b.level);
   root.firstChild.append(element("p", list.filter(m => done.has(m.id)).length + " / " + list.length + " missions"),
     button("← Tous les parcours", showTracks, "secondary"));
+  root.firstChild.append(element("p", p.objectif), element("h2", "Tu sauras"),
+    ...p.saurs.map(item => element("p", "• " + item)), element("p", "Pour qui ? " + p.pourQui));
   const recommended = list.find(m => EMILE_JOUABLES[m.id] && !done.has(m.id));
   if (recommended) root.firstChild.append(missionControl(recommended, "Commencer · " + recommended.title, "primary"));
   levels.forEach((level, i) => {
@@ -635,29 +659,59 @@ function showReportMission() {
     [cards[i], cards[j]] = [cards[j], cards[i]];
   }
 
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const icons = {
+    C1: trackEmblems.P4, C2: "M4 17H17M4 23H13M14 13L21 6L28 13L21 20Z",
+    C3: "M4 6H28V26H4ZM12 6V26M20 6V26M4 12H28",
+    C4: "M5 20V14Q5 8 12 8L9 14H13V20ZM18 20V14Q18 8 25 8L22 14H26V20Z",
+    T1: "M22 16A6 6 0 1 1 10 16A6 6 0 1 1 22 16M16 3V6M16 26V29M3 16H6M26 16H29M7 7L9 9M23 23L25 25M7 25L9 23M23 9L25 7",
+    T2: "M12 9A4 4 0 1 1 4 9A4 4 0 1 1 12 9M12 23A4 4 0 1 1 4 23A4 4 0 1 1 12 23M11 12L28 25M11 20L28 7",
+    T3: missionEmblems["m-skills"], T4: "M12 4H20L18 10H14ZM14 10L11 23L16 28L21 23L18 10"
+  };
+
   function notes() {
     const panel = element("details", "", "report-panel report-notes");
     panel.open = matchMedia("(min-width: 850px)").matches;
-    panel.append(element("summary", cr.notesTitle), ...cr.notes.map(line => element("p", line)));
+    panel.append(element("summary", cr.notesTitle));
+    cr.notes.forEach((line, i) => {
+      const row = element("p");
+      if (i) row.append(element("b", i));
+      row.append(element(line.includes("[INTERNE]") ? "mark" : "span", line.replace(/^\d+\. /, "")));
+      panel.append(row);
+    });
     return panel;
   }
 
+  function envelope() {
+    const body = element("article", "", "draft-lines");
+    body.append(element("header", "À : Claire Ferrand, Marc Pujol"), element("strong", "Objet : Compte rendu copil du 14 janvier"));
+    return body;
+  }
+
   function lines(output, review) {
-    const body = element("div", "", "draft-lines");
+    const body = envelope();
+    let order = 0;
     for (const [key, heading] of Object.entries(output.structured ? cr.sections : {flat:""})) {
       if (heading) body.append(element("h3", heading));
       for (const line of output.lines.filter(l => l.section === key)) {
-        const row = element("div");
-        row.append(element("p", line.text));
-        if (review) {
-          const flag = button("Je ne signe pas", () => {
-            toggle(flagged, line.n);
-            flag.setAttribute("aria-pressed", flagged.includes(line.n));
-          }, "secondary");
-          flag.setAttribute("aria-pressed", flagged.includes(line.n));
-          row.append(flag);
+        if (!review) {
+          const row = element("p", line.text);
+          row.style.animationDelay = order++ * 140 + "ms";
+          body.append(row);
+          continue;
         }
-        body.append(row);
+        const flag = button("", () => {
+          toggle(flagged, line.n);
+          renderFlag();
+        }, "red-pen");
+        function renderFlag() {
+          const active = flagged.includes(line.n);
+          flag.setAttribute("aria-pressed", active);
+          flag.replaceChildren(element("span", line.text));
+          if (active) flag.append(element("em", line.fix || (line.ok ? "À vérifier" : "À supprimer")));
+        }
+        renderFlag();
+        body.append(flag);
       }
     }
     return body;
@@ -671,57 +725,110 @@ function showReportMission() {
 
   function workshop() {
     const columns = element("div", "", "report-columns");
-    const prompt = element("section", "", "report-panel");
+    const prompt = element("section", "", "composer");
     const count = element("h2");
+    count.setAttribute("role", "status");
     const choices = element("div", "", "report-cards");
-    const preview = element("section", "", "report-panel report-response");
-    const metrics = element("p", "", "report-metrics");
+    const slots = element("div", "", "slots");
+    const places = Array.from({length: cr.maxCards}, (_, i) => element("div", i + 1));
+    slots.append(...places);
+    const preview = element("section", "", "report-response");
+    const metrics = element("div", "", "report-metrics");
     metrics.setAttribute("role", "status");
-    const controls = cards.map(card => button(card.text, () => {
-      toggle(selected, card.id);
-      flagged.length = 0;
-      verdict = null;
-      checks.fill(false);
-      update();
-    }, "report-card"));
-    function update() {
-      count.textContent = "Consignes · " + selected.length + " / " + cr.maxCards;
-      controls.forEach((control, i) => {
-        const active = selected.includes(cards[i].id);
-        control.setAttribute("aria-pressed", active);
-        control.disabled = !active && selected.length >= cr.maxCards;
-      });
-      const output = cr.compose(selected);
-      metrics.textContent = "Structuré : " + (output.structured ? "oui" : "non") + " · Éléments manquants : " + output.missing.length;
-      preview.replaceChildren(element("h2", "Compte rendu"), lines(output, false));
+    for (const card of cards) {
+      const home = element("div", "", "card-back");
+      const control = button(card.text, () => {
+        const active = selected.includes(card.id);
+        if (!active && selected.length >= cr.maxCards) {
+          count.textContent = "Main pleine · retire une carte";
+          if (!reduced.matches) choices.animate({translate:["0","6px","-6px","4px","0"]}, 280);
+          return;
+        }
+        const start = control.getBoundingClientRect();
+        const destination = active ? home : places.find(slot => !slot.firstElementChild);
+        const origin = control.parentElement;
+        destination.replaceChildren(control);
+        if (active) origin.textContent = places.indexOf(origin) + 1;
+        control.setAttribute("aria-pressed", !active);
+        toggle(selected, card.id);
+        flagged.length = 0;
+        checks.fill(false);
+        verdict = null;
+        update();
+        control.focus({preventScroll:true});
+        const end = control.getBoundingClientRect();
+        if (!reduced.matches) control.animate([
+          {transform:"translate(" + (start.x-end.x) + "px," + (start.y-end.y) + "px) rotate(-8deg)"},
+          {transform:"none"}
+        ], {duration:380, easing:"ease-out"});
+      }, "report-card");
+      control.prepend(emblem(icons[card.id]));
+      control.setAttribute("aria-pressed", "false");
+      home.append(control);
+      choices.append(home);
     }
-    choices.append(...controls);
-    prompt.append(count, element("p", cr.startPrompt, "report-draft"), metrics, choices);
+    function update() {
+      count.textContent = "Ta demande · " + selected.length + " / " + cr.maxCards;
+      const output = cr.compose(selected);
+      metrics.replaceChildren();
+      for (const [label, on] of [["Structuré", output.structured], ["Rien d’oublié", !output.missing.length]]) {
+        metrics.append(element("span", (on ? "✓ " : "○ ") + label, on ? "lit" : ""));
+      }
+      const typing = element("span", "Claude rédige…", "typing");
+      typing.style.animationDuration = output.lines.length * 140 + 200 + "ms";
+      preview.replaceChildren(metrics, typing, lines(output, false));
+    }
+    prompt.append(count, element("p", cr.startPrompt), slots, choices);
     columns.append(notes(), prompt, preview);
     page.append(columns);
     update();
   }
 
   function feedback() {
-    const mail = element("section", "", "mail");
-    mail.append(element("h2", "Retour de la cliente"),
-      ...verdict.replies.map(reply => element("p", reply)));
-    if (!verdict.replies.length) mail.append(element("p", "Pas de réponse pour l’instant."));
-    page.append(mail, element("h2", verdict.success ? "Compte rendu validé" : "Encore une relecture"));
-    for (const [name, items] of [
-      ["Pièges", verdict.trapLessons],
-      ["Erreurs laissées", verdict.errors.map(l => l.text + " — " + l.why)],
-      ["Éléments manquants", verdict.missing],
-      ["Fausses alertes", verdict.falseAlarms.map(l => l.text)]
-    ]) {
-      if (items.length) page.append(element("h3", name), ...items.map(text => element("p", text)));
+    const mail = element("section", "", "thread");
+    const notice = element("h2", "Nouveau message");
+    if (verdict.replies.length) notice.append(element("b", "1"));
+    else notice.textContent = "Pas de réponse pour l’instant";
+    mail.append(notice);
+    verdict.replies.forEach((reply, i) => {
+      const [name, text] = reply.split(" : «");
+      const bubble = element("div", "", "bubble");
+      bubble.append(element("b", name.startsWith("Mme") ? "CF" : name.startsWith("M.") ? "MP" : "Y"),
+        element("strong", name + " · 14 h " + (12 + i)), element("p", text ? "«" + text : reply));
+      mail.append(bubble);
+    });
+    page.append(mail);
+    if (verdict.success) page.append(element("h2", "Envoyé sans surprise", "sent"));
+    else {
+      const scores = element("div", "", "scores");
+      for (const [label, items] of [
+        ["Erreurs laissées", verdict.errors.map(l => l.why)],
+        ["Oublis", verdict.missing],
+        ["Fausses alertes", verdict.falseAlarms.map(l => l.text)]
+      ]) {
+        const group = element("details");
+        const summary = element("summary", label);
+        summary.prepend(element("b", items.length, items.length ? "" : "clear"));
+        group.append(summary, ...items.map(item => element("p", item)));
+        scores.append(group);
+      }
+      page.append(scores);
+    }
+    for (const id of cr.compose(selected).traps) {
+      const card = cards.find(c => c.id === id);
+      const lesson = element("div", "", "lesson");
+      lesson.append(element("strong", card.text), element("div", card.lesson));
+      page.append(lesson);
     }
     if (verdict.success) {
-      const expert = documentPanel("La version experte");
-      for (const line of cr.expert) expert.append(line.startsWith("**") ?
-        element("h3", line.replaceAll("**", "")) : element("p", line));
-      page.append(expert, element("h3", "Ton prompt"), copyPanel(cr.title, cr.prompt),
-        button("Recommencer", retry, "secondary"));
+      const expert = envelope();
+      const draft = cr.compose(selected).lines;
+      for (const line of cr.expert) {
+        if (line.startsWith("**")) expert.append(element("h3", line.replaceAll("**", "")));
+        else expert.append(element("p", line, draft.some(l => l.text === line) ? "" : "corrected"));
+      }
+      page.append(element("h2", "La version experte · corrigée"), expert, element("h3", "Ton prompt"),
+        copyPanel(cr.title, cr.prompt), button("Recommencer", retry, "secondary"));
     }
   }
 
@@ -806,10 +913,11 @@ function showReportMission() {
     next.disabled = false;
     next.textContent = ["Commencer", "Relire", !verdict ? "Envoyer à la cliente" :
       verdict.success ? "Pour de vrai" : "Recommencer", "J’ai vérifié"][i];
+    if (i === 2 && !verdict) next.prepend(emblem("M3 14L29 3L19 29L14 18ZM14 18L29 3"));
     progress.setAttribute("aria-label", "Écran " + (i + 1) + " sur 4");
     dots.forEach((dot, j) => { dot.className = j === i ? "current" : j < i ? "seen" : ""; });
     page.classList.toggle("report-opening", !i);
-    const title = element("h1", [cr.title, "Écris ta demande", verdict ? "Message envoyé" : "Relis avant d’envoyer", "Pour de vrai"][i]);
+    const title = element("h1", [cr.title, "Choisis jusqu’à quatre cartes", verdict ? "Message envoyé" : "Relis avant d’envoyer", "Pour de vrai"][i]);
     title.tabIndex = -1;
     page.replaceChildren(title);
     if (!i) {
@@ -822,7 +930,7 @@ function showReportMission() {
       page.append(document.querySelector("#desk-scene").content.cloneNode(true), stakes);
     } else if (i === 1) workshop();
     else if (i === 2 && verdict) feedback();
-    else if (i === 2) page.append(element("p", "Signale les lignes à corriger avant l’envoi simulé."), notes(), lines(cr.compose(selected), true));
+    else if (i === 2) page.append(element("p", "Touche une ligne pour la barrer avant l’envoi simulé."), notes(), lines(cr.compose(selected), true));
     else realTry();
     window.scrollTo(0, 0);
     title.focus({preventScroll:true});
