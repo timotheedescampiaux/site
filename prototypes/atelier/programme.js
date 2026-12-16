@@ -2,7 +2,7 @@
    Module : [id, titre, "Tu sauras…", niveau 1-3, activité, outil emporté, durable?, bêta?, missionId|null] */
 window.KENLO_PROGRAMME = [
   { id: "P1", name: "Comment ça marche", short: "Comprendre", color: "sauge", modules: [
-    ["m-devin", "Le devin du mot suivant", "pourquoi l'IA produit du plausible, pas du vrai", 1, "J", "Carte « plausible ≠ vrai »", true, true, null],
+    ["m-devin", "Fiche prospect : le sûr et le deviné", "séparer ce qui est sourcé de ce qui est deviné", 1, "J", "Fiche « sûr / deviné »", true, true, null],
     ["m-voit", "Ce qu'elle voit vraiment", "ce qui entre dans sa fenêtre de contexte", 1, "J", "Liste « ce que je dois lui donner »", true, false, null],
     ["m-aplomb", "L'aplomb du menteur", "pourquoi elle invente, et quand", 1, "J", "Réflexe des 3 signaux", true, false, null],
     ["m-savoir", "Elle peut savoir ?", "distinguer date de coupure, web et fichier joint", 1, "J", "Arbre « peut-elle savoir ? »", true, false, null],
@@ -89,7 +89,7 @@ window.EMILE_JOUABLES = {
   "m-chasse":     { mission: "cr-fiable", title: "Écrire un compte rendu avec l'IA", stamp: "Premier compte rendu fiable",
                     promise: "Fais rédiger ton compte rendu par l'IA en 30 secondes, sans qu'elle invente." },
   "m-devin":      { href: "../missions/devin.html", key: "emile-tampon:Devin démasqué", stamp: "Devin démasqué",
-                    title: "Le devin du mot suivant", promise: "Repère les inventions dans une fiche fournisseur." },
+                    title: "Fiche prospect : le sûr et le deviné", promise: "Prépare une fiche fournisseur où le deviné ne passe plus pour du sûr." },
   "m-rapide":     { href: "../missions/rapide-reflechi.html", key: "emile-tampon:Bon tempo", stamp: "Bon tempo",
                     title: "Rapide ou réfléchi ?", promise: "Choisis le bon mode pour chaque tâche, puis vérifie." },
   "m-assemble":   { href: "../missions/assemble.html", key: "emile-tampon:Demande carrée", stamp: "Demande carrée",
@@ -107,8 +107,8 @@ window.EMILE_JOUABLES = {
 /* Révisions à J2 : un cas inédit de 30 secondes sur le geste central de chaque mission. */
 window.EMILE_REVISIONS = {
   "m-chasse": { question: "Ton compte rendu dit « Livraison confirmée lundi ». Tes notes disent « Livraison : Paul vérifie avec le transporteur ». Tu fais quoi ?",
-    choices: ["Je garde : lundi, c'est probable.", "J'écris « livraison lundi, à confirmer par Paul ».", "Je supprime la ligne."], answer: 1,
-    explain: "Une phrase sans appui dans tes notes ne part pas telle quelle. « À confirmer » garde l'information sans l'inventer." },
+    choices: ["Je garde : lundi, c'est probable.", "J'écris « Livraison : date à confirmer, Paul vérifie avec le transporteur ».", "Je supprime la ligne."], answer: 1,
+    explain: "« Lundi » n'est nulle part dans tes notes : même suivi de « à confirmer », il reste inventé. On garde ce qui est écrit, et on dit qui vérifie." },
   "m-devin": { question: "L'IA te donne, sans source, le numéro SIRET d'un fournisseur. Le format est parfait.",
     choices: ["Je le redemande : si elle redonne le même, c'est bon.", "Je le recopie, le format est le bon.", "Je le vérifie dans l'annuaire officiel avant de l'utiliser."], answer: 2,
     explain: "Un format plausible ne prouve rien, et une erreur peut se répéter à l'identique. Sans source, on vérifie." },
@@ -135,7 +135,8 @@ window.EMILE_REVISIONS = {
 /* Ordre de recommandation des missions jouables, par niveau (0 Découverte, 1 Pratique, 2 Autonome).
    Le premier élément de chaque liste est aussi la mission proposée à la fin de l'onboarding. */
 window.EMILE_ORDRE = [
-  ["m-chasse", "m-devin", "m-assemble", "m-rapide", "m-collable", "m-recherche", "m-skills", "m-sousagents"],
-  ["m-collable", "m-assemble", "m-recherche", "m-rapide", "m-chasse", "m-devin", "m-skills", "m-sousagents"],
+  /* Programme v4 : la pratique d'abord. La mission sur le « mot suivant » (m-devin) passe en dernier. */
+  ["m-chasse", "m-assemble", "m-collable", "m-rapide", "m-sousagents", "m-recherche", "m-devin", "m-skills"],
+  ["m-assemble", "m-collable", "m-chasse", "m-recherche", "m-rapide", "m-sousagents", "m-devin", "m-skills"],
   ["m-skills", "m-sousagents", "m-recherche", "m-collable", "m-rapide", "m-assemble", "m-chasse", "m-devin"]
 ];

@@ -228,6 +228,23 @@
   /* Usage déclaré après la révision : « As-tu resservi l'outil depuis ? » */
   function reportReuse(moduleId, reused) { saved.reuse[moduleId] = { reused: Boolean(reused), at: Date.now() }; persist(); }
 
+  /* Programme v4 : 5 niveaux × 3 échelons (EMILE_PALIERS, catalogue.js). Carte obtenue = 1 point, maîtrisée = 2.
+     Le placement donne un plancher (au plus Pratique 2). Le niveau est un repère, il ne verrouille rien. */
+  const PLACEMENT_FLOOR = [0, 3, 4];
+  function getLevel() {
+    const pal = window.EMILE_PALIERS || [];
+    const all = programme().flatMap(p => p.modules).filter(m => m.playable);
+    const points = all.reduce((s, m) => s + (m.status !== "fait" ? 0 : saved.reviews[m.id] && saved.reviews[m.id].passed ? 2 : 1), 0);
+    let i = 0;
+    pal.forEach((p, k) => { if (points >= p.points) i = k; });
+    i = Math.max(i, PLACEMENT_FLOOR[startingLevel] || 0);
+    const cur = pal[i] || { niveau: LADDER[0], echelon: 1, label: "", sousTitre: "", points: 0 }, nxt = pal[i + 1];
+    return { index: i, total: pal.length, niveau: cur.niveau, echelon: cur.echelon, label: cur.label, sousTitre: cur.sousTitre,
+             points, next: nxt ? { niveau: nxt.niveau, echelon: nxt.echelon, label: nxt.label, points: nxt.points,
+                                   missing: Math.max(0, nxt.points - points), condition: nxt.condition } : null,
+             paliers: pal.map((p, k) => ({ niveau: p.niveau, echelon: p.echelon, label: p.label, points: p.points, reached: k <= i })) };
+  }
+
   function getDashboard() {
     const P = programme(), all = P.flatMap(p => p.modules);
     const states = P.map(trackState);
@@ -253,6 +270,7 @@
       totals: { done: completed, total: all.length, tools: toolbox.length,
                 stamps: playable.filter(m => m.status === "fait").length, playable: playable.length },
       level: LADDER[levelIndex],
+      palier: getLevel(),
       levels: LADDER.slice(),
       trackLevels: LEVELS.slice(),
       review: getReview(),
@@ -275,5 +293,5 @@
   }
 
   window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission: finishMissionAndRecord, getProgress,
-                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, LEVELS };
+                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, getLevel, LEVELS };
 })();
