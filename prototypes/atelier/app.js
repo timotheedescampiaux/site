@@ -528,11 +528,12 @@ function showNotebook() {
     ...EMILE_CARNET.find(t => t.n === n), name, tab
   })));
   let index = Math.max(0, pages.findIndex(t => unlocked(t, toolbox)));
-  const root = mountScreen("Le Carnet", "Survole un bord pour feuilleter. Les flèches du clavier marchent aussi.");
+  const mobile = matchMedia("(width < 700px)");
+  const hint = "Survole un bord pour feuilleter. Les flèches du clavier marchent aussi.";
+  const root = mountScreen("Le Carnet", hint);
   root.className = "notebook";
   const nav = element("div", "", "tabs");
   const book = element("div", "", "book");
-  book.setAttribute("aria-label", "Double page");
   const spread = element("div", "", "spread");
   spread.setAttribute("aria-live", "polite");
   const counter = element("strong");
@@ -592,18 +593,38 @@ function showNotebook() {
       right.setAttribute("aria-hidden", "true");
       right.append(element("span", "É"));
     }
-    spread.replaceChildren(left, right);
+    if (mobile.matches) {
+      if (tool) left.append(...right.children);
+      spread.replaceChildren(left);
+    } else spread.replaceChildren(left, right);
     spread.setAttribute("aria-label", t.name + " · page " + (index + 1));
     counter.textContent = (index + 1) + " / " + pages.length;
     prev.disabled = !index;
     next.disabled = index === pages.length - 1;
     [...nav.children].forEach((control, i) => control.setAttribute("aria-pressed", i === t.tab));
+    if (mobile.matches) {
+      const tab = nav.children[t.tab];
+      nav.scrollLeft += tab.getBoundingClientRect().left - nav.getBoundingClientRect().left
+        + (tab.offsetWidth - nav.clientWidth) / 2;
+    }
     return true;
   }
   const finder = searchBox("Chercher un outil…", pages, t => t.nom + " " + catalogue.get(t.mission).title,
     (t, clear) => button(unlocked(t, toolbox) ? t.nom : "Se débloque avec : " + catalogue.get(t.mission).title,
       () => { clear(); turn(pages.indexOf(t)); }, "secondary"));
-  root.append(finder, nav, book, controls);
+  root.append(finder, nav);
+  function layout() {
+    stop();
+    root.querySelector(".subtitle").textContent = mobile.matches
+      ? "Fais glisser la page ou utilise les flèches pour feuilleter." : hint;
+    book.setAttribute("aria-label", mobile.matches ? "Page" : "Double page");
+    prev.textContent = mobile.matches ? "‹" : "←";
+    next.textContent = mobile.matches ? "›" : "→";
+    if (mobile.matches) root.append(controls, book);
+    else root.append(book, controls);
+    turn(index);
+  }
+  mobile.addEventListener("change", layout, {signal: session.signal});
   session.signal.addEventListener("abort", stop);
   window.addEventListener("blur", stop, {signal: session.signal});
   document.addEventListener("keydown", e => {
@@ -622,7 +643,7 @@ function showNotebook() {
     if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) turn(index - Math.sign(dx));
     start = null;
   };
-  turn(index);
+  layout();
   revealOnScroll(root);
 }
 
@@ -682,10 +703,10 @@ function showReportMission() {
     T3: missionEmblems["m-skills"], T4: "M12 4H20L18 10H14ZM14 10L11 23L16 28L21 23L18 10"
   };
 
-  function notes() {
-    const panel = element("details", "", "report-panel report-notes");
-    panel.open = matchMedia("(min-width: 850px)").matches;
-    panel.append(element("summary", cr.notesTitle));
+  function notes(review = false) {
+    const panel = element(review ? "aside" : "details", "", "report-panel report-notes");
+    if (!review) panel.open = matchMedia("(min-width: 850px)").matches;
+    panel.append(element(review ? "h2" : "summary", cr.notesTitle));
     cr.notes.forEach((line, i) => {
       const row = element("p");
       if (i) row.append(element("b", i));
@@ -693,6 +714,29 @@ function showReportMission() {
       panel.append(row);
     });
     return panel;
+  }
+
+  function reviewMail() {
+    const review = element("div", "", "mail-review");
+    const drawer = element("dialog", "", "notes-drawer");
+    drawer.setAttribute("aria-label", cr.notesTitle);
+    drawer.append(button("Fermer", () => drawer.close(), "secondary"));
+    const open = button("Revoir les notes", () => drawer.showModal(), "secondary");
+    open.setAttribute("aria-haspopup", "dialog");
+    const source = notes(true);
+    const wide = matchMedia("(min-width: 1024px)");
+    function arrange() {
+      if (wide.matches) {
+        drawer.close();
+        review.prepend(source);
+      } else drawer.append(source);
+      open.hidden = wide.matches;
+    }
+    review.append(open, drawer, lines(cr.compose(selected), true));
+    arrange();
+    wide.onchange = arrange;
+    page.append(element("p", "Touche une ligne pour la barrer avant l’envoi simulé."), review);
+    return () => { wide.onchange = null; };
   }
 
   function envelope() {
@@ -745,19 +789,42 @@ function showReportMission() {
     const slots = element("div", "", "slots");
     const places = Array.from({length: cr.maxCards}, (_, i) => element("div", i + 1));
     slots.append(...places);
+    const compact = matchMedia("(max-width: 1000px)");
+    const result = element("span", "", "card-result");
+    result.setAttribute("role", "status");
+    page.append(result);
+    let dismiss;
+    function notify(event, message) {
+      if (!compact.matches) return;
+      clearTimeout(dismiss);
+      const rect = event.currentTarget.getBoundingClientRect();
+      result.textContent = message;
+      const x = event.detail ? event.clientX : rect.left + rect.width / 2;
+      const y = event.detail ? event.clientY : rect.top + rect.height / 2;
+      result.style.left = Math.max(8, Math.min(x - result.offsetWidth / 2, innerWidth - result.offsetWidth - 8)) + "px";
+      result.style.top = Math.max(8, Math.min(y - result.offsetHeight - 12,
+        nav.getBoundingClientRect().top - result.offsetHeight - 8)) + "px";
+      dismiss = setTimeout(() => { result.textContent = ""; }, 1500);
+    }
+    const shortNames = {C1:"Interne", C2:"Faits", C3:"Plan", C4:"Réserves",
+      T1:"Ton", T2:"Brièveté", T3:"Complet", T4:"Rôle"};
     const preview = element("section", "", "report-response");
     const metrics = element("div", "", "report-metrics");
     metrics.setAttribute("role", "status");
     for (const card of cards) {
       const home = element("div", "", "card-back");
-      const control = button(card.text, () => {
+      const control = button("", event => {
         const active = selected.includes(card.id);
         if (!active && selected.length >= cr.maxCards) {
+          notify(event, "Retire une carte");
           count.textContent = "Main pleine · retire une carte";
           if (!reduced.matches) choices.animate({translate:["0","6px","-6px","4px","0"]}, 280);
           return;
         }
+        notify(event, active ? "Carte retirée" : card.good ? "✓ Juste" : "À revoir");
         const start = control.getBoundingClientRect();
+        const flying = compact.matches && !active && !reduced.matches ? control.cloneNode(true) : null;
+        if (compact.matches && !active) home.style.minHeight = home.offsetHeight + "px";
         const destination = active ? home : places.find(slot => !slot.firstElementChild);
         const origin = control.parentElement;
         destination.replaceChildren(control);
@@ -770,12 +837,26 @@ function showReportMission() {
         update();
         control.focus({preventScroll:true});
         const end = control.getBoundingClientRect();
-        if (!reduced.matches) control.animate([
+        if (flying) {
+          flying.inert = true;
+          flying.classList.add("flying-card");
+          Object.assign(flying.style, {left: start.x + "px", top: start.y + "px",
+            width: start.width + "px", height: start.height + "px"});
+          page.append(flying);
+          const flight = flying.animate([
+            {transform: "none"},
+            {transform: `translate(${end.x-start.x}px, ${end.y-start.y}px) scale(${end.width/start.width}, ${end.height/start.height})`}
+          ], {duration: 320, easing: "ease-out"});
+          flight.onfinish = flight.oncancel = () => flying.remove();
+        } else if (!compact.matches && !reduced.matches) control.animate([
           {transform:"translate(" + (start.x-end.x) + "px," + (start.y-end.y) + "px) rotate(-8deg)"},
           {transform:"none"}
         ], {duration:380, easing:"ease-out"});
       }, "report-card");
-      control.prepend(emblem(icons[card.id]));
+      control.append(emblem(icons[card.id]), element("span", card.text));
+      control.dataset.short = shortNames[card.id];
+      control.setAttribute("aria-label", card.text);
+      control.title = card.text;
       control.setAttribute("aria-pressed", "false");
       home.append(control);
       choices.append(home);
@@ -918,7 +999,10 @@ function showReportMission() {
     show(index + 1);
   }
 
+  let cleanupReview;
+  session.signal.addEventListener("abort", () => cleanupReview?.(), {once:true});
   function show(i) {
+    cleanupReview?.();
     index = i;
     back.hidden = i === 0;
     next.disabled = false;
@@ -946,7 +1030,7 @@ function showReportMission() {
       page.append(document.querySelector("#desk-scene").content.cloneNode(true), stakes);
     } else if (i === 1) workshop();
     else if (i === 2 && verdict) feedback();
-    else if (i === 2) page.append(element("p", "Touche une ligne pour la barrer avant l’envoi simulé."), notes(), lines(cr.compose(selected), true));
+    else if (i === 2) cleanupReview = reviewMail();
     else realTry();
     window.scrollTo(0, 0);
     title.focus({preventScroll:true});
