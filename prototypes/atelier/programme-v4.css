@@ -283,7 +283,7 @@ html:has(.report-mission) { scroll-padding-bottom: calc(var(--report-footer, 8re
 }
 
 .mail-review { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(0,1fr); }
-.mail-review > button { position: sticky; top: 8px; z-index: 1; justify-self: start; }
+.mail-review > button { justify-self: start; }
 .mail-review .report-notes { rotate: none; }
 .mail-review .report-notes h2 { margin-bottom: 10px; font-size: 1.1rem; }
 .notes-drawer { margin: auto auto 0; width: min(100%,720px); max-width: 100%; max-height: 82dvh;
@@ -292,10 +292,54 @@ html:has(.report-mission) { scroll-padding-bottom: calc(var(--report-footer, 8re
 .notes-drawer::backdrop { background: #142f5080; }
 .notes-drawer button { display: block; position: sticky; top: 0; z-index: 1; margin: 0 0 8px auto; }
 html:has(.notes-drawer[open]) { overflow: hidden; }
-.mail-review .red-pen { scroll-margin-top: 64px; }
 @media (min-width: 1024px) {
   .report-page:has(.mail-review) { width: 100%; }
   .mail-review { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; }
-  .mail-review .report-notes { position: sticky; top: 12px; max-height: calc(100dvh - var(--report-footer, 8rem) - 32px); overflow: auto; }
-  .mail-review .red-pen { scroll-margin-top: 12px; }
+  .mail-review .report-notes { position: sticky; top: 88px; max-height: calc(100dvh - var(--report-footer, 8rem) - 104px); overflow: auto; }
+}
+
+.review-banner, .review-bar {
+  background: #23466b; color: white; border-radius: 12px; padding: 14px 16px;
+}
+.review-banner { margin-block: 8px 14px; font-size: 1.1rem; }
+.review-banner strong { color: #ffdb96; white-space: nowrap; }
+.review-guide { font-weight: 600; font-size: clamp(1.15rem, 2vw, 1.35rem); max-width: 65ch; }
+.review-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  position: sticky; top: 0; z-index: 3; padding: 8px 12px; min-height: 62px;
+}
+.review-bar.complete { background: #175740; }
+.review-bar button { flex: none; max-width: 48%; padding: 4px 10px; }
+.report-mission button { min-height: 44px; }
+.report-mission button[hidden] { display: none; }
+.report-nav button.primary { flex: 0 1 auto; min-width: 0; }
+.report-nav svg { flex: none; }
+.mail-review :is(section,.red-pen) { scroll-margin-top: 110px; }
+.mail-review .hinted { background: #fff1bb; box-shadow: 0 0 0 4px #fff1bb; border-radius: 4px; }
+.mail-review .red-pen { position: relative; cursor: pointer; padding-right: 34px; transition: background .18s; }
+.red-pen svg, .pen-demo svg {
+  position: absolute; right: 4px; top: 12px; width: 22px; height: 22px;
+  fill: none; stroke: var(--pen); stroke-width: 2; stroke-linejoin: round; transition: transform .2s;
+}
+.red-pen:is(:hover,:focus-visible,:active) svg { transform: scale(1.15) rotate(-10deg); stroke-width: 2.6; }
+.red-pen:active { background: #ffdfd5; }
+.pen-demo {
+  display: flex; gap: 8px 32px; flex-wrap: wrap; align-items: center;
+  color: var(--pen); padding: 12px 16px; background: #fce9e3; border-radius: 12px;
+}
+.pen-demo span { position: relative; color: #193958; }
+.pen-demo svg { right: -22px; top: calc(50% - 19px); }
+@media (prefers-reduced-motion: no-preference) {
+  .pen-demo span { background: linear-gradient(var(--pen),var(--pen)) left center/0 2px no-repeat; animation: demo-line 2.6s; }
+  .pen-demo svg { animation: demo-pen 2.6s; }
+}
+@keyframes demo-line { 0%,15%,85% { background-size: 0 2px; } 45%,65% { background-size: 100% 2px; } }
+@keyframes demo-pen { 0%,15%,85% { right: calc(100% - 22px); } 45%,65%,100% { right: -22px; } }
+@media (max-width: 540px) {
+  .report-mission .report-nav { flex-wrap: nowrap; }
+  .report-nav button.secondary { flex: none; }
+  .report-nav .primary { justify-content: center; line-height: 1.3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mail-review .red-pen, .mail-review .red-pen svg { transition: none; transform: none; }
 }

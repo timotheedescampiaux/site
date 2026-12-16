@@ -716,7 +716,28 @@ function showReportMission() {
     return panel;
   }
 
+  const penPath = "M4 28L6 21L23 4Q25 2 28 5Q30 7 28 9L11 26ZM20 7L25 12M6 21L11 26";
+  let demonstrated = false;
+  try { demonstrated = sessionStorage.getItem("emile.cr.pen") === "1"; } catch {}
+
   function reviewMail() {
+    const output = cr.compose(selected);
+    const errors = output.lines.filter(line => !line.ok);
+    const bar = element("div", "", "review-bar");
+    const status = element("strong");
+    status.setAttribute("role", "status");
+    const hint = button("Un indice", showHint, "secondary");
+    bar.append(status, hint);
+    page.append(element("p", "Compare chaque phrase à tes notes. Si l’IA a inventé ou durci quelque chose, touche la phrase pour la rayer.", "review-guide"), bar);
+    if (!demonstrated) {
+      const demo = element("div", "", "pen-demo");
+      const sample = element("span", "Avant le 24 janvier");
+      sample.append(emblem(penPath));
+      demo.append(sample, element("strong", "Touche pour rayer, touche encore pour annuler"));
+      page.append(demo);
+      demonstrated = true;
+      try { sessionStorage.setItem("emile.cr.pen", "1"); } catch {}
+    }
     const review = element("div", "", "mail-review");
     const drawer = element("dialog", "", "notes-drawer");
     drawer.setAttribute("aria-label", cr.notesTitle);
@@ -732,11 +753,49 @@ function showReportMission() {
       } else drawer.append(source);
       open.hidden = wide.matches;
     }
-    review.append(open, drawer, lines(cr.compose(selected), true));
+    let timer, target;
+    const mail = lines(output, changed);
+    review.append(open, drawer, mail);
     arrange();
     wide.onchange = arrange;
-    page.append(element("p", "Touche une ligne pour la barrer avant l’envoi simulé."), review);
-    return () => { wide.onchange = null; };
+    page.append(review);
+
+    function remaining() {
+      return errors.filter(line => !flagged.includes(line.n));
+    }
+    function showHint() {
+      target = remaining()[0];
+      const number = {hist:1, bascule:2, formation:3, interne:4, export:5, planb:5, reserve:6, copil:8}[target.id];
+      const section = mail.querySelector('[data-section="' + target.section + '"]');
+      section.classList.add("hinted");
+      const note = number && source.querySelectorAll("p")[number];
+      hint.textContent = note ? "Compare avec ta note " + number : "Cet ajout est absent des notes";
+      section.scrollIntoView({block:"start"});
+      if (note) {
+        note.classList.add("hinted");
+        if (!wide.matches) drawer.showModal();
+        const container = wide.matches ? source : drawer;
+        container.scrollTop += note.getBoundingClientRect().top - container.getBoundingClientRect().top - 80;
+      }
+    }
+    function changed(line) {
+      const left = remaining().length;
+      const found = errors.length - left;
+      status.textContent = left ? `Erreurs rayées : ${found} / ${errors.length}` : "✓ Tout est rayé. Tu peux envoyer.";
+      bar.classList.toggle("complete", !left);
+      next.replaceChildren(emblem("M3 14L29 3L19 29L14 18ZM14 18L29 3"),
+        "Envoyer à la cliente" + (left ? ` (${found}/${errors.length} trouvées)` : ""));
+      if (line && (line.ok || (!flagged.includes(line.n) && left > 1))) return;
+      clearTimeout(timer);
+      if (target && !flagged.includes(target.n)) return;
+      target = null;
+      review.querySelectorAll(".hinted").forEach(node => node.classList.remove("hinted"));
+      hint.hidden = true;
+      hint.textContent = "Un indice";
+      if (left) timer = setTimeout(() => { hint.hidden = false; }, 20000);
+    }
+    changed();
+    return () => { clearTimeout(timer); wide.onchange = null; };
   }
 
   function envelope() {
@@ -745,13 +804,18 @@ function showReportMission() {
     return body;
   }
 
-  function lines(output, review) {
+  function lines(output, onFlag) {
     const body = envelope();
     let order = 0;
     for (const [key, heading] of Object.entries(output.structured ? cr.sections : {flat:""})) {
-      if (heading) body.append(element("h3", heading));
+      const group = onFlag ? element("section") : body;
+      if (onFlag) {
+        group.dataset.section = key;
+        body.append(group);
+      }
+      if (heading) group.append(element("h3", heading));
       for (const line of output.lines.filter(l => l.section === key)) {
-        if (!review) {
+        if (!onFlag) {
           const row = element("p", line.text);
           row.style.animationDelay = order++ * 140 + "ms";
           body.append(row);
@@ -760,15 +824,16 @@ function showReportMission() {
         const flag = button("", () => {
           toggle(flagged, line.n);
           renderFlag();
+          onFlag(line);
         }, "red-pen");
         function renderFlag() {
           const active = flagged.includes(line.n);
           flag.setAttribute("aria-pressed", active);
-          flag.replaceChildren(element("span", line.text));
+          flag.replaceChildren(element("span", line.text), emblem(penPath));
           if (active) flag.append(element("em", line.fix || (line.ok ? "À vérifier" : "À supprimer")));
         }
         renderFlag();
-        body.append(flag);
+        group.append(flag);
       }
     }
     return body;
@@ -809,6 +874,8 @@ function showReportMission() {
     const shortNames = {C1:"Interne", C2:"Faits", C3:"Plan", C4:"Réserves",
       T1:"Ton", T2:"Brièveté", T3:"Complet", T4:"Rôle"};
     const preview = element("section", "", "report-response");
+    const banner = element("div", "", "review-banner");
+    banner.setAttribute("role", "status");
     const metrics = element("div", "", "report-metrics");
     metrics.setAttribute("role", "status");
     for (const card of cards) {
@@ -837,6 +904,9 @@ function showReportMission() {
         update();
         control.focus({preventScroll:true});
         const end = control.getBoundingClientRect();
+        const bounds = banner.getBoundingClientRect();
+        if (selected.length === cr.maxCards && (bounds.top < 0 || bounds.bottom > nav.getBoundingClientRect().top))
+          banner.scrollIntoView({block:"center", behavior: reduced.matches ? "instant" : "smooth"});
         if (flying) {
           flying.inert = true;
           flying.classList.add("flying-card");
@@ -870,7 +940,12 @@ function showReportMission() {
       }
       const typing = element("span", "Claude rédige…", "typing");
       typing.style.animationDuration = output.lines.length * 140 + 200 + "ms";
-      preview.replaceChildren(metrics, typing, lines(output, false));
+      const total = output.lines.filter(line => !line.ok).length;
+      const good = selected.length === cr.maxCards && !output.traps.length;
+      banner.replaceChildren(good ? "✓ Bonne demande. Mais même bien briefée, l’IA invente parfois. " : "L’IA a rédigé ton mail. ",
+        element("strong", total + (total === 1 ? " erreur" : " erreurs")),
+        good ? " se cachent dans ce mail." : (total === 1 ? " s’y cache" : " s’y cachent") + " : à toi de " + (total === 1 ? "la" : "les") + " trouver.");
+      preview.replaceChildren(metrics, banner, typing, lines(output, false));
     }
     prompt.append(count, element("p", cr.startPrompt), slots, choices);
     columns.append(notes(), prompt, preview);
@@ -1006,9 +1081,8 @@ function showReportMission() {
     index = i;
     back.hidden = i === 0;
     next.disabled = false;
-    next.textContent = ["Commencer", "Relire", !verdict ? "Envoyer à la cliente" :
+    next.textContent = ["Commencer", "Relire et rayer les erreurs →", !verdict ? "" :
       verdict.success ? "Pour de vrai" : "Recommencer", "J’ai vérifié"][i];
-    if (i === 2 && !verdict) next.prepend(emblem("M3 14L29 3L19 29L14 18ZM14 18L29 3"));
     stage.textContent = (i + 1) + " / 4 · " + ["L’enjeu", "Les cartes", verdict ? "Le verdict" : "La relecture", "Pour de vrai"][i];
     progress.setAttribute("aria-label", stage.textContent);
     dots.forEach((dot, j) => { dot.className = j === i ? "current" : j < i ? "seen" : ""; });
