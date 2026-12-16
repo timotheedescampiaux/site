@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
 </head>
 <body>
 <header class="masthead">
@@ -25,6 +26,8 @@
 </main>
 <script src="../atelier/enjeux.js"></script>
 <script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/carnet.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -54,7 +57,7 @@ mission({
   id: "m-recherche", title: "Recherche approfondie",
   takeaway: "Une méthode en trois passes pour vérifier un rapport sourcé.",
   stamp: "Tête chercheuse", threshold: 3,
-  tool: textTool("La relecture en trois passes", "Cadre la question, la zone et la période. Ouvre chaque source et retrouve la phrase exacte. Vérifie le périmètre et la méthode avant de reprendre un chiffre. Si la page manque ou que l’extrait ne suffit pas, laisse le chiffre de côté."),
+  tool: textTool("La relecture en trois passes", Carnet.texts["m-recherche"]),
   attempt: {
     text: "Lance une recherche approfondie si ton outil la propose. Relis son plan avant de démarrer.",
     html: textTool("Un brief sur les cosmétiques solides", "Prépare une note sourcée sur les ventes de cosmétiques solides en France en 2025. Pour chaque chiffre, indique le périmètre, la période, le lien et l’extrait exact. Si la donnée manque, écris « non trouvé ».", "essai") +

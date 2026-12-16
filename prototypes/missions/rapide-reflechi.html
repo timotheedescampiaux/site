@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
 </head>
 <body>
 <header class="masthead">
@@ -25,6 +26,8 @@
 </main>
 <script src="../atelier/enjeux.js"></script>
 <script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/carnet.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -45,7 +48,7 @@ mission({
   id: "m-rapide", title: "Rapide ou réfléchi ?",
   takeaway: "Une grille pour choisir le mode et savoir quand ouvrir la source.",
   stamp: "Bon tempo", threshold: 4,
-  tool: textTool("La grille en trois questions", "La tâche est-elle une reformulation ? Essaie le mode rapide. Faut-il croiser des contraintes ? Le mode réfléchi peut aider. Une information manque ? Ouvre la source. Sur un planning, vérifie chaque repos et chaque effectif."),
+  tool: textTool("La grille en trois questions", Carnet.texts["m-rapide"]),
   attempt: {
     text: "Compare le repos et l’effectif donnés par les deux modes.",
     html: textTool("Consigne à copier", "Avec cinq techniciens et 11 h de repos minimum, vérifie ces transitions. Trois terminent à 1 h, quatre doivent monter à 8 h. Trois terminent dimanche à 0 h, trois doivent démonter dimanche à 9 h. Donne le repos et le manque d’effectif pour chaque transition.", "essai") +

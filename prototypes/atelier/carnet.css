@@ -1,0 +1,95 @@
+.album .intro { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+.album input { width: min(100%, 330px); min-height: 48px; padding: 10px 16px; border: 1px solid #627589; border-radius: 24px; color: #142f50; }
+.album input::placeholder { color: #495f78; }
+.album .dashboard-meter { height: 9px; width: 240px; max-width: 100%; border-radius: 8px; }
+.album h2 { display: flex; align-items: center; gap: 14px; color: var(--family); margin: 36px 0 16px; }
+.album h2::after { content: ""; flex: 1; border-top: 1px solid; opacity: .35; }
+.album-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: clamp(12px,1.6vw,22px); }
+.album-card { display: grid; grid-template-columns: minmax(0,1fr); padding: 0; background: transparent; border: none; border-radius: 16px; perspective: 750px; }
+.collectible {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; position: relative;
+  box-sizing: border-box; width: 100%; aspect-ratio: 5/7; min-height: min-content; min-width: 0; padding: 14px; gap: 6px;
+  text-align: center; color: var(--family); border: 2px solid; border-radius: 16px; overflow-wrap: anywhere;
+  background: linear-gradient(155deg,color-mix(in srgb,var(--family) 12%,white),white 68%,#fff6e1);
+  box-shadow: inset 0 0 0 4px white, 0 3px var(--family), 0 9px 15px #102d4926;
+}
+.collectible .serial { display: flex; align-items: center; justify-content: space-between; width: 100%; font: 700 .85rem/1.5 var(--sans); }
+.serial b { color: #422800; background: #ffda90; padding: 1px 7px; border-radius: 10px; font-size: .76rem; }
+.collectible svg {
+  width: 66%; height: auto; min-height: 56px; border-radius: 50%; padding: 6%; box-sizing: border-box;
+  background: color-mix(in srgb,var(--family) 10%,white); outline: 1px dashed currentColor; outline-offset: 3px;
+  fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round;
+}
+.collectible strong { font: 700 clamp(1rem,1.55vw,1.26rem)/1.23 var(--serif); color: #142f50; }
+.collectible small { font: 700 .85rem/1.4 var(--sans); }
+.collectible.ink-back {
+  --edge: color-mix(in srgb,var(--family) 65%,black);
+  color: #ffda90; border-color: var(--edge);
+  background: repeating-linear-gradient(45deg,#0002 0 4px,transparent 4px 8px) var(--family);
+  box-shadow: inset 0 0 0 5px var(--edge),inset 0 0 0 6px #f6d088,0 3px var(--edge),0 9px 15px #102d4926;
+}
+.ink-back .serial span { font-size: .75rem; }
+.ink-back svg {
+  width: 60%; padding: 8%; background: var(--edge); stroke-width: 1.1;
+  outline: 1px solid #efc580aa; outline-offset: 2px;
+}
+.ink-back strong { color: #fff6df; font-size: .95rem; min-height: 2.46em; display: grid; align-items: center; }
+.album-card:is(:hover,:focus-visible) .collectible { outline: 3px solid #996018; outline-offset: 3px; }
+.card-detail {
+  margin: auto; padding: 18px 24px 24px; width: min(410px,92vw); max-height: 92dvh; box-sizing: border-box;
+  border: 3px solid var(--family); border-radius: 22px; background: #fffdf7; text-align: center; color: #142f50;
+  overflow-wrap: anywhere; overscroll-behavior: contain;
+}
+body:has(.card-detail[open]) { overflow: hidden; }
+.card-detail::backdrop { background: #081c34c9; }
+.card-detail > div:first-child { display: flex; gap: 8px; }
+.card-detail button { min-height: 44px; min-width: 44px; }
+.card-detail > div:first-child button:last-child { margin-left: auto; }
+.card-detail > div .collectible { aspect-ratio: auto; border: 0; background: transparent; box-shadow: none; padding: 0; gap: 12px; }
+.card-detail > div .serial { justify-content: center; }
+.card-detail > div svg { width: min(50%,21vh); padding: 4%; }
+.card-detail > div strong { font-size: 1.55rem; }
+.card-detail p { margin: 14px 0; }
+.card-detail summary { min-height: 44px; cursor: pointer; color: var(--family); font-weight: bold; }
+.card-detail .primary { background: #f4c374; color: #142f50; }
+.card-detail .primary:is(:hover,:focus-visible) { background: #ffda90; color: #142f50; }
+.card-detail textarea { box-sizing: border-box; }
+.album-reward {
+  display: grid; grid-template-columns: minmax(0,1fr); width: min(210px,100%); margin: 18px auto; text-align: center; text-decoration: none;
+  gap: 16px; perspective: 900px;
+}
+.album-reward .collectible { grid-area: 1/1; backface-visibility: hidden; }
+.album-reward .ink-back { transform: rotateY(-180deg); }
+.album-reward > span:last-child { padding: 12px 6px; min-height: 44px; border-radius: 12px; background: #f4c374; color: #142f50; font-weight: 700; }
+.album-reward:hover > span:last-child { background: #ffda90; }
+@media (max-width: 900px) { .album-grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+@media (max-width: 710px) { .album-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 540px) {
+  .album-grid { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 20px; }
+  .album input { width: 100%; }
+  .album .collectible { padding: 12px; }
+}
+.card-detail > .ink-back { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .album-card .collectible { transition: transform .2s; }
+  .album-card:hover .collectible { transform: translateY(-5px) rotateX(calc((.5 - var(--y,.5))*10deg)) rotateY(calc((var(--x,.5) - .5)*10deg)); }
+  .album-card:hover .collectible:not(.ink-back)::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(circle at calc(var(--x,.5)*100%) calc(var(--y,.5)*100%),#ffe59852,#76dedb33 24%,#c188fa24 40%,transparent 65%);
+  }
+  .card-detail[open] { animation: turn-card .54s ease-in-out; }
+  .card-detail[open] > .ink-back {
+    display: flex; position: absolute; inset: 0; height: 100%; padding: 24px; overflow: hidden;
+    pointer-events: none; transform: rotateY(180deg);
+    animation: hide-back .54s steps(1) forwards;
+  }
+  .album-reward .ink-back { animation: show-back 1s both; }
+  .album-reward .collectible:not(.ink-back) { animation: show-front 1s both; }
+  @keyframes turn-card {
+    from { transform: perspective(1000px) rotateY(-180deg) scale(.45); }
+    to { transform: perspective(1000px) rotateY(0) scale(1); }
+  }
+  @keyframes hide-back { 50%,100% { visibility: hidden; } }
+  @keyframes show-back { 0%,25% { transform: rotateY(0); } }
+  @keyframes show-front { 0%,25% { transform: rotateY(180deg); } }
+}

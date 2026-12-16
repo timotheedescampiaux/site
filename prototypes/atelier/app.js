@@ -240,6 +240,7 @@ function copyField(title, text, rows) {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
+      if (field.closest("details")) field.closest("details").open = true;
       field.focus();
       field.select();
       try {
@@ -260,33 +261,6 @@ const catalogue = new Map(EMILE_CATALOGUE.map(m => [m.id, m]));
 const tracks = new Map(EMILE_PARCOURS.map(p => [p.id, p]));
 const levels = [...new Set(EMILE_PALIERS.map(p => p.niveau))];
 const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
-
-function searchBox(label, items, describe, result, limit = items.length) {
-  const box = element("div", "", "finder");
-  const input = element("input");
-  input.type = "search";
-  input.placeholder = label;
-  input.setAttribute("aria-label", label);
-  const results = element("div");
-  results.setAttribute("aria-live", "polite");
-  input.oninput = () => {
-    const query = normalize(input.value);
-    results.replaceChildren();
-    if (!query) return;
-    const matches = items.filter(item => normalize(describe(item)).includes(query)).slice(0, limit);
-    for (const item of matches) results.append(result(item, () => {
-      input.value = "";
-      results.replaceChildren();
-      input.focus();
-    }));
-    if (!matches.length) results.append(element("p", "Aucun résultat. Essaie un autre mot."));
-  };
-  input.onkeydown = event => {
-    if (event.key === "Enter") results.firstElementChild?.click();
-  };
-  box.append(input, results);
-  return box;
-}
 
 const levelSubtitles = {
   Découverte: "Tu soulèves le capot. Rien ne peut casser.",
@@ -359,7 +333,7 @@ function showDashboard(moveFocus = true) {
     sheet.append(element("h2", m.title), element("p", next.promise),
       missionControl(next, "Commencer　→", "primary"));
   } else {
-    sheet.append(element("h2", "Tu es à jour."), button("Feuilleter le Carnet", showNotebook));
+    sheet.append(element("h2", "Tu es à jour."), button("Voir ma collection →", showNotebook));
   }
   const scene = element("div", "", "desk-art");
   scene.append(document.querySelector("#still-life").content.cloneNode(true));
@@ -370,8 +344,8 @@ function showDashboard(moveFocus = true) {
   section.append(sheet, scene, levelRule(data.palier), weekPanel, trackMap(next?.moduleId));
   if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
   const shelf = button("", showNotebook, "shelf");
-  const count = EMILE_CARNET.filter(t => unlocked(t, data.toolbox)).length;
-  shelf.append(element("strong", "Le Carnet"), element("span", count + " / " + EMILE_CARNET.length + " outils"), element("span", "Feuilleter →"));
+  const count = collection(data).count;
+  shelf.append(element("strong", "Le Carnet"), element("span", count + " / " + EMILE_CARNET.length + " outils"), element("span", "Voir ma collection →"));
   section.append(missionStamps(parcours, totals), shelf, dailyTip(data));
   revealOnScroll(section);
   section.querySelectorAll(".stations").forEach(revealOnScroll);
@@ -490,161 +464,136 @@ function showCard(id) {
   dialog.showModal();
 }
 
-const tabs = [
-  ["Écrire", [3, 7, 8, 9, 16]],
-  ["Organiser", [1, 2, 12, 17, 21]],
-  ["Analyser", [4, 10, 11, 13, 14, 18, 19, 20]],
-  ["Créer", [5, 6, 22, 23]],
-  ["Déléguer", [24, 25, 26, 27]],
-  ["Transmettre", [15, 28, 29, 30]]
-];
-const examples = [
-  "Extrait réduit aux quantités, sans identifiant.", "Virement suspendu en attendant le contre-appel.",
-  "Quel outil est autorisé pour nos brouillons ?", "Additionne les ventes de mars.",
-  "Réponds en trois puces.", "Garde le fond, raccourcis la conclusion.",
-  "Bascule en mai si les écarts restent sous un seuil à définir ensemble.",
-  "Reconnais le retard sans promettre de remise.", "Phrases courtes, verbes actifs, sans jargon.",
-  "Option B, délai de six semaines (p. 4).", "12 lignes extraites, total vérifié de 240 unités.",
-  "Question à poser en premier — quel délai est impératif ?", "Même trimestre, périmètres différents.",
-  "Risque majeur — aucune marge sur le délai.", "Quelle hypothèse ferais-tu en premier ?",
-  "Retenir B pour son délai plus court.", "Deux permanences par jour, aucun doublon.",
-  "Le total mensuel correspond aux 120 commandes.", "Comparer deux offres à partir des tarifs publiés.",
-  "Offre A — installation comprise, maintenance en option.", "Si la date manque, demander confirmation.",
-  "Test 1 — résumer un texte contradictoire.", "Assistant de réunion limité aux notes fournies.",
-  "Essai sur dix lignes fictives, original intact.", "Relecture avant diffusion du bilan.",
-  "Tri des demandes — quotidien, gain à mesurer.", "Prépare la réponse et attends mon accord.",
-  "Toute publication passe par une relecture.", "Cinq minutes pour transformer des notes en actions.",
-  "Deux semaines pour mesurer le temps de relecture."
-];
+function collection({toolbox, parcours, stampedAt}) {
+  const done = new Set(parcours.flatMap(p => p.modules).filter(m => m.status === "fait").map(m => m.id));
+  const cards = Carnet.cards.map(t => {
+    const report = t.mission === EMILE_CR2.moduleId;
+    const item = toolbox.find(x => x.title === t.nom || x.mission === t.mission ||
+      (report && x.title === engine.getMission(EMILE_CR2.id).toolTitle));
+    return {...t, earned: Boolean(item || done.has(t.mission)),
+      text: report ? EMILE_CR2.prompt : item?.text || Carnet.texts[t.mission]};
+  });
+  const earned = cards.filter(t => t.earned);
+  const latest = earned.sort((a, b) => (stampedAt[b.mission] || 0) - (stampedAt[a.mission] || 0))[0];
+  return {cards, count: earned.length, latest};
+}
 
-function unlocked(t, toolbox) {
-  return toolbox.find(item => item.title === t.nom || item.mission === t.mission ||
-    (t.mission === EMILE_CR2.moduleId && item.title === engine.getMission(EMILE_CR2.id).toolTitle));
+function inspectCard(cards, index) {
+  const dialog = element("dialog", "", "card-detail");
+  dialog.setAttribute("aria-labelledby", "tool-name");
+  const nav = element("div");
+  const content = element("div");
+  content.setAttribute("aria-live", "polite");
+  function control(label, name, action) {
+    const b = button(label, action, "secondary");
+    b.setAttribute("aria-label", name);
+    return b;
+  }
+  const close = control("✕", "Fermer", () => dialog.close());
+  close.autofocus = true;
+  const prev = control("←", "Carte précédente", () => show(index - 1));
+  const next = control("→", "Carte suivante", () => show(index + 1));
+  nav.append(prev, next, close);
+  dialog.append(nav, content);
+  dialog.insertAdjacentHTML("beforeend", Carnet.face(cards[index], true));
+  dialog.lastElementChild.setAttribute("aria-hidden", "true");
+
+  function show(to) {
+    const t = cards[to];
+    if (!t) return;
+    index = to;
+    prev.disabled = !index;
+    next.disabled = index === cards.length - 1;
+    dialog.style.setProperty("--family", t.color);
+    content.innerHTML = Carnet.face(t);
+    content.querySelector("strong").id = "tool-name";
+    content.querySelector("small").prepend(t.family + " · ");
+    content.append(element("p", t.quoi));
+    const m = catalogue.get(t.mission);
+    if (t.earned && t.text) {
+      const {field, status, copy} = copyField(t.nom, t.text, 4);
+      const details = element("details", "", "copy-panel");
+      details.append(element("summary", "Lire l’outil"), field);
+      const action = button("Copier l’outil", () => copy());
+      content.append(details, action, status);
+    } else {
+      if (!t.earned) content.append(element("p", "Se gagne avec la mission « " + m.title + " »"));
+      if (EMILE_JOUABLES[m.id]) {
+        const action = missionControl(m, t.earned ? "Revoir la mission" : "Gagner cette carte →", "primary");
+        action.addEventListener("click", () => dialog.close(), true);
+        content.append(action);
+      } else content.append(element("p", "Mission bientôt disponible"));
+    }
+    dialog.scrollTop = 0;
+  }
+  dialog.onkeydown = e => {
+    if (e.target.matches("textarea") || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      show(index + (e.key === "ArrowLeft" ? -1 : 1));
+    }
+  };
+  dialog.onclick = e => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  };
+  dialog.onclose = () => dialog.remove();
+  show(index);
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 function showNotebook() {
-  const {toolbox} = engine.getDashboard();
-  const pages = tabs.flatMap(([name, numbers], tab) => numbers.map(n => ({
-    ...EMILE_CARNET.find(t => t.n === n), name, tab
-  })));
-  let index = Math.max(0, pages.findIndex(t => unlocked(t, toolbox)));
-  const mobile = matchMedia("(width < 700px)");
-  const hint = "Survole un bord pour feuilleter. Les flèches du clavier marchent aussi.";
-  const root = mountScreen("Le Carnet", hint);
-  root.className = "notebook";
-  const nav = element("div", "", "tabs");
-  const book = element("div", "", "book");
-  const spread = element("div", "", "spread");
-  spread.setAttribute("aria-live", "polite");
-  const counter = element("strong");
-  const controls = element("div", "", "pagination");
-  let timer;
-  const stop = () => clearTimeout(timer);
-  function arrow(direction) {
-    const control = button(direction > 0 ? "→" : "←", () => {
-      stop();
-      turn(index + direction);
-    }, "secondary");
-    control.setAttribute("aria-label", direction > 0 ? "Page suivante" : "Page précédente");
-    return control;
-  }
-  function edge(direction) {
-    const zone = element("div", "", "edge");
-    zone.onpointerenter = e => {
-      if (e.pointerType !== "mouse") return;
-      stop();
-      function tick() {
-        if (turn(index + direction)) timer = setTimeout(tick, 900);
-      }
-      timer = setTimeout(tick, 600);
-    };
-    zone.onpointerleave = stop;
-    return zone;
-  }
-  const prev = arrow(-1), next = arrow(1);
-  controls.append(prev, counter, next);
-  book.append(edge(-1), spread, edge(1));
-  tabs.forEach(([name], i) => {
-    const tab = button(name, () => turn(pages.findIndex(t => t.tab === i)), "secondary");
-    tab.style.setProperty("--p", EMILE_PARCOURS[i].color);
-    nav.append(tab);
+  const {cards, count, latest} = collection(engine.getDashboard());
+  const root = mountScreen("Le Carnet", count + " / " + cards.length + " outils");
+  root.className = "album";
+  const input = element("input");
+  input.type = "search";
+  input.placeholder = "Chercher un outil…";
+  input.setAttribute("aria-label", "Chercher un outil ou une mission");
+  root.firstChild.firstChild.append(meter(count, cards.length, "Outils gagnés"));
+  root.firstChild.append(input);
+  const empty = element("p", "", "album-results");
+  empty.setAttribute("role", "status");
+  root.append(empty);
+  let visible = cards;
+  const groups = Carnet.families.map(([family, color]) => {
+    const section = element("section");
+    section.style.setProperty("--family", color);
+    const grid = element("div", "", "album-grid");
+    section.append(element("h2", family), grid);
+    root.append(section);
+    return {family, section, grid};
   });
-  function turn(to) {
-    if (!pages[to]) return false;
-    spread.classList.toggle("reverse", to < index);
-    index = to;
-    const t = pages[to];
-    const m = catalogue.get(t.mission);
-    const tool = unlocked(t, toolbox);
-    const left = element("section"), right = element("section");
-    left.append(element("strong", t.name + " · " + t.palier));
-    if (tool) {
-      left.append(element("h2", t.nom), element("p", t.quoi),
-        element("p", t.n === 7 ? "Remplace les crochets. Vérifie les dates, les chiffres, les décisions et les engagements."
-          : "Copie le modèle et adapte-le à ta tâche. Vérifie le résultat sur un cas connu."),
-        element("h3", "Exemple"), element("p", examples[t.n - 1]));
-      right.append(element("h3", "À emporter"), copyPanel(t.nom, t.n === 7 ? EMILE_CR2.prompt : tool.text, 11));
-    } else {
-      left.append(element("h2", t.nom), element("p", t.quoi), element("h3", "Se débloque avec la mission"),
-        element("p", (m.star ? "★ " : "") + m.title + " · " + m.duration + " min"));
-      if (EMILE_JOUABLES[m.id]) left.append(missionControl(m, "Gagner cet outil →", "primary"));
-      else left.append(element("p", "Mission bientôt disponible.", "muted"));
-      right.className = "watermark";
-      right.setAttribute("aria-hidden", "true");
-      right.append(element("span", "É"));
+  function render(initial) {
+    const q = normalize(input.value);
+    visible = cards.filter(t => normalize([String(t.n).padStart(2, "0"), t.family, t.nom, t.quoi,
+      t.palier, catalogue.get(t.mission).title].join(" ")).includes(q));
+    empty.textContent = visible.length ? "" : "Aucun résultat. Essaie un autre mot.";
+    for (const {family, section, grid} of groups) {
+      grid.replaceChildren();
+      for (const t of visible.filter(t => t.family === family)) {
+        const i = visible.indexOf(t);
+        const b = button("", () => inspectCard(visible, i), "album-card");
+        b.innerHTML = Carnet.face(t, !t.earned, latest === t);
+        b.setAttribute("aria-haspopup", "dialog");
+        if (initial && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          b.animate([{opacity: 0, transform: "translateY(24px) rotate(-5deg)"}, {opacity: 1, transform: "none"}],
+            {duration: 330, delay: i * 26, fill: "backwards", easing: "ease-out"});
+        }
+        if (t.earned) b.onpointermove = e => {
+          if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const r = b.getBoundingClientRect();
+          b.style.setProperty("--x", (e.clientX - r.left) / r.width);
+          b.style.setProperty("--y", (e.clientY - r.top) / r.height);
+        };
+        grid.append(b);
+      }
+      section.hidden = !grid.childElementCount;
     }
-    if (mobile.matches) {
-      if (tool) left.append(...right.children);
-      spread.replaceChildren(left);
-    } else spread.replaceChildren(left, right);
-    spread.setAttribute("aria-label", t.name + " · page " + (index + 1));
-    counter.textContent = (index + 1) + " / " + pages.length;
-    prev.disabled = !index;
-    next.disabled = index === pages.length - 1;
-    [...nav.children].forEach((control, i) => control.setAttribute("aria-pressed", i === t.tab));
-    if (mobile.matches) {
-      const tab = nav.children[t.tab];
-      nav.scrollLeft += tab.getBoundingClientRect().left - nav.getBoundingClientRect().left
-        + (tab.offsetWidth - nav.clientWidth) / 2;
-    }
-    return true;
   }
-  const finder = searchBox("Chercher un outil…", pages, t => t.nom + " " + catalogue.get(t.mission).title,
-    (t, clear) => button(unlocked(t, toolbox) ? t.nom : "Se débloque avec : " + catalogue.get(t.mission).title,
-      () => { clear(); turn(pages.indexOf(t)); }, "secondary"));
-  root.append(finder, nav);
-  function layout() {
-    stop();
-    root.querySelector(".subtitle").textContent = mobile.matches
-      ? "Fais glisser la page ou utilise les flèches pour feuilleter." : hint;
-    book.setAttribute("aria-label", mobile.matches ? "Page" : "Double page");
-    prev.textContent = mobile.matches ? "‹" : "←";
-    next.textContent = mobile.matches ? "›" : "→";
-    if (mobile.matches) root.append(controls, book);
-    else root.append(book, controls);
-    turn(index);
-  }
-  mobile.addEventListener("change", layout, {signal: session.signal});
-  session.signal.addEventListener("abort", stop);
-  window.addEventListener("blur", stop, {signal: session.signal});
-  document.addEventListener("keydown", e => {
-    if (e.target.closest("input,textarea") || e.altKey || e.metaKey || e.ctrlKey) return;
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-      e.preventDefault();
-      turn(index + (e.key === "ArrowLeft" ? -1 : 1));
-    }
-  }, {signal: session.signal});
-  let start;
-  book.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : null; };
-  book.ontouchend = e => {
-    if (!start) return;
-    const dx = e.changedTouches[0].clientX - start.clientX;
-    const dy = e.changedTouches[0].clientY - start.clientY;
-    if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) turn(index - Math.sign(dx));
-    start = null;
-  };
-  layout();
-  revealOnScroll(root);
+  input.oninput = () => render(false);
+  render(true);
 }
 
 function showReportMission() {
@@ -1054,9 +1003,12 @@ function showReportMission() {
     const stamp = button(EMILE_JOUABLES[cr.moduleId].stamp, () => showCard(cr.moduleId), "report-stamp");
     stamp.prepend(emblem(missionEmblems[cr.moduleId]));
     nav.hidden = true;
+    const reward = element("div");
+    reward.innerHTML = Carnet.reward(cr.moduleId);
+    reward.firstChild.onclick = e => { e.preventDefault(); showNotebook(); };
     page.replaceChildren(element("h1", "Mission accomplie"), stamp,
       element("p", "« " + catalogue.get(cr.moduleId).tool + " » rejoint ton Carnet."),
-      button("Ouvrir le Carnet", showNotebook), button("Rejouer", showReportMission, "secondary"),
+      reward.firstChild, button("Rejouer", showReportMission, "secondary"),
       button("Retour au bureau", () => showDashboard(), "secondary"));
     stamp.focus();
   }
@@ -1129,6 +1081,7 @@ const requested = entry.get("parcours");
 const proposal = catalogue.get(entry.get("proposition"));
 const track = tracks.get(requested) || tracks.get(proposal?.parcours);
 if ([EMILE_CR2.id, EMILE_CR2.moduleId].includes(entry.get("mission"))) showReportMission();
+else if (entry.has("carnet")) showNotebook();
 else if (track) showTrack(track, proposal?.id);
 else if (requested) showTracks();
 else showDashboard(false);

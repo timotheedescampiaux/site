@@ -11,7 +11,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
     <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
-  </head>
+  <link rel="stylesheet" href="../atelier/carnet.css">
+</head>
 <body>
 <header class="masthead">
       <div class="masthead-inner">
@@ -25,6 +26,8 @@
 </main>
 <script src="../atelier/enjeux.js"></script>
 <script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/carnet.js"></script>
 <script src="mission.js"></script>
 <script>
 "use strict";
@@ -44,7 +47,7 @@ mission({
   takeaway: "Un brief réutilisable pour répartir, cadrer et contrôler.",
   previous: ["emile.missions.sous-agents.best", 12],
   stamp: "Dossier comparable", threshold: 4,
-  tool: textTool("Le brief de sous-agent", "Confie un lot indépendant à chaque lecteur. Donne les fichiers autorisés, la tâche et le format. Pour des devis, demande le montant TTC, la page, le délai et la garantie. Fais écrire « non précisé » quand l’information manque. Ouvre les sources avant de comparer. Le contexte, les fichiers et les permissions accessibles dépendent de l’outil."),
+  tool: textTool("Le brief de sous-agent", Carnet.texts["m-sousagents"]),
   attempt: {
     text: "Fais lire deux devis fictifs en parallèle. Donne à chaque sous-agent un fichier en lecture seule, puis compare ses résultats à la source.",
     html: `<p>${link("Documentation Claude Code", "https://code.claude.com/docs/en/sub-agents")}</p>`

@@ -115,11 +115,11 @@ body:has(.dashboard) .brand-e { color: #f3bc60; }
 .earned .achievement .achievement-seal { color: #75480f; border-color: currentColor; }
 .shelf {
   display: grid; align-content: center; text-align: left; gap: 9px; position: relative; rotate: -3deg;
-  padding: 42px 18%; min-height: 305px; border: 0; border-left: 12px double #e0b062; border-radius: 4px 18px 18px 4px;
-  background: #122e4b; color: white; box-shadow: 0 4px white,0 7px #a6b6c7,0 11px #16324f,8px 22px 20px #081f3840;
+  padding: 42px 18%; min-height: 305px; border: 7px double #efc580; border-radius: 18px;
+  background: repeating-linear-gradient(45deg,#193958 0 4px,#163453 4px 8px); color: white; box-shadow: 2px 4px white,5px 7px #a6b6c7,8px 11px #16324f,8px 22px 20px #081f3840;
   transition: background .2s,rotate .3s;
 }
-.shelf::after { content: ""; position: absolute; right: 9%; width: 4%; height: 100%; background: #e0b062; box-shadow: 3px 0 #081f3844; }
+.shelf::before { content: "✦"; color: #ffda90; font-size: 3rem; line-height: 1; }
 .shelf strong { font: 700 1.9rem var(--serif); }
 .shelf span:last-child { color: #ffda90; font-weight: bold; margin-top: 14px; }
 .shelf:is(:hover,:focus-visible) { background: #0d233b; outline-color: #ffda90; }

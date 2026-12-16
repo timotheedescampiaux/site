@@ -27,7 +27,7 @@ function mission({id, title, takeaway, stamp, threshold, total = threshold, prev
       return EmileScreens.debrief({
         score, total, stamp, earned, summary, errors,
         tool: toolPage, attempt, restart: start,
-        exit: '<a class="secondary" href="../atelier/index.html">Retour au bureau</a>'
+        exit: (earned && window.Carnet ? Carnet.reward(id) : "") + '<a class="secondary" href="../atelier/index.html">Retour au bureau</a>'
       });
     });
   }

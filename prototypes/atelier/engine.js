@@ -118,6 +118,8 @@
   const R = () => window.EMILE_REVISIONS || {};
   const DAY = 86400000;
   const STORE = "emile.progression.v1";
+  /* Le profil de démonstration garde sa propre progression, séparée de celle d'un inscrit. */
+  const STORE_DEMO = "emile.progression.demo.v1";
   /* Progression persistée : modules faits, boîte à outils, dates des tampons, révisions, jours d'activité. */
   const saved = { done: [], toolbox: [], stampedAt: {}, reviews: {}, reuse: {}, days: [] };
   try { Object.assign(saved, JSON.parse(window.localStorage.getItem(STORE)) || {}); } catch {}
@@ -125,9 +127,8 @@
   toolbox.push(...saved.toolbox);
   let demo = false;
   function persist() {
-    if (demo) return;
     saved.done = [...done]; saved.toolbox = toolbox.slice();
-    try { window.localStorage.setItem(STORE, JSON.stringify(saved)); } catch {}
+    try { window.localStorage.setItem(demo ? STORE_DEMO : STORE, JSON.stringify(saved)); } catch {}
   }
   const today = () => new Date().toISOString().slice(0, 10);
   function recordActivity() {
@@ -151,10 +152,11 @@
   function isDone(id) {
     const st = standaloneMissions[id];
     const ok = done.has(id) || Boolean(st && earnedStamp(st));
-    if (ok && !saved.stampedAt[id] && !demo) {
+    if (ok && !saved.stampedAt[id] && (!demo || st)) {
       let at = 0;
       try { at = Number(window.localStorage.getItem(st ? st.key + ":at" : "")) || 0; } catch {}
-      saved.stampedAt[id] = at || Date.now(); recordActivity();
+      saved.stampedAt[id] = at || Date.now();
+      if (!demo) recordActivity();
     }
     return ok;
   }
@@ -191,6 +193,11 @@
   /* Démo : profil fictif, rien n'est enregistré. Utilisé seulement quand personne n'est inscrit. */
   function loadDemoProfile() {
     demo = true;
+    done.clear(); toolbox.length = 0;
+    Object.keys(saved).forEach(k => { saved[k] = Array.isArray(saved[k]) ? [] : {}; });
+    try { Object.assign(saved, JSON.parse(window.localStorage.getItem(STORE_DEMO)) || {}); } catch {}
+    saved.done.forEach(id => done.add(id));
+    toolbox.push(...saved.toolbox);
     done.add("m-savoir");
     state.streak = { weekGoal: 3, thisWeek: 2, weeks: [3, 2, 3, 1, 2] };
   }
@@ -277,6 +284,7 @@
       trackLevels: LEVELS.slice(),
       review: getReview(),
       toolbox: toolbox.slice(),
+      stampedAt: {...saved.stampedAt},
       week: week()
     };
   }
