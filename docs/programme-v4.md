@@ -409,7 +409,7 @@ Trois **épreuves de passage** (un cas transversal de 5 minutes) ouvrent les niv
 | | 2 | J'obtiens un résultat | 2 | — | Premiers gains en poche. |
 | | 3 | Je sais le corriger | 4 | — | Tu l'utilises déjà toutes les semaines. |
 | **Pratique** | 1 | Je précise ma demande | 7 | — | Tes mails et tes comptes rendus vont plus vite. |
-| | 2 | J'adapte le résultat | 10 | — | *(plafond du test de positionnement)* |
+| | 2 | J'adapte le résultat | 10 | — | Tu adaptes ses réponses à ton besoin. *(plafond du test de positionnement)* |
 | | 3 | Je vérifie mon travail | 14 | 3 parcours touchés | Tu sais quoi lui demander selon la tâche. *(plafond de la bêta : 8 cartes = 16 points)* |
 | **Autonome** | 1 | Je choisis ma méthode | 19 | épreuve de passage n° 1 | On peut te confier un vrai dossier avec l'IA. |
 | | 2 | Je combine les étapes | 25 | — | Tu vérifies juste, sans tout refaire. |

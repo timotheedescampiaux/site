@@ -38,4 +38,4 @@
 | B027 | Brief | Pilote mission hybride compte rendu | Livré, testé | 12/12/2026 |
 | A010 | Avis | Refonte pédagogique (12 missions socle, bug du devis) | Reçu, intégré | 16/12/2026 |
 | A011 | Avis | Programme v4 à l'aveugle (15 parcours, 180 missions) | Fusionné dans `docs/programme-v4.md` | 16/12/2026 |
-| B028 | Brief | Programme v4 à l'écran : bureau, parcours au survol, niveaux 5×3, cartes, Carnet, CR v2 | En cours | 16/12/2026 |
+| B028 | Brief | Programme v4 à l'écran : bureau, parcours au survol, niveaux 5×3, cartes, Carnet, CR v2 | Livré, testé | 16/12/2026 |
