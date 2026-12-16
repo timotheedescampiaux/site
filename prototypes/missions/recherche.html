@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="lot-b.css">
 <link rel="stylesheet" href="../atelier/carnet.css">
 </head>
 <body>
@@ -29,6 +31,8 @@
 <script src="../atelier/catalogue.js"></script>
 <script src="../atelier/carnet.js"></script>
 <script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script src="lot-b.js"></script>
 <script>
 "use strict";
 const scopes = ["Union européenne, avec un zoom France", "France uniquement"];
@@ -69,20 +73,53 @@ mission({
     function defensible(index) {
       return Boolean(claims[index].slide && (index !== 1 || scope === 0));
     }
+    const decisions = [];
+    function slide() {
+      const slots = [0,1].map(n => {
+        const i = selected[n];
+        return `<div class="v-slot">${i === undefined ? "＋ Chiffre " + (n+1) : defensible(i) ? claims[i].slide : claims[i].text}</div>`;
+      });
+      return `<div class="easel v-paper"><header>Comité · Ventes 2025</header>${scopes[scope] || "Cosmétiques solides"}${slots.join("")}</div>`;
+    }
+    function board(i, open) {
+      const claim = claims[i];
+      return `<div class="v-grid report">${slide()}<div>
+        <div class="stack">${claims.map((c,j) => `<span class="${i === j ? "active" : ""}">${["1,2 Md€","35 %","8 sur 10","4 %"][j]}</span>`).join("")}</div>
+        <div class="v-card ${open ? "reverse" : ""}"><header>${claim.text}</header>
+        ${open ? `${Visuel.icon("lens")} ${claim.source}
+          <blockquote>${i === 2 ? `<s class="alert">${claim.quote}</s>` : `<mark>${claim.quote}</mark>`}</blockquote>
+          ${claim.scope || ""}` : "Source au verso"}</div>
+        ${decisions[i] === 1 ? '<div class="v-tools">Corbeille · Fiche écartée</div>' : ""}
+        ${selected.length === 2 && decisions[i] !== 0 ? "<p>Diapo pleine · Reviens sur une fiche pour libérer une place.</p>" : ""}
+        </div></div>`;
+    }
     return {
       pages: [
-        answer("Un marché à présenter au comité", "Choisis le périmètre du rapport sur les ventes 2025 de cosmétiques solides.",
-          scopes, choice => { scope = choice; }),
+        decision({title: "Un marché à présenter au comité", text: "Choisis le périmètre des ventes de cosmétiques solides en 2025.",
+          hint: "Tu peux garder une vue européenne avec un zoom national.", next: "Lire le rapport",
+          options: () => scopes, value: () => scope, select: i => { scope = i; }, preview: slide}),
         ...claims.flatMap((claim, i) => [
-          {...read(`Chiffre ${i + 1} du rapport`, claim.text), next: "Ouvrir la source"},
-          () => answer("Vérifie la source", `Retenir ce chiffre pour « ${scopes[scope]} » ?`,
-            [{label: "Retenir", disabled: selected.length === 2}, "Écarter"],
-            choice => { if (choice === 0) selected.push(i); },
-            `<p>${claim.source}</p><blockquote>${claim.quote}</blockquote>${claim.scope ? `<p>${claim.scope}</p>` : ""}`)
+          Visuel.page({title: `Fiche ${i+1} sur 4`, text: "Lis le chiffre puis retourne la fiche pour vérifier la source.",
+            next: "Ouvrir la source", content: () => board(i,false)}),
+          decision({title: "Vérifie la source", text: "Garde le chiffre si l’extrait le confirme dans ton périmètre.",
+            next: i === 3 ? "Relire la diapo" : `Lire la fiche ${i+2}`, counter: () => `Diapo · ${selected.length} / 2`,
+            hint: ["Une estimation haute est-elle un résultat certain ?", "Compare la zone étudiée et ton périmètre.",
+              "Peux-tu lire l’extrait cité ?", "Vérifie le pays, l’année et le produit."][i],
+            options: () => [{label: "Retenir", disabled: selected.length === 2 && decisions[i] !== 0}, "Écarter"],
+            value: () => decisions[i], select(choice) {
+              decisions[i] = choice;
+              selected.length = 0;
+              decisions.forEach((d,j) => { if (d === 0) selected.push(j); });
+            }, preview: () => board(i,true)})
         ]),
-        () => ({...read("Ta diapositive", selected.length ? "Voici les chiffres que le comité va examiner." : "Aucun chiffre retenu.",
-          selected.length ? `<ul>${selected.map(i => `<li>${defensible(i) ? claims[i].slide : claims[i].text}</li>`).join("")}</ul>` : ""),
-          next: "Présenter"})
+        Visuel.page({title: "Ta diapositive", text: "Relis ta sélection avant de la présenter au comité.",
+          next: "Présenter", content: slide}),
+        Visuel.page({title: "Le comité répond", text: "Découvre la décision du comité.", next: "Voir le résultat",
+          content() {
+            const ok = selected.length > 0 && selected.every(defensible);
+            return slide() + Visuel.reply(ok ? "On garde la diapo et ses sources." : "On attend les vérifications.") +
+              Visuel.stamp(ok ? "Gardée" : "En attente", !ok);
+          }})
       ],
       result() {
         const errors = selected.filter(i => !defensible(i)).map(i => error(

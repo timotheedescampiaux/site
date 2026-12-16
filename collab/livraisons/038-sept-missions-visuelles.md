@@ -43,3 +43,49 @@ Sur chaque page, cliquer d’abord trois fois sur `Suivant`, puis sur `Commencer
 ### Vérifications
 
 Sous Node, avec un DOM simulé, les 64 combinaisons de masquage, les 54 parcours de la fiche et les 3 cartes donnent les scores et nombres d’erreurs attendus. Contrôle de syntaxe et `git diff --check` effectués. Chromium n’a pas pu démarrer dans le bac à sable. Le rendu à 390 px et sur ordinateur, les cibles tactiles, le contraste, les animations et la navigation complète restent à valider dans le navigateur.
+
+## Lot B · Régie, recherche, skills et sous-agents
+
+Les quatre missions chargent le kit du lot A puis `lot-b.css` et `lot-b.js`. Les choix se font au toucher ou au clavier. En régie, changer un choix efface les décisions suivantes pour recalculer le budget. Dans la recherche, revenir sur une fiche retenue permet de libérer une place. Les fonctions `result()`, les données, les outils et le débrief sont conservés.
+
+### Chemins gagnants pour Chromium
+
+Commencer chaque parcours par `Suivant` → `Suivant` → `Suivant` → `Commencer`. Utiliser les noms accessibles exacts ci-dessous, dans l’ordre.
+
+#### rapide-reflechi.html · 4 / 4
+
+1. `Rapide · 2 min` → `Préparer le planning`
+2. `Réfléchi · 10 min` → `Traiter la date`
+3. `Ouvrir le courrier de la mairie · 5 min` → `Examiner le planning`
+4. `Préparer le contrôle`
+5. `Contrôler les deux · 6 min` → `Voir les besoins`
+6. `Confirmer les renforts` → `Consulter la date`
+7. `Transmettre à la régie` → `Voir le résultat`
+
+#### recherche.html · 3 / 3
+
+1. `Union européenne, avec un zoom France` → `Lire le rapport`
+2. `Ouvrir la source` → `Écarter` → `Lire la fiche 2`
+3. `Ouvrir la source` → `Retenir` → `Lire la fiche 3`
+4. `Ouvrir la source` → `Écarter` → `Lire la fiche 4`
+5. `Ouvrir la source` → `Retenir` → `Relire la diapo`
+6. `Présenter` → `Voir le résultat`
+
+#### skills.html · 3 / 3
+
+1. `Tester le mail` → `Changer l’étiquette`
+2. `Rédige le rapport hebdomadaire d’activité de l’équipe marketing, aussi appelé rapport hebdo, point de la semaine ou reporting du lundi.`
+3. `Tester le rapport` → `Tester le mail` → `Tester le point de la semaine`
+4. `Comparer les sorties` → `Voir le résultat`
+
+#### sous-agents.html · 4 / 4
+
+1. `Devis Tilleul` → `Lancer en parallèle` → `Cadrer la lecture`
+2. `Relève le total TTC et cite la page du devis. Si le total manque, indique « non précisé ».`
+3. `Relancer Orme` → `Ouvrir le devis Orme`
+4. `1 080 € TTC` → `Comparer les offres`
+5. `Tilleul` → `Voir le résultat`
+
+### Vérifications du lot B
+
+Sous Node avec un DOM simulé, 33 parcours de régie, 22 de recherche, 3 de skills et 24 de sous-agents donnent les scores et nombres d’erreurs attendus. Tests de changement de choix en régie et de remplacement de fiche réussis. `git diff --check` réussi. Le bac à sable a bloqué Chromium et la demande d’autorisation a échoué. Restent à vérifier dans le navigateur le rendu à 390 px et sur ordinateur, le contraste, les cibles, les animations et le parcours complet jusqu’au Carnet.

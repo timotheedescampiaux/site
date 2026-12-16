@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
     <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="lot-b.css">
   <link rel="stylesheet" href="../atelier/carnet.css">
 </head>
 <body>
@@ -29,6 +31,8 @@
 <script src="../atelier/catalogue.js"></script>
 <script src="../atelier/carnet.js"></script>
 <script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script src="lot-b.js"></script>
 <script>
 "use strict";
 const descriptions = [
@@ -73,19 +77,36 @@ mission({
       "La description déclenche un rapport alors que la demande porte sur un mail.",
       "La description ne reconnaît pas « point de la semaine »."
     ];
+    const folder = i => `<div class="folder"><strong>rapport-hebdo</strong>
+      <div class="v-paper">${descriptions[i]}</div></div>`;
+    function test(d, i) {
+      const active = outcomes[d][i];
+      return `<div class="v-grid">${folder(d)}
+        <div><div class="belt">${Visuel.flight("Entrée")}${requests[i]}</div>
+        <div class="gate ${active ? "on" : ""}">${active ? "Skill activée" : "Réponse ordinaire"}</div>
+        <div class="v-paper output">${active ? sample.replace(" · ", "<br>").replaceAll(". ", ".<br>") : ordinary[i]}</div></div></div>`;
+    }
     return {
       pages: [
-        {...read("La skill actuelle", "« Aide l’équipe marketing sur toutes ses demandes. »",
-          `<blockquote>${requests[1]}</blockquote>`), next: "Tester"},
-        read("Le mail a reçu un rapport", "La description a activé la skill pour une confirmation de livraison.",
-          details("Voir la sortie simulée", `<p>${sample}</p>`)),
-        {...answer("Règle la description", "Choisis la description à tester sur trois demandes.",
-          ["Toutes les demandes marketing", "Les mots « rapport hebdo »", "Le rapport et ses formulations équivalentes"],
-          choice => { description = choice; },
-          details("Lire les trois descriptions", descriptions.map(line => `<p>${line}</p>`).join(""))), next: "Tester"},
-        ...requests.map((request, i) => () => read(`Demande ${i + 1}`, `« ${request} »`,
-          `<p>${outcomes[description][i] ? "Skill activée." : "Réponse ordinaire."}</p>` +
-          details("Voir la sortie simulée", `<p>${outcomes[description][i] ? sample : ordinary[i]}</p>`)))
+        Visuel.page({title: "La skill actuelle", text: "Fais passer le mail de livraison sous le portique.",
+          next: "Tester le mail", content: () => `<div class="v-focus">${folder(0)}<div class="belt">✉　${requests[1]}</div></div>`}),
+        Visuel.page({title: "Un rapport pour un simple mail", text: "Repère ce qui a déclenché la procédure.",
+          next: "Changer l’étiquette", content: () => test(0, 1)}),
+        decision({title: "Règle la description", text: "Colle l’étiquette à tester sur les trois demandes.",
+          hint: "Le point de la semaine doit déclencher le rapport, le mail de livraison doit passer sans lui.",
+          next: "Tester le rapport", options: () => descriptions, value: () => description,
+          select: i => { description = i; }, preview: () => folder(description ?? 0)}),
+        ...requests.map((request, i) => Visuel.page({title: "Passage au portique",
+          text: "Vérifie le format obtenu pour cette demande.", counter: () => `Demande ${i+1} / 3`,
+          next: ["Tester le mail", "Tester le point de la semaine", "Comparer les sorties"][i],
+          content: () => test(description, i)})),
+        Visuel.page({title: "Les trois sorties", text: "Compare les formats obtenus aux demandes.", next: "Voir le résultat",
+          content: () => `<div class="v-focus v-paper">${requests.map((request, i) => {
+            const active = outcomes[description][i];
+            const ok = active === expected[i];
+            return `<div class="v-field">${request}<br>${Visuel.stamp(ok ? "✓ Conforme" : "✗ À revoir", !ok)}
+              ${active ? "Rapport · 4 rubriques" : "Réponse ordinaire"}</div>`;
+          }).join("")}</div>`})
       ],
       result() {
         const errors = expected.flatMap((value, i) => outcomes[description][i] === value ? [] :

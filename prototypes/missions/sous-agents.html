@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
     <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="lot-b.css">
   <link rel="stylesheet" href="../atelier/carnet.css">
 </head>
 <body>
@@ -29,6 +31,8 @@
 <script src="../atelier/catalogue.js"></script>
 <script src="../atelier/carnet.js"></script>
 <script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script src="lot-b.js"></script>
 <script>
 "use strict";
 const lots = [
@@ -57,24 +61,43 @@ mission({
     let rule;
     let verified;
     let supplier;
+    const names = ["Tilleul", "Orme"];
+    function desks(stage) {
+      return `<div class="desks">${[first, first === undefined ? undefined : 1-first].map((index, reader) => {
+        const lot = lots[index];
+        const ht = index === 1 && !(stage === "retry" && rule === 1);
+        return `<div class="v-paper">${portrait(reader)}<header>Lecteur ${reader+1}</header>
+          ${lot ? `<div class="folder">Devis ${names[index]}</div>` : '<div class="v-slot">À attribuer</div>'}
+          ${stage ? Visuel.gauge(1,1) + `<div class="output">
+            <strong class="${stage === "retry" && rule === 1 ? "" : "alert"}">${ht ? "900 € HT" : lot.price}</strong>
+            <br>${lot.delay}<br>Garantie ${lot.warranty}
+            ${stage === "retry" && index === 1 ? (ht ? "<br>Premier montant" : "<br>Devis p. 2") : ""}</div>` : ""}
+          </div>`;
+      }).join("")}</div>`;
+    }
     return {
       pages: [
-        {...answer("Répartis les devis", "Choisis le lot du premier lecteur. Le second lit uniquement l’autre lot.",
-          lots.map(({label}) => label), choice => { first = choice; }), next: "Lancer en parallèle"},
-        ...lots.map((_, reader) => () => {
-          const index = reader === 0 ? first : 1 - first;
-          const lot = lots[index];
-          return read(`Lecteur ${reader + 1} · ${lot.label}`,
-            `${index === 1 ? "900 € HT" : lot.price} · ${lot.delay} · Garantie ${lot.warranty}.`);
-        }),
-        {...answer("Donne une règle commune", "Orme est affiché en HT, Tilleul en TTC. Quelle règle donnes-tu aux deux lecteurs ?",
-          rules, choice => { rule = choice; }), next: "Relancer Orme"},
-        () => read("La nouvelle fiche Orme", rule === 1 ? "1 080 € TTC · Montant relevé p. 2." : "900 € HT · Le lecteur a repris le premier montant."),
-        answer("Vérifie le devis Orme", "Quel montant dois-tu reporter ?",
-          ["900 € HT", "180 € de TVA", "1 080 € TTC"], choice => { verified = choice; },
-          `<blockquote>${lots[1].source}</blockquote>`),
-        answer("Compare les deux offres", "Tilleul · 990 € TTC. Orme · 1 080 € TTC. Quel devis est le moins cher ?",
-          ["Tilleul", "Orme"], choice => { supplier = choice; })
+        decision({title: "Répartis les devis", text: "Touche la chemise du lecteur 1 pour confier l’autre au lecteur 2.",
+          next: "Lancer en parallèle", hint: "Chaque lecteur reçoit un seul devis, dans l’ordre de ton choix.",
+          options: () => names.map(name => "Devis " + name), layout: "v-hand files",
+          value: () => first, select: i => { first = i; }, preview: () => desks()}),
+        Visuel.page({title: "Les deux fiches", text: "Repère la différence entre les deux montants en rouge.",
+          next: "Cadrer la lecture", content: () => desks("parallel")}),
+        decision({title: "Donne une règle commune", text: "Choisis la consigne à donner aux deux lecteurs pour comparer les prix.",
+          hint: "Cherche une même base de prix et une page à vérifier.", next: "Relancer Orme",
+          options: () => rules, value: () => rule, select: i => { rule = i; },
+          preview: () => `<div class="v-book v-focus">${rules[rule] || "Tilleul · 990 € TTC　/　Orme · 900 € HT"}</div>`}),
+        Visuel.page({title: "La nouvelle fiche Orme", text: "Relis le montant relevé par le lecteur d’Orme.",
+          next: "Ouvrir le devis Orme", content: () => desks("retry")}),
+        decision({title: "Vérifie le devis Orme", text: "Touche le montant à reporter sur la fiche.",
+          next: "Comparer les offres", hint: "Tilleul donne son prix toutes taxes comprises.",
+          options: () => ["900 € HT", "180 € de TVA", "1 080 € TTC"], value: () => verified,
+          select: i => { verified = i; }, preview: () => `<div class="v-focus v-paper"><header>${Visuel.icon("lens")} Orme · p. 2</header>${lots[1].source}</div>`}),
+        decision({title: "Compare les deux offres", text: "Choisis le devis le moins cher sur la même base.",
+          next: "Voir le résultat", hint: "Compare les deux totaux TTC.", options: () => names,
+          value: () => supplier, select: i => { supplier = i; },
+          preview: () => `<div class="scale ${supplier === undefined ? "" : "tilted"}">
+            <div>${names.map((name,i) => `<strong>${name}<br>${lots[i].price}</strong>`).join("")}</div></div>`})
       ],
       result() {
         const errors = [

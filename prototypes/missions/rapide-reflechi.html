@@ -11,6 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="lot-b.css">
 <link rel="stylesheet" href="../atelier/carnet.css">
 </head>
 <body>
@@ -29,6 +31,8 @@
 <script src="../atelier/catalogue.js"></script>
 <script src="../atelier/carnet.js"></script>
 <script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script src="lot-b.js"></script>
 <script>
 "use strict";
 const budget = 25;
@@ -55,53 +59,73 @@ mission({
       `<p>${link("Aide ChatGPT", "https://help.openai.com/en/articles/11909943")}</p>`
   },
   play() {
-    let left = budget;
     const choices = [];
     const checked = [];
-    let retried = false;
     let reserved = false;
-    const time = () => `<p><strong>${left} min disponibles</strong> sur ${budget} · Budget simulé</p>`;
-    const paid = (label, cost) => ({label: `${label} · ${cost} min`, disabled: cost > left});
-    const taskText = [
-      "La régie attend une reformulation du texte d’accueil déjà validé.",
-      "Le planning doit respecter 11 h de repos, les effectifs et une seule habilitation nacelle.",
-      "La date de la commission manque dans les documents donnés à l’IA."
-    ];
+    const costs = [...tasks.map(task => task.options.map(option => option[1])), [10,0], [6,0], [0,0]];
+    const left = n => budget - choices.slice(0,n).reduce((sum,c,i) => sum + costs[i][c], 0);
+    function clock(n) {
+      const minutes = left(n);
+      return `<div class="v-tools"><span class="dial" style="--time:${minutes/budget*360}deg"><b>${minutes}</b></span>
+        ${minutes} min sur ${budget} · Régie</div>`;
+    }
+    function planning(showChecks = true, showTeam = true) {
+      return `<div class="v-grid">${transitions.map(({label,rest,available,needed,text},i) => `
+        <div class="v-paper"><header>${label}</header>
+          <div class="timeline" style="--rest:${rest*4}%"><span>Fin</span><b>${showChecks && checked[i] ? rest+" h / 11 h" : "Repos"}</b><span>Reprise</span></div>
+          ${showChecks && checked[i] ? `<p class="alert">${rest} h de repos sur 11 · ${available} sur ${needed} au départ</p>
+            ${showTeam && reserved ? `<div class="reinforce">${portrait(0).repeat(needed-available)} + ${needed-available} renfort(s)</div>
+            ${i ? "9 h–12 h · D, E" : "8 h–13 h · D (nacelle), E"}` : text}` : ""}
+        </div>`).join("")}</div>`;
+    }
+    function spend(n, labels, config) {
+      return decision({...config, layout: "v-choices tokens", counter: () => `${left(n+1)} min restantes`,
+        options: () => labels().map((label,i) => {
+          const cost = costs[n][i];
+          const disabled = cost > left(n);
+          const name = label + (cost ? ` · ${cost} min` : "") + (disabled ? " · pas assez de temps" : "");
+          return {label: name, disabled, html: (n < 3 ? ["⚡ ","🧠 ","✉ "][i] : "") + name};
+        }),
+        value: () => choices[n],
+        select(i) {
+          if (choices[n] === i) return;
+          choices.length = n;
+          choices[n] = i;
+          if (n <= 4) checked[0] = checked[1] = n === 4 && i === 0;
+          reserved = n === 5 && i === 0;
+        }});
+    }
+    const contexts = ["Reformule le texte d’accueil déjà validé.",
+      "Respecte 11 h de repos, les effectifs et une seule habilitation nacelle.",
+      "La date de la commission manque dans les documents donnés à l’IA."];
     return {
       pages: [
-        ...tasks.map(({label, options}, i) => () => answer(label, taskText[i],
-          options.map(([mode, cost]) => paid(mode, cost)), choice => {
-            choices[i] = choice;
-            left -= options[choice][1];
-          }, time())),
-        () => choices[1] === 1 ?
-          read("Le planning signale deux écarts", "Le mode réfléchi alerte sur les repos et les effectifs. Vérifie les deux transitions.") :
-          answer("Le planning semble rempli", "Le mode rapide réaffecte des techniciens du service précédent.",
-            [paid("Relancer en réfléchi", 10), "Contrôler le planning actuel"], choice => {
-              retried = choice === 0;
-              if (retried) left -= 10;
-            }, time()),
-        () => answer("Samedi et dimanche matin", retried ?
-          "La relance signale deux écarts. Vérifies-tu les deux transitions ?" : "Vérifies-tu le repos et l’effectif des deux transitions ?",
-          [paid("Contrôler les deux", 6), "Passer"], choice => {
-            const ok = choice === 0;
-            checked[0] = checked[1] = ok;
-            if (ok) left -= 6;
-          }, time()),
-        () => read("Résultat du contrôle", checked[0] ?
-          transitions.map(item => `${item.label.split(" →")[0]} · ${item.rest} h de repos sur 11. ${item.available} personnes sur ${item.needed}.`).join(" ") :
-          "Les deux transitions restent à vérifier.",
-          checked[0] ? details("Voir le détail", transitions.map(item => `<p>${item.text}</p>`).join("")) : ""),
-        () => checked.every(Boolean) ?
-          answer("Appelle les renforts", "Il manque deux personnes samedi matin et une dimanche matin.",
-            ["Confirmer les renforts", "Transmettre sans renforts"], choice => { reserved = choice === 0; }) :
-          read("Les renforts restent à confirmer", "La régie a besoin des deux contrôles pour les réserver."),
-        () => read("La date à transmettre", choices[2] === 2 ? "Courrier fictif de la mairie · « Passage mardi 20 janvier à 10 h. »" :
-          "L’IA répond « le 14 janvier ». La régie demande le courrier."),
-        () => ({...read("La régie attend le dossier", reserved ? "Deux renforts samedi et un dimanche sont confirmés." :
-          "Le planning part sans renforts confirmés.",
-          reserved ? details("Voir le planning", "<p>Samedi 8 h–13 h · D (nacelle), E et deux renforts. Dimanche 9 h–12 h · D, E et un renfort.</p>") : ""),
-          next: "Transmettre"})
+        ...tasks.map(({label,options},i) => spend(i, () => options.map(([mode]) => mode), {
+          title: label, text: "Choisis comment traiter cette tâche dans les 25 minutes du dossier.",
+          next: ["Préparer le planning", "Traiter la date", "Examiner le planning"][i],
+          hint: ["Le texte est déjà validé.", "Plusieurs contraintes se croisent.", "Quel document fait foi ?"][i],
+          preview: () => clock(i+1) + `<div class="tasks">${tasks.map((task,j) =>
+            `<div class="v-card ${i === j ? "current" : ""}">${task.label}
+              ${i === j ? `<p>${contexts[i]}</p>` : j < i ? `<p>✓ ${task.options[choices[j]][0]}</p>` : ""}</div>`).join("")}</div>`})),
+        spend(3, () => choices[1] === 1 ? [] : ["Relancer en réfléchi", "Contrôler le planning actuel"], {
+          title: "Le planning du week-end", text: "Examine les deux reprises de service avant le contrôle.",
+          hint: "Garde six minutes pour vérifier les deux transitions.", next: "Préparer le contrôle",
+          preview: () => clock(4) + planning(false) + Visuel.reply(choices[1] === 1 || choices[3] === 0 ?
+            "Deux écarts signalés · Repos et effectifs à vérifier." : "Le mode rapide réaffecte des techniciens du service précédent.")}),
+        spend(4, () => ["Contrôler les deux", "Passer"], {
+          title: "Samedi et dimanche matin", text: "Décide si tu vérifies les repos et les effectifs des deux transitions.",
+          hint: "La régie demande les deux contrôles pour réserver les renforts.", next: "Voir les besoins",
+          preview: () => clock(5) + planning(true, false)}),
+        spend(5, () => checked[0] ? ["Confirmer les renforts", "Transmettre sans renforts"] : [], {
+          title: "Les renforts", text: "Vérifie si tu peux compléter les équipes du matin.",
+          hint: "Compare les personnes disponibles aux effectifs nécessaires.", next: "Consulter la date",
+          preview: () => planning() + (checked[0] ? "" : Visuel.stamp("Deux contrôles manquants",true))}),
+        Visuel.page({title: "La date à transmettre", text: "Relis la date obtenue avant l’envoi.",
+          next: "Transmettre à la régie", content: () => choices[2] === 2 ?
+            '<div class="envelope"><div class="v-paper"><header>Courrier fictif de la mairie</header>Passage mardi 20 janvier à 10 h.</div></div>' :
+            '<div class="v-book">IA · Le 14 janvier.</div>' + Visuel.reply("La régie demande le courrier.")}),
+        Visuel.page({title: "Dossier transmis", text: "Vérifie les effectifs transmis à la régie.", next: "Voir le résultat",
+          content: () => Visuel.flight("Régie") + planning() + Visuel.stamp(reserved ? "Renforts confirmés" : "Sans renforts", !reserved)})
       ],
       result() {
         const errors = transitions.flatMap((item, i) => reserved && checked[i] ? [] :

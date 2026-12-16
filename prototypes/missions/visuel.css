@@ -50,7 +50,8 @@
 .v-hand button:nth-child(2) { transform: rotate(1deg) }
 .v-hand button::before { content: "✦"; display: block; color: #91500b; font-size: 1.4rem }
 .v-hand button[aria-pressed=true]::before { color: #ffce7e }
-.v-choices button[aria-pressed=true], .v-hand button[aria-pressed=true] { background: #193c60; color: white; box-shadow: inset 0 0 0 2px #ffce7e }
+.v-choices button[aria-pressed=true], .v-hand button[aria-pressed=true],
+.v-choices button[aria-pressed=true]:is(:hover,:focus-visible,:enabled), .v-hand button[aria-pressed=true]:is(:hover,:focus-visible,:enabled) { background: #193c60; color: white; border-color: #193c60; box-shadow: inset 0 0 0 2px #ffce7e }
 .v-choices { gap: .45rem; padding: .6rem; grid-template-columns: repeat(auto-fit,minmax(28%,1fr)) }
 .v-choices button { padding: .5rem; font-size: .95rem }
 .v-choices .v-meter { margin: .5rem auto }
