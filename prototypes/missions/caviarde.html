@@ -48,6 +48,7 @@ mission({
   takeaway: "Une fiche pour décider quoi masquer avant de coller.",
   stamp: "Feutre noir", threshold: 6,
   tool: textTool("Feu tricolore des données", Carnet.texts["m-collable"]) +
+    details("Réglages de ton assistant", `<p>Chaque outil a son réglage d'historique. Exemple Gemini : sur ${link("myactivity.google.com/product/gemini", "https://myactivity.google.com/product/gemini")}, désactive la conservation de l'activité. Même désactivée, la conversation reste stockée jusqu'à 72 h, et un échange déjà lu par un relecteur humain est gardé jusqu'à 3 ans. Le réglage ne remplace donc pas le caviardage.</p>`) +
     details("Sources CNIL", `<p>${link("Donnée sensible", "https://www.cnil.fr/fr/definition/donnee-sensible")} · ${link("Anonymisation", "https://www.cnil.fr/fr/technologies/lanonymisation-de-donnees-personnelles")}</p>`),
   attempt: {
     text: "Essaie le mail fictif déjà caviardé dans un assistant RH autorisé.",
