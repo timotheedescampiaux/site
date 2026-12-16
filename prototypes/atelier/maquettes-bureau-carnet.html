@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Émile · Deux carnets de pratique</title>
+<link rel="stylesheet" href="palette.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam&amp;family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#16324f;background:radial-gradient(ellipse at top left,#fff9ea,transparent 70%),#d6c2a3 fixed;font:16px/1.45 var(--sans);--ink:#23466b;--gold:#e0b062;--paper:#fffdf5;--top:116px}
+body.B{background-color:#102940;background-image:linear-gradient(#98c5ea12 1px,transparent 1px),linear-gradient(90deg,#98c5ea12 1px,transparent 1px);background-size:32px 32px}
+button,input{font:inherit;color:inherit;padding:10px 16px;border:none;border-radius:5px;background:none}
+button{cursor:pointer;font-weight:700;transition:.22s}
+button:hover{transform:translateY(-3px);color:#97541b;background:#fff4cf}
+:focus-visible{outline:3px solid #cd7115;outline-offset:2px}
+header{position:sticky;top:0;z-index:8;background:#faf7f1;box-shadow:0 3px 16px #10213622}
+.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.row,nav{max-width:1180px;margin:auto;padding:6px 3%}
+.logo{font:600 31px var(--serif)}
+.logo:first-letter{color:#a9772a}
+[aria-pressed=true],.primary{background:#16324f;color:white}
+nav{padding-block:0;justify-content:center}
+nav button{background:#e6e1d6;border-radius:9px 9px 0 0;flex:1;border-top:4px solid var(--c);white-space:nowrap}
+nav [aria-current]{color:white;background:var(--c)}
+main{width:min(1140px,91%);margin:auto;padding-bottom:12vh}
+section{position:relative;margin:clamp(32px,6vh,80px) 0 12vh;scroll-margin-top:calc(var(--top) + 40px);perspective:1700px}
+.sheet{position:relative;display:grid;grid-template-columns:1fr 1fr;min-height:clamp(520px,70svh,740px);background:var(--paper);border-radius:5px 18px 18px 5px;box-shadow:0 4px #b2a48d,0 7px #fff8ea,0 9px #bcad95,0 12px #fff9e8,0 6px 0 16px #173552,2px 30px 42px #271b0e52}
+.sheet:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 46%,#694d2912 49%,#26170740 49.95%,#ffffff60 50%,#26170726 50.3%,transparent 54%)}
+article{min-width:0;padding:clamp(26px,4vw,66px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative}
+small{font:bold 12px var(--sans);text-transform:uppercase;letter-spacing:.15em}
+h1,h2,h3,p{margin:0}
+h1,h2{font:600 clamp(32px,4.1vw,59px)/1.14 var(--serif);letter-spacing:-.04em;margin:18px 0}
+h2{font-size:clamp(27px,3vw,42px)}
+h3{font-size:23px}
+em{font-style:normal;background:linear-gradient(176deg,transparent 69%,#f5cf83 70% 90%,transparent 91%)}
+.lead{font-size:clamp(17px,1.5vw,21px);max-width:36ch}
+.cta{background:#eabd6d;color:#17130f;padding:16px 26px;margin:26px 0 18px;box-shadow:0 3px #93651f}
+.hand{font:20px/1.35 Kalam,cursive;color:#953c29;transform:rotate(-2deg)}
+.art{overflow:hidden;background:#23466b;border-radius:0 16px 16px 0;color:#fff;display:grid;place-items:center;padding:0}
+.sky,.desk-scene,.flight{position:absolute;width:100%}
+.sky{height:100%;inset:0}
+.desk-scene{width:90%;stroke:#173552;stroke-width:1.6;fill:none;transform:rotate(-5deg);filter:drop-shadow(5px 14px 7px #08193350)}
+.desk-scene text{font:600 20px var(--serif);stroke:none;fill:#173552}
+.desk-shade{fill:#10223755;stroke:none}.desk-paper{fill:white}.desk-card{fill:#b2cce3}.desk-coffee{fill:#201d21}.desk-steam,.desk-grain{stroke:white;opacity:.55}.desk-pencil{fill:#e6ae4a}.desk-clay{stroke:#ab4026;stroke-width:2.4}
+.flight{top:0;height:42%;overflow:visible}
+.jet{animation:fly 1.35s .28s both;offset-path:path("M-60 152 C145 2 235 200 135 163 S247 121 415 46");offset-rotate:auto}
+@keyframes fly{from{offset-distance:0%}to{offset-distance:100%}}
+.art .hand{position:absolute;bottom:8%;color:#ffdc96;font-size:clamp(17px,2vw,27px)}
+.cover{position:absolute;inset:0 0 0 50%;background:#16324f;color:#ecc57e;display:grid;place-items:center;font:600 54px var(--serif);outline:1px solid;outline-offset:-20px;transform-origin:left;animation:open .97s ease-in-out both;pointer-events:none;border-radius:0 14px 14px 0}
+@keyframes open{0%{transform:rotateY(0)}85%{opacity:1}100%{transform:rotateY(-179deg);opacity:0;visibility:hidden}}
+.B .sheet{border-radius:6px;box-shadow:0 5px #b5ad98,0 9px white,0 13px #ccc4af,0 22px 40px #0006;background:linear-gradient(#6399ab22 1px,transparent 1px) center/100% 32px,#fffbef}
+.B .sheet:after{inset:-22px 4% auto;height:50px;background:radial-gradient(ellipse 6px 23px at 50% 48%,#22384c 30%,#edf0e7 49%,#917a58 69%,transparent 73%),radial-gradient(circle at 50% 75%,#0f2236 7px,transparent 8px);background-size:36px 100%;filter:drop-shadow(2px 3px 1px #0003)}
+.B .art{background:linear-gradient(#bedde6,#fff4cf 66%);border-radius:0}
+.B .sky{display:none}
+.land{display:none}
+.B .land{display:block;position:absolute;width:100%;height:100%;inset:0}
+.ridge{transform-origin:bottom;animation:rise .9s both;filter:drop-shadow(0 -6px 6px #17355236)}
+@keyframes rise{from{transform:scaleY(.05)}}
+.B .desk-scene{bottom:7%;width:78%;transform:rotate(4deg)}
+.B .art .hand{bottom:3%}
+.B .cover{display:none}
+.B .intro{grid-template-columns:minmax(0,44%) minmax(0,56%);overflow:visible}
+.B .intro article:first-child{padding-right:0}
+.B .intro .art{clip-path:polygon(10% 0,100% 0,100% 100%,0 100%,6% 79%,2% 70%,9% 47%,4% 30%)}
+.B .intro h1{font-size:clamp(32px,3.7vw,54px)}
+.B .intro .flight{top:4%;filter:drop-shadow(1px 2px 1px #23466b66)}
+.B .intro .flight>path{stroke:#23466b}
+.B .sheet{transform-origin:top}
+.turn{animation:turn .66s both;transform-origin:left}
+@keyframes turn{from{transform:rotateY(-36deg);opacity:.2}}
+.B .turn{animation-name:flip}
+@keyframes flip{from{transform:rotateX(-67deg);opacity:.2}}
+footer{justify-content:center;margin-top:32px;font-weight:600}
+.B footer{color:white}
+footer button{font-size:24px;padding:3px 18px}
+.level{background:white;border-radius:5px}
+.scale{display:flex;width:100%;justify-content:space-between;margin:26px 0;font-size:clamp(11px,1.1vw,15px);background:linear-gradient(#c3d2df,#c3d2df) center 7px/87% 2px no-repeat}
+.scale span:before,.pearls i{content:'';display:block;width:12px;height:12px;border:2px solid #58728a;border-radius:50%;background:white;margin:0 auto 10px}
+.scale span:nth-child(-n+2):before,.pearls i:first-child{background:#23466b;border-color:#23466b}
+.scale span:nth-child(2){font-weight:bold}
+.scale span:nth-child(2):before{outline:3px solid #e0b062;outline-offset:2px}
+.pearls{display:flex;align-items:center;gap:5px;width:100%;font-size:14px}
+.pearls i{margin:0}.pearls i:nth-child(2){background:#e0b062;border-color:#805921}
+.pearls b{margin-left:auto;font-size:23px}
+meter{width:100%;height:22px;margin:8px 0}
+meter::-webkit-meter-bar{background:#e4edf5;border:none}
+meter::-webkit-meter-optimum-value{background:var(--ink)}
+.week{display:flex;gap:14px;margin:25px 0}
+.week b{border:4px double;border-radius:6px;color:#905814;font-size:32px;padding:6px 20px;transform:rotate(-6deg)}
+.week b+b{transform:rotate(5deg)}.week b:last-child{border:1px dashed #627891;color:#627891}
+.full{grid-column:1/-1;padding:36px 4%;align-items:center;text-align:center}
+.full h2{margin:5px 0}
+.map,.stamps{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4%;margin:20px 0}
+.map button,.stamps button{display:grid;place-items:center;align-content:start;font-size:15px;padding:6px;color:var(--c);line-height:1.2}
+.icon{width:36px;height:36px;margin-bottom:6px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.map span{font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.map meter{width:70px;height:11px;--ink:var(--c)}
+.map button{background:linear-gradient(90deg,currentColor 45%,transparent 45%) left 24px/8px 1px repeat-x}
+.map .icon{background:#fffdf5;padding:3px}
+.map button:is(:hover,:focus-visible){background:#f6e7c7}
+.detail{font-size:15px;max-width:850px;min-height:86px;background:#f6ebcf;padding:14px;z-index:1}
+.stamps .icon{width:82px;height:82px;padding:17px;border:1px solid;border-radius:50%;color:#8996a6}
+.stamps button:nth-child(-n+3) .icon{color:#935624;border:5px double;transform:rotate(-12deg);padding:13px}
+input{border:1px solid;width:100%;margin:18px 0;background:white}
+#results{width:100%}
+#results button{width:100%;text-align:left;border-bottom:1px solid #dacbb1}
+#results [aria-pressed=true]{border-left:5px solid var(--gold)}
+dialog{border:none;padding:32px;background:#fffdf5;color:inherit;max-width:min(90%,520px)}
+dialog::backdrop{background:#102338aa}
+dialog button{margin-top:22px}
+@media(max-width:820px){
+body{--top:103px}
+.row button,nav button{font-size:13px;padding:11px 5px}
+.logo{font-size:23px}
+nav{padding-inline:1%;gap:2px}
+main{width:93%}
+.sheet,.B .intro{grid-template-columns:100%;min-height:0}
+.sheet{box-shadow:0 4px #cabda9,0 7px white,0 4px 0 8px #16324f,0 16px 24px #231a1244}
+.sheet:after{display:none}.B .sheet:after{display:block}
+article,.B .intro article:first-child{padding:30px 6%}
+.intro .art,.B .intro .art{grid-row:1;height:clamp(195px,33svh,330px);border-radius:5px 14px 0 0;clip-path:none}
+.desk-scene,.B .desk-scene{width:auto;height:78%;bottom:3%}
+.B .desk-scene{height:65%;bottom:0}
+.flight{height:55%;top:-2%;width:90%}
+.art .hand{display:none}
+.cover{left:0}
+h1,.B .intro h1{font-size:clamp(30px,7.8vw,41px);margin:12px 0}
+.cta{margin:18px 0 12px}
+.hand{font-size:17px}
+section{margin:34px 0 54px}
+.map,.stamps{grid-template-columns:1fr 1fr;gap:8px}
+.full{padding:30px 3%}
+.detail{min-height:0}
+.scale{font-size:clamp(10px,3vw,14px)}
+footer{margin-top:17px}
+}
+@media(max-width:480px){
+nav button{font-size:clamp(10px,3.1vw,13px);padding:12px 2px;letter-spacing:-.02em}
+.row button{font-size:12px}
+}
+@media(max-width:370px){nav button,.row button{font-size:10px;padding-inline:2px}.scale{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;transform:none!important}.cover{display:none}.jet{offset-distance:100%}}
+
+.B .map button{background:none;border-bottom:1px dashed currentColor}
+.B .map button:hover{background:#f6e7c7}
+.B .map .icon{background:transparent}
+.B .stamps button:nth-child(odd){transform:rotate(-4deg)}
+#tool{padding-right:48px}
+.edge{position:absolute;right:0;top:0;height:100%;width:40px;padding:0;background:linear-gradient(90deg,transparent,#cfbf9c55);font-size:22px}
+.edge:hover{transform:none}
+@media(min-width:821px){.B .edge{top:32px;height:calc(100% - 32px)}}
+@media(max-width:820px){#tool{min-height:250px}}
+</style>
+<header><div class="row"><div class="logo">Émile</div><div><button aria-pressed="true">A · Le voyageur</button><button aria-pressed="false">B · Les cimes</button></div></div>
+<nav aria-label="Sommaire"></nav></header>
+<main>
+<section><div class="sheet intro">
+<article><small>Je veux progresser · 6 min</small>
+<h1>Des notes au compte rendu <em>prêt à partir</em></h1>
+<p class="lead">Fais rédiger le compte rendu par l’IA. À toi de repérer ce qu’elle a inventé.</p>
+<button class="cta">Commencer &nbsp; →</button>
+<p class="hand">À garder pour ta prochaine réunion<br>↳ Une consigne prête à réutiliser.</p></article>
+<article class="art" aria-label="Bureau illustré">
+<svg class="sky" viewBox="0 0 500 600" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#91b1ca" opacity=".46">
+<defs><pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M0 25V0H25" stroke-width=".7"/></pattern></defs>
+<rect width="500" height="600" fill="url(#grid)"/><circle cx="250" cy="300" r="221"/><circle cx="250" cy="300" r="212" stroke-dasharray="1 7" stroke-width="7"/><ellipse cx="250" cy="300" rx="140" ry="221" transform="rotate(34 250 300)"/><path d="M0 450L500 150M250 40V560M14 300H486"/></svg>
+<svg class="land" viewBox="0 0 600 600" preserveAspectRatio="none">
+<circle cx="390" cy="171" r="112" fill="#f6bf61"/>
+<path stroke="white" stroke-width="3" d="M74 138H245M131 126H290M430 202H600M330 192H515"/>
+<g class="ridge"><path fill="#87aab8" d="M0 300L164 140 298 267 447 160 600 310V600H0Z"/><path fill="#fffdf2" d="M96 207L164 140 232 204 173 180 153 199 147 175ZM386 204L447 160 511 223 449 192 427 209 433 187Z"/></g>
+<g class="ridge" style="animation-delay:.14s"><path fill="#32638a" d="M0 225L140 340 312 116 480 345 600 234V600H0Z"/><path fill="#193e60" d="M312 116L480 345 358 420 285 286Z"/><path fill="#fcfaf1" d="M212 246L312 116 405 243 343 211 332 234 309 183 275 244 269 218Z"/></g>
+<path class="ridge" style="animation-delay:.26s" fill="#102e48" d="M0 300L235 401 600 282V600H0Z"/></svg>
+
+    <svg class="desk-scene" viewBox="0 0 480 248" aria-hidden="true" focusable="false">
+      <path class="desk-grain" d="M0 44Q112 37 212 44T480 40M0 99Q98 94 216 101T480 94M0 160Q150 151 254 161T480 154M0 214Q110 208 224 216T480 211"/>
+      <g transform="translate(309 128) rotate(10)">
+        <path class="desk-shade" d="M7 8H126V79H7Z"/>
+        <path class="desk-paper" d="M0 0L119 2L118 71L0 72Z"/>
+        <path class="desk-card" d="M14 -12L125 -10L127 57L15 58Z"/>
+        <path d="M26 6L89 5M26 20L104 19M26 32L71 31"/>
+        <path class="desk-clay" d="M85 39L93 46L111 27"/>
+      </g>
+      <g transform="translate(45 35) rotate(-7)">
+        <path class="desk-shade" d="M7 8L202 7L205 188L7 190Z"/>
+        <path class="desk-paper" d="M0 0L194 -1L197 179L-2 181Z"/>
+        <path class="desk-grain" d="M25 46L24 167"/>
+        <text x="17" y="30">Compte rendu</text>
+        <path d="M35 58L147 58M35 72L162 71M35 86L126 85M35 110L157 109M35 125L144 125M35 142L110 142"/>
+        <path class="desk-clay" d="M33 90Q78 93 127 89M127 96Q155 97 168 82L161 83M168 82L168 89M166 116L174 123L185 105M33 151Q70 155 113 149"/>
+      </g>
+      <g transform="translate(279 62) rotate(21)">
+        <path class="desk-pencil" d="M-5 0H5V130L0 145L-5 130Z"/>
+        <path d="M-5 13H5M-5 129H5M-2 140H2"/>
+      </g>
+      <g transform="translate(374 65)">
+        <path class="desk-paper" d="M31 -10C58 -21 63 14 31 13L31 5C49 8 48 -13 31 -3Z"/>
+        <circle class="desk-shade" cx="3" cy="5" r="38"/>
+        <circle class="desk-card" r="36"/>
+        <circle class="desk-coffee" r="26"/>
+        <path class="desk-steam" d="M-17 3Q-10 -11 1 -13M-16 12Q-7 17 0 16"/>
+      </g>
+    <g transform="translate(295 169) rotate(38)"><path stroke="#182c40" stroke-width="12" d="M0 29V78"/><circle r="32" fill="#ccefff66" stroke="#d6a24b" stroke-width="6"/><path stroke="white" stroke-width="3" d="M-20 -5Q-16 -21 1 -21"/></g></svg>
+  
+<svg class="flight" viewBox="0 0 500 220" fill="none"><path d="M-60 152 C145 2 235 200 135 163 S247 121 415 46" stroke="#ffda91" stroke-width="2" stroke-dasharray="6 7"/>
+<g class="jet"><path d="M-46 -29L57 0 -43 29 -23 0Z" fill="#fffdf5" stroke="#23466b"/><path d="M-23 0L57 0 -16 10 -43 29Z" fill="#adc8db"/><path d="M-16 10L57 0 -18 4Z" fill="#b77924"/></g></svg>
+<p class="hand">Trois missions déjà. On reprend ?</p></article>
+<div class="cover" aria-hidden="true">Émile</div></div></section>
+<section><div class="sheet">
+<article class="level"><small>Ton niveau</small><h2>Pratique II</h2><p>Dix minutes gagnées par-ci, un mail réglé par-là.</p>
+<div class="scale"><span>Découverte</span><span>Pratique</span><span>Autonome</span><span>Avancé</span><span>Référent</span></div>
+<div class="pearls"><i></i><i></i><i></i> Cran 2/3 <b>130 XP</b></div><meter value="30" max="70" aria-label="Progression du cran"></meter><p>Plus que <b>40 XP</b> pour Pratique III</p></article>
+<article><small>Ta semaine</small><h2>2 / 3 sessions</h2><p>Trois sessions courtes valent mieux qu’un marathon.</p><div class="week"><b>✓</b><b>✓</b><b>3</b></div><p class="hand">Encore une et ta semaine est bouclée !</p></article>
+</div></section>
+<section><div class="sheet"><article class="full"><small>3 missions faites sur 193</small><h2>La carte des parcours</h2><div class="map"></div><div class="detail">Survole ou touche un parcours pour découvrir une mission.</div></article></div></section>
+<section><div class="sheet"><article class="full"><small>3 sur 8</small><h2>Tes tampons de mission</h2><div class="stamps"></div><p class="hand">Un tampon, un geste à retrouver.</p></article></div></section>
+<section><div class="sheet"><article><small>1 outil débloqué</small><h2>Le Carnet d’outils</h2><input type="search" aria-label="Chercher un outil" placeholder="Chercher un outil…"><div id="results"></div></article><article id="tool"><div aria-live="polite"></div></article></div></section>
+</main><dialog><small></small><h2></h2><p></p><form method="dialog"><button class="primary">Retour au carnet</button></form></dialog>
+<script>
+const tracks=[["Premiers gains","#23466B","M17 4L7 18H15L14 28L25 13H17Z",12,"Gagner du temps dès aujourd'hui sur ce que tu fais tous les jours.","reformuler un mail en une minute","Tous, surtout si tu débutes","Résume ce fil de 30 mails"],["Écrire et répondre","#8F4A2C","M3 9H17M3 9L15 18L20 14M3 9V26H28V17M13 22L16 16L26 5L30 9L19 20ZM23 8L27 12",13,"Des messages justes du premier coup, même les délicats.","briefer l'IA sur une situation sensible","Tous ceux qui écrivent beaucoup","Le mail délicat"],["Réunions","#1C6670","M5 7H27V21H15L9 26V21H5Z M10 12H22M10 16H18",12,"Moins de temps avant et après chaque réunion.","préparer un ordre du jour qui tient","Managers, chefs de projet, assistants","Notes → compte rendu prêt à partir"],["Lire et synthétiser","#3B5568","M9 4H22L27 9V24H9ZM22 4V9H27M5 8V28H23M13 14H23M13 18H20",12,"Tirer d'un long document ce qui compte pour décider.","synthétiser 40 pages avec les pages citées","Tous ceux qui croulent sous les documents","40 pages → une page pour décider"],["Tableurs et chiffres","#2E6B4F","M4 27H29M6 23V15H10V23ZM14 23V10H18V23ZM22 23V5H26V23Z",13,"Faire parler tes tableaux sans te tromper de chiffre.","obtenir la formule qu'il te faut","Gestion, ventes, RH, assistanat","La formule Excel que tu cherches"],["Chercher et vérifier","#3F4C91","M21 13A8 8 0 1 1 5 13A8 8 0 1 1 21 13 M19 19L27 27 M9 13L12 16L17 10",12,"Trouver vite, et ne citer que ce qui tient.","préparer une fiche sur une entreprise","Tous","L'appel du faux dirigeant"],["Présenter et convaincre","#8A5A16","M3 6H29M5 6V22H27V6M16 22V28M11 28H21M9 17L14 12L18 15L23 10",11,"Passer de l'idée à une présentation qui convainc.","bâtir un plan en 10 minutes","Managers, chefs de projet, ventes","Plan de présentation en 10 minutes"],["Clients et ventes","#6A4170","M4 11H28V26H4ZM11 11V6H21V11M4 15Q16 21 28 15M14 17V20H18V17",12,"Préparer, répondre et conclure mieux, plus vite.","préparer un rendez-vous","Commerciaux, indépendants, relation client, achats","Préparer un premier rendez-vous"],["Équipe et RH","#7A2E3B","M15 11A5 5 0 1 1 5 11A5 5 0 1 1 15 11M2 26Q3 11 18 21L19 26M20 7A5 5 0 0 1 20 17M22 20Q29 20 29 26",12,"Recruter, accueillir et faire grandir, avec tact.","écrire une offre d'emploi sans biais","RH, managers","Un feedback difficile, bien formulé"],["S'organiser","#2F5F8A","M6 8H25V26H6Z M6 15H25M15 15V26M10 5V8M20 5V8",12,"Y voir clair dans ta semaine et tes projets.","prioriser ta liste du lundi","Tous, surtout les chefs de projet","Ta liste du lundi, priorisée"],["Protéger","#4A5A73","M16 5L26 9V15C26 21 22 25 16 28C10 25 6 21 6 15V9Z M11 16L15 20L21 13",12,"Utiliser l'IA sans exposer ta boîte, tes clients, tes collègues.","préparer un texte avant de le coller","Tous (obligatoire en entreprise)","Avant de coller"],["Ton assistant sur mesure","#5B6B2E","M6 9H26M6 16H26M6 23H26M12 6V12M21 13V19M15 20V26",12,"Un assistant qui te connaît et travaille comme toi.","régler tes instructions perso","Tous ceux qui l'utilisent chaque jour","Qu'elle te connaisse"],["Contenus et visuels","#8C3B5A","M4 5H28V27H4ZM4 22L12 14L19 21L23 17L28 22M24 11A3 3 0 1 1 18 11A3 3 0 1 1 24 11",12,"Des contenus pro, illustrés, dans ta ligne.","écrire un post qui sonne comme toi","Communication, marketing, indépendants, associations","Un post qui sonne comme toi"],["Apprendre et évoluer","#5A64A8","M16 9Q10 5 3 7V25Q10 23 16 27Q22 23 29 25V7Q22 5 16 9V27",12,"Apprendre plus vite et préparer la suite de ta carrière.","apprendre un sujet en 30 minutes","Étudiants, reconversions, tous","Apprendre un sujet en 30 minutes"],["Automatiser et déléguer","#2B3A55","M5 16A11 11 0 0 1 25 10L26 4M25 10H19M27 16A11 11 0 0 1 7 22L6 28M7 22H13",13,"Faire tourner seul ce qui revient chaque semaine, sous contrôle.","écrire une procédure réutilisable","Utilisateurs réguliers, profils organisés","Ta procédure réutilisable"],["Piloter l'IA dans l'équipe","#1B3554","M12 4H20V11H12ZM16 11V16M7 21V16H25V21M3 21H11V28H3ZM21 21H29V28H21Z",11,"Faire adopter l'IA dans ton équipe, utilement et sans risque.","repérer les bons cas d'usage","Managers, référents IA, formateurs","Lancer un pilote de 4 semaines"]],marks=["M17 4L7 18H15L14 28L25 13H17Z","M5 8H14V13H18V8H27V24H18V19H14V24H5Z","M6 8H26V24H6Z M10 12H22M10 16H22M10 20H18","M16 5L26 9V15C26 21 22 25 16 28C10 25 6 21 6 15V9Z M11 16L15 20L21 13","M21 13A8 8 0 1 1 5 13A8 8 0 1 1 21 13 M19 19L27 27","M7 5H25V27H7Z M10 12L12 14L15 10M17 12H22M10 20L12 22L15 18M17 20H22","M16 6H7V26H16M5 12H17V26H5Z M20 8H27V26H20Z M22 13H25M22 18H25","M4 16Q16 3 28 16Q16 29 4 16Z M19 16A3 3 0 1 1 13 16A3 3 0 1 1 19 16"]
+
+const $=s=>document.querySelector(s), pages=[...document.querySelectorAll('section')]
+const tabs=['Mission','Niveau · Semaine','Parcours','Tampons','Outils']
+let current=0
+const quiet=matchMedia('(prefers-reduced-motion: reduce)')
+function go(i){
+ if(!pages[i])return
+ pages[i].scrollIntoView({behavior:quiet.matches?'instant':'smooth'})
+}
+pages.forEach((page,i)=>{
+ const tab=document.createElement('button')
+ tab.style.setProperty('--c',['#23466b','#8f5028','#146b72','#654878','#276348'][i])
+ tab.textContent=tabs[i]
+ tab.onclick=()=>go(i)
+ $('nav').append(tab)
+ const foot=document.createElement('footer')
+ foot.innerHTML='<button aria-label="Page précédente">←</button>0'+(i+1)+' / 05<button aria-label="Page suivante">→</button>'
+ foot.firstChild.onclick=()=>go((i+4)%5)
+ foot.lastChild.onclick=()=>go((i+1)%5)
+ page.append(foot)
+})
+function locate(){
+ current=pages.reduce((a,p,i)=>p.getBoundingClientRect().top<innerHeight*.45?i:a,0)
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)current=4
+ Array.from($('nav').children).forEach((t,i)=>t.toggleAttribute('aria-current',current===i))
+}
+addEventListener('scroll',locate,{passive:true})
+locate()
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+ if(e.isIntersecting){e.target.classList.add('turn');observer.unobserve(e.target)}
+}),{threshold:.06})
+function animate(){
+ document.querySelectorAll('section:not(:first-child) .sheet').forEach(el=>{
+ el.classList.remove('turn');observer.observe(el)
+ })
+}
+animate()
+const modes=document.querySelectorAll('header .row button')
+modes.forEach((b,i)=>b.onclick=()=>{
+ modes.forEach(t=>t.setAttribute('aria-pressed',t===b))
+ document.body.classList.toggle('B',!!i)
+ scrollTo(0,0)
+ $('.intro').replaceWith($('.intro').cloneNode(true))
+ launch();animate()
+})
+addEventListener('keydown',e=>{
+ if(e.target.matches('input')||$('dialog').open||e.altKey||e.metaKey)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(current+(e.key==='ArrowRight'?1:-1))}
+})
+let start
+$('main').addEventListener('touchstart',e=>start=e.touches.length===1&&!e.target.matches('input')?e.touches[0]:null,{passive:true})
+$('main').addEventListener('touchend',e=>{
+ if(!start)return
+ const end=e.changedTouches[0],dx=end.clientX-start.clientX
+ if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(end.clientY-start.clientY))go(current+(dx<0?1:-1))
+ start=null
+},{passive:true})
+function modal(label,title,body){
+ $('dialog small').textContent=label
+ $('dialog h2').textContent=title
+ $('dialog p').textContent=body
+ $('dialog').showModal()
+}
+function launch(){
+ $('.cta').onclick=()=>{
+ modal('Réunions · Extrait de mission','Tu l’envoies tel quel ?','Tes notes disent « Livraison envisagée jeudi ». L’IA écrit « Livraison confirmée jeudi ».')
+ for(const label of ['J’envoie','Je corrige']){
+ const choice=document.createElement('button')
+ choice.textContent=label
+ choice.onclick=()=>{
+ $('dialog p').textContent=(label==='Je corrige'?'Bien vu ! ':'Attention ! ')+'La date reste à confirmer. Ajoute à ta consigne « Distingue les décisions des pistes et conserve chaque réserve. »'
+ document.querySelectorAll('dialog > button').forEach(b=>b.remove())
+ }
+ $('dialog').append(choice)
+ }
+ }
+}
+$('dialog').onclose=()=>document.querySelectorAll('dialog > button').forEach(b=>b.remove())
+launch()
+const icon=d=>'<svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><path d="'+d+'"/></svg>'
+tracks.forEach(([title,color,path,total,goal,skill,who,example],i)=>{
+ const b=document.createElement('button'),done=[1,1,0,1][i]||0
+ b.style.setProperty('--c',color)
+ b.innerHTML=icon(path)+title+'<span><meter value="'+done+'" max="'+total+'" aria-label="Missions terminées"></meter>'+done+' / '+total+'</span>'
+ const describe=()=>$('.detail').innerHTML='<b>'+title+' · '+who+'</b><br>'+goal+' Tu sauras '+skill+'. Exemple : '+example+'.'
+ b.onmouseenter=b.onfocus=describe
+ b.onclick=()=>{
+ describe()
+ if(matchMedia('(hover:none), (max-width:820px)').matches)modal(who,title,goal+' Tu sauras '+skill+'. Exemple : '+example+'.')
+ }
+ $('.map').append(b)
+})
+const stamps=['Bon tempo','Demande carrée','Feutre noir','Premier compte rendu fiable','Tête chercheuse','Procédure prête','Dossier comparable','Devin démasqué']
+const tips=['Choisis une tâche courte et compare le temps gagné avec le temps de relecture.','Indique le destinataire, le résultat attendu et les contraintes.','Remplace les noms et les références par des repères neutres avant de résumer un document.','Sépare les décisions des questions ouvertes.','Remonte à la source de chaque affirmation.','Teste chaque étape sur un cas réel.','Compare les offres sur les mêmes critères.','Demande ce qui manque avant de conclure.']
+stamps.forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=icon(marks[i])+name
+ b.onclick=()=>modal(i<3?'Mémo de mission':'À découvrir',name,tips[i])
+ $('.stamps').append(b)
+})
+const tools=[['Écrire','La demande en trois lignes','Je rédige [document] pour [public]. Je veux obtenir [résultat]. Respecte [contraintes] et signale ce qui manque.'],['Organiser','Le relevé de décisions','Notes → compte rendu prêt à partir'],['Analyser','La grille de comparaison','Compare deux offres'],['Créer','Le plan de présentation','Défends ton idée en trois minutes'],['Déléguer','La fiche de routine','Prépare une tâche récurrente'],['Transmettre','Le modèle de procédure','Passe le relais']]
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+let timer
+function stopLeaf(){clearInterval(timer)}
+function nextTool(){
+ const selected=$('#results [aria-pressed=true]')
+ if(selected)(selected.nextElementSibling||$('#results').firstChild).click()
+}
+function search(){
+ stopLeaf()
+ $('#results').replaceChildren()
+ edge.hidden=true
+ $('#tool div').textContent='Aucun outil trouvé.'
+ tools.forEach(([group,name,copy],i)=>{
+ if(!norm(group+' '+name).includes(norm($('input').value)))return
+ const b=document.createElement('button')
+ b.textContent=group+' · '+name
+ b.onclick=()=>{
+ for(const btn of $('#results').children)btn.setAttribute('aria-pressed',btn===b)
+ $('#tool div').innerHTML='<small>'+group+'</small><h2>'+name+'</h2><p class="lead">'+(i?'À débloquer avec la mission « '+copy+' ».':copy)+'</p>'
+ edge.hidden=false
+ }
+ $('#results').append(b)
+ if($('#results').children.length===1)b.click()
+ })
+}
+const edge=document.createElement('button')
+edge.className='edge'
+$('#tool').append(edge)
+edge.textContent='›'
+edge.setAttribute('aria-label','Outil suivant')
+edge.onclick=nextTool
+edge.onpointerenter=e=>{
+ if(e.pointerType==='mouse'&&!quiet.matches){stopLeaf();timer=setInterval(nextTool,1800)}
+}
+edge.onpointerleave=stopLeaf
+document.addEventListener('visibilitychange',stopLeaf)
+$('input').oninput=search
+search()
+</script></html>

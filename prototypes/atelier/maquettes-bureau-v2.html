@@ -1,0 +1,595 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="palette.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre-900);line-height:1.4;--blue:var(--encre-800);--gold:var(--ocre-lumiere);--pale:var(--encre-100)}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;background:none;border:1px solid;border-radius:30px;padding:9px 17px;min-height:44px}
+button:hover,button:focus-visible{background:var(--blue);color:white}
+small{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h3{font-size:clamp(24px,6cqw,34px);margin:7px 0}
+p{color:var(--texte-2)}
+ol{list-style:none;display:flex;justify-content:space-between;padding:0;margin:26px 0;font-size:clamp(12px,3.4cqw,15px);color:var(--texte-2);gap:3px;flex-wrap:wrap}
+li{text-align:center;position:relative}
+li[aria-current]{font-weight:700;color:var(--blue)}
+.a li:before{content:"";display:block;width:14px;height:14px;border-radius:50%;margin:0 auto 10px;background:white;box-shadow:inset 0 0 0 2px var(--texte-3)}
+.a li[aria-current]:before{background:var(--blue);box-shadow:0 0 0 3px white,0 0 0 6px var(--gold)}
+.a li.done:before{background:var(--blue);box-shadow:none}
+.a ol{background:linear-gradient(var(--encre-200),var(--encre-200)) center 6px/82% 2px no-repeat}
+.crans{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600}
+i{width:12px;height:12px;border-radius:50%;border:2px solid var(--texte-3)}
+i.done{background:var(--blue);border-color:var(--blue)}
+i.now{background:var(--gold);border-color:var(--ocre-fonce)}
+i:last-child{margin-right:4px}
+.track{height:12px;background:var(--pale);border-radius:10px;margin:15px 0 9px;overflow:hidden}
+.track div{height:100%;background:var(--blue);border-radius:inherit;transform-origin:left;transition:width .55s;animation:fill .7s}
+output{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}
+footer{font-size:15px}
+article{background:white;container-type:inline-size;padding:28px;color:#16324f}
+nav{display:flex;justify-content:center;background:white;gap:5px;padding:8px;position:relative;z-index:5}
+nav button{font-size:14px;border:0}
+[aria-selected=true]{background:#0f2236;color:white}
+button{transition:translate .2s,background .2s}
+button:hover{translate:0 -3px}
+:focus-visible{outline:3px solid #b66a06;outline-offset:4px;box-shadow:0 0 0 5px white}
+main{overflow:clip}
+.layout{width:min(1160px,92%);margin:auto;display:grid;align-items:center;gap:36px;padding:22px 0 80px}
+header{display:flex;align-items:center;gap:20px;font-size:14px}
+.logo{font:700 38px var(--serif)}
+.logo:first-letter{color:var(--ocre)}
+h1{font-size:clamp(36px,4.1vw,62px);line-height:1.09;letter-spacing:-.045em;margin:18px 0}
+h2{font-size:clamp(24px,2.6vw,38px)}
+small{color:#7a5520}
+.mission{position:relative}
+.mission p{font-size:18px;max-width:39ch}
+.start{margin-top:24px;background:var(--gold);border:0;color:#17130f;padding:15px 26px;border-radius:7px}
+.start:hover,.start:focus-visible{background:#f6cf86;color:#17130f}
+.week{padding:24px}
+.week b{display:inline-grid;place-items:center;width:41px;height:41px;border-radius:50%;border:1px dashed;margin:14px 6px 10px 0}
+.week b:nth-of-type(-n+2){background:#16324f;color:white;border:0}
+.week h2{margin-top:6px}
+.scene{position:relative}
+.desk-scene,.art{display:block;width:100%;overflow:visible}
+.desk-scene{stroke:#132e4b;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.desk-scene text{font:600 20px var(--serif);stroke:none;fill:#16324f}
+.desk-shade{fill:#06172855;stroke:none}
+.desk-paper{fill:#fffdf7}
+.desk-card{fill:#a8c6df}
+.desk-clay{stroke:#995b0c;stroke-width:2.5}
+.desk-pencil{fill:#e0b062}
+.desk-coffee{fill:#101f30}
+.desk-steam{stroke:white}
+.desk-grain{stroke:#a9772a}
+.desk-scene>path{stroke:#d5dee843}
+.plane,.lens,.desk-steam{transform-box:fill-box;transform-origin:center;animation:fly 1.25s cubic-bezier(.2,.7,.2,1) both}
+.lens{animation-name:slide}
+.desk-steam{animation-name:swirl}
+@keyframes fly{from{transform:translate(-65vw,32vh) rotate(-26deg) scale(.35)}65%{transform:translate(-10vw,-18px) rotate(9deg)}}
+@keyframes slide{from{transform:translate(52px,25px) rotate(22deg)}}
+@keyframes swirl{from{transform:rotate(-150deg)}}
+@keyframes fill{from{transform:scaleX(0)}}
+.map{position:relative}
+.route{color:var(--c);border:0;border-radius:4px;display:grid;justify-items:center;align-content:start;padding:5px;gap:4px;font-size:15px;line-height:1.2}
+.route:hover,.route:focus-visible{background:#fff;color:var(--c);box-shadow:0 5px 18px #14365620}
+.route svg,.seals svg{width:50px;height:50px;padding:6px;border-radius:50%;border:1.5px solid;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;background:var(--papier)}
+.route span{font-size:13px;font-weight:500;color:#394f65}
+progress{appearance:none;width:74%;height:5px;border:none;background:#d5dee8;border-radius:8px;overflow:hidden;color:var(--c)}
+progress::-webkit-progress-bar{background:#d5dee8}
+progress::-webkit-progress-value{background:var(--c)}
+progress::-moz-progress-bar{background:var(--c)}
+footer{padding:28px}
+footer h2{font-size:25px;margin-bottom:24px}
+.seals{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;text-align:center;font-size:13px}
+.seals div{color:#50637a}
+.seals svg{display:block;margin:0 auto 6px;border:1px solid;background:none;padding:10px}
+.seals div:nth-child(-n+2){color:#7a5520;font-weight:bold}
+.seals div:nth-child(-n+2) svg{background:#f1e2c4;border:4px double;padding:7px;rotate:-10deg}
+.book{display:grid;gap:8px;justify-items:start;align-content:center;text-align:left;background:#16324f;color:white;padding:42px 15% 42px 18%;border:0;border-left:12px double #e0b062;border-radius:4px 18px 18px 4px;position:relative;box-shadow:0 4px #fff,0 7px #a6b6c7,0 11px #16324f,8px 22px 20px #081f3840}
+.book:after{content:"";position:absolute;right:9%;width:4%;height:100%;background:#e0b062;box-shadow:3px 0 #081f3844}
+.book strong{font:700 30px var(--serif)}
+.book em{font-style:normal;color:#f6cf86;margin-top:14px}
+aside{font:600 19px/1.5 var(--serif);text-align:center;color:#7a5520}
+dialog,.tip{background:white;color:#16324f;border:0;padding:24px;box-shadow:0 12px 48px #06172844;width:min(410px,92vw);border-top:5px solid var(--gold)}
+dialog::backdrop{background:#081d34aa}
+dialog button{margin-top:20px}
+.tip{position:fixed;z-index:8;pointer-events:none;font-size:15px}
+.tip p,dialog p{margin-top:8px}
+.tip strong{font:700 20px var(--serif)}
+/* Sous-main */
+.table{background:repeating-linear-gradient(178deg,transparent 0 76px,#aec9df18 77px 78px,transparent 79px 148px),linear-gradient(115deg,#264e77,#133352)}
+.table .layout{grid-template-columns:58fr 42fr;gap:42px 4%;padding-top:16px}
+.table header,.table .map,.table aside{grid-column:1/-1;color:white}
+.table .logo:first-letter,.rail .logo:first-letter{color:var(--gold)}
+.table .mission,.table .week,.table article,.table .map,.table footer{box-shadow:7px 14px 0 #07192d4d,0 18px 36px #06172833}
+.table .mission{background:linear-gradient(90deg,transparent 7%,#bd894e77 7% calc(7% + 1px),transparent 0),#fffdf7;padding:48px 7% 42px 11%;rotate:-2deg;box-shadow:6px 7px #ccdbea,11px 13px #fefefe,16px 24px #081c3655}
+.table .mission:before{content:"";position:absolute;top:-16px;left:78%;width:24px;height:70px;border-radius:20px;border:4px solid #b8802c;box-shadow:2px 2px #16324f44}
+.table .mission:after,.table .week:before{content:"";position:absolute;width:110px;height:29px;background:#f3d599b8;left:25%;top:-15px;rotate:5deg}
+.table .scene{width:112%;margin-left:-6%;rotate:4deg}
+.table .art{position:absolute;width:38%;top:-29%;right:2%}
+.table .week{position:relative;justify-self:center;background:#ffe5a8;rotate:5deg;padding:30px 42px 38px}
+.table .week:before{rotate:-12deg;left:34%}
+.table article{rotate:1deg}
+.table .map{isolation:isolate;background:repeating-linear-gradient(90deg,#faf7f1 0%,#faf7f1 22%,#eae5da 25%,#fffdf7 25.1%,#faf7f1 50%);padding:4%;rotate:-.6deg}
+.table .map h2,.table footer h2{color:#16324f}
+.table .map .row{color:#16324f}
+.family{margin:28px 0 12px;font:600 20px var(--serif);color:#16324f}
+.table .routes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:relative}
+.table .routes:before{content:"";position:absolute;inset:29px 8% auto;border-top:2px dashed #af9974;z-index:-1}
+.table .route strong{min-height:2.4em}
+.table footer{background:#fffdf7;rotate:1deg;border:6px dotted #23466b;outline:5px solid #fffdf7}
+.table .book{rotate:-4deg;min-height:305px}
+.table aside{color:#ffe5a8}
+/* Rose des vents */
+.rose{background:radial-gradient(#a68b5b30 .8px,transparent 1px) 0 0/18px 18px,#faf7f1}
+.rose .layout{grid-template-columns:1fr 1fr 1fr;gap:32px 0}
+.rose header,.rose .orbit,.rose aside{grid-column:1/-1}
+.rose header{justify-content:space-between;border-bottom:1px solid;padding-bottom:12px}
+.rose .orbit{position:relative;display:grid;place-items:center;height:900px}
+.rose .map{position:absolute;inset:0;pointer-events:none}
+.rose .map .row{background:#faf7f1;position:absolute;bottom:17%;left:50%;translate:-50%;display:block;text-align:center}
+.rose .map h2{background:#faf7f1;font-size:22px;margin-bottom:6px}
+.rose .family{display:none}
+.rose .route{background:#faf7f1;position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;width:15%;pointer-events:auto}
+.rose .route:hover{translate:-50% -54%;z-index:1}
+.rose progress{width:70px}
+.rose .mission{z-index:1;text-align:center;width:450px;min-height:450px;border-radius:50%;display:grid;justify-items:center;align-content:center;padding:45px;background:#16324f;box-shadow:0 0 0 7px #faf7f1,0 0 0 9px #a9772a;translate:0 -34px}
+.rose h1,.rail h1{color:white}
+.rose h1{font-size:40px}
+.rose .mission p,.rail .mission p{color:#e8eff6}
+.rose .mission small,.rail .mission small{color:#f0be6c}
+.compass{position:absolute;inset:0;width:100%;height:100%;stroke:#a9772a;fill:none}
+.rose .art{width:150px;position:absolute;right:-26px;top:5px;rotate:-12deg}
+.rose article{grid-column:1/3;border-left:5px solid var(--gold)}
+.rose .week{text-align:center}
+.rose footer{grid-column:1/3;border-block:1px solid #a9772a}
+.rose .book{margin-left:24px}
+/* Travelling */
+.rail{background:linear-gradient(90deg,#102a45 44%,#faf7f1 44%)}
+.rail .layout{grid-template-columns:40% 54%;gap:0 6%;align-items:start}
+.rail .fixed{position:sticky;top:0;color:white;padding:10px 5% 24px 0}
+.rail h1{font-size:clamp(34px,3.4vw,53px)}
+.rail .mission{margin:4vh 0 2vh}
+.rail .scene{background:#23466b;border-radius:50% 50% 5px 5px / 36% 36% 5px 5px;padding:12% 3% 2%;position:relative;isolation:isolate}
+.rail .scene:before{content:"";position:absolute;inset:4% 20% 12%;border-radius:50%;background:#e0b062;z-index:-1}
+.rail .art{position:absolute;width:42%;right:-5%;top:-6%}
+.rail .week{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:24px 0}
+.rail .week small,.rail .week p{flex-basis:100%}
+.rail .week h2{margin-right:auto;font-size:27px}
+.rail .week b{margin:0}
+.rail article{border-top:4px solid var(--gold)}
+.rail .map{margin:42px 0}
+.rail .family{border-top:1px solid #9db7d3;padding-top:18px}
+.rail .routes{position:relative;display:grid;gap:8px}
+.rail .routes:before{content:"";position:absolute;left:35px;top:32px;bottom:32px;border-left:3px dashed #a9772a}
+.rail .route{text-align:left;grid-template-columns:58px 1fr auto;align-items:center;justify-items:start;gap:6px 12px;padding:10px;position:relative}
+.rail .route svg{grid-row:1/4}
+.rail .route strong{font:600 20px var(--serif)}
+.rail .route .desc{grid-column:2/-1;font-size:15px}
+.rail progress{grid-column:2/-1;width:100%}
+.rail footer{padding:24px 0;border-top:1px solid}
+.rail aside{margin-top:50px}
+.rail .book{width:100%}
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+ .route,.seals div,.book,.table .map{animation:lift linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+ .table .map{animation-range:entry 0% entry 28%}
+ @keyframes lift{from{transform:translateY(16px) rotate(2deg);opacity:.55}}
+ .rail .desk-scene,.table .scene{animation:drift linear both;animation-timeline:scroll(root)}
+ @keyframes drift{to{transform:translateY(-16px) rotate(-5deg)}}
+ }
+}
+@media(min-width:961px) and (max-height:720px){
+ .rail .scene{width:76%;margin:auto}
+ .rail .mission{margin:16px 0}
+ .rail .fixed{top:-65px}
+}
+@media(max-width:960px){
+ .layout{max-width:660px}
+ .table .layout,.rail .layout{display:flex;flex-direction:column;align-items:stretch}
+ .table .scene{width:88%;margin:auto}
+ .table .art{top:-8%;right:-11%;width:30%}
+ .table .week{align-self:center}
+ .table .book{min-height:220px}
+ .table .routes{grid-auto-flow:row;grid-template-columns:repeat(2,1fr);gap:14px}
+ .table .routes:before{display:none}
+ .table .route:last-child:nth-child(odd){grid-column:1/-1;width:50%;justify-self:center}
+ .table .map{background:linear-gradient(90deg,#faf7f1 40%,#ece7dd 50%,#fffdf7 50.2%,#faf7f1)}
+ .rose .layout{display:block}
+ .rose .orbit{display:block;height:auto;margin:40px auto}
+ .rose .mission{width:min(440px,96%);min-height:0;aspect-ratio:1;margin:auto;translate:none;padding:9%}
+ .rose .mission h1{font-size:clamp(25px,7vw,36px);margin:10px 0}
+ .rose .map,.rose .map .row,.rose .route{position:relative;inset:auto;translate:none;width:auto}
+ .rose .map .row{margin:40px 0 20px}
+ .rose .route:hover{translate:0 -4px}
+ .rose .map{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}
+ .rose .map .row{grid-column:1/-1}
+ .rose .routes,.rose .map section{display:contents}
+ .rose .map:before{content:"";position:absolute;inset:130px 50% 40px;border-left:2px dashed #a9772a}
+ .rose .route{background:radial-gradient(ellipse closest-side,#fffdf7 96%,#be985b 97%,transparent 99%);padding:24px 10px;align-content:center}
+ .rose .route:nth-child(even){top:20px}
+ .rose .art{width:32%;top:0;right:-2%}
+ .compass{display:none}
+ .rose .book{margin:30px 0;width:100%}
+ .rail{background:#faf7f1}
+ .rail .fixed{position:relative;background:#102a45;box-shadow:0 0 0 50vw #102a45;clip-path:inset(-30px -50vw 0);padding-right:0}
+ .rail .scene{margin:26px auto 0;width:88%}
+ .rail .mission{margin:22px 0}
+}
+@media(max-width:600px){
+ nav button{font-size:13px;padding:6px 9px}
+ header{gap:12px;font-size:13px}
+ .logo{font-size:32px}
+ .layout{width:90%}
+ .table .layout{gap:30px}
+ .table .mission{padding:32px 6% 26px 11%}
+ .table h1{font-size:31px}
+ .mission p{font-size:16px}
+ .table .mission:before{height:42px;width:16px;border-width:3px}
+ .table .scene{width:96%}
+ .table .art{right:-5%}
+ .table .week{width:90%;padding:22px;rotate:2deg}
+ .table .week h2{font-size:24px}
+ .table .map,.table article,.table footer{rotate:0deg}
+ .table .map{padding:26px 10px}
+ .family{font-size:18px}
+ article{padding:20px 12px}
+ ol{font-size:clamp(9px,2.85vw,12px);flex-wrap:nowrap}
+ .seals{grid-template-columns:repeat(2,1fr)}
+ footer{padding:20px 12px}
+ .rose .mission p{font-size:14px}
+ .rose .start{margin-top:12px;padding:10px 18px}
+ small{font-size:11px}
+ .rose .route{font-size:14px;min-height:170px;padding:24px 14px}
+ .rail .route strong{font-size:17px}
+ .rail .route{gap:6px;grid-template-columns:52px 1fr auto}
+ .rail .week h2{font-size:22px}
+ .week b{width:36px;height:36px}
+}
+@media(max-width:370px){
+ .rose .mission{border-radius:100px;padding:45px 24px}
+ .rose .route{background:none;padding:6px}
+ nav button{padding:4px}
+}
+</style>
+<title>Émile · Trois bureaux</title>
+<nav role="tablist" aria-label="Maquettes du bureau">
+<button role="tab">Sous-main</button><button role="tab">Rose des vents</button><button role="tab">Travelling</button>
+</nav>
+<main id="bureau" role="tabpanel"></main>
+<div class="tip" role="tooltip" id="detail" hidden></div>
+<dialog aria-labelledby="title"><h2 id="title"></h2><div></div><form method="dialog"><button>Retour au bureau</button></form></dialog>
+<template>     <svg class="desk-scene" viewBox="0 0 480 248" aria-hidden="true" focusable="false">
+      <path class="desk-grain" d="M0 44Q112 37 212 44T480 40M0 99Q98 94 216 101T480 94M0 160Q150 151 254 161T480 154M0 214Q110 208 224 216T480 211"/>
+      <g transform="translate(302 120) rotate(10)">
+        <rect x="-5" y="-6" width="140" height="91" rx="5" fill="#0f2236"/>
+        <rect width="134" height="80" rx="4" fill="#fffdf7"/>
+        <path d="M6 77H130M6 73H130" stroke="#9db7d3"/>
+      </g>
+      <g transform="translate(309 128) rotate(10)">
+        <path class="desk-shade" d="M7 8H126V79H7Z"/>
+        <path class="desk-paper" d="M0 0L119 2L118 71L0 72Z"/>
+        <path class="desk-card" d="M14 -12L125 -10L127 57L15 58Z"/>
+        <path d="M26 6L89 5M26 20L104 19M26 32L71 31"/>
+        <path class="desk-clay" d="M85 39L93 46L111 27"/>
+      </g>
+      <g transform="translate(45 35) rotate(-7)">
+        <path class="desk-shade" d="M7 8L202 7L205 188L7 190Z"/>
+        <path class="desk-paper" d="M0 0L194 -1L197 179L-2 181Z"/>
+        <path class="desk-grain" d="M25 46L24 167"/>
+        <text x="17" y="30">Compte rendu</text>
+        <path d="M35 58L147 58M35 72L162 71M35 86L126 85M35 110L157 109M35 125L144 125M35 142L110 142"/>
+        <path class="desk-clay" d="M33 90Q78 93 127 89M127 96Q155 97 168 82L161 83M168 82L168 89M166 116L174 123L185 105M33 151Q70 155 113 149"/>
+      </g>
+      <g transform="translate(279 62) rotate(21)">
+        <path class="desk-pencil" d="M-5 0H5V130L0 145L-5 130Z"/>
+        <path d="M-5 13H5M-5 129H5M-2 140H2"/>
+      </g>
+      <g transform="translate(374 65)">
+        <path class="desk-paper" d="M31 -10C58 -21 63 14 31 13L31 5C49 8 48 -13 31 -3Z"/>
+        <circle class="desk-shade" cx="3" cy="5" r="38"/>
+        <circle class="desk-card" r="36"/>
+        <circle class="desk-coffee" r="26"/>
+        <path class="desk-steam" d="M-17 3Q-10 -11 1 -13M-16 12Q-7 17 0 16"/>
+      </g> <g class="lens">
+ <path d="M363 183L406 222" stroke-width="14" stroke-linecap="round"/>
+ <path d="M364 183L405 221" stroke="#e0b062" stroke-width="8"/>
+ <circle cx="337" cy="161" r="37" fill="#eef8ff88" stroke-width="5"/>
+ <circle cx="337" cy="161" r="33" stroke="#fff"/>
+ <path d="M313 151Q319 138 332 137" stroke="white" stroke-width="4"/>
+ </g></svg> <svg class="art" aria-hidden="true" viewBox="240 25 340 190" stroke="#23466b" stroke-linejoin="round"><g class="plane" stroke-width="3"><path fill="white" d="M249 92L570 32 378 207 348 144 302 179 306 126Z"/><path fill="#c9d8e8" d="M306 126L570 32 348 144 302 179Z"/><path fill="#23466b" d="M348 144L302 179 331 135Z"/></g></svg> </template>
+<script>
+const routes = [
+ {
+  "name": "Premiers gains",
+  "family": "Au quotidien",
+  "goal": "Gagner du temps dès aujourd'hui sur ce que tu fais tous les jours.",
+  "skill": "reformuler un mail en une minute",
+  "who": "Tous, surtout si tu débutes",
+  "example": "Résume ce fil de 30 mails",
+  "color": "#23466B",
+  "count": 12,
+  "path": "M17 4L7 18H15L14 28L25 13H17Z",
+  "desc": "Cinq minutes, et c'est déjà rentabilisé."
+ },
+ {
+  "name": "Écrire et répondre",
+  "family": "Au quotidien",
+  "goal": "Des messages justes du premier coup, même les délicats.",
+  "skill": "briefer l'IA sur une situation sensible",
+  "who": "Tous ceux qui écrivent beaucoup",
+  "example": "Le mail délicat",
+  "color": "#8F4A2C",
+  "count": 13,
+  "path": "M3 9H17M3 9L15 18L20 14M3 9V26H28V17M13 22L16 16L26 5L30 9L19 20ZM23 8L27 12",
+  "desc": "Les mots justes, même quand tu es pressé."
+ },
+ {
+  "name": "Réunions",
+  "family": "Au quotidien",
+  "goal": "Moins de temps avant et après chaque réunion.",
+  "skill": "préparer un ordre du jour qui tient",
+  "who": "Managers, chefs de projet, assistants",
+  "example": "Notes → compte rendu prêt à partir",
+  "color": "#1C6670",
+  "count": 12,
+  "path": "M5 7H27V21H15L9 26V21H5Z M10 12H22M10 16H18",
+  "desc": "La réunion se termine. Le travail avance."
+ },
+ {
+  "name": "Lire et synthétiser",
+  "family": "Au quotidien",
+  "goal": "Tirer d'un long document ce qui compte pour décider.",
+  "skill": "synthétiser 40 pages avec les pages citées",
+  "who": "Tous ceux qui croulent sous les documents",
+  "example": "40 pages → une page pour décider",
+  "color": "#3B5568",
+  "count": 12,
+  "path": "M9 4H22L27 9V24H9ZM22 4V9H27M5 8V28H23M13 14H23M13 18H20",
+  "desc": "Quarante pages, une décision."
+ },
+ {
+  "name": "Tableurs et chiffres",
+  "family": "Pour aller plus loin",
+  "goal": "Faire parler tes tableaux sans te tromper de chiffre.",
+  "skill": "obtenir la formule qu'il te faut",
+  "who": "Gestion, ventes, RH, assistanat",
+  "example": "La formule Excel que tu cherches",
+  "color": "#2E6B4F",
+  "count": 13,
+  "path": "M6 8H25V26H6Z M6 15H25M15 15V26M10 5V8M20 5V8",
+  "desc": "Ton tableau a des choses à dire."
+ },
+ {
+  "name": "Chercher et vérifier",
+  "family": "Pour aller plus loin",
+  "goal": "Trouver vite, et ne citer que ce qui tient.",
+  "skill": "préparer une fiche sur une entreprise",
+  "who": "Tous",
+  "example": "L'appel du faux dirigeant",
+  "color": "#3F4C91",
+  "count": 12,
+  "path": "M4 27H29M6 23V15H10V23ZM14 23V10H18V23ZM22 23V5H26V23Z",
+  "desc": "Trouver vite, citer juste."
+ },
+ {
+  "name": "Présenter et convaincre",
+  "family": "Pour aller plus loin",
+  "goal": "Passer de l'idée à une présentation qui convainc.",
+  "skill": "bâtir un plan en 10 minutes",
+  "who": "Managers, chefs de projet, ventes",
+  "example": "Plan de présentation en 10 minutes",
+  "color": "#8A5A16",
+  "count": 11,
+  "path": "M21 13A8 8 0 1 1 5 13A8 8 0 1 1 21 13 M19 19L27 27 M9 13L12 16L17 10",
+  "desc": "De l'idée au oui."
+ },
+ {
+  "name": "Clients et ventes",
+  "family": "Pour aller plus loin",
+  "goal": "Préparer, répondre et conclure mieux, plus vite.",
+  "skill": "préparer un rendez-vous",
+  "who": "Commerciaux, indépendants, relation client, achats",
+  "example": "Préparer un premier rendez-vous",
+  "color": "#6A4170",
+  "count": 12,
+  "path": "M3 6H29M5 6V22H27V6M16 22V28M11 28H21M9 17L14 12L18 15L23 10",
+  "desc": "Mieux préparé que ton client."
+ },
+ {
+  "name": "Équipe et RH",
+  "family": "Pour aller plus loin",
+  "goal": "Recruter, accueillir et faire grandir, avec tact.",
+  "skill": "écrire une offre d'emploi sans biais",
+  "who": "RH, managers",
+  "example": "Un feedback difficile, bien formulé",
+  "color": "#7A2E3B",
+  "count": 12,
+  "path": "M4 11H28V26H4ZM11 11V6H21V11M4 15Q16 21 28 15M14 17V20H18V17",
+  "desc": "Du tact, à l'échelle."
+ },
+ {
+  "name": "S'organiser",
+  "family": "Au quotidien",
+  "goal": "Y voir clair dans ta semaine et tes projets.",
+  "skill": "prioriser ta liste du lundi",
+  "who": "Tous, surtout les chefs de projet",
+  "example": "Ta liste du lundi, priorisée",
+  "color": "#2F5F8A",
+  "count": 12,
+  "path": "M15 11A5 5 0 1 1 5 11A5 5 0 1 1 15 11M2 26Q3 11 18 21L19 26M20 7A5 5 0 0 1 20 17M22 20Q29 20 29 26",
+  "desc": "Ta semaine, enfin lisible."
+ },
+ {
+  "name": "Protéger",
+  "family": "Pour changer sa façon de travailler",
+  "goal": "Utiliser l'IA sans exposer ta boîte, tes clients, tes collègues.",
+  "skill": "préparer un texte avant de le coller",
+  "who": "Tous (obligatoire en entreprise)",
+  "example": "Avant de coller",
+  "color": "#4A5A73",
+  "count": 12,
+  "path": "M4 5H28V27H4ZM4 22L12 14L19 21L23 17L28 22M24 11A3 3 0 1 1 18 11A3 3 0 1 1 24 11",
+  "desc": "Rien ne sort sans que tu le décides."
+ },
+ {
+  "name": "Ton assistant sur mesure",
+  "family": "Pour changer sa façon de travailler",
+  "goal": "Un assistant qui te connaît et travaille comme toi.",
+  "skill": "régler tes instructions perso",
+  "who": "Tous ceux qui l'utilisent chaque jour",
+  "example": "Qu'elle te connaisse",
+  "color": "#5B6B2E",
+  "count": 12,
+  "path": "M16 5L26 9V15C26 21 22 25 16 28C10 25 6 21 6 15V9Z M11 16L15 20L21 13",
+  "desc": "Une IA qui te connaît déjà."
+ },
+ {
+  "name": "Contenus et visuels",
+  "family": "Pour aller plus loin",
+  "goal": "Des contenus pro, illustrés, dans ta ligne.",
+  "skill": "écrire un post qui sonne comme toi",
+  "who": "Communication, marketing, indépendants, associations",
+  "example": "Un post qui sonne comme toi",
+  "color": "#8C3B5A",
+  "count": 12,
+  "path": "M6 9H26M6 16H26M6 23H26M12 6V12M21 13V19M15 20V26",
+  "desc": "Pro, illustré, et toujours toi."
+ },
+ {
+  "name": "Apprendre et évoluer",
+  "family": "Pour changer sa façon de travailler",
+  "goal": "Apprendre plus vite et préparer la suite de ta carrière.",
+  "skill": "apprendre un sujet en 30 minutes",
+  "who": "Étudiants, reconversions, tous",
+  "example": "Apprendre un sujet en 30 minutes",
+  "color": "#5A64A8",
+  "count": 12,
+  "path": "M16 9Q10 5 3 7V25Q10 23 16 27Q22 23 29 25V7Q22 5 16 9V27",
+  "desc": "Un prof particulier, à toute heure."
+ },
+ {
+  "name": "Automatiser et déléguer",
+  "family": "Pour changer sa façon de travailler",
+  "goal": "Faire tourner seul ce qui revient chaque semaine, sous contrôle.",
+  "skill": "écrire une procédure réutilisable",
+  "who": "Utilisateurs réguliers, profils organisés",
+  "example": "Ta procédure réutilisable",
+  "color": "#2B3A55",
+  "count": 13,
+  "path": "M5 16A11 11 0 0 1 25 10L26 4M25 10H19M27 16A11 11 0 0 1 7 22L6 28M7 22H13",
+  "desc": "Ce qui revient chaque semaine tourne sans toi."
+ },
+ {
+  "name": "Piloter l'IA dans l'équipe",
+  "family": "Pour changer sa façon de travailler",
+  "goal": "Faire adopter l'IA dans ton équipe, utilement et sans risque.",
+  "skill": "repérer les bons cas d'usage",
+  "who": "Managers, référents IA, formateurs",
+  "example": "Lancer un pilote de 4 semaines",
+  "color": "#1B3554",
+  "count": 11,
+  "path": "M12 4H20V11H12ZM16 11V16M7 21V16H25V21M3 21H11V28H3ZM21 21H29V28H21Z",
+  "desc": "Toute l'équipe s'y met, sans casse."
+ }
+]
+const names=['Découverte','Pratique','Autonome','Avancé','Référent']
+const main=document.querySelector('main')
+function state(n){
+ const name=names[n], xp=n?130:0
+ const list='<ol>'+names.map((v,j)=>`<li ${j===n?'aria-current="step"':j<n?'class="done"':''}>${v}</li>`).join('')+'</ol>'
+ const title=`<small>Ton niveau</small><h3>${name} ${n?'II':'I'}</h3><p>${n?'Dix minutes gagnées par-ci, un mail réglé par-là.':'Tu soulèves le capot. Rien ne peut casser.'}</p>`
+ const ticks=`<div class="crans"><span style="display:flex;gap:5px" aria-hidden="true">${[0,1,2].map(j=>'<i class="'+(j===n?'now':j<n?'done':'')+'"></i>').join('')}</span>Cran ${n+1}/3</div>`
+ const value='<output>'+xp+' XP</output>'
+ const goal=`<div>Plus que <b>${n?40:20} XP</b> pour ${name} ${n?'III':'II'}</div>`
+ const bar='<div class="track"><div style="width:42.86%"></div></div>'
+ return `<article class="a">${title+list}<div class="row">${ticks+value}</div>${bar+goal}</article>`
+}
+const plane = document.querySelector('template').content.querySelector('.art').outerHTML
+const stamps =  ["Bon tempo", "Demande carr\u00e9e", "Premier compte rendu fiable", "Feutre noir", "T\u00eate chercheuse", "Proc\u00e9dure pr\u00eate", "Dossier comparable", "Devin d\u00e9masqu\u00e9"]
+const header='<header><div class="logo">Émile</div>Ton compagnon de pratique pour l’IA.</header>'
+const scene='<div class="scene">'+document.querySelector('template').innerHTML+'</div>'
+const week='<section class="week"><small>Ta semaine</small><h2>2 / 3 sessions</h2><b>✓</b><b>✓</b><b>3</b><p>Encore une et c’est bouclé.</p></section>'
+const book='<button class="book"><strong>Le Carnet</strong>2 / 30 outils<em>Feuilleter →</em></button>'
+const advice='<aside>« Essaie la même petite tâche dans deux outils avant de choisir. »　Émile</aside>'
+const level=state(1)
+function icon(path){
+ return '<svg aria-hidden="true" viewBox="0 0 32 32"><path d="'+path+'"/></svg>'
+}
+const seals='<footer><h2>Tes tampons · 2 / 8</h2><div class="seals">'+stamps.map((name,i)=>
+ '<div aria-label="'+name+(i<2?' obtenu':' à débloquer')+'">'+icon(routes[[0,15,11,3,6,4,7,9][i]].path)+name+'</div>').join('')+'</div></footer>'
+const compass='<svg class="compass" aria-hidden="true" viewBox="0 0 1000 900" preserveAspectRatio="none"><g transform="translate(500 450) scale(1.09 1)"><circle r="385"/><circle r="365" stroke-dasharray="1 7" stroke-width="9"/><circle r="310" stroke-dasharray="4 6"/>'+
+ Array.from({length:16},(_,i)=>'<path transform="rotate('+i*22.5+')" d="M-10 -307L0 -350L10 -307Z" fill="'+(i%4?'#f1e2c4':'#e0b062')+'"/>').join('')+'</g></svg>'
+function render(mode){
+ const mission='<section class="mission"><small>Je veux progresser　·　6 min</small><h1>Notes → compte rendu prêt à partir</h1><p>Fais rédiger ton compte rendu par l’IA en 30 secondes, sans qu’elle invente.</p><button class="start">Commencer　→</button>'+(mode==='rose'?plane:'')+'</section>'
+ let map='<div class="map"><div class="row"><h2>La carte des parcours</h2><strong>3 / 193 missions</strong></div>'
+ routes.forEach((p,i)=>{
+   const done=[2,1][i]||0, angle=i*Math.PI/8
+   if(routes[i-1]?.family!==p.family) map+='<section><h3 class="family">'+p.family+'</h3><div class="routes">'
+   map+='<button class="route" data-index="'+i+'" style="--c:'+p.color+';--x:'+(50+42*Math.sin(angle))+'%;--y:'+(50-42.5*Math.cos(angle))+'%">'+icon(p.path)+'<strong>'+p.name+'</strong><span>'+done+' / '+p.count+'</span>'+(mode==='rail'?'<span class="desc">'+p.desc+'</span>':'')+'<progress aria-label="'+p.name+'" value="'+done+'" max="'+p.count+'"></progress></button>'
+   if(routes[i+1]?.family!==p.family) map+='</div></section>'
+ })
+ map+='</div>'
+ main.className=mode
+ const layouts={
+ table:header+mission+scene+level+week+map+seals+book+advice,
+ rose:header+'<div class="orbit">'+compass+mission+map+'</div>'+level+week+seals+book+advice,
+ rail:'<div class="fixed">'+header+mission+scene+'</div><div>'+week+level+map+seals+book+advice+'</div>'
+ }
+ main.innerHTML='<div class="layout">'+layouts[mode]+'</div>'
+}
+const tabs=[...document.querySelectorAll('[role=tab]')]
+function select(index){
+ tabs.forEach((tab,i)=>{
+   tab.id='vue'+i
+   tab.setAttribute('aria-controls','bureau')
+   tab.setAttribute('aria-selected',i===index)
+   tab.tabIndex=i===index?0:-1
+ })
+ main.setAttribute('aria-labelledby','vue'+index)
+ render(['table','rose','rail'][index])
+}
+tabs.forEach((tab,i)=>{
+ tab.onclick=()=>select(i)
+ tab.onkeydown=e=>{
+   const next={ArrowRight:(i+1)%3,ArrowLeft:(i+2)%3,Home:0,End:2}[e.key]
+   if(next===undefined)return
+   e.preventDefault()
+   select(next)
+   tabs[next].focus()
+ }
+})
+select(0)
+const tip=document.querySelector('.tip'), modal=document.querySelector('dialog')
+function description(p){
+ return '<p>'+p.goal+'</p><p>Tu sauras '+p.skill+'.</p><p><b>Pour qui ?</b> '+p.who+'</p><p><b>Une mission</b> · '+p.example+'</p>'
+}
+function hide(){tip.hidden=true}
+function preview(e){
+ const b=e.target.closest('.route')
+ if(!b||e.pointerType==='touch'||(e.type==='focusin'&&!b.matches(':focus-visible')))return
+ const p=routes[b.dataset.index],r=b.getBoundingClientRect()
+ tip.innerHTML='<strong>'+p.name+'</strong>'+description(p)
+ tip.hidden=false
+ tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left+r.width/2-tip.offsetWidth/2))+'px'
+ tip.style.top=(r.bottom+tip.offsetHeight+12<innerHeight?r.bottom+6:Math.max(6,r.top-tip.offsetHeight-6))+'px'
+}
+main.onpointerover=main.onfocusin=preview
+main.onpointerout=main.onfocusout=hide
+window.onscroll=window.onresize=hide
+document.onkeydown=e=>{if(e.key==='Escape')hide()}
+main.onclick=e=>{
+ const b=e.target.closest('button')
+ if(!b)return
+ hide()
+ const p=routes[b.dataset.index]
+ const [title,body]=p?[p.name,description(p)]:b.matches('.book')?
+ ['Le Carnet','<p><b>01　La demande carrée</b></p><p>Donne le contexte, précise la tâche, indique les contraintes et montre le format attendu.</p><p><b>02　La relecture express</b></p><p>Compare les noms, les chiffres et les dates à la source avant l’envoi.</p>']:
+ ['À toi de jouer','<p><b>1　Prépare tes notes</b></p><p>« Budget validé. Démo jeudi. Préparer les visuels. »</p><p><b>2　Essaie cette consigne</b></p><p>Transforme ces notes en compte rendu. Sépare les décisions des actions. Si le responsable ou la date manque, écris « à préciser ».</p><p><b>3　Relis</b></p><p>Vérifie que personne n’a été désigné pour les visuels.</p>']
+ modal.querySelector('h2').textContent=title
+ modal.querySelector('div').innerHTML=body
+ modal.showModal()
+}
+</script></html>

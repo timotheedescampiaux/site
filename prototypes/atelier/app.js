@@ -296,38 +296,30 @@ const levelSubtitles = {
   Référent: "Quand un collègue demande « tu ferais comment ? », c’est à toi qu’il le demande."
 };
 const roman = ["I", "II", "III"];
+let previousXp;
 function levelRule({niveau, echelon, xp, xpFloor, xpNext, levelIndex, next}) {
   const panel = documentPanel("Ton niveau");
   panel.classList.add("level-rule");
   const fraction = next ? Math.min(1, Math.max(0, (xp - xpFloor) / (xpNext - xpFloor))) : 1;
-  const stairs = element("ol", "", "stairs");
+  const milestones = element("ol", "", "milestones");
   levels.forEach((name, i) => {
-    const step = element("li", "", i > levelIndex ? "future" : "");
+    const step = element("li", name, i < levelIndex ? "done" : "");
     step.title = levelSubtitles[name];
-    step.style.setProperty("--rise", i * 17 + "px");
-    const edge = emblem("M0 17V0H100");
-    edge.setAttribute("viewBox", "0 0 100 17");
-    edge.setAttribute("preserveAspectRatio", "none");
-    step.append(edge, element("span", name));
-    if (i === levelIndex) {
-      step.setAttribute("aria-current", "step");
-      const pencil = emblem("M5 27L7 20L23 4Q25 2 27 4L29 6Q30 8 28 10L12 26Z M7 20L12 26M20 7L25 13M4 29H25");
-      const ticks = element("div", "", "ticks");
-      roman.forEach((label, j) => {
-        const tick = element("span", label);
-        tick.style.setProperty("--amount", (j < echelon - 1 ? 100 : j === echelon - 1 ? fraction * 100 : 0) + "%");
-        ticks.append(tick);
-      });
-      step.append(pencil, ticks);
-    }
-    stairs.append(step);
+    if (i === levelIndex) step.setAttribute("aria-current", "step");
+    milestones.append(step);
   });
+  const row = element("div", "", "level-row");
+  roman.forEach((_, i) => row.append(element("i", "", i + 1 < echelon ? "done" : i + 1 === echelon ? "now" : "")));
+  row.append("Cran " + echelon + "/3", element("output", xp + " XP", xp > previousXp ? "gain" : ""));
+  previousXp = xp;
   const bar = element("div", "", "xp");
   bar.style.setProperty("--amount", fraction * 100 + "%");
-  panel.append(element("span", niveau + " " + roman[echelon - 1], "level-badge"),
-    element("p", levelSubtitles[niveau]), stairs, bar,
-    element("p", xp + " XP · " + (next ? "plus que " + next.missingXp + " XP pour " +
-      next.niveau + " " + roman[next.echelon - 1] : "Dernier échelon atteint !")));
+  const goal = element("p");
+  if (next) goal.append("Plus que ", element("strong", next.missingXp + " XP"),
+    " pour " + next.niveau + " " + roman[next.echelon - 1]);
+  else goal.textContent = "Dernier échelon atteint !";
+  panel.append(element("h3", niveau + " " + roman[echelon - 1]),
+    element("p", levelSubtitles[niveau]), milestones, row, bar, goal);
   return panel;
 }
 
@@ -365,7 +357,7 @@ function showDashboard(moveFocus = true) {
     const m = catalogue.get(next.moduleId);
     text.append(element("p", (isNew ? "Ta première mission" : "On reprend ?") + " · " + m.duration + " min"),
       element("h2", m.title), element("p", next.promise, "resume-promise"),
-      element("p", "Tu repars avec… " + (m.tool || "une fiche prospect vérifiée")),
+      element("p", "À garder · " + (m.tool || "une fiche prospect vérifiée")),
       missionControl(next, "Commencer", "primary"));
   } else {
     text.append(element("h2", "Tu es à jour."), button("Feuilleter le Carnet", showNotebook));
@@ -416,7 +408,7 @@ function trackMap() {
       const star = p.missions.some(id => catalogue.get(id).star);
       if (star) station.setAttribute("aria-label", p.name + " · Premiers pas · " + p.accroche +
         " · " + n + " missions sur " + p.missions.length);
-      station.append(emblem(stationArt[p.id]), element("strong", p.name + (star ? " ★" : "")),
+      station.append(emblem(stationArt[p.id]), element("strong", p.name + (star ? "\u00a0★" : "")),
         element("span", p.accroche), meter(n, p.missions.length, p.name),
         element("small", n + " / " + p.missions.length + " missions"));
       line.append(station);
@@ -437,18 +429,24 @@ function showTrack(p, target) {
     button("← Tous les parcours", showTracks, "secondary"));
   root.firstChild.append(element("p", p.objectif), element("h2", "Tu sauras"),
     ...p.saurs.map(item => element("p", "• " + item)), element("p", "Pour qui ? " + p.pourQui));
-  const recommended = list.find(m => EMILE_JOUABLES[m.id] && !done.has(m.id));
-  if (recommended) root.firstChild.append(missionControl(recommended, "Commencer · " + recommended.title, "primary"));
+  const playable = list.filter(m => EMILE_JOUABLES[m.id]);
+  playable.sort((a, b) => Number(done.has(a.id)) - Number(done.has(b.id)));
+  for (const m of playable) {
+    const card = element("section", "", "playable panel");
+    const action = missionControl(m, (done.has(m.id) ? "Rejouer" : "Commencer") + " · " + m.duration + " min", "primary");
+    if (target === m.id) action.classList.add("target");
+    card.append(element("h2", m.title), element("p", m.task), action);
+    root.append(card);
+  }
   levels.forEach((level, i) => {
-    const group = list.filter(m => m.level === i);
+    const group = list.filter(m => m.level === i && !EMILE_JOUABLES[m.id]);
     if (!group.length) return;
     const path = element("section", "", "path");
     path.append(element("h2", level));
     for (const m of group) {
-      const playable = EMILE_JOUABLES[m.id];
-      const node = playable ? missionControl(m, "", "step live") : element("div", "", "step");
-      if (!playable) node.tabIndex = 0;
-      const state = done.has(m.id) ? "✓ Faite" : playable ? "Jouable →" : "Bientôt";
+      const node = element("div", "", "step");
+      node.tabIndex = 0;
+      const state = done.has(m.id) ? "✓ Faite" : "Bientôt";
       node.append(element("strong", (m.star ? "★ " : "") + m.title),
         element("span", level + " · " + m.duration + " min · " + state), element("span", m.task, "task"));
       if (target === m.id) node.classList.add("target");
@@ -456,7 +454,6 @@ function showTrack(p, target) {
     }
     root.append(path);
   });
-  revealOnScroll(root);
   root.querySelector(".target")?.focus();
 }
 
@@ -634,7 +631,8 @@ function showReportMission() {
   const progress = element("div", "", "short-progress");
   progress.setAttribute("role", "img");
   const dots = Array.from({length: 4}, () => element("span"));
-  progress.append(...dots);
+  const stage = element("small");
+  progress.append(stage, ...dots);
   const nav = element("nav", "", "report-nav");
   nav.setAttribute("aria-label", "Navigation de la mission");
   const back = button("← Retour", () => {
@@ -649,6 +647,15 @@ function showReportMission() {
   const page = element("section", "", "report-page");
   root.append(progress, page, nav);
   screen.replaceChildren(root);
+  const viewport = document.documentElement;
+  const footerSize = new ResizeObserver(() => {
+    viewport.style.setProperty("--report-footer", nav.offsetHeight + "px");
+  });
+  footerSize.observe(nav, {box: "border-box"});
+  session.signal.addEventListener("abort", () => {
+    footerSize.disconnect();
+    viewport.style.removeProperty("--report-footer");
+  }, {once: true});
 
   let index, verdict;
   const selected = [], flagged = [];
@@ -786,10 +793,8 @@ function showReportMission() {
 
   function feedback() {
     const mail = element("section", "", "thread");
-    const notice = element("h2", "Nouveau message");
-    if (verdict.replies.length) notice.append(element("b", "1"));
-    else notice.textContent = "Pas de réponse pour l’instant";
-    mail.append(notice);
+    const count = verdict.replies.length;
+    mail.append(element("h2", count ? count + (count === 1 ? " réponse" : " réponses") : "Pas de réponse pour l’instant"));
     verdict.replies.forEach((reply, i) => {
       const [name, text] = reply.split(" : «");
       const bubble = element("div", "", "bubble");
@@ -798,6 +803,12 @@ function showReportMission() {
       mail.append(bubble);
     });
     page.append(mail);
+    for (const id of cr.compose(selected).traps) {
+      const card = cards.find(c => c.id === id);
+      const lesson = element("div", "", "lesson");
+      lesson.append(element("strong", card.text), element("div", card.lesson));
+      page.append(lesson);
+    }
     if (verdict.success) page.append(element("h2", "Envoyé sans surprise", "sent"));
     else {
       const scores = element("div", "", "scores");
@@ -813,12 +824,6 @@ function showReportMission() {
         scores.append(group);
       }
       page.append(scores);
-    }
-    for (const id of cr.compose(selected).traps) {
-      const card = cards.find(c => c.id === id);
-      const lesson = element("div", "", "lesson");
-      lesson.append(element("strong", card.text), element("div", card.lesson));
-      page.append(lesson);
     }
     if (verdict.success) {
       const expert = envelope();
@@ -914,7 +919,8 @@ function showReportMission() {
     next.textContent = ["Commencer", "Relire", !verdict ? "Envoyer à la cliente" :
       verdict.success ? "Pour de vrai" : "Recommencer", "J’ai vérifié"][i];
     if (i === 2 && !verdict) next.prepend(emblem("M3 14L29 3L19 29L14 18ZM14 18L29 3"));
-    progress.setAttribute("aria-label", "Écran " + (i + 1) + " sur 4");
+    stage.textContent = (i + 1) + " / 4 · " + ["L’enjeu", "Les cartes", verdict ? "Le verdict" : "La relecture", "Pour de vrai"][i];
+    progress.setAttribute("aria-label", stage.textContent);
     dots.forEach((dot, j) => { dot.className = j === i ? "current" : j < i ? "seen" : ""; });
     page.classList.toggle("report-opening", !i);
     const title = element("h1", [cr.title, "Choisis jusqu’à quatre cartes", verdict ? "Message envoyé" : "Relis avant d’envoyer", "Pour de vrai"][i]);
@@ -925,6 +931,10 @@ function showReportMission() {
       cr.enjeu.forEach((text, j) => {
         const item = element("li");
         item.append(emblem([trackEmblems.P3, trackEmblems.P5, trackEmblems.P8][j]), element("span", text));
+        if (j === 2) {
+          const risk = text.split(". ")[0];
+          item.lastChild.replaceChildren(element("strong", risk), text.slice(risk.length));
+        }
         stakes.append(item);
       });
       page.append(document.querySelector("#desk-scene").content.cloneNode(true), stakes);
