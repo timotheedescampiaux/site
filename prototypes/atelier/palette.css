@@ -1,7 +1,21 @@
 :root {
-  --serif: Fraunces, Georgia, serif;
-  --serif-axes: "SOFT" 100, "WONK" 0;
-  --rule: #E6DAC8;
+  /* Refonte 12/2026 : Literata + Figtree, bleu d'encre en structure (docs/identite.md) */
+  --sans: Figtree, system-ui, sans-serif;
+  --papier: #FAF7F1;
+  --texte: #1B2633;
+  --texte-2: #4A5868;
+  --texte-3: #5B7088;
+  --encre-950: #0F2236;
+  --encre-900: #16324F;
+  --encre-800: #23466B;
+  --encre-700: #2F5A87;
+  --encre-200: #C9D8E8;
+  --encre-100: #E8EFF6;
+  --encre-50: #F3F6FA;
+  --ocre-lumiere: #E0B062;
+  --serif: Literata, Georgia, serif;
+  --serif-axes: normal;
+  --rule: #D5DEE8;
   --radius: 6px;
   --ocre: #A9772A;
   --ocre-fonce: #7A5520;
@@ -11,3 +25,8 @@
 
 
 h1, h2, h3, .emile-note, .note { font-variation-settings: var(--serif-axes); }
+
+/* Titres : Literata grasse, couleur encre */
+h1, h2, h3 { font-family: Literata, Georgia, serif; font-weight: 700; letter-spacing: -.01em; color: var(--encre-900); }
+h3 { font-weight: 600; }
+body { font-family: Figtree, system-ui, sans-serif; }

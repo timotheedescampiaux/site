@@ -1,7 +1,7 @@
 .masthead {
   border-bottom: 1px solid var(--rule);
-  color: #2C2723;
-  font-family: "DM Sans", system-ui, sans-serif;
+  color: var(--encre-900, #16324F);
+  font-family: Figtree, system-ui, sans-serif;
 }
 .masthead-inner {
   display: flex;
@@ -15,12 +15,12 @@
   display: inline-block;
   font: 500 2rem/1 var(--serif);
   font-variation-settings: var(--serif-axes);
-  color: #2C2723;
+  color: var(--encre-900, #16324F);
   white-space: nowrap;
 }
 .brand-e {
   color: var(--ocre);
-  font: 400 1.35em/1 "DM Serif Display", Georgia, serif;
+  font: 400 1.35em/1 Literata, Georgia, serif;
 }
 /* [hidden] doit gagner sur display:inline-flex */
 .masthead-return[hidden] { display: none; }

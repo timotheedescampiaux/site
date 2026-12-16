@@ -1,9 +1,9 @@
 :root {
-  color-scheme: light; --paper:#fbf5e9; --sand:#f2e6d3; --ink:#2c2723;
-  --taupe:#6b5e54; --blue:#23466b; --white:#fffaf1;
+  color-scheme: light; --paper:#FAF7F1; --sand:#E8EFF6; --ink:#1B2633;
+  --taupe:#4A5868; --blue:#23466b; --white:#FFFFFF;
 }
 * { box-sizing:border-box }
-body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 "DM Sans",system-ui,sans-serif }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 Figtree,system-ui,sans-serif }
 main { width:min(1120px, calc(100% - 32px)); margin-inline:auto; padding-top:1rem }
 p { margin:.5em 0 }
 a { color:var(--blue); text-underline-offset:3px }

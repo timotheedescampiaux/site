@@ -29,7 +29,7 @@
 .short-opening { padding-block: clamp(2.5rem, 8vh, 5rem); }
 .short-opening > p {
   max-width: 56ch;
-  font: 400 1.125rem/1.55 "DM Sans", system-ui, sans-serif;
+  font: 400 1.125rem/1.55 Figtree, system-ui, sans-serif;
 }
 .short-options { display: grid; gap: .55rem; margin-top: 1rem; }
 .short-options button { text-align: start; }

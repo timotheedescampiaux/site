@@ -10,6 +10,6 @@
 }
 a.primary, a.secondary { display: inline-flex; align-items: center; text-decoration: none; }
 .primary { background: var(--ocre); color: var(--encre-profonde); }
-.primary:enabled:hover, a.primary:hover { background: var(--ocre-fonce); color: #FBF5E9; }
-.secondary { color: var(--ocre-fonce); background: #FBF5E9; }
-.secondary:enabled:hover, a.secondary:hover { background: var(--ocre-clair); }
+.primary:enabled:hover, a.primary:hover { background: #C08A35; color: var(--encre-profonde); }
+.secondary { color: var(--encre-800, #23466B); background: #FFFFFF; border-color: var(--encre-200, #C9D8E8); }
+.secondary:enabled:hover, a.secondary:hover { background: var(--encre-100, #E8EFF6); border-color: var(--encre-800, #23466B); }

@@ -1,13 +1,13 @@
 :root {
-  --cream: #fbf5e9;
-  --paper: #fffaf1;
-  --sand: #f2e6d3;
+  --cream: #FAF7F1;
+  --paper: #FFFFFF;
+  --sand: #E8EFF6;
   --edge: var(--rule);
-  --ink: #2c2723;
-  --muted: #6b5e54;
+  --ink: #1B2633;
+  --muted: #4A5868;
   --blue: #23466b;
   --wash: #e4ebee;
-  font: 100%/1.5 "DM Sans", system-ui, sans-serif;
+  font: 100%/1.5 Figtree, system-ui, sans-serif;
   color: var(--ink);
   background: var(--cream);
 }

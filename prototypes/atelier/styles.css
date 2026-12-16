@@ -1,17 +1,17 @@
 :root {
   color-scheme: light;
-  --cream-50: #FFFCF5;
-  --cream-200: #FBF5E9;
-  --cream-400: #EFE4CE;
-  --sand-200: #F2E6D3;
+  --cream-50: #FAF7F1;
+  --cream-200: #FFFFFF;
+  --cream-400: #E8EFF6;
+  --sand-200: #E8EFF6;
   --sand-400: #DFC18B;
   --sand-600: #B49462;
-  --ink-600: #554A42;
-  --ink-900: #2C2723;
-  --taupe-50: #F1EBE4;
-  --taupe-200: #DCD0C3;
-  --taupe-400: #B4A292;
-  --taupe-600: #6B5E54;
+  --ink-600: #4A5868;
+  --ink-900: #1B2633;
+  --taupe-50: #F3F6FA;
+  --taupe-200: #C9D8E8;
+  --taupe-400: #9DB7D3;
+  --taupe-600: #4A5868;
   --blue-ink: #23466B;
   --space-section: 56px;
   --wash: var(--ocre-clair);
@@ -19,7 +19,7 @@
   --sand: var(--sand-200);
   --ink: var(--ink-900);
   --taupe: var(--taupe-600);
-  --sans: "DM Sans", system-ui, sans-serif;
+  --sans: Figtree, system-ui, sans-serif;
   font-family: var(--sans);
   color: var(--ink-900);
   background: var(--cream-50);
