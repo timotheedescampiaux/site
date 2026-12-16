@@ -1,0 +1,146 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="palette.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam&amp;family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre-900);line-height:1.4;--blue:var(--encre-800);--gold:var(--ocre-lumiere);--pale:var(--encre-100)}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;background:none;border:1px solid;border-radius:30px;padding:9px 17px;min-height:44px}
+button:hover,button:focus-visible{background:var(--blue);color:white}
+small{font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+nav{display:flex;justify-content:center;gap:6px;padding:12px;background:white}
+nav button{font-size:14px;padding:8px 12px}
+[aria-pressed=true],.sky{background:var(--encre-950);color:white}
+.wrap{width:min(1120px,91%);margin:auto}
+h1{font-size:36px;color:inherit}
+h1:first-letter,.sky small{color:var(--gold)}
+header{padding:22px 0}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.hero h2{font-size:clamp(36px,4.6vw,64px);color:inherit;margin:14px 0 20px;letter-spacing:-.035em;text-wrap:balance}
+.hero p{font-size:19px;max-width:38ch}
+.cta{display:inline-block;background:var(--gold);color:var(--encre-profonde);padding:16px 24px;border-radius:10px;font-weight:bold;margin:24px 0}
+.art{width:100%;display:block}
+.plane{animation:fly .85s ease-out}
+@keyframes fly{from{transform:translate(-34px,18px)}}
+.stats{display:grid;grid-template-columns:2fr 1fr;gap:6%;padding:28px 0 34px}
+.stats h2{font-size:29px;color:inherit;margin:6px 0}
+.levels{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:20px 0 10px;font-size:15px}
+.levels b{color:var(--gold)}
+.bar{height:8px;background:#516880;border-radius:8px;margin-bottom:10px}
+.bar:before{content:'';display:block;width:43%;height:100%;border-radius:inherit;background:var(--gold);animation:grow .65s;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.week{border-left:1px solid;padding-left:12%}
+.week b{display:inline-grid;place-items:center;width:44px;height:44px;border:1px dashed;border-radius:50%;margin:10px 6px 10px 0}
+.week b:nth-of-type(-n+2){background:var(--gold);color:var(--encre-950);border:none}
+.map{padding:44px 0}
+.map h2{font-size:clamp(30px,4vw,50px);margin-bottom:24px}
+section h3{font-size:21px;margin:32px 0 18px}
+.routes{display:flex;position:relative}
+.route{flex:1;display:grid;justify-items:center;grid-template-rows:62px minmax(54px,auto) 26px auto;text-align:center;padding:0 7px;position:relative;color:var(--c);transition:transform .25s}
+.route svg{width:52px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;background:var(--papier);border:2px solid;border-radius:50%;padding:5px}
+.route span{font-size:14px;color:var(--texte-2)}
+progress{width:80%;height:7px;appearance:none;border:none;background:var(--rule);border-radius:10px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--rule)}
+progress::-webkit-progress-value{background:var(--c)}
+.routes:before{content:'';position:absolute;inset:25px 7% auto;border-top:2px dashed #a7906c}
+.route:hover{transform:translateY(-4px);color:var(--ocre-fonce)}
+footer{padding:28px 0;border-top:1px solid}
+.seals{display:grid;grid-template-columns:repeat(8,1fr);gap:12px;margin:24px 0 38px;text-align:center;font-size:14px}
+.seals b{display:grid;place-items:center;border:1px solid;border-radius:50%;width:54px;height:54px;margin:0 auto 8px;font-size:26px}
+.seals div:nth-child(-n+2) b{background:var(--ocre-clair);border:4px double;color:var(--ocre-fonce)}
+.book{background:var(--blue);color:white;padding:24px;border-radius:6px 20px 20px 6px;border-left:10px double var(--gold)}
+.book h2{color:inherit}
+aside{margin:32px 0;font:500 21px var(--serif);color:var(--ocre-fonce)}
+.paper .sky{background:none;color:var(--encre-900)}
+.paper header{border-bottom:5px double;justify-content:center}
+.paper h1{font-size:clamp(66px,9vw,120px);line-height:1}
+.paper h1:first-letter,.paper .levels b,.paper small{color:var(--ocre-fonce)}
+.paper .hero{grid-template-columns:3fr 2fr;padding:30px 0;border-bottom:2px solid}
+.paper .hero h2{font-size:clamp(42px,5.5vw,78px)}
+.paper .cta{border-radius:0;box-shadow:4px 4px var(--blue)}
+progress,.route{min-width:0}
+@media(min-width:1050px){
+.paper .sky .wrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:0 28px}
+.paper header{grid-column:1/-1}
+.paper .hero{border:0}
+.paper .hero h2{font-size:52px}
+.paper .stats{display:block;padding-left:22px;border-left:1px solid;margin:24px 0}
+.paper .week{margin-top:20px;border:0;border-top:1px solid;padding:16px 0 0}
+.paper .levels{font-size:14px;justify-content:start;gap:6px 12px}
+}
+.paper .map{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;border-top:5px double;padding:22px 0 40px}
+.paper .map>.row{grid-column:1/-1}
+.paper .map h2{margin:0}
+.paper section h3{min-height:54px;margin:0}
+.paper .routes{display:block}
+.paper .routes:before{display:none}
+.paper .route{grid-template-columns:48px 1fr auto;grid-template-rows:auto auto;text-align:left;justify-items:start;align-items:center;border-top:1px solid #9faab5;padding:15px 0;gap:6px}
+.paper .route svg{grid-row:1/3;border:none;width:44px}
+.paper progress{width:100%;grid-column:2/4;height:4px}
+.paper .book{background:var(--ocre-clair);color:var(--blue);border-radius:0;border-color:currentColor}
+@media(max-width:900px){
+.hero,.paper .hero,.stats,.paper .map{grid-template-columns:1fr;gap:20px}
+.art{max-width:400px;margin:auto}
+.week{padding:16px 0 0;border-left:none;border-top:1px solid}
+.levels{font-size:13px}
+.seals{grid-template-columns:repeat(4,1fr)}
+.routes{display:grid;gap:12px}
+.routes:before{inset:0 auto 0 25px;border-top:none;border-left:2px dashed #a7906c}
+.route{grid-template-columns:52px 1fr auto;grid-template-rows:auto auto;align-items:center;justify-items:start;text-align:left;gap:5px 12px;padding:0}
+.route svg{grid-row:1/3}
+progress{width:100%;grid-column:2/4}
+.paper section h3{min-height:auto;margin:12px 0}
+.paper .hero{position:relative;padding-bottom:0}
+.paper .art{max-width:260px}
+.paper .seals,.seals{grid-template-columns:repeat(2,1fr)}
+header.row{justify-content:center}
+}
+@media(prefers-reduced-motion:no-preference){
+.route{animation:appear linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+@keyframes appear{from{translate:0 9px}}
+}
+</style><title>Émile · Deux bureaux</title>
+<nav aria-label="Choisir la maquette"><button aria-pressed="true">01 · En vol</button><button aria-pressed="false">02 · La une</button></nav>
+<main>
+<div class="sky"><div class="wrap">
+<header class="row"><h1>Émile</h1><p>Ton compagnon de pratique pour l’IA.</p></header>
+<div class="hero"><div><small>Je veux progresser　 /　6 min</small><h2>Notes → compte rendu prêt à partir</h2>
+<p>Fais rédiger ton compte rendu par l’IA en 30 secondes, sans qu’elle invente.</p>
+<div class="cta">Commencer　→</div></div><div id="picture"><svg class="art" viewBox="0 0 600 415" aria-hidden="true">
+<defs><pattern id="lines" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V6" stroke="#23466b" stroke-width="2"/></pattern></defs>
+<circle fill="#E0B062" cx="350" cy="181" r="158"/>
+<g stroke="#23466B" stroke-width="2" stroke-linejoin="round">
+<path fill="#f3f6fa" d="M0 370L123 169 197 259 281 157 418 304 502 212 600 370Z"/>
+<path fill="url(#lines)" d="M123 169L68 340 197 259ZM281 157L246 282 418 304ZM502 212L473 335 600 370Z"/>
+<path fill="#9db7d3" d="M0 385L174 266 231 311 355 230 600 375Z"/>
+<path fill="#23466b" d="M0 402L174 266 135 356 355 230 317 323 491 280 600 402Z"/>
+<g stroke="#fff" fill="none" stroke-dasharray="6 6"><path d="M76 399Q394 353 265 325T444 301"/></g>
+<path d="M30 120C100 34 189 157 104 171S160 25 312 112" stroke-dasharray="7 6" fill="none"/>
+<g class="plane" stroke-width="3"><path fill="white" d="M249 92L570 32 378 207 348 144 302 179 306 126Z"/><path fill="#c9d8e8" d="M306 126L570 32 348 144 302 179Z"/><path fill="#23466b" d="M348 144L302 179 331 135Z"/></g></g></svg></div></div>
+<div class="stats"><div><small>Ton niveau　 /　Cran 2 sur 3</small><div class="row"><h2>Pratique II</h2><strong>130 XP</strong></div>
+<p>Dix minutes gagnées par-ci, un mail réglé par-là.</p>
+<div class="levels"><span>Découverte</span> <b>● Pratique</b><span>Autonome</span><span>Avancé</span><span>Référent</span></div>
+<div class="bar"></div>Plus que 40 XP pour Pratique III</div>
+<div class="week"><small>Ta semaine</small><h2>2 / 3 sessions</h2><b>✓</b><b>✓</b><b>3</b><p>Encore une et c’est bouclé.</p></div></div></div></div>
+<div class="wrap"><div class="map"><div class="row"><h2>La carte des parcours</h2><strong>3 / 193 missions</strong></div><section><h3>01　Au quotidien</h3><div class="routes"><div class="route" style="--c:#23466B"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M17 4L7 18H15L14 28L25 13H17Z"/></svg><strong>Premiers gains</strong><span>2 / 12</span><progress aria-label="Premiers gains" value="2" max="12"></progress></div><div class="route" style="--c:#8F4A2C"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 9H17M3 9L15 18L20 14M3 9V26H28V17M13 22L16 16L26 5L30 9L19 20ZM23 8L27 12"/></svg><strong>Écrire et répondre</strong><span>1 / 13</span><progress aria-label="Écrire et répondre" value="1" max="13"></progress></div><div class="route" style="--c:#1C6670"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M5 7H27V21H15L9 26V21H5Z M10 12H22M10 16H18"/></svg><strong>Réunions</strong><span>0 / 12</span><progress aria-label="Réunions" value="0" max="12"></progress></div><div class="route" style="--c:#3B5568"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M9 4H22L27 9V24H9ZM22 4V9H27M5 8V28H23M13 14H23M13 18H20"/></svg><strong>Lire et synthétiser</strong><span>0 / 12</span><progress aria-label="Lire et synthétiser" value="0" max="12"></progress></div><div class="route" style="--c:#2F5F8A"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 8H25V26H6Z M6 15H25M15 15V26M10 5V8M20 5V8"/></svg><strong>S'organiser</strong><span>0 / 12</span><progress aria-label="S'organiser" value="0" max="12"></progress></div></div></section><section><h3>02　Pour aller plus loin</h3><div class="routes"><div class="route" style="--c:#2E6B4F"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 27H29M6 23V15H10V23ZM14 23V10H18V23ZM22 23V5H26V23Z"/></svg><strong>Tableurs et chiffres</strong><span>0 / 13</span><progress aria-label="Tableurs et chiffres" value="0" max="13"></progress></div><div class="route" style="--c:#3F4C91"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M21 13A8 8 0 1 1 5 13A8 8 0 1 1 21 13 M19 19L27 27 M9 13L12 16L17 10"/></svg><strong>Chercher et vérifier</strong><span>0 / 12</span><progress aria-label="Chercher et vérifier" value="0" max="12"></progress></div><div class="route" style="--c:#8A5A16"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 6H29M5 6V22H27V6M16 22V28M11 28H21M9 17L14 12L18 15L23 10"/></svg><strong>Présenter et convaincre</strong><span>0 / 11</span><progress aria-label="Présenter et convaincre" value="0" max="11"></progress></div><div class="route" style="--c:#6A4170"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 11H28V26H4ZM11 11V6H21V11M4 15Q16 21 28 15M14 17V20H18V17"/></svg><strong>Clients et ventes</strong><span>0 / 12</span><progress aria-label="Clients et ventes" value="0" max="12"></progress></div><div class="route" style="--c:#7A2E3B"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M15 11A5 5 0 1 1 5 11A5 5 0 1 1 15 11M2 26Q3 11 18 21L19 26M20 7A5 5 0 0 1 20 17M22 20Q29 20 29 26"/></svg><strong>Équipe et RH</strong><span>0 / 12</span><progress aria-label="Équipe et RH" value="0" max="12"></progress></div><div class="route" style="--c:#8C3B5A"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 5H28V27H4ZM4 22L12 14L19 21L23 17L28 22M24 11A3 3 0 1 1 18 11A3 3 0 1 1 24 11"/></svg><strong>Contenus et visuels</strong><span>0 / 12</span><progress aria-label="Contenus et visuels" value="0" max="12"></progress></div></div></section><section><h3>03　Pour changer sa façon de travailler</h3><div class="routes"><div class="route" style="--c:#4A5A73"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 5L26 9V15C26 21 22 25 16 28C10 25 6 21 6 15V9Z M11 16L15 20L21 13"/></svg><strong>Protéger</strong><span>0 / 12</span><progress aria-label="Protéger" value="0" max="12"></progress></div><div class="route" style="--c:#5B6B2E"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 9H26M6 16H26M6 23H26M12 6V12M21 13V19M15 20V26"/></svg><strong>Ton assistant sur mesure</strong><span>0 / 12</span><progress aria-label="Ton assistant sur mesure" value="0" max="12"></progress></div><div class="route" style="--c:#5A64A8"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 9Q10 5 3 7V25Q10 23 16 27Q22 23 29 25V7Q22 5 16 9V27"/></svg><strong>Apprendre et évoluer</strong><span>0 / 12</span><progress aria-label="Apprendre et évoluer" value="0" max="12"></progress></div><div class="route" style="--c:#2B3A55"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M5 16A11 11 0 0 1 25 10L26 4M25 10H19M27 16A11 11 0 0 1 7 22L6 28M7 22H13"/></svg><strong>Automatiser et déléguer</strong><span>0 / 13</span><progress aria-label="Automatiser et déléguer" value="0" max="13"></progress></div><div class="route" style="--c:#1B3554"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M12 4H20V11H12ZM16 11V16M7 21V16H25V21M3 21H11V28H3ZM21 21H29V28H21Z"/></svg><strong>Piloter l'IA dans l'équipe</strong><span>0 / 11</span><progress aria-label="Piloter l'IA dans l'équipe" value="0" max="11"></progress></div></div></section></div>
+<footer><h2>Tes tampons · 2 / 8</h2><div class="seals"><div><b>ϟ</b>Bon tempo</div><div><b>⊞</b>Demande carrée</div><div><b>◇</b>Premier compte rendu fiable</div><div><b>▤</b>Feutre noir</div><div><b>⌕</b>Tête chercheuse</div><div><b>☷</b>Procédure prête</div><div><b>◫</b>Dossier comparable</div><div><b>◉</b>Devin démasqué</div></div>
+<div class="book row"><h2>Le Carnet</h2>2 / 30 outils <strong>Feuilleter →</strong></div>
+<aside>« Essaie la même petite tâche dans deux outils avant de choisir. »　Émile</aside></footer></div></main>
+<template><svg class="art" viewBox="0 0 440 360" aria-hidden="true"><circle cx="220" cy="180" r="170" fill="#E0B062"/>
+<g stroke="#16324f" stroke-width="3" stroke-linejoin="round">
+<g transform="rotate(-12 210 170)"><path fill="#23466b" d="M89 48H320V326H89Z"/><path fill="white" d="M78 37H310V315H78Z"/>
+<path d="M101 74H270M101 84H244M101 123H276M101 140H238M101 157H276M101 174H252M101 210H276M101 227H231M101 244H275M101 261H196"/>
+<path stroke="#a9772a" fill="none" stroke-width="7" d="M96 95L260 91M95 185L202 182"/></g>
+<g class="plane"><circle cx="301" cy="168" r="86" fill="#faf7f1"/><circle cx="301" cy="168" r="74" fill="none"/><path d="M259 164L290 193 347 131" stroke-width="15" stroke="#23466b" fill="none"/><path fill="#23466b" d="M344 244L359 232 431 321Q440 340 416 338Z"/></g></g></svg></template>
+<script>
+const picture=document.querySelector('#picture'),arts=[picture.innerHTML,document.querySelector('template').innerHTML]
+const controls=document.querySelectorAll('button')
+controls.forEach((button,i)=>button.onclick=()=>{
+ controls.forEach(el=>el.setAttribute('aria-pressed',el===button))
+ document.querySelector('main').classList.toggle('paper',!!i)
+ picture.innerHTML=arts[i]
+})
+</script>
