@@ -122,13 +122,45 @@
   const STORE_DEMO = "emile.progression.demo.v1";
   /* Progression persistée : modules faits, boîte à outils, dates des tampons, révisions, jours d'activité. */
   const saved = { done: [], toolbox: [], stampedAt: {}, reviews: {}, reuse: {}, days: [] };
-  try { Object.assign(saved, JSON.parse(window.localStorage.getItem(STORE)) || {}); } catch {}
+  /* Point unique d'accès au stockage (plan-technique-comptes §5, étape 1).
+     Implémentation locale aujourd'hui ; une implémentation distante (Supabase UE) la remplacera sans toucher au reste. */
+  const EmileStore = {
+    load(key) { try { return JSON.parse(window.localStorage.getItem(key)); } catch { return null; } },
+    save(key, value) { try { window.localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } }
+  };
+  Object.assign(saved, EmileStore.load(STORE) || {});
   saved.done.forEach(id => done.add(id));
   toolbox.push(...saved.toolbox);
   let demo = false;
   function persist() {
     saved.done = [...done]; saved.toolbox = toolbox.slice();
-    try { window.localStorage.setItem(demo ? STORE_DEMO : STORE, JSON.stringify(saved)); } catch {}
+    EmileStore.save(demo ? STORE_DEMO : STORE, saved);
+  }
+
+  /* Fusion d'une progression locale et d'une progression de compte (plan-technique-comptes §4).
+     Union des listes ; premier tampon gardé ; révision et réemploi : le plus récent gagne. Fonction pure. */
+  function mergeProgress(a = {}, b = {}) {
+    const union = k => [...new Set([...(a[k] || []), ...(b[k] || [])])];
+    const firstDate = {};
+    for (const src of [a.stampedAt || {}, b.stampedAt || {}])
+      for (const [id, at] of Object.entries(src)) firstDate[id] = firstDate[id] ? Math.min(firstDate[id], at) : at;
+    const latest = k => {
+      const out = { ...(a[k] || {}) };
+      for (const [id, v] of Object.entries(b[k] || {})) if (!out[id] || (v && v.at > out[id].at)) out[id] = v;
+      return out;
+    };
+    const tools = [...(a.toolbox || [])];
+    for (const t of b.toolbox || []) if (!tools.some(x => x.title === t.title)) tools.push(t);
+    return { done: union("done"), toolbox: tools, stampedAt: firstDate, reviews: latest("reviews"), reuse: latest("reuse"), days: union("days").sort() };
+  }
+
+  /* File d'événements locale (plan-beta §3). Rien n'est envoyé tant qu'il n'y a pas de back-end.
+     Jamais de contenu saisi par la personne : identifiants, scores et dates seulement. */
+  const EVENTS = "emile.evenements.v1";
+  function track(name, fields = {}) {
+    const queue = EmileStore.load(EVENTS) || [];
+    queue.push({ nom: name, champs: fields, le: Date.now(), demo });
+    EmileStore.save(EVENTS, queue.slice(-200));
   }
   const today = () => new Date().toISOString().slice(0, 10);
   function recordActivity() {
@@ -195,7 +227,7 @@
     demo = true;
     done.clear(); toolbox.length = 0;
     Object.keys(saved).forEach(k => { saved[k] = Array.isArray(saved[k]) ? [] : {}; });
-    try { Object.assign(saved, JSON.parse(window.localStorage.getItem(STORE_DEMO)) || {}); } catch {}
+    Object.assign(saved, EmileStore.load(STORE_DEMO) || {});
     saved.done.forEach(id => done.add(id));
     toolbox.push(...saved.toolbox);
     done.add("m-savoir");
@@ -230,10 +262,11 @@
     const correct = index === r.answer;
     saved.reviews[moduleId] = { passed: correct || Boolean(saved.reviews[moduleId] && saved.reviews[moduleId].passed), at: Date.now() };
     recordActivity();
+    track("review_answer", { module: moduleId, correct });
     return { correct, explain: r.explain, answer: r.choices[r.answer] };
   }
   /* Usage déclaré après la révision : « As-tu resservi l'outil depuis ? » */
-  function reportReuse(moduleId, reused) { saved.reuse[moduleId] = { reused: Boolean(reused), at: Date.now() }; persist(); }
+  function reportReuse(moduleId, reused) { saved.reuse[moduleId] = { reused: Boolean(reused), at: Date.now() }; persist(); track("reuse_report", { module: moduleId, reused: Boolean(reused) }); }
 
   /* Programme v4 : 5 niveaux × 3 échelons (EMILE_PALIERS, catalogue.js). Carte obtenue = 1 point, maîtrisée = 2.
      Le placement donne un plancher (au plus Pratique 2). Le niveau est un repère, il ne verrouille rien. */
@@ -299,9 +332,11 @@
     toolbox.unshift(tool);
     if (m.moduleId && done.has(m.moduleId) && !saved.stampedAt[m.moduleId]) saved.stampedAt[m.moduleId] = Date.now();
     recordActivity();
+    track("mission_complete", { module: m.moduleId, mission: id, valid: Boolean(m.moduleId && done.has(m.moduleId)) });
     return r;
   }
 
   window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission: finishMissionAndRecord, getProgress,
-                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, getLevel, LEVELS };
+                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, getLevel, LEVELS,
+                         mergeProgress, track };
 })();
