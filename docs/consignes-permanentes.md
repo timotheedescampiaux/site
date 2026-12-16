@@ -31,6 +31,15 @@ Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, s
 - On garde les cinq noms : **Découverte, Pratique, Autonome, Avancé, Référent**.
 - Il faut **assez de paliers pour tout le monde** : chaque niveau se découpe en échelons visibles (proposition : 3 échelons par niveau, soit 15 paliers).
 - Le niveau doit être **visuel** (échelle, jalons, progression qui s'anime), pas une simple étiquette.
+- *(16/12)* On affiche de l'**XP**, pas des « points » (1 carte obtenue = 10 XP, maîtrisée = 20 XP).
+- *(16/12)* **Les 5 niveaux d'abord**, avec leurs phrases d'origine (« Tu soulèves le capot. Rien ne peut casser. »…). Les 15 échelons ne s'affichent pas comme une règle à 15 jalons : trop d'étapes. Ils se voient discrètement à l'intérieur du niveau en cours (par exemple 3 crans), avec la barre d'XP jusqu'au prochain cran.
+
+## 4 bis. Le tableau de bord : une seule page, fluide (16/12)
+
+- **Une page classique qu'on fait défiler**, sans « portes » ni petites sections sur lesquelles il faut cliquer pour voir quelque chose. Tout se voit sans cliquer.
+- **Pas de recherche « J'ai une tâche à faire / Je dois… »** pour l'instant.
+- En haut, **« Je veux progresser »** : la prochaine mission, cliquable.
+- Les parcours forment **un seul grand visuel** (infographie avec un petit dessin par parcours), qui sert de tableau de bord global : on y voit tous les parcours et sa progression d'un coup d'œil.
 
 ## 5. Parcours : comprendre à quoi ça sert, sans charger la page
 
