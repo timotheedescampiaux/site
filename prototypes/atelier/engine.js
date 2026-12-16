@@ -239,10 +239,12 @@
     pal.forEach((p, k) => { if (points >= p.points) i = k; });
     i = Math.max(i, PLACEMENT_FLOOR[startingLevel] || 0);
     const cur = pal[i] || { niveau: LADDER[0], echelon: 1, label: "", sousTitre: "", points: 0 }, nxt = pal[i + 1];
+    /* Affichage en XP (décision du fondateur, 16/12) : 1 point = 10 XP. Carte obtenue 10 XP, maîtrisée 20 XP. */
     return { index: i, total: pal.length, niveau: cur.niveau, echelon: cur.echelon, label: cur.label, sousTitre: cur.sousTitre,
-             points, next: nxt ? { niveau: nxt.niveau, echelon: nxt.echelon, label: nxt.label, points: nxt.points,
-                                   missing: Math.max(0, nxt.points - points), condition: nxt.condition } : null,
-             paliers: pal.map((p, k) => ({ niveau: p.niveau, echelon: p.echelon, label: p.label, points: p.points, reached: k <= i })) };
+             points, xp: points * 10, xpFloor: (cur.points || 0) * 10, xpNext: nxt ? nxt.points * 10 : null,
+             levelIndex: LADDER.indexOf(cur.niveau), next: nxt ? { niveau: nxt.niveau, echelon: nxt.echelon, label: nxt.label, points: nxt.points,
+                                   missing: Math.max(0, nxt.points - points), missingXp: Math.max(0, nxt.points - points) * 10, condition: nxt.condition } : null,
+             paliers: pal.map((p, k) => ({ niveau: p.niveau, echelon: p.echelon, label: p.label, points: p.points, xp: p.points * 10, reached: k <= i })) };
   }
 
   function getDashboard() {
