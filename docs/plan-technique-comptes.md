@@ -38,10 +38,14 @@ Navigateur (site statique)          Supabase (UE)                 Brevo (UE)
 create table profil (
   id uuid primary key references auth.users on delete cascade,
   cree_le timestamptz default now(),
-  placement jsonb,            -- { level, modules } du questionnaire
+  pseudo text not null,        -- visible des amis (Communauté), unique sans tenir compte de la casse
+  placement jsonb,            -- résultat du test de niveau : { source, palier, theta, se, domaines, modules, reponses }
   consent_nouveautes boolean default false,
   consent_entretien boolean default false
 );
+create unique index profil_pseudo_unique on profil (lower(pseudo));
+-- Le contrôle « pseudo libre ? » passe par une fonction RPC qui renvoie seulement vrai/faux,
+-- pour ne pas exposer la liste des pseudos. Liste réservée : emile, admin, support, moderateur…
 
 create table progression (
   id uuid primary key references auth.users on delete cascade,

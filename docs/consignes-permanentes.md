@@ -77,11 +77,29 @@ Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, s
 - Sous-titre : chaque mission apprend un geste sur un vrai cas de bureau, pratiqué ici puis refait dans son propre outil d'IA.
 - Le mini-jeu est présenté comme « Ta première astuce » et se joue pour de vrai, pas en QCM : **« La consigne qui change tout »** (validé le 16/12/2026). Le visiteur écrit librement sa demande à l'IA pour décaler une réunion. La réponse simulée se réécrit en direct. Ce qui manque (destinataire, raison, date, forme) apparaît surligné : à compléter, vague, inventé, trop long. Le score va de 0 à 4.
 - Aucune IA réelle n'est appelée sur la page d'accueil : rien n'est envoyé, pas de coût. On passera à une vraie IA seulement une fois les comptes et le serveur en place (plan technique, étape 5 et suivantes).
-- À 4/4, on affiche l'astuce à garder en une phrase, puis **le formulaire d'inscription directement dans la carte du jeu** : « Reçois l'astuce suivante », prénom et e-mail, bouton « Créer mon compte gratuit ». Le visiteur arrive ensuite directement au tour de chauffe, sans ressaisir ses informations. « Copier ma demande » et « Rejouer » sont secondaires.
-- Personne ne reste bloqué : après 2 indices ou 45 s, le bouton « Voir une demande complète » remplit la demande et mène au formulaire.
+- **Correctifs de conversion (16/12/2026, après audit CRO, 5 visiteurs simulés et avis de ChatGPT) :**
+  - les pastilles manquantes sont des boutons « + » qui complètent la demande en un toucher (la saisie libre reste) ; pastilles et score sont au-dessus du champ et restent visibles clavier ouvert ;
+  - le simulateur reprend le jour, l'heure et la raison tapés et n'invente que ce qui manque, en le surlignant ; mots-clés élargis (18 formulations réelles testées) ;
+  - jamais de focus automatique sur le formulaire (il volait la frappe en cours) ;
+  - titre du jeu : « L'IA a inventé une date. Corrige ta demande. » ;
+  - « Voir une demande complète » apparaît après 30 s.
+- À 4/4 : tampon « Prêt à envoyer », « Avant : 9 lignes, une date inventée. Après : 3 lignes, rien d'inventé. », l'astuce à garder, puis **le formulaire d'inscription dans la carte du jeu** :
+  - titre « Astuce 2 : repère en 30 s ce que l'IA a inventé », prénom + e-mail, bouton « Commencer gratuitement » ;
+  - finalité de l'e-mail dite clairement (« sert à te connecter et à retrouver ta progression · pas de pub, pas de newsletter »), lien « Que deviennent mes données ? », lien « Ou continuer avec Google ou Apple » ;
+  - pas de case pré-cochée, aucun pistage avant l'envoi, pas de fausse rareté ni de faux compteur.
+- Parcours après inscription : écran « Choisis ton pseudo », puis **directement le bureau**, où le test de niveau attend (§6 quinquies). Les boutons d'en-tête mènent à `onboarding/#inscription` (formulaire direct).
 - Les boutons d'inscription disent « Commencer gratuitement », jamais « Créer mon compte ».
 - L'onboarding reprend la même promesse, mot pour mot.
 - À mesurer pendant les tests : part des visiteurs qui finissent le mini-jeu, puis part de ceux qui cliquent sur le bouton qui suit.
+
+## 6 quinquies. Le test de niveau et le pseudo (validés le 16/12/2026)
+
+- Tant que le test n'est pas fait, une grande carte « Fais ton test de niveau » est la première chose qu'on voit au bureau. Ensuite, une simple ligne « Refaire le test ».
+- Le test : 15 défis en 3 manches de 5, aucun QCM (rayer, écrire sa demande, trier dans des bacs, remettre en ordre, régler un curseur de confiance, corriger un chiffre, caviarder). La manche 1 est commune ; ses résultats débloquent les défis des manches 2 puis 3, comme un jeu classé.
+- Une erreur isolée ne fait jamais redescendre : le niveau est estimé sur toutes les réponses. On n'affiche jamais de baisse.
+- Résultat : un palier de départ parmi 12 (Découverte 1 à Avancé 3), avec une fourchette honnête et un profil sur 5 compétences. Référent se prouve en mission. Détails : `docs/test-positionnement.md`.
+- Pseudo unique, choisi juste après l'inscription : 3 à 20 caractères, insensible à la casse, visible des amis quand la partie Communauté ouvrira. Prénom et e-mail restent privés.
+- Plus tard : Amis et Communauté (comparer son niveau et ses sessions de la semaine avec ses amis et la communauté). Pas encore développé.
 
 ## 7. Méthode de travail
 
