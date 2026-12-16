@@ -2,12 +2,13 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Émile · Le tour de chauffe</title>
   <link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
   <link rel="stylesheet" href="../atelier/palette.css">
   <link rel="stylesheet" href="../atelier/masthead.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="../fonts/polices.css">
   <link rel="stylesheet" href="styles.css">
   <script defer src="../atelier/catalogue.js"></script>
   <script defer src="../atelier/programme.js"></script>
@@ -53,15 +54,19 @@
 
   <template id="username">
     <h1>Choisis ton pseudo</h1>
-    <p class="lede">Ton pseudo sera visible par tes amis quand la partie Communauté ouvrira. Ton prénom et ton e-mail restent privés.</p>
+    <p class="lede">Il restera privé tant que la communauté n'est pas ouverte. Tu pourras le changer.</p>
     <form class="username">
-      <label class="field">Ton pseudo
-        <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="rules availability">
-      </label>
-      <p id="rules">De 3 à 20 caractères, lettres sans accent, chiffres, _ et .</p>
+      <strong id="proposal"></strong>
+      <div id="custom" hidden>
+        <label class="field">Ton pseudo
+          <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="rules availability">
+        </label>
+        <p id="rules">De 3 à 20 caractères, lettres sans accent, chiffres, _ et .</p>
+      </div>
       <p id="availability" aria-live="polite"></p>
       <div class="suggestions"></div>
-      <button class="primary">C'est mon pseudo →</button>
+      <button class="primary">Garder ce pseudo</button>
+      <button type="button" class="link">En choisir un autre</button>
     </form>
   </template>
 
@@ -76,8 +81,8 @@
     <p class="divider">ou</p>
     <form novalidate>
       <div id="name-field" class="field">
-        <label for="first-name">Ton prénom</label>
-        <input id="first-name" name="name" autocomplete="given-name" placeholder="Sacha" maxlength="60" required aria-describedby="name-help form-error">
+        <label for="first-name">Ton prénom (facultatif)</label>
+        <input id="first-name" name="name" autocomplete="given-name" placeholder="Sacha" maxlength="60" aria-describedby="name-help form-error">
         <small id="name-help">C’est comme ça qu’Émile t’appellera.</small>
       </div>
       <div class="field">

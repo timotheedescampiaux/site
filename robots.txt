@@ -1,0 +1,6 @@
+# Émile · les écrans personnels (atelier, inscription, test, missions) portent une balise noindex :
+# on ne les bloque pas ici, sinon les robots ne verraient pas cette balise.
+User-agent: *
+Allow: /
+Disallow: /neo.html
+# Sitemap : à ajouter quand le domaine définitif sera choisi (URL absolues obligatoires).

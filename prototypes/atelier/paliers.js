@@ -3,7 +3,7 @@
 // Même règle au bureau et à l'ouverture d'un lien direct.
 function palierOptions(profile, level, today) {
   const targets = [];
-  if (profile?.source !== "test" || level.index >= 11) return {targets};
+  if (profile?.source !== "test" || level.index >= 11 || level.paliers[level.index + 1]?.atteignable === false) return {targets};
   const last = profile.essaisPalier?.at(-1);
   if (last && !last.reussi) {
     let resumed = today.date === last.date
@@ -19,6 +19,8 @@ function palierOptions(profile, level, today) {
     }
     if (!resumed) return {targets, blocked: true};
   }
-  for (let i = level.index + 1; i <= Math.min(11, level.index + 3); i++) targets.push(i);
+  for (let i = level.index + 1; i <= Math.min(11, level.index + 3); i++) {
+    if (level.paliers[i]?.atteignable) targets.push(i);
+  }
   return {targets};
 }

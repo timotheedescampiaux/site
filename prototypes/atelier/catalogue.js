@@ -27,7 +27,8 @@ window.EMILE_PARCOURS = [
    "m-plan",
    "m-vocal",
    "m-relance",
-   "m-3taches"
+   "m-3taches",
+   "m-mes-mots"
   ]
  },
  {
@@ -145,7 +146,8 @@ window.EMILE_PARCOURS = [
    "m-budget",
    "m-prevision",
    "m-macro",
-   "m-import"
+   "m-import",
+   "m-rapprochement"
   ]
  },
  {
@@ -174,7 +176,8 @@ window.EMILE_PARCOURS = [
    "m-recherche",
    "m-concurrents",
    "m-3versions",
-   "m-hors-domaine"
+   "m-hors-domaine",
+   "m-contradictions"
   ]
  },
  {
@@ -202,7 +205,8 @@ window.EMILE_PARCOURS = [
    "m-questions-comite",
    "m-chiffres-diapo",
    "m-repete",
-   "m-bilan"
+   "m-bilan",
+   "m-dossier-preuves"
   ]
  },
  {
@@ -231,7 +235,8 @@ window.EMILE_PARCOURS = [
    "m-propal",
    "m-offre-perso",
    "m-negocie",
-   "m-plan-compte"
+   "m-plan-compte",
+   "m-test-prix"
   ]
  },
  {
@@ -318,7 +323,10 @@ window.EMILE_PARCOURS = [
    "m-confidentiel",
    "m-droits",
    "m-mention",
-   "m-charte"
+   "m-charte",
+   "m-poste-partage",
+   "m-mes-droits",
+   "m-souverainete"
   ]
  },
  {
@@ -347,7 +355,11 @@ window.EMILE_PARCOURS = [
    "m-biblio",
    "m-deux-ia",
    "m-banc",
-   "m-assistant"
+   "m-assistant",
+   "m-sans-ia",
+   "m-portabilite",
+   "m-rag",
+   "m-eval"
   ]
  },
  {
@@ -405,7 +417,8 @@ window.EMILE_PARCOURS = [
    "m-etudiant",
    "m-memoire-etudes",
    "m-reconversion",
-   "m-veille-ia"
+   "m-veille-ia",
+   "m-ton-metier"
   ]
  },
  {
@@ -435,7 +448,9 @@ window.EMILE_PARCOURS = [
    "m-nocode",
    "m-stop",
    "m-brancher",
-   "m-agent-code"
+   "m-agent-code",
+   "m-mcp",
+   "m-consigne-perimee"
   ]
  },
  {
@@ -463,7 +478,68 @@ window.EMILE_PARCOURS = [
    "m-demo",
    "m-retex",
    "m-licences",
-   "m-pilote"
+   "m-pilote",
+   "m-cout-tache"
+  ]
+ },
+ {
+  "id": "p17",
+  "name": "Produit et technique",
+  "color": "#3E4A56",
+  "accroche": "Plus vite, et toujours testé.",
+  "famille": "Pour aller plus loin",
+  "objectif": "Concevoir, coder et tester avec l'IA, sans lui confier le jugement.",
+  "saurs": [
+   "écrire des critères testables",
+   "faire relire un changement de code",
+   "préparer un test utilisateur"
+  ],
+  "pourQui": "Développeurs, chefs de produit, designers",
+  "exemple": "Besoin flou → critères testables",
+  "missions": [
+   "m-criteres",
+   "m-code-secrets",
+   "m-doc-officielle",
+   "m-test-utilisateur",
+   "m-capture",
+   "m-formulaire",
+   "m-bug",
+   "m-tests-regression",
+   "m-diff",
+   "m-accessibilite",
+   "m-charge",
+   "m-archi",
+   "m-revue-code"
+  ]
+ },
+ {
+  "id": "p18",
+  "name": "Marketing et visibilité",
+  "color": "#8A3324",
+  "accroche": "Des chiffres qui tiennent, des pages qui répondent.",
+  "famille": "Pour aller plus loin",
+  "objectif": "Attirer, convaincre et mesurer, avec des chiffres qui tiennent.",
+  "saurs": [
+   "écrire une page par intention",
+   "lire un entonnoir",
+   "être cité par les moteurs"
+  ],
+  "pourQui": "Marketing, communication, indépendants",
+  "exemple": "Où les visiteurs abandonnent",
+  "missions": [
+   "m-promesse",
+   "m-decliner",
+   "m-landing",
+   "m-requetes",
+   "m-citable",
+   "m-balisage",
+   "m-entonnoir",
+   "m-sequence",
+   "m-activation",
+   "m-cohortes",
+   "m-canaux",
+   "m-reco",
+   "m-visibilite"
   ]
  }
 ];
@@ -586,6 +662,16 @@ window.EMILE_CATALOGUE = [
   "task": "Lister tes tâches répétitives et choisir les 3 à confier d'abord",
   "level": 0,
   "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-mes-mots",
+  "parcours": "p01",
+  "title": "Demande avec tes mots, fautes comprises",
+  "task": "Écrire comme tu parles, puis vérifier qu'elle a bien compris",
+  "level": 0,
+  "duration": 4,
   "tool": null,
   "star": false
  },
@@ -935,7 +1021,7 @@ window.EMILE_CATALOGUE = [
   "id": "m-verbatims",
   "parcours": "p04",
   "title": "Analyser 200 retours clients",
-  "task": "Thèmes, citations représentatives, prudence sur les proportions",
+  "task": "Thèmes, chaque conclusion reliée à des citations, prudence sur les proportions",
   "level": 2,
   "duration": 8,
   "tool": null,
@@ -1094,6 +1180,16 @@ window.EMILE_CATALOGUE = [
   "aVerifier": true
  },
  {
+  "id": "m-rapprochement",
+  "parcours": "p05",
+  "title": "Deux listes de règlements, les écarts",
+  "task": "Rapprocher relevé et factures, repérer manquants et doublons, recompter au tableur",
+  "level": 1,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
   "id": "m-fauxdirigeant",
   "parcours": "p06",
   "title": "L'appel du faux dirigeant",
@@ -1215,6 +1311,16 @@ window.EMILE_CATALOGUE = [
   "star": false
  },
  {
+  "id": "m-contradictions",
+  "parcours": "p06",
+  "title": "Trois sources qui se contredisent",
+  "task": "Repérer les désaccords, remonter aux originaux, justifier chaque arbitrage",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
   "id": "m-slides",
   "parcours": "p07",
   "title": "Plan de présentation en 10 minutes",
@@ -1322,6 +1428,16 @@ window.EMILE_CATALOGUE = [
   "task": "Résultats, écarts, enseignements, suite",
   "level": 2,
   "duration": 7,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-dossier-preuves",
+  "parcours": "p07",
+  "title": "Un dossier de financement qui tient sur des preuves",
+  "task": "Chaque affirmation reliée à un chiffre sourcé, chaque hypothèse signalée",
+  "level": 3,
+  "duration": 8,
   "tool": null,
   "star": false
  },
@@ -1442,6 +1558,16 @@ window.EMILE_CATALOGUE = [
   "task": "Situation, interlocuteurs, opportunités, actions",
   "level": 3,
   "duration": 8,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-test-prix",
+  "parcours": "p08",
+  "title": "Tester un prix auprès de prospects",
+  "task": "Préparer des questions neutres, lire les réponses sans se raconter d'histoire",
+  "level": 2,
+  "duration": 6,
   "tool": null,
   "star": false
  },
@@ -1813,6 +1939,38 @@ window.EMILE_CATALOGUE = [
   "star": false
  },
  {
+  "id": "m-poste-partage",
+  "parcours": "p11",
+  "title": "Ton compte IA sur un poste partagé",
+  "task": "Déconnexion, historique, sessions ouvertes : ne rien laisser derrière toi",
+  "level": 0,
+  "duration": 4,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-mes-droits",
+  "parcours": "p11",
+  "title": "Tes droits sur tes données",
+  "task": "Demander l'accès, l'export ou l'effacement à un service d'IA  selon l'outil",
+  "level": 1,
+  "duration": 5,
+  "tool": null,
+  "star": false,
+  "aVerifier": true
+ },
+ {
+  "id": "m-souverainete",
+  "parcours": "p11",
+  "title": "Où sont tes données, qui y a accès",
+  "task": "Distinguer hébergement, contrôle et souveraineté avant de choisir un outil  daté",
+  "level": 3,
+  "duration": 6,
+  "tool": null,
+  "star": false,
+  "aVerifier": true
+ },
+ {
   "id": "m-instr",
   "parcours": "p12",
   "title": "Qu'elle te connaisse",
@@ -1826,7 +1984,7 @@ window.EMILE_CATALOGUE = [
   "id": "m-telephone",
   "parcours": "p12",
   "title": "L'IA dans ta poche",
-  "task": "Cinq usages en déplacement : photo, voix, traduction",
+  "task": "De l'ouverture de l'appli à ta première question, puis photo, voix, traduction",
   "level": 0,
   "duration": 5,
   "tool": null,
@@ -1937,6 +2095,46 @@ window.EMILE_CATALOGUE = [
   "tool": "Fiche de conception d'assistant",
   "star": false,
   "aVerifier": true
+ },
+ {
+  "id": "m-sans-ia",
+  "parcours": "p12",
+  "title": "Quand ne pas utiliser l'IA",
+  "task": "Calcul, règle fixe, recherche exacte ou décision humaine : choisir le bon outil, ou aucun",
+  "level": 1,
+  "duration": 5,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-portabilite",
+  "parcours": "p12",
+  "title": "Changer d'assistant sans tout perdre",
+  "task": "Transférer une procédure d'un outil à l'autre, comparer sur les mêmes cas",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-rag",
+  "parcours": "p12",
+  "title": "Ta base documentaire répond faux : pourquoi ?",
+  "task": "Document absent, périmé, mal découpé ou mal cité : diagnostiquer avant de corriger",
+  "level": 3,
+  "duration": 7,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-eval",
+  "parcours": "p12",
+  "title": "Le banc d'évaluation de ton assistant",
+  "task": "Cas normaux, limites et pièges : mesurer avant et après chaque changement de consigne",
+  "level": 3,
+  "duration": 8,
+  "tool": null,
+  "star": false
  },
  {
   "id": "m-post",
@@ -2182,6 +2380,16 @@ window.EMILE_CATALOGUE = [
   "star": false
  },
  {
+  "id": "m-ton-metier",
+  "parcours": "p14",
+  "title": "Ce que toi seul peux décider",
+  "task": "Repérer dans ta tâche ce qui reste ton jugement, ta responsabilité, ta relation",
+  "level": 0,
+  "duration": 5,
+  "tool": null,
+  "star": false
+ },
+ {
   "id": "m-skills",
   "parcours": "p15",
   "title": "Ta procédure réutilisable",
@@ -2195,7 +2403,7 @@ window.EMILE_CATALOGUE = [
   "id": "m-planif",
   "parcours": "p15",
   "title": "Une demande qui tourne chaque lundi",
-  "task": "Tâche planifiée : veille ou rapport récurrent  selon l'outil",
+  "task": "Tâche planifiée : rapport récurrent sans doublons, reprise après erreur  selon l'outil",
   "level": 2,
   "duration": 7,
   "tool": null,
@@ -2319,6 +2527,27 @@ window.EMILE_CATALOGUE = [
   "aVerifier": true
  },
  {
+  "id": "m-mcp",
+  "parcours": "p15",
+  "title": "Ce qu'un connecteur MCP relie, et ce qu'il ne garantit pas",
+  "task": "Lire les permissions, limiter les accès, garder la validation humaine",
+  "level": 3,
+  "duration": 6,
+  "tool": null,
+  "star": false,
+  "aVerifier": true
+ },
+ {
+  "id": "m-consigne-perimee",
+  "parcours": "p15",
+  "title": "La consigne qui a vieilli",
+  "task": "Repérer une procédure obsolète, la retester sur tes cas, dater la mise à jour",
+  "level": 3,
+  "duration": 5,
+  "tool": null,
+  "star": false
+ },
+ {
   "id": "m-decode",
   "parcours": "p16",
   "title": "Fait, promesse ou marketing ?",
@@ -2429,6 +2658,276 @@ window.EMILE_CATALOGUE = [
   "level": 4,
   "duration": 10,
   "tool": "Fiche de pilote",
+  "star": false
+ },
+ {
+  "id": "m-cout-tache",
+  "parcours": "p16",
+  "title": "Le coût d'une tâche réussie",
+  "task": "Abonnement, usage, relecture et échecs : le vrai coût par résultat utilisable",
+  "level": 3,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-criteres",
+  "parcours": "p17",
+  "title": "Besoin flou → critères testables",
+  "task": "Transformer une demande en critères d'acceptation vérifiables",
+  "level": 1,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-code-secrets",
+  "parcours": "p17",
+  "title": "Partager du code sans fuite",
+  "task": "Retirer clés, mots de passe, données et noms internes avant de demander de l'aide",
+  "level": 1,
+  "duration": 5,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-doc-officielle",
+  "parcours": "p17",
+  "title": "Vérifier une proposition technique à la doc",
+  "task": "Version, date, exemple officiel : ce qui tient, ce qui a changé",
+  "level": 1,
+  "duration": 5,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-test-utilisateur",
+  "parcours": "p17",
+  "title": "Préparer un test utilisateur sans orienter",
+  "task": "Tâches, questions neutres, ce qu'on observe",
+  "level": 1,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-capture",
+  "parcours": "p17",
+  "title": "Analyser un écran à partir d'une capture",
+  "task": "Hiérarchie, actions, et ce que l'IA ne peut pas voir",
+  "level": 1,
+  "duration": 5,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-formulaire",
+  "parcours": "p17",
+  "title": "Des messages d'erreur qui aident",
+  "task": "Dire quoi corriger, où et comment, sans culpabiliser",
+  "level": 1,
+  "duration": 5,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-bug",
+  "parcours": "p17",
+  "title": "Reproduire un bug à partir de traces",
+  "task": "Anonymiser les journaux, faire proposer des hypothèses, les vérifier une à une",
+  "level": 2,
+  "duration": 7,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-tests-regression",
+  "parcours": "p17",
+  "title": "Des tests qui attrapent la régression",
+  "task": "Faire écrire des tests, vérifier qu'ils échouent sur le bug puis passent",
+  "level": 2,
+  "duration": 7,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-diff",
+  "parcours": "p17",
+  "title": "Faire relire un changement de code",
+  "task": "Hiérarchiser les risques d'un diff, vérifier chaque remarque",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-accessibilite",
+  "parcours": "p17",
+  "title": "Accessibilité : l'outil et l'humain",
+  "task": "Ce qu'un contrôle automatique trouve, ce qu'il faut vérifier soi-même",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-charge",
+  "parcours": "p17",
+  "title": "Deux parcours, lequel est plus simple ?",
+  "task": "Compter étapes, décisions et mémoire demandée, puis tester avec des gens",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-archi",
+  "parcours": "p17",
+  "title": "Deux architectures, coût et délai",
+  "task": "Comparer sous contraintes chiffrées, hypothèses signalées",
+  "level": 3,
+  "duration": 8,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-revue-code",
+  "parcours": "p17",
+  "title": "Ta procédure de revue de code",
+  "task": "Une procédure réutilisable, testée sur trois changements passés",
+  "level": 3,
+  "duration": 7,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-promesse",
+  "parcours": "p18",
+  "title": "Des avis clients à la promesse",
+  "task": "Tirer d'avis anonymisés une promesse que tu peux prouver",
+  "level": 1,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-decliner",
+  "parcours": "p18",
+  "title": "Un cas client, cinq formats",
+  "task": "Post, vidéo courte, newsletter : sans déformer les faits",
+  "level": 1,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-landing",
+  "parcours": "p18",
+  "title": "Une page par intention de visite",
+  "task": "Ce que cherche chaque visiteur, la réponse en haut de page",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-requetes",
+  "parcours": "p18",
+  "title": "Regrouper des recherches par intention",
+  "task": "Classer des requêtes françaises, vérifier sur de vrais résultats",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-citable",
+  "parcours": "p18",
+  "title": "Une réponse que les moteurs peuvent citer",
+  "task": "Question, réponse courte, preuve, source, date",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-balisage",
+  "parcours": "p18",
+  "title": "Contrôler le balisage d'une page",
+  "task": "Titre, description, données structurées : l'IA propose, l'outil officiel vérifie",
+  "level": 2,
+  "duration": 5,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-entonnoir",
+  "parcours": "p18",
+  "title": "Où les visiteurs abandonnent",
+  "task": "Lire un entonnoir, formuler des hypothèses, choisir un test",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-sequence",
+  "parcours": "p18",
+  "title": "Des mails de bienvenue déclenchés par l'usage",
+  "task": "Quand écrire, quoi dire, quand se taire, avec accord",
+  "level": 2,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-activation",
+  "parcours": "p18",
+  "title": "Un premier usage qu'on peut mesurer",
+  "task": "Définir le moment où l'utilisateur a réussi, et le mesurer",
+  "level": 3,
+  "duration": 7,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-cohortes",
+  "parcours": "p18",
+  "title": "Le retour, par cohorte et par canal",
+  "task": "Lire un tableau de cohortes sans conclure trop vite",
+  "level": 3,
+  "duration": 7,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-canaux",
+  "parcours": "p18",
+  "title": "Le coût par utilisateur actif, canal par canal",
+  "task": "Comparer des canaux sur ce qui compte, chiffres vérifiés",
+  "level": 3,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-reco",
+  "parcours": "p18",
+  "title": "Une recommandation utile, et son effet",
+  "task": "Proposer au bon moment, mesurer si ça aide vraiment",
+  "level": 3,
+  "duration": 6,
+  "tool": null,
+  "star": false
+ },
+ {
+  "id": "m-visibilite",
+  "parcours": "p18",
+  "title": "Mesurer ta visibilité, moteurs et IA",
+  "task": "Suivre quelques questions stables, noter qui est cité, dater",
+  "level": 3,
+  "duration": 6,
+  "tool": null,
   "star": false
  }
 ];

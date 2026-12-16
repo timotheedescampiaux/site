@@ -52,16 +52,26 @@
 
   /* Manche suivante : les 5 défis non joués les plus proches de θ,
      au plus 2 par mécanique pour garder de la variété. */
-  function pickManche(pool, used, theta, size = PAR_MANCHE) {
-    const left = pool.filter(it => !used.has(it.id))
-      .sort((x, y) => Math.abs(x.b - theta) - Math.abs(y.b - theta));
-    const chosen = [], perMech = {};
-    for (const it of left) {
-      if ((perMech[it.mech] || 0) >= 2) continue;
-      chosen.push(it); perMech[it.mech] = (perMech[it.mech] || 0) + 1;
-      if (chosen.length === size) break;
+  /* Audit 042 : chaque compétence doit être observée au moins une fois sur les 9 défis.
+     Un défi d'une compétence pas encore vue reçoit un bonus de 0,6 logit dans le choix (glouton). */
+  const DOMAIN_BONUS = 0.6;
+  function pickManche(pool, used, theta, size = PAR_MANCHE, seen = new Set(), force = false) {
+    const left = pool.filter(it => !used.has(it.id));
+    const chosen = [], perMech = {}, seenNow = new Set(seen);
+    const cost = it => Math.abs(it.b - theta) - (seenNow.has(it.domaine) ? 0 : DOMAIN_BONUS);
+    /* Dernière manche : une compétence encore jamais vue passe en priorité (défi le plus proche du niveau). */
+    if (force) for (const dom of new Set(pool.map(it => it.domaine))) {
+      if (seenNow.has(dom) || chosen.length >= size) continue;
+      const it = left.filter(x => x.domaine === dom).sort((x, y) => Math.abs(x.b - theta) - Math.abs(y.b - theta))[0];
+      if (it) { chosen.push(it); perMech[it.mech] = (perMech[it.mech] || 0) + 1; seenNow.add(dom); }
     }
-    for (const it of left) if (chosen.length < size && !chosen.includes(it)) chosen.push(it);
+    while (chosen.length < size) {
+      const ok = left.filter(it => !chosen.includes(it) && (perMech[it.mech] || 0) < 2);
+      const cands = ok.length ? ok : left.filter(it => !chosen.includes(it));
+      if (!cands.length) break;
+      const it = cands.reduce((a, b) => cost(b) < cost(a) ? b : a);
+      chosen.push(it); perMech[it.mech] = (perMech[it.mech] || 0) + 1; seenNow.add(it.domaine);
+    }
     /* On joue du plus facile au plus dur dans la manche : ça monte en tension. */
     return chosen.sort((x, y) => x.b - y.b);
   }
@@ -106,14 +116,14 @@
         const before = state();
         manche += 1; idx = 0;
         if (manche > MANCHES) return { finManche: true, fin: true, state: before };
-        queue = pickManche(pool, used, before.theta);
+        queue = pickManche(pool, used, before.theta, PAR_MANCHE, new Set(history.map(h => h.domaine)), manche === MANCHES);
         queue.forEach(q => used.add(q.id));
         return { finManche: true, fin: false, state: before, prochaine: niveauFromPalier(palierFromTheta(before.theta)) };
       },
       result() {
         const st = state();
         return {
-          source: "test", date: new Date().toISOString().slice(0, 10),
+          source: "test", date: (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`)(new Date()),
           theta: +st.theta.toFixed(2), se: +st.se.toFixed(2), palier: st.palier, niveau: st.niveau,
           /* Fourchette honnête : ±1 erreur type. */
           fourchette: [palierFromTheta(st.theta - st.se), palierFromTheta(st.theta + st.se)],

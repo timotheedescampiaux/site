@@ -76,7 +76,7 @@ function showAccount(login = false) {
   const email = form.elements.email;
   const error = form.querySelector("#form-error");
   content.querySelector("h1").textContent = login ? "Retrouve ton compte." : "On commence par les présentations.";
-  content.querySelector(".lede").textContent = login ? "Utilise l’adresse ou le bouton de ton inscription." : "Ton prénom et ton e-mail, puis un pseudo.";
+  content.querySelector(".lede").textContent = login ? "Utilise l’adresse ou le bouton de ton inscription." : "Ton e-mail suffit. Ton prénom, si tu veux.";
   content.querySelector("#name-field").hidden = login;
   name.disabled = login;
   email.value = prefilledEmail;
@@ -103,10 +103,6 @@ function showAccount(login = false) {
     error.textContent = "";
     [name, email].forEach(field => field.removeAttribute("aria-invalid"));
     const address = email.value.trim().toLowerCase();
-    if (!login && !name.value.trim()) {
-      report("Un prénom suffit, même un surnom.", name);
-      return;
-    }
     if (!email.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test(address)) {
       report("Cette adresse semble incomplète. Vérifie le @ et la fin (.fr, .com…).", email);
       return;
@@ -159,9 +155,22 @@ function showUsername() {
   const suggestions = form.querySelector(".suggestions");
   const reserved = ["emile", "admin", "support", "moderateur", "moderation", "equipe", "contact", "aide"];
   const normalize = text => text.normalize("NFD").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 18);
-  const base = normalize(account.name) || "carnet";
+  const animals = "Lynx Panda Hibou Renard Lion Tigre Castor Lapin Koala Toucan Faucon Loup Chat Ours Aigle Blaireau Dauphin Gecko Colibri Herisson".split(" ");
+  const adjectives = "Curieux Agile Vif Sage Calme Rapide Joyeux Discret Malin Serein Libre Habile Hardi Poli Patient Espiegle Vaillant Creatif Paisible Fidele".split(" ");
+  const name = normalize(account.name || "");
+  const bases = animals.flatMap(animal => adjectives.map(adj => animal + adj))
+    .filter(base => !name || !normalize(base).includes(name));
+  const start = Math.floor(Math.random() * bases.length * 90);
+  const base = bases[start % bases.length];
   const same = item => item.email === account.email && item.provider === account.provider;
-  field.value = base + Math.floor(10 + Math.random() * 90);
+  const used = new Set(read("localStorage", accountsKey, []).map(item => item.username?.toLowerCase()));
+  for (let i = 0; i < bases.length * 90; i++) {
+    const n = (start + i) % (bases.length * 90);
+    const candidate = bases[n % bases.length] + (10 + Math.floor(n / bases.length));
+    if (used.has(candidate.toLowerCase()) || (name && candidate.toLowerCase().includes(name))) continue;
+    field.value = candidate;
+    break;
+  }
 
   function check() {
     const accounts = read("localStorage", accountsKey, []);
@@ -194,11 +203,22 @@ function showUsername() {
 
   field.addEventListener("input", check);
   check();
+  const proposal = form.querySelector("#proposal");
+  proposal.textContent = field.value;
+  const edit = form.querySelector(".link");
+  edit.onclick = () => {
+    proposal.hidden = edit.hidden = true;
+    form.querySelector("#custom").hidden = false;
+    form.querySelector(".primary").textContent = "C'est mon pseudo →";
+    field.focus();
+    field.select();
+  };
+  if (!field.value) edit.click();
   form.addEventListener("submit", event => {
     event.preventDefault();
     const accounts = check();
     if (!accounts) return;
-    account.username = field.value.toLowerCase();
+    account.username = field.value;
     if (!write("localStorage", accountsKey, [...accounts.filter(item => !same(item)), account])) {
       status.textContent = "Active le stockage du navigateur pour enregistrer ton pseudo.";
       return;

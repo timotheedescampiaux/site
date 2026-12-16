@@ -151,7 +151,12 @@
     };
     const tools = [...(a.toolbox || [])];
     for (const t of b.toolbox || []) if (!tools.some(x => x.title === t.title)) tools.push(t);
-    return { done: union("done"), toolbox: tools, stampedAt: firstDate, reviews: latest("reviews"), reuse: latest("reuse"), days: union("days").sort(),
+    const reviews = latest("reviews");
+    for (const [id, r] of Object.entries(reviews)) {
+      const x = (a.reviews || {})[id] || {}, y = (b.reviews || {})[id] || {};
+      reviews[id] = { ...r, passed: Boolean(x.passed || y.passed), step: Math.max(x.step || (x.passed ? 1 : 0), y.step || (y.passed ? 1 : 0)) };
+    }
+    return { done: union("done"), toolbox: tools, stampedAt: firstDate, reviews, reuse: latest("reuse"), days: union("days").sort(),
              sessions: Object.fromEntries([...new Set([...Object.keys(a.sessions || {}), ...Object.keys(b.sessions || {})])].map(k => [k, Math.max((a.sessions || {})[k] || 0, (b.sessions || {})[k] || 0)])) };
   }
 
@@ -163,25 +168,28 @@
     queue.push({ nom: name, champs: fields, le: Date.now(), demo });
     EmileStore.save(EVENTS, queue.slice(-200));
   }
-  const today = () => new Date().toISOString().slice(0, 10);
+  /* Jour local (audit 042 : l'UTC décalait l'objectif et la série autour de minuit). */
+  const ymd = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const today = () => ymd(new Date());
   /* Une session = une mission terminée ou une révision faite. Compte par jour pour l'objectif quotidien. */
-  function recordActivity() {
-    const d = today();
+  function recordActivity(at) {
+    const d = at ? ymd(new Date(at)) : today();
     if (!saved.days.includes(d)) saved.days.push(d);
     saved.sessions = saved.sessions || {};
     saved.sessions[d] = (saved.sessions[d] || 0) + 1;
     persist();
   }
-  /* Objectif du jour (décision du 16/12) : 2 sessions. Le premier jour : test de niveau + 2 sessions,
-     puis revenir le lendemain. Série = jours consécutifs avec au moins une session, jusqu'à aujourd'hui ou hier. */
+  /* Objectif du jour : 2 sessions (décision du 16/12). Arbitrage audit 042 : le test de niveau compte comme
+     une session (recordTestSession), donc le premier jour = test + 1 mission. Une seule session suffit
+     à entretenir la série. Série = jours consécutifs avec au moins une session, jusqu'à aujourd'hui ou hier. */
   const DAILY_GOAL = 2;
   function getToday() {
     const d = today(), n = (saved.sessions || {})[d] || 0;
     const set = new Set(saved.days);
     let streak = 0;
-    const cursor = new Date(d + "T00:00:00Z");
-    if (!set.has(d)) cursor.setUTCDate(cursor.getUTCDate() - 1);
-    while (set.has(cursor.toISOString().slice(0, 10))) { streak++; cursor.setUTCDate(cursor.getUTCDate() - 1); }
+    const cursor = new Date(d + "T12:00:00");
+    if (!set.has(d)) cursor.setDate(cursor.getDate() - 1);
+    while (set.has(ymd(cursor))) { streak++; cursor.setDate(cursor.getDate() - 1); }
     return { date: d, sessions: n, goal: DAILY_GOAL, reached: n >= DAILY_GOAL, remaining: Math.max(0, DAILY_GOAL - n),
              streak, firstDay: saved.days.length <= 1 && (!saved.days.length || saved.days[0] === d) };
   }
@@ -205,7 +213,7 @@
       let at = 0;
       try { at = Number(window.localStorage.getItem(st ? st.key + ":at" : "")) || 0; } catch {}
       saved.stampedAt[id] = at || Date.now();
-      if (!demo) recordActivity();
+      if (!demo) recordActivity(saved.stampedAt[id]);
     }
     return ok;
   }
@@ -272,23 +280,43 @@
     return { weekGoal: 3, thisWeek: saved.days.filter(d => new Date(d + "T00:00:00") >= monday).length, weeks };
   }
 
-  /* Révision J2 : due 2 jours après le tampon, une fois. ?revision=maintenant la rend due tout de suite (démo). */
+  /* Révisions espacées (audit 042, pédagogie) : J2 après le tampon, puis J7 et J21 après chaque réussite.
+     Une erreur fait revenir la question le lendemain. 3 réussites espacées = compétence « solide ».
+     ?revision=maintenant rend la première révision due tout de suite (démo). */
+  const REVIEW_GAPS = [2, 7, 21];
+  function reviewOf(id) { const r = saved.reviews[id] || {}; return { ...r, step: r.step ?? (r.passed ? 1 : 0) }; }
+  function nextReviewAt(id) {
+    const r = reviewOf(id);
+    if (r.step >= REVIEW_GAPS.length) return null;
+    if (r.at && r.last === false) return r.at + DAY;
+    const from = r.step === 0 ? saved.stampedAt[id] : r.at;
+    return from ? from + REVIEW_GAPS[r.step] * DAY : null;
+  }
   function getReview() {
     const force = new URLSearchParams(window.location.search).get("revision") === "maintenant";
-    const due = Object.keys(R()).filter(id => isDone(id) && !(saved.reviews[id] && saved.reviews[id].passed) &&
-      (force || (saved.stampedAt[id] && Date.now() - saved.stampedAt[id] >= 2 * DAY)));
+    const due = Object.keys(R()).filter(id => isDone(id) && nextReviewAt(id) !== null &&
+      ((force && reviewOf(id).step === 0) || Date.now() >= nextReviewAt(id)));
     if (!due.length) return null;
     const id = due[0], r = R()[id];
-    return { moduleId: id, mission: J()[id].title, question: r.question, choices: r.choices.slice() };
+    return { moduleId: id, mission: J()[id].title, question: r.question, choices: r.choices.slice(), etape: reviewOf(id).step + 1, etapes: REVIEW_GAPS.length };
   }
   function answerReview(moduleId, index) {
     const r = R()[moduleId];
     if (!r) return null;
-    const correct = index === r.answer;
-    saved.reviews[moduleId] = { passed: correct || Boolean(saved.reviews[moduleId] && saved.reviews[moduleId].passed), at: Date.now() };
+    const correct = index === r.answer, prev = reviewOf(moduleId);
+    saved.reviews[moduleId] = { passed: correct || Boolean(prev.passed), step: prev.step + (correct ? 1 : 0), last: correct, at: Date.now() };
     recordActivity();
-    track("review_answer", { module: moduleId, correct });
+    track("review_answer", { module: moduleId, correct, etape: prev.step + 1 });
     return { correct, explain: r.explain, answer: r.choices[r.answer] };
+  }
+  /* Le test de niveau et les tests de palier comptent comme une session du jour. */
+  function recordTestSession(kind) { if (demo) return; recordActivity(); track("test_session", { type: kind || "niveau" }); }
+  /* Compétence lisible (audit 042) : jamais de pourcentage, jamais « 0 % ».
+     À découvrir → À confirmer (tampon, pas encore révisé) → En bonne voie (1-2 révisions) → Solide (3 révisions espacées). */
+  function competence(id) {
+    if (!isDone(id)) return "À découvrir";
+    const s = reviewOf(id).step;
+    return s >= REVIEW_GAPS.length ? "Solide" : s >= 1 ? "En bonne voie" : "À confirmer";
   }
   /* Usage déclaré après la révision : « As-tu resservi l'outil depuis ? » */
   function reportReuse(moduleId, reused) { saved.reuse[moduleId] = { reused: Boolean(reused), at: Date.now() }; persist(); track("reuse_report", { module: moduleId, reused: Boolean(reused) }); }
@@ -305,11 +333,19 @@
     i = Math.max(i, placementPalier ?? (PLACEMENT_FLOOR[startingLevel] || 0));
     const cur = pal[i] || { niveau: LADDER[0], echelon: 1, label: "", sousTitre: "", points: 0 }, nxt = pal[i + 1];
     /* Affichage en XP (décision du fondateur, 16/12) : 1 point = 10 XP. Carte obtenue 10 XP, maîtrisée 20 XP. */
-    return { index: i, total: pal.length, niveau: cur.niveau, echelon: cur.echelon, label: cur.label, sousTitre: cur.sousTitre,
+    /* Audit 042 : niveau estimé (test) et entraînement (XP) affichés séparément ; paliers inatteignables
+       avec les missions jouables de la bêta signalés, pour ne pas fixer d'objectif impossible. */
+    const maxPoints = all.length * 2, estime = placementPalier;
+    /* Atteignable : par l'entraînement (XP) ou par les tests de palier, qui montent jusqu'à Avancé III (palier 11).
+       Référent se prouve en mission : hors de portée tant que ses missions ne sont pas jouables. */
+    const reach = Math.max(11, estime ?? -1, pal.reduce((k, p, j) => p.points <= maxPoints ? j : k, 0));
+    return { index: i, total: pal.length, estime: estime == null ? null : { index: estime, niveau: (pal[estime] || {}).niveau, echelon: (pal[estime] || {}).echelon },
+             xpMax: maxPoints * 10, jouables: all.length, faites: all.filter(m => m.status === "fait").length,
+             solides: all.filter(m => competence(m.id) === "Solide").length, atteignableJusqua: reach, niveau: cur.niveau, echelon: cur.echelon, label: cur.label, sousTitre: cur.sousTitre,
              points, xp: points * 10, xpFloor: (cur.points || 0) * 10, xpNext: nxt ? nxt.points * 10 : null,
              levelIndex: LADDER.indexOf(cur.niveau), next: nxt ? { niveau: nxt.niveau, echelon: nxt.echelon, label: nxt.label, points: nxt.points,
                                    missing: Math.max(0, nxt.points - points), missingXp: Math.max(0, nxt.points - points) * 10, condition: nxt.condition } : null,
-             paliers: pal.map((p, k) => ({ niveau: p.niveau, echelon: p.echelon, label: p.label, points: p.points, xp: p.points * 10, reached: k <= i })) };
+             paliers: pal.map((p, k) => ({ niveau: p.niveau, echelon: p.echelon, label: p.label, points: p.points, xp: p.points * 10, reached: k <= i, atteignable: k <= reach })) };
   }
 
   function getDashboard() {
@@ -362,6 +398,6 @@
   }
 
   window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission: finishMissionAndRecord, getProgress,
-                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, getLevel, getToday, LEVELS,
+                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, getLevel, getToday, LEVELS, recordTestSession, competence, nextReviewAt,
                          mergeProgress, track };
 })();

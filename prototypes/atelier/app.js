@@ -41,13 +41,7 @@ function mountScreen(title, subtitle = "", moveFocus = true) {
   return section;
 }
 
-function meter(value, max, label) {
-  const progress = element("progress", "", "dashboard-meter");
-  progress.max = max;
-  progress.value = value;
-  progress.setAttribute("aria-label", label);
-  return progress;
-}
+/* meter() est défini dans bureau.js (partagé avec l'accueil). */
 
 function readPlacement() {
   try {
@@ -89,7 +83,7 @@ function missionStamps(parcours, totals) {
     const seal = element("span", "", "achievement-seal");
     seal.append(emblem(missionEmblems[module.id]));
     control.append(seal, element("span", module.stamp),
-      element("span", earned ? " · gagné" : " · à faire", "visually-hidden"));
+      element("small", engine.competence(module.id)));
     badge.append(control);
     badges.append(badge);
   }
@@ -97,8 +91,8 @@ function missionStamps(parcours, totals) {
   return collection;
 }
 
-function reviewCard({moduleId, question, choices}) {
-  const card = documentPanel("30 secondes · Révision");
+function reviewCard({moduleId, question, choices, etape, etapes}) {
+  const card = documentPanel("30 secondes · Révision " + etape + " sur " + etapes);
   card.classList.add("review-card");
   const body = element("div");
   const options = element("div", "", "actions");
@@ -110,6 +104,10 @@ function reviewCard({moduleId, question, choices}) {
     options.append(button(choice, () => {
       const {correct, explain, answer} = engine.answerReview(moduleId, index);
       const feedback = element("p", `${correct ? "Bonne réponse !" : `Réponse attendue · ${answer}.`} ${explain}`);
+      const due = engine.nextReviewAt(moduleId);
+      feedback.append(!correct ? " On la revoit demain." : due
+        ? " Prochaine révision dans " + Math.round((due - Date.now()) / 86400000) + " jours."
+        : " Toutes les révisions sont faites.");
       feedback.tabIndex = -1;
       const reuse = element("p", "Tu as resservi ton outil depuis ?");
       reuse.id = "review-reuse";
@@ -215,13 +213,14 @@ const catalogue = new Map(EMILE_CATALOGUE.map(m => [m.id, m]));
 const tracks = new Map(EMILE_PARCOURS.map(p => [p.id, p]));
 const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
-function placementCard() {
-  const card = element("section", "", "placement-invite");
+function placementCard(next) {
+  const card = element("section", "", "placement-invite desk-test");
   const link = element("a", "Commencer le test →");
   link.href = "../positionnement/index.html";
   const copy = element("div");
   copy.append(element("h2", "Fais ton test de niveau"),
     element("p", "9 défis, 4 minutes, zéro QCM. Le test s'adapte à tes réponses, puis tes missions s'adaptent à ton niveau."), link);
+  if (next) copy.append(missionControl(next, "Commencer par une mission", "skip-test"));
   const art = element("div", "", "placement-art");
   art.setAttribute("aria-hidden", "true");
   art.append(element("i"), element("b"));
@@ -298,7 +297,7 @@ function showDashboard(moveFocus = true) {
   brandLine.replaceChildren(dailyGauge(today), element("span", series));
   if (tested) {
     sheet.append(dailyGauge(today));
-    if (today.firstDay && !today.reached) sheet.append(element("p", "Premier jour : 2 sessions et tu as pris le pli"));
+    if (today.firstDay && !today.sessions) sheet.append(element("p", "Premier jour : 2 sessions et tu as pris le pli"));
   }
   if (tested && today.reached) {
     sheet.append(element("h2", "Objectif du jour atteint"), element("strong", series),
@@ -306,7 +305,9 @@ function showDashboard(moveFocus = true) {
       next ? missionControl(next, "Continuer quand même", "continue-day")
         : button("Continuer quand même", showTracks, "continue-day"));
   } else {
-    const title = today.sessions ? "Encore une, et l'objectif du jour est atteint" : "Ta session du jour · 5 min";
+    const title = tested && today.firstDay && today.sessions === 1
+      ? "Test fait : c'était ta 1re session. Encore une mission de 5 min et ton objectif du jour est atteint."
+      : today.sessions ? "Encore une, et l'objectif du jour est atteint" : "Ta session du jour · 5 min";
     sheet.append(element("strong", tested ? title : "Je veux progresser"));
     if (next) {
       sheet.append(element("h2", catalogue.get(next.moduleId).title), element("p", next.promise),
@@ -323,17 +324,44 @@ function showDashboard(moveFocus = true) {
     weekStamps(week), element("p", weekMessage(week)));
   const level = levelRule(data.palier);
   addPalierLinks(level, data.palier, today);
-  if (placement && !tested) section.append(placementCard());
+  if (placement && !tested) section.append(placementCard(next));
   else section.append(sheet, scene);
+  if (data.palier.faites >= 3) showOffer(section);
   section.append(level, weekPanel, trackMap(next?.moduleId));
   if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
   const shelf = button("", showNotebook, "shelf");
   const count = collection(data).count;
   shelf.append(element("strong", "Le Carnet"), element("span", count + " / " + EMILE_CARNET.length + " outils"), element("span", "Voir ma collection →"));
   section.append(missionStamps(parcours, totals), shelf, dailyTip(data));
+  section.id = "bureau";
+  shelf.id = "carnet";
+  const nav = element("nav", "", "desk-nav");
+  nav.setAttribute("aria-label", "Dans le bureau");
+  for (const title of ["Bureau", "Parcours", "Carnet"]) {
+    const anchor = element("a", title);
+    anchor.href = "#" + title.toLowerCase();
+    nav.append(anchor);
+  }
+  screen.append(nav);
   revealOnScroll(section);
   section.querySelectorAll(".stations").forEach(revealOnScroll);
   if (moveFocus) section.querySelector("h1").focus({preventScroll:true});
+}
+
+function showOffer(section) {
+  const key = placement ? "emile.offre.vue" : "emile.offre.demo.vue";
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+  } catch { return; }
+  const offer = documentPanel("Ce qui arrive après la bêta");
+  offer.classList.add("offer");
+  offer.append(element("p", "La bêta reste gratuite. Les outils gagnés restent à toi. L’offre complète coûtera autour de 29 € les 3 mois. Ce prix reste à tester."),
+    button("Ça m'intéresse", () => {
+      engine.track("offre_interet");
+      offer.replaceChildren(element("p", "Merci pour ton avis !"));
+    }), button("Pas maintenant", () => offer.remove(), "skip-test"));
+  section.append(offer);
 }
 
 function completedIds() {
@@ -347,14 +375,26 @@ function showTracks() {
   heading.scrollIntoView();
 }
 
+let fullProgramme = false;
 function trackMap(nextId) {
   const map = element("section", "", "atlas");
   const title = element("h2", "La carte des parcours");
   title.tabIndex = -1;
   const done = completedIds();
   const heading = element("header");
-  heading.append(title, element("strong", done.size + " / " + EMILE_CATALOGUE.length + " missions"),
+  map.id = "parcours";
+  heading.append(title, element("strong", Object.keys(EMILE_JOUABLES).length + " missions jouables en bêta · " + EMILE_PARCOURS.length + " parcours en préparation"),
     element("span", "★ Pour faire tes premiers pas"));
+  for (const [all, label] of [[false, "Jouables maintenant"], [true, "Tout le programme"]]) {
+    const filter = button(label, () => {
+      fullProgramme = all;
+      const updated = trackMap(nextId);
+      map.replaceWith(updated);
+      updated.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+    }, "secondary");
+    filter.setAttribute("aria-pressed", String(all === fullProgramme));
+    heading.append(filter);
+  }
   map.append(heading);
   const itinerary = element("div", "", "itinerary");
   map.append(itinerary);
@@ -362,21 +402,24 @@ function trackMap(nextId) {
     const zone = element("section", "", "zone");
     const line = element("div", "", "stations");
     for (const p of EMILE_PARCOURS.filter(t => t.famille === family)) {
-      const station = button("", () => showTrack(p), "station");
+      const missions = p.missions.filter(id => fullProgramme || EMILE_JOUABLES[id]);
+      if (!missions.length) continue;
+      const station = button("", () => showTrack({...p, missions}), "station");
       station.style.setProperty("--p", p.color);
       station.style.setProperty("--delay", (line.children.length * 3 + itinerary.children.length) * 32 + "ms");
-      const n = p.missions.filter(id => done.has(id)).length;
-      const star = p.missions.some(id => catalogue.get(id).star);
+      const n = missions.filter(id => done.has(id)).length;
+      const star = missions.some(id => catalogue.get(id).star);
       if (n) station.classList.add("started");
-      const here = p.missions.includes(nextId);
+      const here = missions.includes(nextId);
       if (here) station.append(element("span", "Tu es ici", "location"));
       station.setAttribute("aria-label", (here ? "Tu es ici · " : "") + p.name +
-        (star ? " · Premiers pas" : "") + " · " + p.accroche + " · " + n + " missions sur " + p.missions.length);
+        (star ? " · Premiers pas" : "") + " · " + p.accroche + " · " + n + " missions sur " + missions.length);
       station.append(emblem(stationArt[p.id]), element("strong", p.name + (star ? "\u00a0★" : "")),
-        element("span", p.accroche), meter(n, p.missions.length, p.name),
-        element("small", n + " / " + p.missions.length + " missions"));
+        element("span", p.accroche), meter(n, missions.length, p.name),
+        element("small", n + " / " + missions.length + (missions.length > 1 ? " missions" : " mission")));
       line.append(station);
     }
+    if (!line.children.length) continue;
     zone.append(element("h3", family), line);
     itinerary.append(zone);
   }
@@ -389,7 +432,7 @@ function showTrack(p, target) {
   root.style.setProperty("--p", p.color);
   const done = completedIds();
   const list = p.missions.map(id => catalogue.get(id)).sort((a, b) => a.level - b.level);
-  root.firstChild.append(element("p", list.filter(m => done.has(m.id)).length + " / " + list.length + " missions"),
+  root.firstChild.append(element("p", list.filter(m => done.has(m.id)).length + " / " + list.length + (list.length > 1 ? " missions" : " mission")),
     button("← Tous les parcours", showTracks, "secondary"));
   root.firstChild.append(element("p", p.objectif), element("h2", "Tu sauras"),
     ...p.saurs.map(item => element("p", "• " + item)), element("p", "Pour qui ? " + p.pourQui));
@@ -399,7 +442,7 @@ function showTrack(p, target) {
     const card = element("section", "", "playable panel");
     const action = missionControl(m, (done.has(m.id) ? "Rejouer" : "Commencer") + " · " + m.duration + " min", "primary");
     if (target === m.id) action.classList.add("target");
-    card.append(element("h2", m.title), element("p", m.task), action);
+    card.append(element("h2", m.title), element("p", m.task), element("strong", engine.competence(m.id)), action);
     root.append(card);
   }
   levels.forEach((level, i) => {
@@ -410,9 +453,8 @@ function showTrack(p, target) {
     for (const m of group) {
       const node = element("div", "", "step");
       node.tabIndex = 0;
-      const state = done.has(m.id) ? "✓ Faite" : "Bientôt";
       node.append(element("strong", (m.star ? "★ " : "") + m.title),
-        element("span", level + " · " + m.duration + " min · " + state), element("span", m.task, "task"));
+        element("span", level + " · " + m.duration + " min · En préparation"), element("span", m.task, "task"));
       if (target === m.id) node.classList.add("target");
       path.append(node);
     }
@@ -506,7 +548,7 @@ function inspectCard(cards, index) {
         const action = missionControl(m, t.earned ? "Revoir la mission" : "Gagner cette carte →", "primary");
         action.addEventListener("click", () => dialog.close(), true);
         content.append(action);
-      } else content.append(element("p", "Mission bientôt disponible"));
+      } else content.append(element("p", "En préparation"));
     }
     dialog.scrollTop = 0;
   }
@@ -988,7 +1030,9 @@ function showReportMission() {
     reward.firstChild.onclick = e => { e.preventDefault(); showNotebook(); };
     page.replaceChildren(element("h1", "Mission accomplie"), stamp,
       element("p", "« " + catalogue.get(cr.moduleId).tool + " » rejoint ton Carnet."),
-      reward.firstChild, button("Rejouer", showReportMission, "secondary"),
+      reward.firstChild,
+      button("Défier un collègue", event => Carnet.challenge(catalogue.get(cr.moduleId).title, event.currentTarget), "secondary"),
+      button("Rejouer", showReportMission, "secondary"),
       button("Retour au bureau", () => showDashboard(), "secondary"));
     stamp.focus();
   }

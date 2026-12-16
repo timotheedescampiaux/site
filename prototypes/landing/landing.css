@@ -147,10 +147,19 @@ mark.flag::after { content:" " attr(data-why); font-size:.72em; font-weight:700;
 .signup-sub { margin:0 0 .6rem; font-size:.9rem }
 .cta-note a, .alt-signup a { color:inherit; text-decoration:underline }
 .alt-signup { margin:.5rem 0 0; font-size:.88rem; text-align:center }
+.site-foot .wrap { flex-wrap:wrap; gap:1rem }
+.intro-lead.short { display:none }
 @media (max-width:700px) {
-  .intro-lead { display:none }
+  .intro-lead.long { display:none }
+  .intro-lead.short { display:block; font-size:1rem; text-wrap:balance }
   .intro h1 { font-size:clamp(1.9rem,8vw,2.4rem) }
   .intro .art { display:none }
   .live-bar { position:sticky; top:0; z-index:2; background:var(--paper, #faf6ee); padding:.35rem 0 }
   .ai-issues li:nth-child(n+2) { display:none }
 }
+
+/* Audit 042 : simulation annoncée avant la saisie ; tampon retiré si la demande redevient incomplète. */
+.consigne .sim-note{margin:0 0 .5rem;font-size:.85rem;color:var(--muted,#5b6472)}
+.result.stale .v-stamp,.result.stale .before-after{opacity:.25;filter:grayscale(1)}
+.result.stale::before{content:"Ta demande a changé : il manque un élément.";display:block;font-weight:600;margin-bottom:.4rem}
+.consigne.done .live-bar{position:static}

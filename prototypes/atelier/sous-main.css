@@ -213,3 +213,30 @@ body:has(.dashboard) .brand-line {
 .palier-chip { border: 1px solid; border-radius: 2rem; margin: .25rem; }
 .palier-choices summary { display: list-item; padding-block: .8rem; }
 .dashboard :is(.continue-day,.palier-link,.palier-chip,summary,.reminder input):focus-visible { outline: 3px solid #913921; outline-offset: 3px; }
+
+.level-steps {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px;
+  padding: 0; list-style: none; font-size: clamp(.72rem,3.6cqw,.93rem);
+}
+.level-steps li { padding: 5px 2px; text-align: center; border-radius: 4px; background: #f5eddb; }
+.level-steps [aria-current] { background: var(--encre-900); color: white; }
+.level-rule .future { background: #eee; color: #606060; }
+.level-rule p.future { padding: 8px; font-size: .9rem; }
+.dashboard .offer { grid-column: 1/-1; }
+.dashboard .skip-test {
+  display: block; background: transparent; border: 0; color: inherit; font: inherit;
+  padding: .75rem 0; text-decoration: underline; cursor: pointer;
+}
+.atlas header strong { flex-basis: 100%; }
+.atlas header [aria-pressed=true] { background: var(--encre-900); color: white; }
+.achievement small { display: block; }
+.desk-nav { display: none; }
+@media (width < 700px) {
+  body:has(.dashboard) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .desk-nav {
+    display: flex; position: fixed; inset: auto 0 0; z-index: 10;
+    background: #fffdf7; box-shadow: 0 -3px 12px #10243b22;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .desk-nav a { flex: 1; text-align: center; color: var(--encre-900); padding: 1rem 0; font-weight: 700; }
+}

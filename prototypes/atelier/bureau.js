@@ -55,30 +55,37 @@ const levelSubtitles = {
   Référent: "Quand un collègue demande « tu ferais comment ? », c’est à toi qu’il le demande."
 };
 const roman = ["I", "II", "III"];
-let previousXp;
-function levelRule({niveau, echelon, xp, xpFloor, xpNext, levelIndex, next}) {
+function meter(value, max, label) {
+  const progress = element("progress", "", "dashboard-meter");
+  progress.max = max;
+  progress.value = value;
+  progress.setAttribute("aria-label", label);
+  return progress;
+}
+function levelRule({estime, xp, xpMax, index, next, paliers}) {
   const panel = documentPanel("Ton niveau");
   panel.classList.add("level-rule");
-  const fraction = next ? Math.min(1, Math.max(0, (xp - xpFloor) / (xpNext - xpFloor))) : 1;
-  const milestones = element("ol", "", "milestones");
-  levels.forEach((name, i) => {
-    const step = element("li", name, i < levelIndex ? "done" : "");
-    step.title = levelSubtitles[name];
-    if (i === levelIndex) step.setAttribute("aria-current", "step");
-    milestones.append(step);
+  const label = p => p.niveau + " " + roman[p.echelon - 1];
+  const estimate = element("h3", "Niveau estimé : ");
+  if (estime) estimate.append(label(estime));
+  else {
+    const test = element("a", "fais le test (4 min)");
+    test.href = "../positionnement/index.html";
+    estimate.append(test);
+  }
+  panel.append(estimate, element("p", "Entraînement : " + xp + " XP sur " + xpMax + " disponibles en bêta"),
+    meter(xp, xpMax, "Entraînement"));
+  if (next && paliers[index + 1]?.atteignable) {
+    panel.append(element("p", "Plus que " + next.missingXp + " XP pour " + label(next)));
+  }
+  const list = element("ol", "", "level-steps");
+  paliers.forEach((p, i) => {
+    const step = element("li", label(p), p.atteignable ? "" : "future");
+    if (i === index) step.setAttribute("aria-current", "step");
+    list.append(step);
   });
-  const row = element("div", "", "level-row");
-  roman.forEach((_, i) => row.append(element("i", "", i + 1 < echelon ? "done" : i + 1 === echelon ? "now" : "")));
-  row.append("Cran " + echelon + "/3", element("output", xp + " XP", xp > previousXp ? "gain" : ""));
-  previousXp = xp;
-  const bar = element("div", "", "xp");
-  bar.style.setProperty("--amount", fraction * 100 + "%");
-  const goal = element("p");
-  if (next) goal.append("Plus que ", element("strong", next.missingXp + " XP"),
-    " pour " + next.niveau + " " + roman[next.echelon - 1]);
-  else goal.textContent = "Dernier échelon atteint !";
-  panel.append(element("h3", niveau + " " + roman[echelon - 1]),
-    element("p", levelSubtitles[niveau]), milestones, row, bar, goal);
+  panel.append(list);
+  if (paliers.some(p => !p.atteignable)) panel.append(element("p", "Arrive avec les prochains parcours", "future"));
   return panel;
 }
 
@@ -98,5 +105,7 @@ const stationArt = {
   p13: "M4 5H28V27H4ZM4 22L12 14L19 21L23 17L28 22M24 11A3 3 0 1 1 18 11A3 3 0 1 1 24 11",
   p14: "M16 9Q10 5 3 7V25Q10 23 16 27Q22 23 29 25V7Q22 5 16 9V27",
   p15: "M5 16A11 11 0 0 1 25 10L26 4M25 10H19M27 16A11 11 0 0 1 7 22L6 28M7 22H13",
-  p16: "M12 4H20V11H12ZM16 11V16M7 21V16H25V21M3 21H11V28H3ZM21 21H29V28H21Z"
+  p16: "M12 4H20V11H12ZM16 11V16M7 21V16H25V21M3 21H11V28H3ZM21 21H29V28H21Z",
+  p17: "M11 9L4 16L11 23M21 9L28 16L21 23M18 6L14 26",
+  p18: "M4 13H9L22 6V26L9 19H4ZM9 19L12 27H15L13 19M26 12Q29 16 26 20"
 };

@@ -4,12 +4,12 @@ window.EMILE_CARTES = {
   "nom": "Compte rendu sans surprise",
   "resume": "l'IA rédige un compte rendu en 30 secondes, mais elle écrit ce qu'un compte rendu contient d'habitude : des décisions, des dates, un ton positif. Tes points ouverts deviennent des décisions et tes réserves disparaissent. Quatre consignes évitent l'essentiel, et une relecture ciblée de 2 minutes fait le reste.",
   "methode": [
-   "Marque [INTERNE] ce qui ne doit pas sortir.",
+   "Retire de tes notes ce qui ne doit pas sortir : l'IA lit tout ce que tu colles, même marqué « interne ».",
    "Colle tes notes avec le prompt.",
    "Relis les 4 zones : dates et chiffres · qui fait quoi · ce qui n'est pas tranché · ce qui engage.",
    "Compte les « à confirmer » : s'il n'y en a aucun alors que tes notes contenaient des « ? », méfie-toi."
   ],
-  "prompt": "Rédige le compte rendu de cette réunion, destiné à [destinataires].\n  - N'utilise que mes notes. Ce qui n'est pas fixé reste « à confirmer ».\n  - N'inclus jamais les lignes marquées [INTERNE].\n  - Trois parties : Décidé / À trancher (et qui tranche) / Actions (qui, quoi, quand).\n  - Garde les réserves et désaccords exprimés, sans les adoucir.\n  - N'ajoute aucun engagement (gratuité, facturation, garantie) absent des notes.\n  Notes :\n  [colle tes notes]",
+  "prompt": "Rédige le compte rendu de cette réunion, destiné à [destinataires].\n  - N'utilise que mes notes. Ce qui n'est pas fixé reste « à confirmer ».\n  - Si un point te semble interne ou confidentiel, signale-le au lieu de l'inclure.\n  - Trois parties : Décidé / À trancher (et qui tranche) / Actions (qui, quoi, quand).\n  - Garde les réserves et désaccords exprimés, sans les adoucir.\n  - N'ajoute aucun engagement (gratuité, facturation, garantie) absent des notes.\n  Notes :\n  [colle tes notes]",
   "pieges": [
    "« ton positif » efface les désaccords",
    "« sois bref » fait sauter les conditions",
@@ -19,7 +19,7 @@ window.EMILE_CARTES = {
  },
  "m-devin": {
   "nom": "Les zones à risque",
-  "resume": "l'IA ne sait pas, elle prédit. Elle est fiable pour structurer, reformuler et proposer des pistes. Elle devine dès qu'il faut un fait précis et rare : un chiffre, un nom, une date, une citation. Son ton change rarement quand elle devine. On lui donne la source, on exige le passage, on autorise « non trouvé ».",
+  "resume": "l'IA ne consulte pas une base de faits : elle produit la suite la plus probable. Elle est fiable pour structurer, reformuler et proposer des pistes. Elle devine dès qu'il faut un fait précis et rare : un chiffre, un nom, une date, une citation. Son ton change rarement quand elle devine. On lui donne la source, on exige le passage, on autorise « non trouvé ».",
   "methode": [
    "Avant de lire, repère les lignes précises.",
    "Ces lignes-là, tu les prouves ou tu les retires.",

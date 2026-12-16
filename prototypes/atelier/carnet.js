@@ -70,5 +70,23 @@ window.Carnet = (() => {
     return `<a class="album-reward" aria-label="Carte gagnée · ${t.nom} · Voir ma collection" href="../atelier/index.html?carnet">
       ${face(t, true)}${face(t)}<span>Voir ma collection →</span></a>`;
   }
-  return {families, cards, texts, face, reward};
+  async function challenge(title, control) {
+    const url = new URL("../landing/index.html", location.href);
+    const text = `J'ai fait l'exercice "${title}" sur Émile, en 5 min. À toi : ${url}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({text});
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      control.textContent = "Défi copié !";
+    } catch {
+      window.prompt("Copie ce défi", text);
+    }
+  }
+  return {families, cards, texts, face, reward, challenge};
 })();

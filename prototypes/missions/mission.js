@@ -13,6 +13,10 @@ const error = (title, text) => ({title, text});
 
 function mission({id, title, takeaway, stamp, threshold, total = threshold, previous, tool, attempt, play}) {
   const key = "emile-tampon:" + stamp;
+  game.addEventListener("click", event => {
+    const control = event.target.closest("[data-challenge]");
+    if (control) Carnet.challenge(title, control);
+  });
   let close;
   const toolPage = {text: takeaway, html: tool};
   function start() {
@@ -27,7 +31,7 @@ function mission({id, title, takeaway, stamp, threshold, total = threshold, prev
       return EmileScreens.debrief({
         score, total, stamp, earned, summary, errors,
         tool: toolPage, attempt, restart: start,
-        exit: (earned && window.Carnet ? Carnet.reward(id) : "") + '<a class="secondary" href="../atelier/index.html">Retour au bureau</a>'
+        exit: (earned && window.Carnet ? Carnet.reward(id) + '<button type="button" class="secondary" data-challenge>Défier un collègue</button>' : "") + '<a class="secondary" href="../atelier/index.html">Retour au bureau</a>'
       });
     });
   }

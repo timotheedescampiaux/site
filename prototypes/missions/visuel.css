@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Kalam&display=swap");
+@import url("../fonts/polices.css");
 
 .visual { width: min(100%, 1020px); padding-bottom: 8rem }
 .visual [hidden] { display: none }

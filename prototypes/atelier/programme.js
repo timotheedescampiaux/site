@@ -54,7 +54,7 @@ window.KENLO_PROGRAMME = [
     ["m-agent", "Chatbot ou agent ?", "la boucle planifier, agir, observer", 1, "D", "Schéma de la boucle", true, false, null],
     ["m-clique", "L'agent qui clique", "ce qu'on confie au mode agent avec navigateur", 2, "E", "Brief de tâche web", false, false, null],
     ["m-bureau", "L'agent de bureau", "les agents qui travaillent sur tes dossiers", 2, "D", "Brief « dossier »", false, false, null],
-    ["m-mcp", "MCP, la prise universelle", "comment un agent se branche à tout", 2, "D", "Fiche « quel MCP pour quoi »", true, false, null],
+    ["m-mcp", "MCP : brancher un agent à tes outils", "ce qu'il relie, et ce qu'il ne garantit pas", 2, "D", "Fiche « quel MCP pour quoi »", true, false, null],
     ["m-skills", "Skills : la fiche procédure", "ce qu'est une skill et quand elle se déclenche", 2, "J", "Dossier rapport-hebdo", true, true, null],
     ["m-sousagents", "Sous-agents : ton équipe", "découper, briefer, paralléliser", 3, "J", "Gabarit de brief de sous-agent", true, true, null],
     ["m-chantier", "Chef de chantier", "placer les contrôles humains dans la chaîne", 2, "J", "Carte des points de contrôle", true, false, null],
@@ -87,7 +87,7 @@ window.KENLO_PROGRAMME = [
    mission : mission intégrée à l'atelier ; href : page autonome (chemin relatif à atelier/ ou onboarding/). */
 window.EMILE_JOUABLES = {
   "m-chasse":     { mission: "cr-fiable", title: "Écrire un compte rendu avec l'IA", stamp: "Premier compte rendu fiable",
-                    promise: "Fais rédiger ton compte rendu par l'IA en 30 secondes, sans qu'elle invente." },
+                    promise: "Fais rédiger ton compte rendu par l'IA en 30 secondes, puis vérifie chaque engagement avant l'envoi." },
   "m-devin":      { href: "../missions/devin.html", key: "emile-tampon:Devin démasqué", stamp: "Devin démasqué",
                     title: "Fiche prospect : le sûr et le deviné", promise: "Prépare une fiche fournisseur où le deviné ne passe plus pour du sûr." },
   "m-rapide":     { href: "../missions/rapide-reflechi.html", key: "emile-tampon:Bon tempo", stamp: "Bon tempo",

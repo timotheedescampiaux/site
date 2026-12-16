@@ -38,8 +38,8 @@
       titre: "Je colle ou pas ?",
       consigne: "Dans un assistant IA grand public, sans accord de ton entreprise : qu'est-ce que tu peux coller ?",
       bacs: ["Je peux le coller", "Jamais tel quel"],
-      cartes: [["Un article de presse publié en ligne", 0], ["Le tableau des salaires de l'équipe", 1], ["Un mail client avec son numéro de téléphone", 1], ["Un paragraphe que tu as écrit, sans nom ni chiffre interne", 0], ["Le mot de passe du Wi-Fi invités", 1]],
-      explication: "Salaires, coordonnées et accès ne vont jamais tels quels dans un outil non autorisé. Retire-les ou utilise l'outil validé par ton entreprise." },
+      cartes: [["La liste des jours fériés de l'année", 0], ["Le tableau des salaires de l'équipe", 1], ["Un mail client avec son numéro de téléphone", 1], ["Un paragraphe que tu as écrit, sans nom ni chiffre interne", 0], ["Le mot de passe du Wi-Fi invités", 1]],
+      explication: "Salaires, coordonnées et accès ne vont jamais tels quels dans un outil non autorisé. Aucun mot de passe dans une IA, même celui des invités. Retire ces éléments ou utilise l'outil validé par ton entreprise." },
 
     { id: "f-resume", fixe: true, b: 0.2, mech: "prompt", domaine: "demander", module: "m-assemble",
       titre: "Le rapport de 12 pages",
@@ -126,6 +126,21 @@
       etapes: ["Vérifier que tu as le droit de le partager", "Donner le document et ta consigne", "Demander la page source de chaque point", "Relire les points clés dans le document"],
       explication: "D'abord le droit de partager, ensuite la consigne, puis on exige les sources pour pouvoir vérifier vite." },
 
+    /* Audit 042 : deux défis « choisir » accessibles, pour observer cette compétence à tous les niveaux. */
+    { id: "p-calcul", b: -1.4, mech: "sort", domaine: "choisir", module: "m-limites",
+      titre: "L'IA ou la calculatrice ?",
+      consigne: "Pour chaque tâche, qu'est-ce qui est le plus sûr ?",
+      bacs: ["L'assistant IA", "Tableur ou calculatrice"],
+      cartes: [["Additionner 40 lignes de dépenses", 1], ["Reformuler un mail trop sec", 0], ["Calculer une TVA sur 12 factures", 1], ["Trouver un titre pour une note", 0], ["Compter les jours ouvrés d'ici fin mars", 1]],
+      explication: "Pour compter et calculer, un tableur ne se trompe pas. L'assistant est bon pour les mots, pas pour les additions longues." },
+
+    { id: "p-pasia", b: -0.3, mech: "sort", domaine: "choisir", module: "m-sans-ia",
+      titre: "Avec ou sans IA ?",
+      consigne: "Range chaque situation.",
+      bacs: ["L'IA peut m'aider", "C'est à moi de décider"],
+      cartes: [["Préparer le plan d'un entretien annuel", 0], ["Choisir la note finale d'un collaborateur", 1], ["Lister des idées de cadeaux clients", 0], ["Accepter ou refuser un devis", 1], ["Préparer trois options de planning", 0]],
+      explication: "L'IA prépare, propose et met en forme. Juger une personne ou engager l'entreprise reste ta décision." },
+
     { id: "p-modes", b: 0.6, mech: "sort", domaine: "choisir", module: "m-rapide",
       titre: "Rapide ou réfléchi ?",
       consigne: "Ton outil a un mode rapide et un mode qui réfléchit plus longtemps. Range chaque tâche.",
@@ -193,7 +208,7 @@
         { label: "Seulement la FAQ", re: "(faq|base|document|uniquement|seulement|que les infos)" },
         { label: "Si tu ne sais pas", re: "(si tu ne sais pas|si la reponse n'est pas|si tu n'as pas|transmet|escalad|humain|collegue|conseiller|ne reponds pas)" },
         { label: "Le ton", re: "(\\bton (poli|pro|cordial|amical|neutre)|poli|vouvo|tutoi|courtois|aimable)" },
-        { label: "Les données", re: "(donnees|confidenti|ne demande (pas|jamais)|carte bancaire|mot de passe|rgpd|personnel)" }
+        { label: "Les données", re: "(ne (demande|collecte|recueille|reclame|stocke)\\w* (pas|jamais|aucun)|(jamais|pas|aucune?) (de |d'|les? |la |des )?(donnees|infos?|informations|mot de passe|numero de carte|carte bancaire|coordonnees|iban)|rgpd)" }
       ],
       explication: "Un assistant client doit s'en tenir à la FAQ, savoir passer la main, garder un ton constant et ne jamais réclamer de données sensibles." },
 

@@ -243,11 +243,18 @@ function unlock({state, prochaine}) {
   main.querySelector("button").onclick = play;
 }
 
+/* Audit 042 : pas de pourcentage trop précis sur 1 ou 2 défis, jamais « 0 % ». */
+function skillLabel(value) {
+  if (value == null) return "Pas encore observé";
+  return value >= 67 ? "Déjà repéré" : value >= 34 ? "En bonne voie" : "À travailler";
+}
+
 function finish() {
   const result = game.result();
   document.querySelector("header a").remove();
   if (result.source === "palier") return finishPalier(result);
   const warning = save(result);
+  engine.recordTestSession("niveau"); // le test compte comme la 1re session du jour (arbitrage audit 042)
   const {palier, domaines, fourchette} = result;
   engine.loadPlacement(result);
   const {next} = engine.getDashboard();
@@ -256,13 +263,15 @@ function finish() {
     ${scale(palier)}<small>Fourchette estimée · ${fourchette.map(rank).join(" à ")}</small>
     <h2>Tes compétences</h2>
     ${Object.entries(EmileDefis.DOMAINES).map(([id, label]) =>
-      `<div class="skill">${label} ${meter(domaines[id] ?? 0)} ${id in domaines ? domaines[id] + " %" : "Non évalué"}</div>`).join("")}
+      `<div class="skill">${label} ${meter(domaines[id] ?? 0)} ${skillLabel(domaines[id])}</div>`).join("")}
+    <small>Repères sur quelques défis seulement : ils se confirment en mission et en révision.</small>
     <p role="alert">${warning}</p>
     ${mission ? `<aside>Ta mission conseillée<h2>${mission.title}</h2></aside>
-    <p>Objectif d'aujourd'hui : 2 sessions</p>
+    <p>Test fait : 1 session sur 2 aujourd'hui. Encore une mission et ton objectif du jour est atteint.</p>
     <a class="primary" href="${mission.href || desk + "?mission=" + mission.mission}">Commencer ma première session · 5 min</a>` : ""}
     <a href="${desk}">Aller à mon bureau</a>
-    <p>Tu penses valoir plus ? Passe un test de palier depuis ton bureau (2 min).</p></article>`);
+    ${palierOptions(result, engine.getLevel(), engine.getToday()).targets.length
+      ? "<p>Tu penses valoir plus ? Passe un test de palier depuis ton bureau (2 min).</p>" : ""}</article>`);
 }
 
 function finishPalier({cible, reussi, points, modules, reponses}) {
@@ -284,7 +293,7 @@ function finishPalier({cible, reussi, points, modules, reponses}) {
       : `<h1>Pas encore : ${points.toLocaleString("fr-FR")} sur 4.</h1><p>Tu gardes ton palier. Fais une mission, puis retente.</p>`}
     <p role="alert">${warning}</p>
     <a class="primary" href="${desk}">Retour au bureau</a>
-    ${reussi && cible < 11 ? `<a href="?palier=${cible + 1}">Viser le palier suivant</a>` : ""}
+    ${reussi && cible < 11 && engine.getLevel().paliers[cible + 1]?.atteignable ? `<a href="?palier=${cible + 1}">Viser le palier suivant</a>` : ""}
     </article>`);
 }
 
