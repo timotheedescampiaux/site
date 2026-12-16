@@ -96,3 +96,31 @@ summary:hover, .text-link:hover { color:#764607 }
 .result .replay { background:transparent; color:inherit; border:1px solid currentColor }
 .result .cta-note { flex-basis:100%; margin:.4rem 0 0; font-size:.85rem; opacity:.85 }
 .intro-lead { margin:1.4rem 0 0; max-width:34rem; font-size:1.08rem; line-height:1.5 }
+/* Mini-jeu « La consigne qui change tout » */
+.consigne .v-book { font-family:var(--body); font-size:.95rem; line-height:1.45; padding:.55rem .75rem }
+.ask-label { display:block; font-weight:700; margin:.2rem 0 .35rem }
+.ask-label span { font-weight:400; font-size:.85rem; opacity:.75 }
+.consigne textarea { width:100%; box-sizing:border-box; font:inherit; font-size:1rem; padding:.6rem .7rem; border:2px solid var(--ink); border-radius:6px; background:white; resize:vertical; min-height:4.6rem }
+.consigne textarea:focus-visible { outline:3px solid #ffda93; outline-offset:2px }
+.ingredients { list-style:none; display:flex; flex-wrap:wrap; gap:.4rem; padding:0; margin:.6rem 0 }
+.ingredients li { border:1px dashed #9aa9ba; border-radius:99px; padding:.2rem .65rem; font-size:.85rem; color:#4c5d70 }
+.ingredients li.on { border:1px solid #2f7a4f; background:#e5f4ea; color:#1d5636; font-weight:700 }
+.ai-answer { background:white; border:var(--edge); box-shadow:var(--lift); padding:.7rem .8rem; font-size:.93rem; line-height:1.45 }
+.ai-answer header { font:700 .9rem var(--body); padding-bottom:.45rem; margin-bottom:.45rem; border-bottom:1px solid #e2e6ea }
+.ai-typing { font-weight:400; color:#6b7785 }
+.ai-text p + p { margin-top:.45rem }
+.ai-text { transition:opacity .2s }
+.ai-text.rewriting { opacity:.35 }
+.ai-text .wordy { color:#4f5a66 }
+mark.flag { background:#ffe1dc; color:#93142b; padding:0 .15em; border-radius:3px }
+mark.flag::after { content:" " attr(data-why); font-size:.72em; font-weight:700; text-transform:uppercase; letter-spacing:.03em }
+.ai-issues { list-style:none; padding:0; margin:.6rem 0 0; font-size:.86rem; line-height:1.4 }
+.ai-issues li { padding:.15rem 0 .15rem 1.2rem; position:relative }
+.ai-issues li::before { content:"⚠"; position:absolute; left:0; color:#ad1730 }
+.ai-issues li.hint::before { content:"" }
+.ai-issues li.hint { padding-left:0; color:var(--ink) }
+.game-actions { display:flex; justify-content:space-between; align-items:center; margin-top:.6rem }
+.hint-btn { background:transparent; border:1px solid var(--ink); border-radius:4px; padding:.35rem .7rem; color:var(--ink); min-height:40px }
+.score { font:700 1.1rem var(--body) }
+.result .copy { background:transparent; color:inherit; border:1px solid currentColor }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
