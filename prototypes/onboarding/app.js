@@ -435,4 +435,15 @@ screen.addEventListener("click", event => {
   }
 });
 
-mount(template("welcome"), true, false);
+// Inscription commencée sur la page d'accueil : on reprend le prénom et l'e-mail saisis là-bas.
+const landingSignup = read("sessionStorage", "emile.landing.inscription", null);
+try { sessionStorage.removeItem("emile.landing.inscription"); } catch {}
+if (landingSignup?.email) {
+  showAccount();
+  const form = screen.querySelector("form");
+  form.elements.name.value = landingSignup.name ?? "";
+  form.elements.email.value = landingSignup.email;
+  form.requestSubmit();
+} else {
+  mount(template("welcome"), true, false);
+}

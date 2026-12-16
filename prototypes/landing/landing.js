@@ -5,6 +5,8 @@ const game = document.querySelector("#jeu");
 // Mini-jeu « La consigne qui change tout » : le visiteur écrit librement sa demande,
 // la réponse simulée de l'IA s'améliore à chaque ingrédient détecté.
 const START_PROMPT = "Écris un mail pour décaler la réunion.";
+const SOLUTION_PROMPT = "Écris un mail poli de 3 lignes à Mme Martin (société Delmas) pour décaler notre réunion de demain 14 h à jeudi 10 h, car le devis n’est pas encore prêt.";
+const SIGNUP_HANDOFF = "emile.landing.inscription";
 const INGREDIENTS = [
   { id:"qui", label:"Pour qui", hint:"Dis à l’IA à qui tu écris (Mme Martin, une cliente).",
     test:/\b(martin|delmas|client|cliente|clients|madame|mme)\b/ },
@@ -52,15 +54,25 @@ function playDemo() {
       <div class="ai-text"></div>
     </div>
     <ul class="ai-issues"></ul>
-    <div class="game-actions"><button type="button" class="hint-btn">Un indice</button><span class="score" aria-live="polite"></span></div>
+    <div class="game-actions"><span><button type="button" class="hint-btn">Un indice</button> <button type="button" class="solution-btn" hidden>Voir une demande complète</button></span><span class="score" aria-live="polite"></span></div>
     <div hidden class="result">${Visuel.stamp("Prêt à envoyer")}
       <p class="tip"><strong>L’astuce à garder :</strong> dis à l’IA pour qui, pourquoi, quoi exactement et sous quelle forme. Sinon, elle invente.</p>
       <div class="result-actions">
-        <a class="button cta-demo" href="../onboarding/index.html">Recevoir l’astuce suivante <span aria-hidden="true">→</span></a>
+      </div>
+      <form class="signup" novalidate>
+        <h3 class="signup-title">Reçois l’astuce suivante</h3>
+        <div class="signup-fields">
+          <label>Ton prénom <input name="name" autocomplete="given-name" maxlength="40" required></label>
+          <label>Ton e-mail <input name="email" type="email" autocomplete="email" maxlength="254" placeholder="sacha@exemple.fr" required></label>
+        </div>
+        <p class="signup-error" role="alert"></p>
+        <button class="button cta-demo" type="submit">Créer mon compte gratuit <span aria-hidden="true">→</span></button>
+        <p class="cta-note">Gratuit pendant la bêta · pas de carte bancaire · ton e-mail sert seulement à retrouver ta progression</p>
+      </form>
+      <div class="result-actions">
         <button type="button" class="copy">Copier ma demande</button>
         <button type="button" class="replay">Rejouer</button>
       </div>
-      <p class="cta-note">Compte gratuit en 30 s · prénom et e-mail</p>
     </div>`;
   game.append(root);
   const area = root.querySelector("textarea"), text = root.querySelector(".ai-text"), typing = root.querySelector(".ai-typing");
@@ -95,21 +107,46 @@ function playDemo() {
   function finish() {
     done = true;
     hintBtn.hidden = true;
+    solutionBtn.hidden = true;
     result.hidden = false;
-    result.querySelector(".cta-demo").focus({preventScroll:true});
+    result.querySelector('input[name="name"]').focus({preventScroll:true});
     result.scrollIntoView({block:"nearest", behavior:"smooth"});
   }
   area.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 350); });
+  // Sortie de secours : après 2 indices ou 45 s sans réussir, on propose la demande complète.
+  const solutionBtn = root.querySelector(".solution-btn");
+  let hints = 0;
+  const offerSolution = () => { if (!done) solutionBtn.hidden = false; };
+  const solutionTimer = setTimeout(offerSolution, 45000);
+  solutionBtn.onclick = () => {
+    area.value = SOLUTION_PROMPT;
+    clearTimeout(timer);
+    update();
+  };
+  root.querySelector(".signup").addEventListener("submit", event => {
+    event.preventDefault();
+    const form = event.target, error = form.querySelector(".signup-error");
+    const name = form.elements.name, email = form.elements.email;
+    const address = email.value.trim().toLowerCase();
+    [name, email].forEach(field => field.removeAttribute("aria-invalid"));
+    const fail = (message, field) => { error.textContent = message; field.setAttribute("aria-invalid", "true"); field.focus(); };
+    if (!name.value.trim()) return fail("Un prénom suffit, même un surnom.", name);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test(address)) return fail("Cette adresse semble incomplète. Vérifie le @ et la fin (.fr, .com…).", email);
+    // Prototype : transmis à l'onboarding pour la session seulement, puis effacé là-bas.
+    try { sessionStorage.setItem(SIGNUP_HANDOFF, JSON.stringify({ name: name.value.trim(), email: address })); } catch {}
+    location.href = "../onboarding/index.html";
+  });
   hintBtn.onclick = () => {
     const value = normalize(area.value);
     const missing = INGREDIENTS.find(i => !i.test.test(value));
+    if (++hints >= 2) offerSolution();
     if (missing) { issues.insertAdjacentHTML("afterbegin", `<li class="hint">💡 ${missing.hint}</li>`); area.focus(); }
   };
   root.querySelector(".copy").onclick = async event => {
     try { await navigator.clipboard.writeText(area.value); event.target.textContent = "Demande copiée ✓"; }
     catch { area.select(); event.target.textContent = "Sélectionnée : Ctrl+C"; }
   };
-  root.querySelector(".replay").onclick = () => { playDemo(); game.querySelector("textarea").focus({preventScroll:true}); };
+  root.querySelector(".replay").onclick = () => { clearTimeout(solutionTimer); playDemo(); game.querySelector("textarea").focus({preventScroll:true}); };
   update(true);
 }
 playDemo();
