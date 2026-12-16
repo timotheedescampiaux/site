@@ -1,0 +1,51 @@
+# Consignes permanentes du fondateur
+
+Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, sans qu'il faille les redemander. Tout brief à ChatGPT ou à un agent doit y renvoyer. Dernière mise à jour : 16/12/2026.
+
+## 1. Les parcours sont le cœur du produit
+
+- Chacun doit y trouver son compte : **assez de champs d'exploration et de missions** pour tous les métiers, tous les niveaux et toutes les envies.
+- Le catalogue vise **au moins 180 missions différentes**. On ne les développe pas toutes d'un coup, mais le programme les prévoit.
+- **Pratique d'abord.** Les premières briques sont très concrètes, utiles tout de suite et rapides à mettre en place au travail : mettre le pied à l'étrier.
+- **Pas de théorie en ouverture.** Les notions que tout le monde a déjà entendues (l'IA prédit le mot suivant, « plausible ≠ vrai ») ne sont pas des premières briques. Si une notion sert, elle s'apprend **dans** une tâche concrète, en une ligne, au moment où elle aide.
+- Une mission n'est jamais un exercice « pour comprendre une notion » : on y fait une vraie tâche de travail, et on repart avec quelque chose d'utilisable.
+- Les missions sont exigeantes : pas de réponse qui se devine à sa forme, des cas réalistes, de vrais arbitrages, des conséquences visibles. Voir `collab/audits/2026-12-refonte-pedagogique.md` § 2.
+
+## 2. Dynamisme sur toutes les pages
+
+- Ça bouge, tout en restant pro et sans en faire trop.
+- **Survol** : réactions visibles (couleur, léger soulèvement, icône qui s'anime). Pas de soulignement : on colore.
+- **Défilement** : petites animations d'apparition en descendant.
+- **Petits moments fun** qui donnent envie d'avancer : tampon qui se pose, compteur qui change, carte qui se retourne.
+- On peut se permettre **quelques excentricités** maîtrisées : le design reste pur, beau et propre, mais pas sage.
+- Tout est coupé proprement sous `prefers-reduced-motion`.
+
+## 3. Ton et identité
+
+- On garde les **petites phrases** et le ton complice (tutoiement), tout au long du jeu.
+- Typographie : Literata (titres) + Figtree (texte). Bleu d'encre en structure, ocre doré pour l'action et la récompense, une couleur par parcours. Pas de mascotte pour l'instant. Pas d'effet drapeau.
+- Peu de texte par écran, lisible en quelques secondes.
+
+## 4. Niveaux
+
+- On garde les cinq noms : **Découverte, Pratique, Autonome, Avancé, Référent**.
+- Il faut **assez de paliers pour tout le monde** : chaque niveau se découpe en échelons visibles (proposition : 3 échelons par niveau, soit 15 paliers).
+- Le niveau doit être **visuel** (échelle, jalons, progression qui s'anime), pas une simple étiquette.
+
+## 5. Parcours : comprendre à quoi ça sert, sans charger la page
+
+- Au **survol** (ou au toucher sur mobile), une carte de parcours dévoile en bas : l'objectif, ce qu'on va savoir faire, à qui ça sert, un exemple de mission.
+- La page reste légère au repos.
+
+## 6. La boîte à outils devient « le Carnet »
+
+- On n'y range **que des outils débloqués à des paliers où c'est légitime et utile** (un prompt éprouvé, une procédure, un gabarit, une grille). Pas un outil par mission.
+- Une notion de leçon (ex. « plausible ≠ vrai ») n'est **pas** un outil : elle reste dans la leçon.
+- Concept : un **grand cahier** dont on tourne les pages, très dynamique : laisser la souris sur le bord droit fait tourner les pages toutes seules, les éléments apparaissent en douceur, et on peut **rechercher** un outil.
+- Les badges restent liés aux compétences : un badge ouvre le résumé de sa leçon.
+
+## 7. Méthode de travail
+
+- Découper en sous-parties, 2-3 agents quand c'est utile ; poser seulement les questions bloquantes, avec 2-3 propositions.
+- Claude valide ; ChatGPT fait le visuel et le front ; Claude fait le contenu, le moteur et les faits. Avis de ChatGPT à l'aveugle sur les décisions importantes.
+- Tenir les docs à jour dans le dépôt. Pas de données personnelles, clés ni secrets.
