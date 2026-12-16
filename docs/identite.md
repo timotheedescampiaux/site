@@ -173,3 +173,4 @@ Le fondateur veut un nom qui existe, celui d'une personne (sur le modèle de Cla
 - **Badge = outil** : une compétence = un badge ; cliquer ouvre une carte de compétence (résumé de la leçon, méthode, prompt, pièges), une collection de petites cartes fun. On ne débloque pas un outil à chaque fois, seulement quand ça a du sens.
 - **Niveaux** : en garder, mais plus nombreux et bien dimensionnés pour tous.
 - Lancés : un audit pédagogique, un audit visuel et un avis de ChatGPT à l'aveugle (avis 010).
+- **16/12/2026 · Décision** : typographie **Literata** (titres, 600-700) + **Figtree** (texte, interface). Palette : bleu d'encre en structure (#0F2236 → #F3F6FA), fond papier #FAF7F1, texte #1B2633, ocre #A9772A pour l'action (#E0B062 sur fond bleu), une couleur par parcours. Détail : `collab/audits/2026-12-refonte-visuelle.md`.
