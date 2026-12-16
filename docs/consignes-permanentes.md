@@ -71,6 +71,15 @@ Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, s
 
 - Toute affirmation sur un outil réel se vérifie dans les pages d'aide officielles ou auprès de la CNIL. Le registre est `docs/verification-faits-2026-12.md`. **On le refait avant chaque mise en ligne**, et au moins tous les 3 mois.
 
+## 6 quater. L'accroche de la page d'accueil (validée le 16/12/2026)
+
+- Promesse : **« Une astuce IA en 5 minutes, utile dès ta prochaine tâche. »** On vend un geste concret, applicable tout de suite, pas un cours.
+- Sous-titre : chaque mission apprend un geste sur un vrai cas de bureau, pratiqué ici puis refait dans son propre outil d'IA.
+- Le mini-jeu est présenté comme « Ta première astuce ». À la fin, on affiche l'astuce à garder en une phrase, puis le bouton d'inscription « Recevoir l'astuce suivante » (« Rejouer » devient secondaire).
+- Les boutons d'inscription disent « Commencer gratuitement », jamais « Créer mon compte ».
+- L'onboarding reprend la même promesse, mot pour mot.
+- À mesurer pendant les tests : part des visiteurs qui finissent le mini-jeu, puis part de ceux qui cliquent sur le bouton qui suit.
+
 ## 7. Méthode de travail
 
 - Découper en sous-parties, 2-3 agents quand c'est utile ; poser seulement les questions bloquantes, avec 2-3 propositions.
