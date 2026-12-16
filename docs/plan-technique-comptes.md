@@ -11,6 +11,7 @@
 | `emile.missions.<id>` et `:at` | Score et date de chaque mission autonome (`missions/*.html`) | → fusionné dans `progression.scores` |
 | `emile.missions.skills.best`, `…sous-agents.best` | Ancien meilleur score (compatibilité) | Lu une fois pour migrer, puis abandonné |
 | `emile.onboarding.placement` (local + session) | Niveau et modules du questionnaire d'accueil | → `profil.placement` |
+| `emile.landing.inscription` (session, effacée dès la lecture) | Prénom et e-mail saisis dans la carte du mini-jeu, transmis à l'onboarding | ⚠️ Données personnelles : à remplacer par l'envoi direct du lien magique (Brevo) avant la bêta |
 | `emile.onboarding.accounts` | **Faux comptes du prototype (e-mails saisis)** | ⚠️ **À supprimer avant la bêta** : aucune adresse ne doit rester dans le navigateur |
 | `emile.cr.pen` (session) | La démo du stylo rouge a été vue | Reste local, c'est un confort |
 
