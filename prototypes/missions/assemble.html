@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
 <link rel="stylesheet" href="../atelier/carnet.css">
 </head>
 <body>
@@ -29,6 +30,7 @@
 <script src="../atelier/catalogue.js"></script>
 <script src="../atelier/carnet.js"></script>
 <script src="mission.js"></script>
+<script src="visuel.js"></script>
 <script>
 "use strict";
 const fixedCards = [
@@ -55,22 +57,44 @@ mission({
   },
   play() {
     let chosen;
-    const mail = line => `<article><p><strong>Objet · Votre entretien annuel de chaudière</strong></p>
-      <p>Les visites auront lieu du 6 janvier au 28 février. Le tarif est de 120 € TTC, avec remise de l’attestation après la visite.</p>
-      <p>${line}</p></article>`;
+    const {page, flight, reply} = Visuel;
+    function desk(edit) {
+      const card = edit ? cards[chosen] : null;
+      return `<div class="v-grid ${edit ? "v-edit" : ""}"><div class="v-frame"><header>Ta demande</header>
+        ${fixedCards.map(([label,content]) => `<div class="v-card"><b>${label}</b> ${content}</div>`).join("")}
+        <div class="v-slot">${card?.label || "4 · Garde-fou"}</div></div>
+        <article class="v-paper"><header>À · 140 clients</header>
+          <p><strong>Objet · Votre entretien annuel de chaudière</strong></p>
+          <p>Les visites auront lieu du 6 janvier au 28 février. Le tarif est de 120 € TTC, avec remise de l’attestation après la visite.</p>
+          <mark data-type>${(card || cards[0]).line}</mark></article></div>`;
+    }
+    function inbox(first) {
+      return page({title: "Un client répond", next: first ? "Ajouter un garde-fou" : "Voir le résultat",
+        content: () => `<div class="v-focus">${flight("140 clients")}${reply(first ?
+          "« Je réserve pour profiter des −10 %. Vous me confirmez ? »" : cards[chosen].line === approvedLine ?
+          "« Mardi 14 janvier matin, ça me va. »" : "« Et la remise, elle tient toujours ? »")}</div>`});
+    }
     return {
       pages: [
-        {...read("Le rappel d’entretien", "Ce mail simulé part à 140 clients. Le tarif reste à 120 € TTC, sans promotion.",
-          mail(cards[0].line)), next: "Envoyer"},
-        read("Un client répond", "« Je réserve pour profiter des −10 %. Vous me confirmez ? »"),
-        answer("Ajoute un garde-fou", "Quelle consigne empêche l’IA de promettre ce que tu n’offres pas ?",
-          cards.map(card => card.label), choice => { chosen = choice; },
-          details("Voir les trois autres cartes", fixedCards.map(([label, content]) =>
-            `<p><strong>${label}</strong> · ${content}</p>`).join(""))),
-        () => ({...read("Le mail repart", cards[chosen].line === approvedLine ?
-          "Réponse d’un client · « Mardi 14 janvier matin, ça me va. »" :
-          "Réponse d’un client · « Et la remise, elle tient toujours ? »", `<blockquote>${cards[chosen].line}</blockquote>`),
-          next: "Voir le résultat"})
+        page({title: "Le rappel d’entretien", text: "Simule l’envoi du rappel aux 140 clients pour un entretien à 120 € TTC sans promotion.",
+          next: "Envoyer à 140 clients", content: () => desk(false)}),
+        inbox(true),
+        page({title: "Ajoute un garde-fou", text: "Pose la carte qui empêche l’IA de promettre ce que tu n’offres pas.",
+          next: "Renvoyer à 140 clients", ready: () => chosen !== undefined,
+          hint: "Quelle carte limite le mail aux faits donnés ?",
+          content: () => `<div class="v-hand">${cards.map(({label},i) =>
+            `<button class="v-card" aria-label="${label}" data-choice="${i}" aria-pressed="${chosen === i}">${label}</button>`).join("")}</div>${desk(true)}`,
+          choose(i, scene, type) {
+            chosen = i;
+            scene.querySelectorAll("[data-choice]").forEach((b,k) => b.setAttribute("aria-pressed", k === i));
+            scene.querySelector(".v-slot").textContent = cards[i].label;
+            type(scene.querySelector("mark"), cards[i].line);
+            if (matchMedia("(max-width: 720px)").matches) {
+              scene.querySelector("mark").scrollIntoView({block: "nearest"});
+            }
+          }
+        }),
+        inbox(false)
       ],
       result() {
         const safe = cards[chosen].line === approvedLine;

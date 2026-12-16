@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
 <link rel="stylesheet" href="../atelier/carnet.css">
 </head>
 <body>
@@ -29,6 +30,7 @@
 <script src="../atelier/catalogue.js"></script>
 <script src="../atelier/carnet.js"></script>
 <script src="mission.js"></script>
+<script src="visuel.js"></script>
 <script>
 "use strict";
 const fragments = [
@@ -52,18 +54,40 @@ mission({
       details("Et la pièce jointe ?", "<p>« arrêt-maladie-équipe-04.pdf » révèle déjà une information de santé et un indice d’identité. Garde seulement la demande générique.</p>")
   },
   play() {
-    const masked = [];
+    const masked = fragments.map(() => false);
     const labels = {direct: "Ce fragment identifie la personne.", indirect: "L’annuaire suffit à retrouver la personne.", health: "La restriction révèle une information de santé.", useful: "Ce détail sert à la liste de tâches."};
+    const {page, icon, stamp, reply} = Visuel;
+    function sheet(edit) {
+      const parts = fragments.map(({text}, i) => edit ?
+        `<button class="v-fragment" data-choice="${i}" aria-pressed="${masked[i]}">${text}</button>` :
+        masked[i] ? '<span class="v-black" aria-label="masqué">████</span>' : text);
+      return `<article class="v-paper v-letter"><header>Objet · Reprise de poste</header>
+        <p>Dossier ${parts[0]}, ${parts[1]}.</p>
+        <p>Prévoir un ${parts[2]}, ${parts[3]}, et un ${parts[4]}.</p>
+        <p>Merci, ${parts[5]}.</p></article>`;
+    }
     return {
       pages: [
-        read("Le mail de reprise", "L’entreprise fictive autorise son assistant RH interne pour une liste générique. Retire les identifiants, les indices d’identité et les données de santé.",
-          `<blockquote>Dossier ${fragments[0].text}, ${fragments[1].text}. Prévoir un ${fragments[2].text}, ${fragments[3].text}, et un ${fragments[4].text}.<br>Merci, ${fragments[5].text}.</blockquote>`),
-        ...fragments.map(({text}, i) => answer(i === 5 ? "Relis la signature" : "Relis le mail",
-          "Pour la liste RH, que fais-tu de ce fragment ?", ["Garder", "Masquer"],
-          choice => { masked[i] = choice === 1; }, `<blockquote>${text}</blockquote>`)),
-        () => ({...read("Le texte à coller", "Voici les fragments qui restent visibles.",
-          `<blockquote>${fragments.map(({text}, i) => masked[i] ? "[masqué]" : text).join(" · ")}</blockquote>`),
-          next: "Simuler le collage"})
+        page({title: "Le mail de reprise",
+          text: "Masque ce qui identifie la personne ou révèle sa santé. Garde ce qui sert à la liste de tâches.",
+          next: "Coller dans l’assistant RH →",
+          counter: () => "Fragments masqués : " + masked.filter(Boolean).length,
+          hint: "Pense à la signature, au poste unique et à ce que révèle la limite de poids.",
+          content: () => `<div class="v-tools">${icon("marker")} Feutre noir · Touche pour masquer, retouche pour effacer.</div>
+            ${sheet(true)}<p>Entreprise fictive · Assistant RH interne autorisé pour une liste générique.</p>`,
+          choose(i, scene) {
+            masked[i] = !masked[i];
+            scene.querySelector(`[data-choice="${i}"]`).setAttribute("aria-pressed", masked[i]);
+          }
+        }),
+        page({title: "Assistant RH", next: "Voir le résultat", content() {
+          const blocked = fragments.some(({kind}, i) => kind !== "useful" && !masked[i]);
+          const incomplete = fragments.some(({kind}, i) => kind === "useful" && masked[i]);
+          return `<div class="v-frame v-chat"><header>Contrôle avant collage · Règle RH</header>${sheet(false)}
+            ${blocked ? stamp("Bloqué", true) : reply(incomplete ?
+              '<span data-type>Peux-tu préciser les tâches à préparer ?</span>' :
+              '<span data-type>1. Préparer l’aménagement de poste.  2. Adapter le planning aux horaires de jour.  3. Confirmer les changements à l’équipe.</span>')}</div>`;
+        }})
       ],
       result() {
         const errors = fragments.flatMap(({text, kind}, i) => masked[i] === (kind !== "useful") ? [] :

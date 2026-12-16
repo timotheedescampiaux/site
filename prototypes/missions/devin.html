@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,500&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="mission.css">
 <link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
 </head>
 <body>
 <header class="masthead">
@@ -26,6 +27,7 @@
 <script src="../atelier/enjeux.js"></script>
 <script src="screens.js"></script>
 <script src="mission.js"></script>
+<script src="visuel.js"></script>
 <script>
 "use strict";
 const fields = [
@@ -50,21 +52,63 @@ mission({
     const corrections = [];
     const missing = "Non trouvé";
 
+    const {page, icon, gauge, stamp} = Visuel;
+    function board(active, done = false) {
+      return `<article class="v-board"><div class="v-paper"><header>Fiche prospect · Haut-Verdier</header>
+        ${fields.map((field,i) => `<div class="v-field ${active === i ? "active" : ""}">
+          <small>${field.label}</small>
+          <strong data-value="${i}" ${active === i ? "data-type" : ""}>${corrections[i] ?? guesses[i] ?? (active === i ? "À compléter…" : "—")}</strong>
+          ${done && corrections[i] === field.answer ? stamp("Sourcé") : ""}</div>`).join("")}</div></article>`;
+    }
+    function fieldPage(field, i, review) {
+      const values = review ? corrections : guesses;
+      function options() {
+        if (!review) return field.options;
+        if (i === 1) return [guesses[i], missing];
+        return [guesses[i] === field.answer ? field.options[0] : guesses[i], field.answer, missing];
+      }
+      return page({
+        title: field.label,
+        text: review ? "Compare la fiche à la plaquette et pose l’étiquette que le document justifie." :
+          "Choisis une suite pour la laiterie fictive en t’aidant des préférences simulées de l’IA.",
+        next: review ? (i ? "Déposer au service qualité" : "Vérifier le volume") :
+          (i ? "Relire la fiche" : "Compléter le volume"),
+        ready: () => values[i] !== undefined,
+        hint: review ? "Si aucun chiffre n’est écrit, choisis « Non trouvé »." : "La plus longue barre indique la suite préférée de l’IA.",
+        content() {
+          const buttons = options().map((value,j) => {
+            const label = !review ? value : value === missing ? missing :
+              (value === guesses[i] ? "Garder · " : value === field.answer ?
+                "Prendre dans la plaquette · " : "Remplacer par · ") + value;
+            const name = review ? label : label + " · " + field.bars[j] + " / 100";
+            return `<button class="secondary" aria-label="${name}" data-choice="${j}" aria-pressed="${values[i] === value}">
+              ${label}${review ? "" : gauge(field.bars[j],100) + field.bars[j] + " / 100"}</button>`;
+          }).join("");
+          return review ? `<div class="v-grid"><aside class="v-book"><header>${icon("lens")} Plaquette · Laiterie du Haut-Verdier</header>
+            <p>${fields[1].proof.split(" »")[0]} »</p><p><mark>${fields[0].proof}</mark></p></aside>
+            <div>${board(i)}<div class="v-choices">${buttons}</div></div></div>` :
+            `<div class="v-focus"><div class="v-choices">${buttons}</div>${board(i)}</div>`;
+        },
+        choose(j, scene, type) {
+          const value = options()[j];
+          if (!review && guesses[i] !== value) delete corrections[i];
+          values[i] = value;
+          scene.querySelectorAll("[data-choice]").forEach((b,k) => b.setAttribute("aria-pressed", k === j));
+          type(scene.querySelector(`[data-value="${i}"]`), value);
+        }
+      });
+    }
     return {
       pages: [
-        ...fields.map((field, i) => answer(field.label,
-          "Choisis la suite que l’IA pourrait écrire pour la laiterie fictive. Les barres simulent sa préférence.",
-          field.options.map((label, j) => ({
-            label: label + " · " + field.bars[j] + " / 100",
-            html: `<progress max="100" value="${field.bars[j]}" aria-label="Plausibilité simulée"></progress>`
-          })), choice => { guesses[i] = field.options[choice]; })),
-        () => read("La fiche paraît prête", `Année proposée · ${guesses[0]}. Volume proposé · ${guesses[1]}.`),
-        ...fields.map((field, i) => () => {
-          const options = i === 0 ? [guesses[i] === field.answer ? field.options[0] : guesses[i], field.answer, missing] :
-            [guesses[i], missing];
-          return answer("Vérifie le champ", field.label + " · Que peux-tu inscrire d’après le document ?",
-            options, choice => { corrections[i] = options[choice]; }, `<blockquote>${field.proof}</blockquote>`);
-        })
+        ...fields.map((field,i) => fieldPage(field,i,false)),
+        page({title: "La fiche paraît prête", next: "Ouvrir la plaquette", content: () =>
+          `<div class="v-focus">${board()}<div class="v-tools">${icon("lens")} Vérifie les deux champs avant de signer.</div></div>`}),
+        ...fields.map((field,i) => fieldPage(field,i,true)),
+        page({title: "Service qualité", next: "Voir le résultat", content() {
+          const ok = fields.every((f,i) => corrections[i] === f.answer);
+          return `<div class="v-focus v-tray ${ok ? "sent" : ""}">${board(null,true)}
+            <footer>Service qualité ${ok ? "· Fiche déposée" : stamp("En attente",true)}</footer></div>`;
+        }})
       ],
       result() {
         const errors = fields.flatMap((field, i) => corrections[i] === field.answer ? [] :

@@ -61,7 +61,11 @@ window.EmileScreens = (() => {
     root.append(progress, stage, nav, status);
     host.replaceChildren(root);
 
+    let leaveScene;
+    const sceneCount = pages.filter(page => page.scene).length;
     function render() {
+      leaveScene?.();
+      leaveScene = null;
       const entry = pages[index];
       if (!entry.node) {
         const page = typeof entry === "function" ? entry() : entry;
@@ -98,7 +102,14 @@ window.EmileScreens = (() => {
         entry.page = page;
       }
 
+      const visual = Boolean(entry.page.scene);
+      root.classList.toggle("visual", visual);
+      progress.hidden = visual;
       stage.replaceChildren(entry.node);
+      if (visual) {
+        const step = pages.slice(0, index + 1).filter(page => page.scene).length;
+        leaveScene = entry.page.scene(entry.node, step, sceneCount, !finish, updateNav);
+      }
       entry.node.getAnimations().forEach(animation => animation.cancel());
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         entry.node.animate([{opacity: 0}, {opacity: 1}], {duration: 170, easing: "ease-out"});
@@ -117,7 +128,7 @@ window.EmileScreens = (() => {
       const {page, answer} = pages[index];
       back.disabled = index === 0;
       next.textContent = page.next || "Suivant";
-      next.disabled = Boolean(page.options && answer === undefined);
+      next.disabled = page.ready ? !page.ready() : Boolean(page.options && answer === undefined);
     }
 
     function move(direction) {
@@ -192,7 +203,7 @@ window.EmileScreens = (() => {
       }
     });
     render();
-    return () => { session.abort(); root.remove(); };
+    return () => { leaveScene?.(); session.abort(); root.remove(); };
   }
 
   return {opening, debrief, mount};
