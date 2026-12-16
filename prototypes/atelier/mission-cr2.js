@@ -135,6 +135,7 @@ window.EMILE_CR2 = (() => {
     if (ids.has("budget")) replies.push("M. Pujol : « Le budget n'a pas été abordé. Pourquoi l'écrire ? »");
     const success = errors.length === 0 && missing.length === 0 && falseAlarms.length < 2;
     if (success) replies.push("Mme Ferrand : « Merci, c'est fidèle. Marc vous confirme la durée d'historique d'ici vendredi. »");
+    else if (!replies.length && falseAlarms.length >= 2) replies.push("Yannick, en interne : « Tu as bloqué des lignes justes. On a passé la matinée à tout revérifier pour rien. »");
     else if (!replies.length && missing.length) replies.push("Mme Ferrand : « Il manque des points dont nous avons parlé. Pouvez-vous compléter ? »");
     return { kept, errors, falseAlarms, missing, success, replies,
       trapLessons: traps.map(id => cards.find(c => c.id === id).lesson) };

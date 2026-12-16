@@ -1,22 +1,9 @@
 "use strict";
 
 const engine = window.KenloEngine;
-let missionId;
-let mission;
 const brandLine = document.querySelector("#brand-line");
 const screen = document.querySelector("#screen");
-let closeMission;
-let deferredReportBlocks;
-const trackSubtitles = {
-  P1: "Elle ne sait pas, elle prédit. Et ça change tout.",
-  P2: "Le bon outil, bien réglé, et autorisé chez toi.",
-  P3: "Parle-lui comme à un collègue brillant qui arrive tout juste.",
-  P4: "Elle a de l’aplomb. Toi, tu as tes sources.",
-  P5: "Ce que ton outil sait faire et que personne ne t’a montré.",
-  P6: "Déléguer à une IA, c’est d’abord bien briefer.",
-  P7: "Ce que tu refais chaque lundi, une IA peut le faire à ta place.",
-  P8: "Suivre l’IA en 10 minutes par semaine, pas 10 heures."
-};
+let session;
 const trackEmblems = {
   P1: "M6 16H26M16 6V26M9 9L23 23M9 23L23 9",
   P2: "M6 9H26M6 16H26M6 23H26M12 6V12M21 13V19M15 20V26",
@@ -72,7 +59,11 @@ function button(label, action, style = "primary") {
 }
 
 function mountScreen(title, subtitle = "", moveFocus = true) {
+  session?.abort();
+  session = new AbortController();
+  missionQuit.hidden = false;
   brandLine.hidden = true;
+  window.scrollTo(0, 0);
   const section = element("section");
   const heading = element("h1", title);
   heading.tabIndex = -1;
@@ -109,7 +100,6 @@ function readPlacement() {
 }
 
 const placement = readPlacement();
-const firstName = placement?.name ?? "Sacha";
 const tips = [
   [0, "Nomme le destinataire et le format attendu dès la première phrase."],
   [0, "Essaie la même petite tâche dans deux outils avant de choisir."],
@@ -135,7 +125,7 @@ function missionStamps(parcours, totals) {
   for (const module of parcours.flatMap(track => track.modules).filter(module => module.playable)) {
     const earned = module.status === "fait";
     const badge = element("li", "", earned ? "earned" : "");
-    const control = missionControl(module, "", "achievement");
+    const control = earned ? button("", () => showCard(module.id), "achievement") : missionControl(module, "", "achievement");
     const seal = element("span", "", "achievement-seal");
     seal.append(emblem(missionEmblems[module.id]));
     control.append(seal, element("span", module.stamp),
@@ -183,29 +173,16 @@ function reviewCard({moduleId, question, choices}) {
 }
 
 function missionControl(module, label, style) {
-  if (!module.standalone) return button(label, () => startMission(module.missionId), style);
+  const info = EMILE_JOUABLES[module.moduleId || module.id];
+  if (!info.href) return button(label, showReportMission, style);
   const link = element("a", label, style);
-  link.href = module.standalone.href;
+  link.href = info.href;
   return link;
-}
-
-function startMission(id) {
-  missionId = id;
-  mission = engine.getMission(id);
-  showReportMission(deferredReportBlocks);
 }
 
 const missionQuit = document.getElementById("mission-quit");
 missionQuit?.addEventListener("click", () => showDashboard());
 
-/* Panneaux « Ton niveau » et « Ta semaine », restaurés d'avant 024 (retour du fondateur). */
-const levelSubtitles = {
-  Découverte: "Tu soulèves le capot. Rien ne peut casser.",
-  Pratique: "Dix minutes gagnées par-ci, un mail réglé par-là.",
-  Autonome: "Tu sais quoi lui confier, et quoi garder pour toi.",
-  Avancé: "De « réponds-moi » à « occupe-t’en ».",
-  Référent: "Quand un collègue demande « tu ferais comment ? », c’est à toi qu’il le demande."
-};
 function weekStamps(week) {
   const stamps = element("ol", "", "week-stamps");
   stamps.setAttribute("role", "img");
@@ -240,137 +217,9 @@ function revealOnScroll(root) {
     if (!entry.isIntersecting) return;
     entry.target.classList.add("is-visible");
     observer.unobserve(entry.target);
-  }), {threshold: .12});
+  }), {threshold: 0});
+  session.signal.addEventListener("abort", () => observer.disconnect(), {once:true});
   targets.forEach(node => { node.classList.add("reveal-ready"); observer.observe(node); });
-}
-
-function showDashboard(moveFocus = true) {
-  closeMission?.();
-  closeMission = undefined;
-  if (missionQuit) missionQuit.hidden = true;
-  const data = engine.getDashboard();
-  const {next, parcours, totals, toolbox, week, isNew, review} = data;
-  const level = data.level === "Usage" ? "Pratique" : data.level;
-  const section = mountScreen("Tableau de bord", "", false);
-  section.className = "dashboard dash-a";
-  section.firstChild.className = "visually-hidden";
-  brandLine.hidden = false;
-
-  const resume = element("section", "", "resume");
-  resume.append(element("p", `Bonjour, ${firstName} !`, "greeting"));
-  const scene = document.querySelector("#desk-scene");
-  const resumeText = element("div", "", "resume-text");
-  if (next) {
-    resume.append(
-      element("p", isNew ? "Ta première mission" : "On reprend ?", "meta"),
-      element("h2", next.title),
-      element("p", next.promise, "resume-promise"),
-      element("p", `${next.durationMin} min`, "meta"),
-      missionControl(next, isNew ? "Commencer ma première mission" : "Lancer la mission", "primary")
-    );
-  } else {
-    resume.append(element("h2", "Tu es à jour."),
-      element("p", "En attendant les prochaines missions, ressors un outil de ta boîte."));
-  }
-  if (scene) {
-    resumeText.append(...resume.childNodes);
-    resume.classList.add("resume-with-scene");
-    resume.append(resumeText, scene.content.cloneNode(true));
-  }
-
-  const overview = element("div", "", "overview");
-  const weekPanel = documentPanel("Ta semaine");
-  weekPanel.append(
-    element("p", "Trois sessions courtes valent mieux qu’un marathon.", "subtitle"),
-    element("p", `${week.thisWeek} / ${week.weekGoal} sessions`, "stat-value"),
-    weekStamps(week),
-    element("p", weekMessage(week), "muted")
-  );
-  const levelPanel = documentPanel("Ton niveau");
-  const ladder = element("ol", "", "level-ladder");
-  for (const name of data.levels.map(name => name === "Usage" ? "Pratique" : name)) {
-    const rung = element("li", name);
-    if (name === level) rung.setAttribute("aria-current", "step");
-    ladder.append(rung);
-  }
-  levelPanel.append(element("p", level, "level-badge"), element("p", levelSubtitles[level] || "", "subtitle"), ladder);
-  overview.append(levelPanel, weekPanel);
-
-  const tracks = element("section", "", "dashboard-section");
-  const tracksHeading = element("div", "", "section-heading");
-  tracksHeading.append(element("h2", "Tes parcours"));
-  if (isNew) tracksHeading.append(element("p", `${totals.playable} missions dans la bêta`, "meta"));
-  const grid = element("ul", "", "track-grid");
-  for (const track of parcours) {
-    const item = element("li", "", "track");
-    const title = element("h3");
-    title.append(button(track.name, () => showTrack(track), "track-open"));
-    item.append(emblem(trackEmblems[track.id]), title, element("p", trackSubtitles[track.id], "subtitle"));
-    if (track.state) item.append(element("p", track.state, "meta"));
-    grid.append(item);
-  }
-  tracks.append(tracksHeading, grid);
-
-  const tools = element("section", "", "dashboard-section toolbox");
-  const toolsHeading = element("div", "", "section-heading");
-  const toolGrid = element("div", "", "tool-grid");
-  const missionTools = parcours.flatMap(track => track.modules)
-    .filter(module => module.standalone && module.status === "fait");
-  const toolCount = totals.tools + missionTools.length;
-  toolsHeading.append(element("h2", "Boîte à outils"), element("p", `${toolCount} ${toolCount === 1 ? "outil emporté" : "outils emportés"}`, "meta"));
-  for (const tool of toolbox) toolGrid.append(toolCard(tool, {compact: true}));
-  for (const module of missionTools) {
-    const card = element("a", "", "panel tool-card dashboard-tool tool-card-link");
-    card.href = module.standalone.href + "#outil";
-    card.append(element("h2", module.tool), element("p", "Ouvrir l’outil"));
-    toolGrid.append(card);
-  }
-  tools.append(toolsHeading, toolGrid);
-  if (toolCount === 0) toolGrid.append(element("p", "Ta boîte est encore vide. Chaque mission y range un outil : la première commence à la remplir."));
-  if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
-  section.append(resume, overview, missionStamps(parcours, totals), tracks, tools, dailyTip(data));
-  revealOnScroll(section);
-  if (moveFocus) section.querySelector("h1").focus();
-}
-
-const moduleStatuses = {
-  fait: "Fait",
-  valide: "Validé au tour de chauffe",
-  disponible: "Disponible",
-  bientot: "Bientôt (bêta)",
-  plus_tard: "Plus tard"
-};
-
-function showTrack(track, recommendedModule) {
-  const section = mountScreen(track.name);
-  section.firstChild.append(element("p", trackSubtitles[track.id], "subtitle"),
-    element("p", track.state || "", "meta"));
-  if (!track.modules.some(module => module.missionId || module.standalone)) {
-    section.firstChild.append(element("p", "Ce parcours arrive bientôt. Émile y travaille."));
-  }
-  section.className = "track-detail";
-  section.firstChild.prepend(emblem(trackEmblems[track.id]));
-  section.firstChild.append(button("Retour au bureau", () => showDashboard(), "secondary"));
-  const modules = element("ul", "", "module-list");
-  for (const module of track.modules) {
-    const item = element("li", "", `panel module module-${module.status}`);
-    const heading = element("div", "", "module-heading");
-    heading.append(element("h2", module.title.replace("Prompter", "Donner une consigne à")), element("span", moduleStatuses[module.status], "module-status"));
-    item.append(heading, element("p", `Niveau ${module.level}`, "meta"), element("p", `Tu sauras… ${module.skill.replace("injection de prompt", "injection de consigne")}`));
-    if (module.status === "bientot" && !module.standalone) item.append(element("p", "Inclus dans la bêta, en cours d’écriture.", "muted"));
-    if (module.status === "plus_tard") item.append(element("p", "Hors bêta, il arrive dans une prochaine version.", "muted"));
-    if (module.playable) {
-      item.append(missionControl(module, module.status === "fait" ? "Rejouer" : "Commencer", "primary"));
-    }
-    modules.append(item);
-    if (module.id === recommendedModule) {
-      item.dataset.recommended = "true";
-      item.tabIndex = -1;
-      item.setAttribute("aria-label", `Mission proposée · ${module.title}`);
-    }
-  }
-  section.append(modules);
-  modules.querySelector("[data-recommended]")?.focus();
 }
 
 function documentPanel(title) {
@@ -407,336 +256,597 @@ function copyField(title, text, rows) {
   return {field, status, copy};
 }
 
-function toolCard(tool, {compact = false} = {}) {
-  const card = documentPanel(tool.title);
-  card.classList.add("tool-card", compact ? "dashboard-tool" : "narrow");
-  if (tool.from) card.append(element("p", tool.from, "muted"));
-  const {field, status, copy} = copyField(tool.title, tool.text, compact ? 4 : tool.text.split("\n").length + 1);
-  const actions = element("div", "", "actions");
-  actions.append(button("Copier", () => copy(), "secondary"));
-  card.append(field, actions, status);
-  return card;
+const catalogue = new Map(EMILE_CATALOGUE.map(m => [m.id, m]));
+const tracks = new Map(EMILE_PARCOURS.map(p => [p.id, p]));
+const levels = [...new Set(EMILE_PALIERS.map(p => p.niveau))];
+const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
+function searchBox(label, items, describe, result, limit = items.length) {
+  const box = element("div", "", "finder");
+  const input = element("input");
+  input.type = "search";
+  input.placeholder = label;
+  input.setAttribute("aria-label", label);
+  const results = element("div");
+  results.setAttribute("aria-live", "polite");
+  input.oninput = () => {
+    const query = normalize(input.value);
+    results.replaceChildren();
+    if (!query) return;
+    const matches = items.filter(item => normalize(describe(item)).includes(query)).slice(0, limit);
+    for (const item of matches) results.append(result(item, () => {
+      input.value = "";
+      results.replaceChildren();
+      input.focus();
+    }));
+    if (!matches.length) results.append(element("p", "Aucun résultat. Essaie un autre mot."));
+  };
+  input.onkeydown = event => {
+    if (event.key === "Enter") results.firstElementChild?.click();
+  };
+  box.append(input, results);
+  return box;
 }
 
-function showReportMission(resumeBlocks = []) {
-  closeMission?.();
-  brandLine.hidden = true;
-  if (missionQuit) missionQuit.hidden = false;
+function levelRule({niveau, echelon, label, sousTitre, points, next, index, paliers}) {
+  const panel = documentPanel("Ton niveau · " + points + (points === 1 ? " point" : " points"));
+  panel.classList.add("level-rule");
+  panel.append(element("strong", niveau + " · " + echelon + " — " + label), element("p", sousTitre));
+  const rule = element("div", "", "ruler");
+  const bands = element("div", "", "bands");
+  bands.append(...levels.map(level => element("span", level)));
+  const start = paliers[index].points;
+  const fraction = next ? Math.max(0, (points - start) / (next.points - start)) : 0;
+  rule.style.setProperty("--fill", (index + fraction) * 100 / (paliers.length - 1) + "%");
+  paliers.forEach((p, i) => {
+    const name = p.niveau + " · " + p.echelon + " — " + p.label + " · " + p.points + " pts";
+    const mark = element("span", "", p.reached ? "reached" : "");
+    mark.tabIndex = 0;
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", name);
+    if (i === index) mark.setAttribute("aria-current", "step");
+    mark.append(element("span", name));
+    rule.append(mark);
+  });
+  panel.append(bands, rule, element("p", next
+    ? "Plus que " + next.missing + (next.missing === 1 ? " point" : " points") + " pour « " + next.label + " »" + (next.condition ? " · " + next.condition : "")
+    : "Dernier échelon atteint !"));
+  return panel;
+}
 
-  const session = new AbortController();
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const desktop = matchMedia("(min-width: 850px)");
+function showDashboard(moveFocus = true) {
+  const data = engine.getDashboard();
+  const {next, parcours, totals, week, isNew, review} = data;
+  const section = mountScreen("Ton bureau", "", false);
+  section.className = "dashboard";
+  section.firstChild.className = "visually-hidden";
+  brandLine.hidden = false;
+  missionQuit.hidden = true;
+  const hero = element("section", "", "resume resume-with-scene");
+  const text = element("div");
+  const doors = element("div", "", "doors");
+  const task = documentPanel("J’ai une tâche à faire");
+  task.append(searchBox("Je dois…", EMILE_CATALOGUE,
+    m => [m.title, m.task, tracks.get(m.parcours).name].join(" "),
+    m => EMILE_JOUABLES[m.id] ? missionControl(m, m.title, "secondary")
+      : button(m.title + " · Bientôt", () => showTrack(tracks.get(m.parcours), m.id), "secondary"), 5));
+  const progress = documentPanel("Je veux progresser");
+  if (next) {
+    const m = catalogue.get(next.moduleId);
+    text.append(element("strong", (isNew ? "Ta première mission" : "On reprend ?") + " · " + m.duration + " min"),
+      element("h2", m.title), element("p", next.promise, "resume-promise"),
+      element("p", "Tu repars avec… " + (m.tool || "une fiche prospect vérifiée")),
+      missionControl(next, "Commencer", "primary"));
+    progress.append(missionControl(next, m.title + " →", "secondary"));
+  } else {
+    text.append(element("h2", "Tu es à jour."), button("Feuilleter le Carnet", showNotebook));
+    progress.append(button("Revoir les missions", showTracks, "secondary"));
+  }
+  hero.append(text, document.querySelector("#desk-scene").content.cloneNode(true));
+  const explore = documentPanel("J’ai envie d’explorer");
+  explore.append(button("Voir les 16 parcours →", showTracks, "secondary"));
+  doors.append(task, progress, explore);
+  const overview = element("div", "", "overview");
+  const weekPanel = documentPanel("Ta semaine");
+  weekPanel.append(element("p", "Trois sessions courtes valent mieux qu’un marathon.", "subtitle"),
+    element("p", week.thisWeek + " / " + week.weekGoal + " sessions", "stat-value"),
+    weekStamps(week), element("p", weekMessage(week), "muted"));
+  overview.append(levelRule(data.palier), weekPanel);
+  section.append(hero, doors);
+  if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
+  const shelf = element("section", "", "shelf");
+  const count = EMILE_CARNET.filter(t => unlocked(t, data.toolbox)).length;
+  shelf.append(element("h2", "Le Carnet"), element("p", count + " / 30 outils"), button("Feuilleter →", showNotebook, "secondary"));
+  section.append(overview, missionStamps(parcours, totals), shelf, dailyTip(data));
+  revealOnScroll(section);
+  if (moveFocus) section.querySelector("h1").focus({preventScroll:true});
+}
+
+function completedIds() {
+  return new Set(engine.getProgramme().flatMap(t => t.modules).filter(m => m.status === "fait").map(m => m.id));
+}
+
+function showTracks() {
+  const root = mountScreen("Parcours", "193 missions à ton rythme. ★ Pour faire tes premiers pas.");
+  const done = completedIds();
+  let expanded;
+  for (const family of new Set(EMILE_PARCOURS.map(p => p.famille))) {
+    const section = element("section", "", "family");
+    const grid = element("div", "", "routes");
+    for (const p of EMILE_PARCOURS.filter(t => t.famille === family)) {
+      const card = button("", null, "route");
+      let touch = false;
+      card.onpointerdown = e => { touch = e.pointerType === "touch"; };
+      card.onclick = e => {
+        if (touch && e.detail && expanded !== card) {
+          expanded?.classList.remove("expanded");
+          expanded = card;
+          card.classList.add("expanded");
+        } else showTrack(p);
+      };
+      card.style.setProperty("--p", p.color);
+      const n = p.missions.filter(id => done.has(id)).length;
+      const head = element("span", p.id.slice(1) + (p.missions.some(id => catalogue.get(id).star) ? " ★" : ""), "band");
+      head.append(element("span", "↗"));
+      const details = element("span", "", "fold");
+      const body = element("span");
+      for (const [title, lines] of [["Objectif", [p.objectif]], ["Tu sauras", p.saurs.map(s => "• " + s)],
+        ["Pour qui", [p.pourQui]], ["Par exemple :", [p.exemple]]]) {
+        body.append(element("b", title), ...lines.map(line => element("span", line)));
+      }
+      details.append(body);
+      card.append(head, element("strong", p.name), element("span", p.accroche),
+        element("small", n + " / " + p.missions.length + " missions"), meter(n, p.missions.length, p.name), details);
+      grid.append(card);
+    }
+    section.append(element("h2", family), grid);
+    root.append(section);
+  }
+  revealOnScroll(root);
+}
+
+function showTrack(p, target) {
+  const root = mountScreen(p.name, p.accroche);
+  root.className = "route-detail";
+  root.style.setProperty("--p", p.color);
+  const done = completedIds();
+  const list = p.missions.map(id => catalogue.get(id)).sort((a, b) => a.level - b.level);
+  root.firstChild.append(element("p", list.filter(m => done.has(m.id)).length + " / " + list.length + " missions"),
+    button("← Tous les parcours", showTracks, "secondary"));
+  const recommended = list.find(m => EMILE_JOUABLES[m.id] && !done.has(m.id));
+  if (recommended) root.firstChild.append(missionControl(recommended, "Commencer · " + recommended.title, "primary"));
+  levels.forEach((level, i) => {
+    const group = list.filter(m => m.level === i);
+    if (!group.length) return;
+    const path = element("section", "", "path");
+    path.append(element("h2", level));
+    for (const m of group) {
+      const playable = EMILE_JOUABLES[m.id];
+      const node = playable ? missionControl(m, "", "step live") : element("div", "", "step");
+      if (!playable) node.tabIndex = 0;
+      const state = done.has(m.id) ? "✓ Faite" : playable ? "Jouable →" : "Bientôt";
+      node.append(element("strong", (m.star ? "★ " : "") + m.title),
+        element("span", level + " · " + m.duration + " min · " + state), element("span", m.task, "task"));
+      if (target === m.id) node.classList.add("target");
+      path.append(node);
+    }
+    root.append(path);
+  });
+  revealOnScroll(root);
+  root.querySelector(".target")?.focus();
+}
+
+function copyPanel(title, text, rows = 6) {
+  const panel = element("div", "", "copy-panel");
+  const {field, status, copy} = copyField(title, text, rows);
+  panel.append(field, button("Copier", () => copy("Copié ✓"), "secondary"), status);
+  return panel;
+}
+
+function showCard(id) {
+  const c = EMILE_CARTES[id];
+  const p = tracks.get(catalogue.get(id).parcours);
+  const dialog = element("dialog", "", "skill");
+  dialog.style.setProperty("--p", p.color);
+  dialog.setAttribute("aria-label", c.nom);
+  const header = element("header", p.name);
+  header.append(button("Fermer ×", () => dialog.close(), "secondary"));
+  const steps = element("ol");
+  const traps = element("ul");
+  steps.append(...c.methode.map(line => element("li", line)));
+  traps.append(...c.pieges.map(line => element("li", line)));
+  dialog.append(header, element("h2", c.nom), element("p", c.resume), element("h3", "La méthode"), steps,
+    element("h3", "Le prompt"), copyPanel(c.nom, c.prompt), element("h3", "Les pièges"), traps,
+    element("h3", "À retenir"), element("p", c.retenir));
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+const tabs = [
+  ["Écrire", [3, 7, 8, 9, 16]],
+  ["Organiser", [1, 2, 12, 17, 21]],
+  ["Analyser", [4, 10, 11, 13, 14, 18, 19, 20]],
+  ["Créer", [5, 6, 22, 23]],
+  ["Déléguer", [24, 25, 26, 27]],
+  ["Transmettre", [15, 28, 29, 30]]
+];
+const examples = [
+  "Extrait réduit aux quantités, sans identifiant.", "Virement suspendu en attendant le contre-appel.",
+  "Quel outil est autorisé pour nos brouillons ?", "Additionne les ventes de mars.",
+  "Réponds en trois puces.", "Garde le fond, raccourcis la conclusion.",
+  "Bascule en mai si les écarts restent sous un seuil à définir ensemble.",
+  "Reconnais le retard sans promettre de remise.", "Phrases courtes, verbes actifs, sans jargon.",
+  "Option B, délai de six semaines (p. 4).", "12 lignes extraites, total vérifié de 240 unités.",
+  "Question à poser en premier — quel délai est impératif ?", "Même trimestre, périmètres différents.",
+  "Risque majeur — aucune marge sur le délai.", "Quelle hypothèse ferais-tu en premier ?",
+  "Retenir B pour son délai plus court.", "Deux permanences par jour, aucun doublon.",
+  "Le total mensuel correspond aux 120 commandes.", "Comparer deux offres à partir des tarifs publiés.",
+  "Offre A — installation comprise, maintenance en option.", "Si la date manque, demander confirmation.",
+  "Test 1 — résumer un texte contradictoire.", "Assistant de réunion limité aux notes fournies.",
+  "Essai sur dix lignes fictives, original intact.", "Relecture avant diffusion du bilan.",
+  "Tri des demandes — quotidien, gain à mesurer.", "Prépare la réponse et attends mon accord.",
+  "Toute publication passe par une relecture.", "Cinq minutes pour transformer des notes en actions.",
+  "Deux semaines pour mesurer le temps de relecture."
+];
+
+function unlocked(t, toolbox) {
+  return toolbox.find(item => item.title === t.nom || item.mission === t.mission ||
+    (t.mission === EMILE_CR2.moduleId && item.title === engine.getMission(EMILE_CR2.id).toolTitle));
+}
+
+function showNotebook() {
+  const {toolbox} = engine.getDashboard();
+  const pages = tabs.flatMap(([name, numbers], tab) => numbers.map(n => ({
+    ...EMILE_CARNET.find(t => t.n === n), name, tab
+  })));
+  let index = Math.max(0, pages.findIndex(t => unlocked(t, toolbox)));
+  const root = mountScreen("Le Carnet", "Survole un bord pour feuilleter. Les flèches du clavier marchent aussi.");
+  root.className = "notebook";
+  const nav = element("div", "", "tabs");
+  const book = element("div", "", "book");
+  book.setAttribute("aria-label", "Double page");
+  const spread = element("div", "", "spread");
+  spread.setAttribute("aria-live", "polite");
+  const counter = element("strong");
+  const controls = element("div", "", "pagination");
+  let timer;
+  const stop = () => clearTimeout(timer);
+  function arrow(direction) {
+    const control = button(direction > 0 ? "→" : "←", () => {
+      stop();
+      turn(index + direction);
+    }, "secondary");
+    control.setAttribute("aria-label", direction > 0 ? "Page suivante" : "Page précédente");
+    return control;
+  }
+  function edge(direction) {
+    const zone = element("div", "", "edge");
+    zone.onpointerenter = e => {
+      if (e.pointerType !== "mouse") return;
+      stop();
+      function tick() {
+        if (turn(index + direction)) timer = setTimeout(tick, 900);
+      }
+      timer = setTimeout(tick, 600);
+    };
+    zone.onpointerleave = stop;
+    return zone;
+  }
+  const prev = arrow(-1), next = arrow(1);
+  controls.append(prev, counter, next);
+  book.append(edge(-1), spread, edge(1));
+  tabs.forEach(([name], i) => {
+    const tab = button(name, () => turn(pages.findIndex(t => t.tab === i)), "secondary");
+    tab.style.setProperty("--p", EMILE_PARCOURS[i].color);
+    nav.append(tab);
+  });
+  function turn(to) {
+    if (!pages[to]) return false;
+    spread.classList.toggle("reverse", to < index);
+    index = to;
+    const t = pages[to];
+    const m = catalogue.get(t.mission);
+    const tool = unlocked(t, toolbox);
+    const left = element("section"), right = element("section");
+    left.append(element("strong", t.name + " · " + t.palier));
+    if (tool) {
+      left.append(element("h2", t.nom), element("p", t.quoi),
+        element("p", t.n === 7 ? "Remplace les crochets. Vérifie les dates, les chiffres, les décisions et les engagements."
+          : "Copie le modèle et adapte-le à ta tâche. Vérifie le résultat sur un cas connu."),
+        element("h3", "Exemple"), element("p", examples[t.n - 1]));
+      right.append(element("h3", "À emporter"), copyPanel(t.nom, t.n === 7 ? EMILE_CR2.prompt : tool.text, 11));
+    } else {
+      left.append(element("h2", t.nom), element("p", t.quoi), element("h3", "Se débloque avec la mission"),
+        element("p", (m.star ? "★ " : "") + m.title + " · " + m.duration + " min"));
+      if (EMILE_JOUABLES[m.id]) left.append(missionControl(m, "Gagner cet outil →", "primary"));
+      else left.append(element("p", "Mission bientôt disponible.", "muted"));
+      right.className = "watermark";
+      right.setAttribute("aria-hidden", "true");
+      right.append(element("span", "É"));
+    }
+    spread.replaceChildren(left, right);
+    spread.setAttribute("aria-label", t.name + " · page " + (index + 1));
+    counter.textContent = (index + 1) + " / " + pages.length;
+    prev.disabled = !index;
+    next.disabled = index === pages.length - 1;
+    [...nav.children].forEach((control, i) => control.setAttribute("aria-pressed", i === t.tab));
+    return true;
+  }
+  const finder = searchBox("Chercher un outil…", pages, t => t.nom + " " + catalogue.get(t.mission).title,
+    (t, clear) => button(unlocked(t, toolbox) ? t.nom : "Se débloque avec : " + catalogue.get(t.mission).title,
+      () => { clear(); turn(pages.indexOf(t)); }, "secondary"));
+  root.append(finder, nav, book, controls);
+  session.signal.addEventListener("abort", stop);
+  window.addEventListener("blur", stop, {signal: session.signal});
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input,textarea") || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      turn(index + (e.key === "ArrowLeft" ? -1 : 1));
+    }
+  }, {signal: session.signal});
+  let start;
+  book.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : null; };
+  book.ontouchend = e => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.clientX;
+    const dy = e.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.5)) turn(index - Math.sign(dx));
+    start = null;
+  };
+  turn(index);
+  revealOnScroll(root);
+}
+
+function showReportMission() {
+  const cr = EMILE_CR2;
+  session?.abort();
+  session = new AbortController();
+  brandLine.hidden = true;
+  missionQuit.hidden = false;
   const root = element("div", "", "report-mission");
+  root.style.setProperty("--p", tracks.get(catalogue.get(cr.moduleId).parcours).color);
   const progress = element("div", "", "short-progress");
   progress.setAttribute("role", "img");
   const dots = Array.from({length: 4}, () => element("span"));
   progress.append(...dots);
   const nav = element("nav", "", "report-nav");
   nav.setAttribute("aria-label", "Navigation de la mission");
-  const back = button("← Retour", () => showPage(index - 1), "secondary");
-  const next = button("Commencer", () => advance());
-  nav.append(back, next);
-
-  const blocks = [...resumeBlocks];
-  let index = 0;
-  let rewriteTimer;
-  let output = engine.composeOutput(missionId, [...blocks]);
-  let renderedOutput;
-
-  function page(title, subtitle = "") {
-    const section = element("section", "", "report-page");
-    const heading = element("h1", title);
-    heading.tabIndex = -1;
-    section.append(heading);
-    if (subtitle) section.append(element("p", subtitle, "report-subtitle"));
-    return section;
-  }
-
-  const opening = page(mission.title);
-  opening.classList.add("report-opening");
-  const stakes = element("ul", "", "report-stakes");
-  const stakeIcons = [trackEmblems.P3, trackEmblems.P5, missionEmblems[mission.moduleId]];
-  window.EMILE_ENJEUX[mission.moduleId].forEach(({titre}, i) => {
-    const item = element("li");
-    item.append(emblem(stakeIcons[i]), element("span", titre));
-    stakes.append(item);
-  });
-  const scene = document.querySelector("#desk-scene").content.cloneNode(true);
-  opening.append(scene, stakes);
-
-  const workshop = page("Écris ta demande à l’IA", "Ajoute les bonnes consignes. Le compte rendu doit pouvoir partir tel quel.");
-  const columns = element("div", "", "report-columns");
-  const notes = element("details", "", "report-panel report-notes");
-  notes.append(element("summary", "Tes notes"), element("p", mission.notesTitle));
-  const noteList = element("ul");
-  noteList.append(...mission.notes.map(note => element("li", note.text)));
-  notes.append(noteList);
-  function syncNotes() { notes.open = desktop.matches; }
-  desktop.addEventListener("change", syncNotes, {signal: session.signal});
-  syncNotes();
-
-  const request = element("section", "", "report-panel");
-  const draft = element("div", "", "report-draft");
-  const selected = element("ul", "", "report-selected");
-  renderSelected();
-  draft.append(element("p", mission.originalPrompt), selected);
-  const cards = element("div", "", "report-cards");
-  cards.setAttribute("role", "group");
-  cards.setAttribute("aria-label", "Consignes à ajouter ou retirer");
-  const cardLimit = element("p", "", "report-limit");
-  cardLimit.setAttribute("role", "status");
-  for (const block of mission.blocks) {
-    const control = button(block.text, () => toggleBlock(block.id, control), "report-card");
-    control.setAttribute("aria-pressed", String(blocks.includes(block.id)));
-    cards.append(control);
-  }
-  request.append(element("h2", "Ta demande"), draft, cards, cardLimit);
-
-  const response = element("section", "", "report-panel report-response");
-  const metrics = element("div", "", "report-metrics");
-  const count = element("span", "", "report-count");
-  const actions = element("span", "", "report-actions-indicator");
-  const tick = emblem("M6 17L13 24L27 9");
-  tick.classList.add("report-tick");
-  tick.hidden = true;
-  metrics.setAttribute("aria-live", "polite");
-  metrics.setAttribute("aria-atomic", "true");
-  metrics.append(count, actions, tick);
-  const lines = element("div", "", "report-lines");
-  const rewriting = element("div", "L’IA réécrit", "report-rewriting");
-  rewriting.setAttribute("aria-hidden", "true");
-  rewriting.append(...Array.from({length: 3}, () => element("span", ".")));
-  rewriting.hidden = true;
-  const hint = element("p", "", "report-hint");
-  hint.id = "report-hint";
-  response.append(element("h2", "La réponse de l’IA"), metrics, lines, rewriting, hint);
-  columns.append(notes, request, response);
-  workshop.append(columns);
-
-  const real = page("À toi, avec tes vraies notes",
-    "Prends les notes de ta dernière réunion. Colle cette consigne dans ton IA.");
-  const toolPanel = element("div", "", "report-panel report-tool");
-  const helpers = element("div", "", "report-tools");
-  const checks = element("fieldset", "", "report-panel report-checks");
-  checks.append(element("legend", "Je vérifie la réponse de mon IA"));
-  const inputs = mission.realChecks.map(({text}) => {
-    const label = element("label", "", "report-check");
-    const input = element("input");
-    input.type = "checkbox";
-    input.addEventListener("change", updateNav);
-    label.append(input, element("span", text));
-    checks.append(label);
-    return input;
-  });
-  const later = button("Je le ferai plus tard", () => finish(false), "report-link");
-  real.append(toolPanel, helpers,
-    element("p", "Évite d’y mettre des données sensibles ou confidentielles.", "report-privacy"),
-    checks, later);
-
-  const result = page("Ton tampon");
-  const resultContent = element("div", "", "report-result");
-  const replay = button("Rejouer", () => {
-    deferredReportBlocks = undefined;
-    showReportMission();
+  const back = button("← Retour", () => {
+    if (index === 2 && verdict) {
+      verdict = null;
+      checks.fill(false);
+      show(2);
+    } else show(index - 1);
   }, "secondary");
-  result.append(resultContent);
-  const pages = [opening, workshop, real, result];
+  const next = button("Commencer", advance);
+  nav.append(back, next);
+  const page = element("section", "", "report-page");
+  root.append(progress, page, nav);
+  screen.replaceChildren(root);
 
-  root.append(progress, ...pages, nav);
-  closeMission = () => {
-    session.abort();
-    clearTimeout(rewriteTimer);
-    root.remove();
-  };
+  let index, verdict;
+  const selected = [], flagged = [];
+  const checks = cr.realTry.checks.map(() => false);
+  const cards = [...cr.cards];
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
 
-  function toggleBlock(id, control) {
-    const position = blocks.indexOf(id);
-    if (position === -1 && blocks.length >= mission.maxBlocks) {
-      cardLimit.textContent = `${mission.maxBlocks} cartes maximum`;
-      if (!motion.matches) {
-        control.getAnimations().forEach(animation => animation.cancel());
-        control.animate([{transform: "translateX(0)"}, {transform: "translateX(-4px)"},
-          {transform: "translateX(4px)"}, {transform: "translateX(0)"}], {duration: 230});
+  function notes() {
+    const panel = element("details", "", "report-panel report-notes");
+    panel.open = matchMedia("(min-width: 850px)").matches;
+    panel.append(element("summary", cr.notesTitle), ...cr.notes.map(line => element("p", line)));
+    return panel;
+  }
+
+  function lines(output, review) {
+    const body = element("div", "", "draft-lines");
+    for (const [key, heading] of Object.entries(output.structured ? cr.sections : {flat:""})) {
+      if (heading) body.append(element("h3", heading));
+      for (const line of output.lines.filter(l => l.section === key)) {
+        const row = element("div");
+        row.append(element("p", line.text));
+        if (review) {
+          const flag = button("Je ne signe pas", () => {
+            toggle(flagged, line.n);
+            flag.setAttribute("aria-pressed", flagged.includes(line.n));
+          }, "secondary");
+          flag.setAttribute("aria-pressed", flagged.includes(line.n));
+          row.append(flag);
+        }
+        body.append(row);
       }
-      return;
     }
-    cardLimit.textContent = "";
-    if (position === -1) blocks.push(id);
-    else blocks.splice(position, 1);
-    control.setAttribute("aria-pressed", String(position === -1));
-    renderSelected();
-    inputs.forEach(input => { input.checked = false; });
-    output = engine.composeOutput(missionId, [...blocks]);
+    return body;
+  }
 
-    clearTimeout(rewriteTimer);
-    if (motion.matches) {
-      renderOutput();
-    } else {
-      lines.hidden = true;
-      rewriting.hidden = false;
-      response.setAttribute("aria-busy", "true");
-      rewriteTimer = setTimeout(renderOutput, 380);
-      updateNav();
+  function toggle(list, value) {
+    const i = list.indexOf(value);
+    if (i < 0) list.push(value);
+    else list.splice(i, 1);
+  }
+
+  function workshop() {
+    const columns = element("div", "", "report-columns");
+    const prompt = element("section", "", "report-panel");
+    const count = element("h2");
+    const choices = element("div", "", "report-cards");
+    const preview = element("section", "", "report-panel report-response");
+    const metrics = element("p", "", "report-metrics");
+    metrics.setAttribute("role", "status");
+    const controls = cards.map(card => button(card.text, () => {
+      toggle(selected, card.id);
+      flagged.length = 0;
+      verdict = null;
+      checks.fill(false);
+      update();
+    }, "report-card"));
+    function update() {
+      count.textContent = "Consignes · " + selected.length + " / " + cr.maxCards;
+      controls.forEach((control, i) => {
+        const active = selected.includes(cards[i].id);
+        control.setAttribute("aria-pressed", active);
+        control.disabled = !active && selected.length >= cr.maxCards;
+      });
+      const output = cr.compose(selected);
+      metrics.textContent = "Structuré : " + (output.structured ? "oui" : "non") + " · Éléments manquants : " + output.missing.length;
+      preview.replaceChildren(element("h2", "Compte rendu"), lines(output, false));
+    }
+    choices.append(...controls);
+    prompt.append(count, element("p", cr.startPrompt, "report-draft"), metrics, choices);
+    columns.append(notes(), prompt, preview);
+    page.append(columns);
+    update();
+  }
+
+  function feedback() {
+    const mail = element("section", "", "mail");
+    mail.append(element("h2", "Retour de la cliente"),
+      ...verdict.replies.map(reply => element("p", reply)));
+    if (!verdict.replies.length) mail.append(element("p", "Pas de réponse pour l’instant."));
+    page.append(mail, element("h2", verdict.success ? "Compte rendu validé" : "Encore une relecture"));
+    for (const [name, items] of [
+      ["Pièges", verdict.trapLessons],
+      ["Erreurs laissées", verdict.errors.map(l => l.text + " — " + l.why)],
+      ["Éléments manquants", verdict.missing],
+      ["Fausses alertes", verdict.falseAlarms.map(l => l.text)]
+    ]) {
+      if (items.length) page.append(element("h3", name), ...items.map(text => element("p", text)));
+    }
+    if (verdict.success) {
+      const expert = documentPanel("La version experte");
+      for (const line of cr.expert) expert.append(line.startsWith("**") ?
+        element("h3", line.replaceAll("**", "")) : element("p", line));
+      page.append(expert, element("h3", "Ton prompt"), copyPanel(cr.title, cr.prompt),
+        button("Recommencer", retry, "secondary"));
     }
   }
 
-  function renderSelected() {
-    selected.replaceChildren(...blocks.map(id => element("li", mission.blocks.find(block => block.id === id).text)));
-    selected.hidden = blocks.length === 0;
-  }
-
-  function renderOutput() {
-    rewriting.hidden = true;
-    lines.hidden = false;
-    response.removeAttribute("aria-busy");
-    if (renderedOutput?.invented !== output.invented) {
-      const label = `${output.invented} invention${output.invented > 1 ? "s" : ""}`;
-      count.replaceChildren(element("span", label, renderedOutput ? "report-count-change" : ""));
-    }
-    const actionLabel = `Actions : ${output.hasActions ? "oui" : "non"}`;
-    if (actions.textContent !== actionLabel) actions.textContent = actionLabel;
-    metrics.classList.toggle("report-ready", output.ready);
-    tick.toggleAttribute("hidden", !output.ready);
-    hint.textContent = output.ready ? "" : output.invented ?
-      `Encore ${output.invented} invention${output.invented > 1 ? "s" : ""}` : "Il manque les actions";
-    lines.replaceChildren(...output.lines.map((line, i) => {
-      const row = element(line.status === "heading" ? "h3" : "div", "", "report-line");
-      row.style.setProperty("--line-delay", `${i * 24}ms`);
-      if (line.status === "invented") {
-        row.classList.add("report-invented");
-        const detail = element("p", line.why, "report-why");
-        detail.id = `report-why-${i}`;
-        const explain = button(line.text, () => {
-          explain.setAttribute("aria-expanded", String(explain.getAttribute("aria-expanded") === "false"));
-        }, "report-explain");
-        explain.prepend(element("span", "Inventé", "report-badge"));
-        explain.setAttribute("aria-label", `Inventé. ${line.text}`);
-        explain.setAttribute("aria-expanded", "false");
-        explain.setAttribute("aria-controls", detail.id);
-        row.append(explain, detail);
-      } else row.textContent = line.text;
-      return row;
-    }));
-    renderedOutput = output;
-    updateNav();
-  }
-
-  function prepareReal() {
-    const tool = engine.buildTool(missionId, blocks);
-    const {field, status, copy} = copyField(tool.title, tool.text, 2);
-    toolPanel.replaceChildren(field, button("Copier", () => copy(), "secondary"), status);
-    const toolLinks = engine.getTryLinks(tool.text);
-    helpers.replaceChildren(...toolLinks.map(({id, name, href, prefill}) => {
-      if (!prefill) {
-        return button(name, async () => {
+  function realTry() {
+    const helpers = element("div", "", "report-tools");
+    const {field, status, copy} = copyField(cr.title, cr.prompt, 7);
+    page.append(element("p", cr.realTry.instruction), field, button("Copier", () => copy(), "secondary"), status, helpers);
+    for (const {id, name, href, prefill} of engine.getTryLinks(cr.prompt)) {
+      if (prefill) {
+        const link = element("a", id === "lechat" ? "Vibe" : name, "secondary report-chip");
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        helpers.append(link);
+      } else {
+        helpers.append(button(name, async () => {
           const copied = copy();
-          // Reserve the tab in the click gesture, then navigate only after copying.
           const tab = window.open("about:blank", "_blank");
           if (tab) tab.opener = null;
-          if (await copied) {
-            if (tab && !tab.closed) tab.location.replace(href);
-            else status.textContent = "Copié. Autorise les fenêtres pour ouvrir ton IA.";
-          } else tab?.close();
-        }, "secondary report-chip");
+          if (!await copied) tab?.close();
+          else if (tab && !tab.closed) tab.location.replace(href);
+          else status.textContent = "Copié. Autorise les fenêtres pour ouvrir ton IA.";
+        }, "secondary report-chip"));
       }
-      const link = element("a", id === "lechat" ? "Vibe" : name, "secondary report-chip");
-      link.href = href;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      return link;
-    }));
-  }
-
-  function finish(verified) {
-    const checks = verified ? Object.fromEntries(mission.realChecks.map(({id}, i) => [id, inputs[i].checked])) : {};
-    // The engine reads its latest real try, including when the mission is replayed.
-    const attempt = engine.recordRealTry(missionId, checks);
-    engine.finishMission(missionId);
-    const module = engine.getProgramme().flatMap(track => track.modules).find(item => item.id === mission.moduleId);
-    const earned = attempt.done && module.status === "fait";
-    deferredReportBlocks = earned ? undefined : [...blocks];
-    if (earned) {
-      const stamp = element("div", "", "report-stamp");
-      stamp.append(emblem(missionEmblems[mission.moduleId]), element("p", module.stamp));
-      resultContent.replaceChildren(stamp);
-    } else {
-      resultContent.replaceChildren(
-        element("p", "Tampon en attente : fais l’essai pour de vrai pour le gagner."),
-        button("Faire l’essai", () => showPage(2), "secondary")
-      );
     }
-    resultContent.append(element("p", "Ta consigne est rangée dans ta boîte à outils."), replay);
-    showPage(3);
+    cr.realTry.checks.forEach((text, i) => {
+      const label = element("label", "", "report-check");
+      const input = element("input");
+      input.type = "checkbox";
+      input.checked = checks[i];
+      input.onchange = () => {
+        checks[i] = input.checked;
+        next.disabled = !checks.every(Boolean);
+      };
+      label.append(input, element("span", text));
+      page.append(label);
+    });
+    next.disabled = !checks.every(Boolean);
   }
 
-  function updateNav() {
-    back.hidden = index === 0;
-    next.textContent = ["Commencer", "Suivant", "J’ai vérifié", "Retour au bureau"][index];
-    next.disabled = (index === 1 && (!output.ready || renderedOutput !== output)) ||
-      (index === 2 && !inputs.every(input => input.checked));
-    if (index === 1 && !output.ready) next.setAttribute("aria-describedby", hint.id);
-    else next.removeAttribute("aria-describedby");
+  function retry() {
+    selected.length = flagged.length = 0;
+    verdict = null;
+    checks.fill(false);
+    show(1);
   }
 
-  function showPage(destination) {
-    if (destination < 0) return;
-    if (destination === 2) prepareReal();
-    index = destination;
-    pages.forEach((section, i) => { section.hidden = i !== index; });
-    progress.setAttribute("aria-label", `Écran ${index + 1} sur ${pages.length}`);
-    dots.forEach((dot, i) => { dot.className = i === index ? "current" : i < index ? "seen" : ""; });
-    updateNav();
-    window.scrollTo(0, 0);
-    pages[index].querySelector("h1").focus({preventScroll: true});
+  function finish() {
+    if (!verdict?.success || !checks.every(Boolean)) return;
+    // Compatibilité 027 : le moteur exige un résultat prompt.ready avant de tamponner.
+    engine.composeOutput(cr.id, ["b1", "b2", "b4"]);
+    engine.recordRealTry(cr.moduleId, checks);
+    engine.finishMission(cr.id);
+    back.hidden = true;
+    next.hidden = true;
+    const stamp = button(EMILE_JOUABLES[cr.moduleId].stamp, () => showCard(cr.moduleId), "report-stamp");
+    stamp.prepend(emblem(missionEmblems[cr.moduleId]));
+    nav.hidden = true;
+    page.replaceChildren(element("h1", "Mission accomplie"), stamp,
+      element("p", "« " + catalogue.get(cr.moduleId).tool + " » rejoint ton Carnet."),
+      button("Ouvrir le Carnet", showNotebook), button("Rejouer", showReportMission, "secondary"),
+      button("Retour au bureau", () => showDashboard(), "secondary"));
+    stamp.focus();
   }
 
   function advance() {
-    if (next.disabled) return;
-    if (index < 2) showPage(index + 1);
-    else if (index === 2) finish(true);
-    else showDashboard();
+    if (next.disabled || next.hidden) return;
+    if (index === 3) return finish();
+    if (index === 2) {
+      if (!verdict) {
+        verdict = cr.send(selected, flagged);
+        return show(2);
+      }
+      if (!verdict.success) return retry();
+    }
+    show(index + 1);
   }
 
+  function show(i) {
+    index = i;
+    back.hidden = i === 0;
+    next.disabled = false;
+    next.textContent = ["Commencer", "Relire", !verdict ? "Envoyer à la cliente" :
+      verdict.success ? "Pour de vrai" : "Recommencer", "J’ai vérifié"][i];
+    progress.setAttribute("aria-label", "Écran " + (i + 1) + " sur 4");
+    dots.forEach((dot, j) => { dot.className = j === i ? "current" : j < i ? "seen" : ""; });
+    page.classList.toggle("report-opening", !i);
+    const title = element("h1", [cr.title, "Écris ta demande", verdict ? "Message envoyé" : "Relis avant d’envoyer", "Pour de vrai"][i]);
+    title.tabIndex = -1;
+    page.replaceChildren(title);
+    if (!i) {
+      const stakes = element("ul", "", "report-stakes");
+      cr.enjeu.forEach((text, j) => {
+        const item = element("li");
+        item.append(emblem([trackEmblems.P3, trackEmblems.P5, trackEmblems.P8][j]), element("span", text));
+        stakes.append(item);
+      });
+      page.append(document.querySelector("#desk-scene").content.cloneNode(true), stakes);
+    } else if (i === 1) workshop();
+    else if (i === 2 && verdict) feedback();
+    else if (i === 2) page.append(element("p", "Signale les lignes à corriger avant l’envoi simulé."), notes(), lines(cr.compose(selected), true));
+    else realTry();
+    window.scrollTo(0, 0);
+    title.focus({preventScroll:true});
+    revealOnScroll(page);
+    if (i === 1) revealOnScroll(page.querySelector(".report-columns"));
+  }
   document.addEventListener("keydown", event => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-        event.target.closest("input, textarea, button, a, summary")) return;
-    if (event.key === "ArrowLeft" && index > 0) {
-      event.preventDefault();
-      showPage(index - 1);
-    } else if (event.key === "ArrowRight" && index < 3 && !next.disabled) {
-      event.preventDefault();
-      advance();
-    }
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || nav.hidden ||
+        event.target.closest("input, textarea, button, a, summary, dialog")) return;
+    if (event.key === "ArrowLeft" && index > 0) back.click();
+    // L’envoi et la validation demandent une action explicite.
+    if (event.key === "ArrowRight" && index < 2) advance();
   }, {signal: session.signal});
-
-  let swipe;
-  root.addEventListener("touchstart", event => {
-    const touch = event.touches[0];
-    swipe = event.touches.length === 1 && !event.target.closest("button, a, input, label, textarea, summary") ?
-      [touch.clientX, touch.clientY] : null;
-  }, {passive: true});
-  root.addEventListener("touchend", event => {
-    if (!swipe) return;
-    const dx = event.changedTouches[0].clientX - swipe[0];
-    const dy = event.changedTouches[0].clientY - swipe[1];
-    swipe = null;
-    if (Math.abs(dx) <= 55 || Math.abs(dx) <= 1.5 * Math.abs(dy)) return;
-    if (dx > 0) showPage(index - 1);
-    else if (index < 2) advance();
-  }, {passive: true});
-  root.addEventListener("touchcancel", () => { swipe = null; });
-
-  screen.replaceChildren(root);
-  renderOutput();
-  showPage(resumeBlocks.length && output.ready ? 2 : 0);
+  show(0);
 }
 
 if (placement) engine.loadPlacement(placement);
 else engine.loadDemoProfile();
 
 const entry = new URLSearchParams(window.location.search);
-const track = engine.getDashboard().parcours.find(item => item.id === entry.get("parcours"));
-const firstMission = entry.get("mission");
-if (placement && firstMission && engine.getMission(firstMission)?.id === firstMission) startMission(firstMission);
-else if (placement && track) showTrack(track, entry.get("proposition"));
+const requested = entry.get("parcours");
+const proposal = catalogue.get(entry.get("proposition"));
+const track = tracks.get(requested) || tracks.get(proposal?.parcours);
+if ([EMILE_CR2.id, EMILE_CR2.moduleId].includes(entry.get("mission"))) showReportMission();
+else if (track) showTrack(track, proposal?.id);
+else if (requested) showTracks();
 else showDashboard(false);

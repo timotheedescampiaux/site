@@ -13,6 +13,8 @@
     if (reduce.matches || list.children.length < 4) { wrap.classList.add("static"); return; }
     [...list.children].forEach(item => {
       const clone = item.cloneNode(true);
+      const original = item.querySelector("button");
+      if (original) clone.querySelector("button").onclick = () => original.click();
       clone.setAttribute("aria-hidden", "true");
       clone.querySelectorAll("a, button, [tabindex]").forEach(node => node.setAttribute("tabindex", "-1"));
       list.append(clone);

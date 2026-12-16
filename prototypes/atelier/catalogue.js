@@ -2471,7 +2471,7 @@ window.EMILE_PALIERS = [
   "label": "J'adapte le résultat",
   "points": 10,
   "condition": null,
-  "sousTitre": ""
+  "sousTitre": "Tu adaptes ses réponses à ton besoin."
  },
  {
   "niveau": "Pratique",
