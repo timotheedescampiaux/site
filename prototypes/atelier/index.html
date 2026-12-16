@@ -21,7 +21,7 @@
   <script defer src="cartes.js"></script>
   <script defer src="mission-cr2.js"></script>
   <script defer src="app.js"></script>
-  <script defer src="stamps-strip.js"></script>
+  <link rel="stylesheet" href="sous-main.css">
 </head>
 <body>
   <header class="masthead">
@@ -61,6 +61,47 @@
         <path class="desk-steam" d="M-17 3Q-10 -11 1 -13M-16 12Q-7 17 0 16"/>
       </g>
     </svg>
+  </template>
+  <template id="still-life">
+    <svg class="still-life" viewBox="0 0 480 248" aria-hidden="true" focusable="false">
+      <path class="desk-grain" d="M0 44Q112 37 212 44T480 40M0 99Q98 94 216 101T480 94M0 160Q150 151 254 161T480 154M0 214Q110 208 224 216T480 211"/>
+      <g transform="translate(302 120) rotate(10)">
+        <rect x="-5" y="-6" width="140" height="91" rx="5" fill="#0f2236"/>
+        <rect width="134" height="80" rx="4" fill="#fffdf7"/>
+        <path d="M6 77H130M6 73H130" stroke="#9db7d3"/>
+      </g>
+      <g transform="translate(309 128) rotate(10)">
+        <path class="desk-shade" d="M7 8H126V79H7Z"/>
+        <path class="desk-paper" d="M0 0L119 2L118 71L0 72Z"/>
+        <path class="desk-card" d="M14 -12L125 -10L127 57L15 58Z"/>
+        <path d="M26 6L89 5M26 20L104 19M26 32L71 31"/>
+        <path class="desk-clay" d="M85 39L93 46L111 27"/>
+      </g>
+      <g transform="translate(45 35) rotate(-7)">
+        <path class="desk-shade" d="M7 8L202 7L205 188L7 190Z"/>
+        <path class="desk-paper" d="M0 0L194 -1L197 179L-2 181Z"/>
+        <path class="desk-grain" d="M25 46L24 167"/>
+        <text x="17" y="30">Compte rendu</text>
+        <path d="M35 58L147 58M35 72L162 71M35 86L126 85M35 110L157 109M35 125L144 125M35 142L110 142"/>
+        <path class="desk-clay" d="M33 90Q78 93 127 89M127 96Q155 97 168 82L161 83M168 82L168 89M166 116L174 123L185 105M33 151Q70 155 113 149"/>
+      </g>
+      <g transform="translate(279 62) rotate(21)">
+        <path class="desk-pencil" d="M-5 0H5V130L0 145L-5 130Z"/>
+        <path d="M-5 13H5M-5 129H5M-2 140H2"/>
+      </g>
+      <g transform="translate(374 65)">
+        <path class="desk-paper" d="M31 -10C58 -21 63 14 31 13L31 5C49 8 48 -13 31 -3Z"/>
+        <circle class="desk-shade" cx="3" cy="5" r="38"/>
+        <circle class="desk-card" r="36"/>
+        <circle class="desk-coffee" r="26"/>
+        <path class="desk-steam" d="M-17 3Q-10 -11 1 -13M-16 12Q-7 17 0 16"/>
+      </g> <g class="lens">
+ <path d="M363 183L406 222" stroke-width="14" stroke-linecap="round"/>
+ <path d="M364 183L405 221" stroke="#e0b062" stroke-width="8"/>
+ <circle cx="337" cy="161" r="37" fill="#eef8ff88" stroke-width="5"/>
+ <circle cx="337" cy="161" r="33" stroke="#fff"/>
+ <path d="M313 151Q319 138 332 137" stroke="white" stroke-width="4"/>
+ </g></svg> <svg class="art" aria-hidden="true" viewBox="240 25 340 190" stroke="#23466b" stroke-linejoin="round"><g class="plane" stroke-width="3"><path fill="white" d="M249 92L570 32 378 207 348 144 302 179 306 126Z"/><path fill="#c9d8e8" d="M306 126L570 32 348 144 302 179Z"/><path fill="#23466b" d="M348 144L302 179 331 135Z"/></g></svg>
   </template>
   <main class="frame">
     <div id="screen"></div>

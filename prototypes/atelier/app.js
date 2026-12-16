@@ -112,14 +112,14 @@ function dailyTip({level, levels}) {
   const day = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
   const [, advice] = available[day % available.length];
   const note = element("aside", "", "daily-tip");
-  note.append(element("h2", "Le conseil du jour"), emileNote(advice));
+  note.append(element("h2", "Le conseil du jour", "visually-hidden"), emileNote(advice));
   return note;
 }
 
 function missionStamps(parcours, totals) {
   const collection = element("section", "", "stamp-collection");
   const heading = element("div", "", "section-heading");
-  heading.append(element("h2", "Tes tampons de mission"),
+  heading.append(element("h2", "Tes tampons"),
     element("p", `${totals.stamps} / ${totals.playable}`, "meta"));
   const badges = element("ul", "", "achievement-stamps");
   for (const module of parcours.flatMap(track => track.modules).filter(module => module.playable)) {
@@ -344,36 +344,34 @@ const stationArt = {
 
 function showDashboard(moveFocus = true) {
   const data = engine.getDashboard();
-  const {next, parcours, totals, week, isNew, review} = data;
+  const {next, parcours, totals, week, review} = data;
   const section = mountScreen("Ton bureau", "", false);
   section.className = "dashboard";
   section.firstChild.className = "visually-hidden";
   brandLine.hidden = false;
   missionQuit.hidden = true;
-  const hero = element("section", "", "resume resume-with-scene");
-  const text = element("div");
-  text.append(element("strong", "Je veux progresser"));
+  const sheet = element("section", "", "mission-sheet");
+  const label = element("strong", "Je veux progresser");
+  sheet.append(label);
   if (next) {
     const m = catalogue.get(next.moduleId);
-    text.append(element("p", (isNew ? "Ta première mission" : "On reprend ?") + " · " + m.duration + " min"),
-      element("h2", m.title), element("p", next.promise, "resume-promise"),
-      element("p", "À garder · " + (m.tool || "une fiche prospect vérifiée")),
-      missionControl(next, "Commencer", "primary"));
+    label.textContent += "　·　" + m.duration + " min";
+    sheet.append(element("h2", m.title), element("p", next.promise),
+      missionControl(next, "Commencer　→", "primary"));
   } else {
-    text.append(element("h2", "Tu es à jour."), button("Feuilleter le Carnet", showNotebook));
+    sheet.append(element("h2", "Tu es à jour."), button("Feuilleter le Carnet", showNotebook));
   }
-  hero.append(text, document.querySelector("#desk-scene").content.cloneNode(true));
-  const overview = element("div", "", "overview");
+  const scene = element("div", "", "desk-art");
+  scene.append(document.querySelector("#still-life").content.cloneNode(true));
   const weekPanel = documentPanel("Ta semaine");
-  weekPanel.append(element("p", "Trois sessions courtes valent mieux qu’un marathon.", "subtitle"),
-    element("p", week.thisWeek + " / " + week.weekGoal + " sessions", "stat-value"),
-    weekStamps(week), element("p", weekMessage(week), "muted"));
-  overview.append(levelRule(data.palier), weekPanel);
-  section.append(hero, overview, trackMap());
+  weekPanel.classList.add("week-note");
+  weekPanel.append(element("p", week.thisWeek + " / " + week.weekGoal + " sessions", "stat-value"),
+    weekStamps(week), element("p", weekMessage(week)));
+  section.append(sheet, scene, levelRule(data.palier), weekPanel, trackMap(next?.moduleId));
   if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
-  const shelf = element("section", "", "shelf");
+  const shelf = button("", showNotebook, "shelf");
   const count = EMILE_CARNET.filter(t => unlocked(t, data.toolbox)).length;
-  shelf.append(element("h2", "Le Carnet"), element("p", count + " / 30 outils"), button("Feuilleter →", showNotebook, "secondary"));
+  shelf.append(element("strong", "Le Carnet"), element("span", count + " / " + EMILE_CARNET.length + " outils"), element("span", "Feuilleter →"));
   section.append(missionStamps(parcours, totals), shelf, dailyTip(data));
   revealOnScroll(section);
   section.querySelectorAll(".stations").forEach(revealOnScroll);
@@ -381,7 +379,7 @@ function showDashboard(moveFocus = true) {
 }
 
 function completedIds() {
-  return new Set(engine.getProgramme().flatMap(t => t.modules).filter(m => m.status === "fait").map(m => m.id));
+  return new Set(engine.getProgramme().flatMap(t => t.modules).filter(m => m.status === "fait" && catalogue.has(m.id)).map(m => m.id));
 }
 
 function showTracks() {
@@ -391,30 +389,38 @@ function showTracks() {
   heading.scrollIntoView();
 }
 
-function trackMap() {
+function trackMap(nextId) {
   const map = element("section", "", "atlas");
   const title = element("h2", "La carte des parcours");
   title.tabIndex = -1;
-  map.append(title, element("p", EMILE_CATALOGUE.length + " missions · ★ Pour faire tes premiers pas"));
   const done = completedIds();
+  const heading = element("header");
+  heading.append(title, element("strong", done.size + " / " + EMILE_CATALOGUE.length + " missions"),
+    element("span", "★ Pour faire tes premiers pas"));
+  map.append(heading);
+  const itinerary = element("div", "", "itinerary");
+  map.append(itinerary);
   for (const family of new Set(EMILE_PARCOURS.map(p => p.famille))) {
     const zone = element("section", "", "zone");
     const line = element("div", "", "stations");
     for (const p of EMILE_PARCOURS.filter(t => t.famille === family)) {
       const station = button("", () => showTrack(p), "station");
       station.style.setProperty("--p", p.color);
-      station.style.setProperty("--delay", line.children.length * 55 + "ms");
+      station.style.setProperty("--delay", (line.children.length * 3 + itinerary.children.length) * 32 + "ms");
       const n = p.missions.filter(id => done.has(id)).length;
       const star = p.missions.some(id => catalogue.get(id).star);
-      if (star) station.setAttribute("aria-label", p.name + " · Premiers pas · " + p.accroche +
-        " · " + n + " missions sur " + p.missions.length);
+      if (n) station.classList.add("started");
+      const here = p.missions.includes(nextId);
+      if (here) station.append(element("span", "Tu es ici", "location"));
+      station.setAttribute("aria-label", (here ? "Tu es ici · " : "") + p.name +
+        (star ? " · Premiers pas" : "") + " · " + p.accroche + " · " + n + " missions sur " + p.missions.length);
       station.append(emblem(stationArt[p.id]), element("strong", p.name + (star ? "\u00a0★" : "")),
         element("span", p.accroche), meter(n, p.missions.length, p.name),
         element("small", n + " / " + p.missions.length + " missions"));
       line.append(station);
     }
     zone.append(element("h3", family), line);
-    map.append(zone);
+    itinerary.append(zone);
   }
   return map;
 }
