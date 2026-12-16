@@ -1,6 +1,6 @@
 # Le test de niveau d'Émile
 
-Version 1 · 16/12/2026 · Fichiers : `prototypes/positionnement/` (branche `chatgpt/021-integration`).
+Version 2 · 16/12/2026 (test d'entrée raccourci, tests de palier, objectif du jour) · Fichiers : `prototypes/positionnement/` (branche `chatgpt/021-integration`).
 
 ## Ce que voulait le fondateur
 
@@ -9,7 +9,23 @@ Version 1 · 16/12/2026 · Fichiers : `prototypes/positionnement/` (branche `cha
 - Il couvre une large gamme de niveaux en peu de questions.
 - Une seule erreur ne fait pas redescendre.
 
-## Déroulé
+## Version 2 : court d'abord, puis on grimpe (même jour)
+
+Le fondateur a ajouté une contrainte : ne pas perdre l'utilisateur dans un test de 10 minutes. L'objectif de la première visite est : **test de niveau, puis 2 sessions, puis revenir le lendemain**.
+
+| Élément | Règle |
+|---|---|
+| Test d'entrée | 3 manches de **3** défis (9 défis, environ 4 min). Il place volontairement un peu bas : mieux vaut gagner des paliers que se sentir dépassé. |
+| Test de palier | 4 défis un peu sous le palier visé. **3 sur 4 pour valider (une erreur permise).** On peut viser le palier suivant ou jusqu'à +3. En cas d'échec, aucune baisse, et un nouvel essai après une mission. |
+| Objectif du jour | **2 sessions** (mission ou révision). Série de jours consécutifs. Le lendemain, « Reviens demain pour garder ta série ». Rappel par e-mail seulement si l'utilisateur coche la case (décochée par défaut). |
+
+Simulation de la version 2 (avec demi-points) :
+
+- **Test d'entrée.** 70 à 80 % des joueurs sont placés à ±1 palier au milieu de l'échelle. Aux extrémités, le test tire vers le centre : les très forts sont sous-estimés (58 % d'au moins 2 paliers en dessous à θ = 3). C'est voulu, les tests de palier corrigent.
+- **Test de palier.** Il est réussi 79 % du temps avec 2 paliers d'avance, 69 % avec 1, 51 % au niveau exact, 36 % avec 1 palier de retard et 22 % avec 2.
+- **Une erreur.** Pour un joueur parfait, une erreur coûte au plus 1 palier, jamais un niveau entier.
+
+## Déroulé de la version 1 (15 défis, conservé pour mémoire)
 
 | Manche | Défis | Choix des défis |
 |---|---|---|
