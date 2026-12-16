@@ -136,3 +136,21 @@ mark.flag::after { content:" " attr(data-why); font-size:.72em; font-weight:700;
 .result-actions { margin-top:.5rem }
 .solution-btn { background:transparent; border:none; text-decoration:underline; color:var(--ink); padding:.35rem .2rem; min-height:40px }
 @media (max-width:560px) { .signup-fields { grid-template-columns:1fr } }
+/* CRO 16/12 : retour visible clavier ouvert, jeu plus haut sur téléphone */
+.live-bar { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin:0 0 .45rem }
+.live-bar .ingredients { margin:0 }
+.ingredients button { font:inherit; font-size:.85rem; color:var(--ink); background:#fff8e6; border:1px dashed #b98a2b; border-radius:99px; padding:.25rem .65rem; min-height:36px; cursor:pointer }
+.ingredients button:hover, .ingredients button:focus-visible { background:#ffda93; border-style:solid }
+.ingredients li:has(button) { border:none; padding:0 }
+.ai-issues { margin:.45rem 0 .6rem }
+.before-after { flex-basis:100%; margin:.3rem 0 0; font-size:.9rem }
+.signup-sub { margin:0 0 .6rem; font-size:.9rem }
+.cta-note a, .alt-signup a { color:inherit; text-decoration:underline }
+.alt-signup { margin:.5rem 0 0; font-size:.88rem; text-align:center }
+@media (max-width:700px) {
+  .intro-lead { display:none }
+  .intro h1 { font-size:clamp(1.9rem,8vw,2.4rem) }
+  .intro .art { display:none }
+  .live-bar { position:sticky; top:0; z-index:2; background:var(--paper, #faf6ee); padding:.35rem 0 }
+  .ai-issues li:nth-child(n+2) { display:none }
+}

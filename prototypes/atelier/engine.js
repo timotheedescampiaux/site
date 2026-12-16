@@ -217,9 +217,17 @@
     return playable.every(m => saved.reviews[m.id] && saved.reviews[m.id].passed) ? "Acquis" : "Rodé";
   }
 
-  function loadPlacement({ level, modules }) {
-    startingLevel = Math.max(0, LADDER.slice(0, 3).indexOf(level));
-    modules.forEach(id => placed.add(id));
+  /* Placement. Ancien tour de chauffe : { level, modules }. Test de positionnement (positionnement/) :
+     { source: "test", palier: 0-11, modules, … } → le palier devient le plancher du niveau affiché. */
+  let placementPalier = null;
+  function loadPlacement({ level, modules, palier, source }) {
+    if (source === "test" && Number.isInteger(palier)) {
+      placementPalier = Math.max(0, Math.min(11, palier));
+      startingLevel = Math.min(2, Math.floor(placementPalier / 3));
+    } else {
+      startingLevel = Math.max(0, LADDER.slice(0, 3).indexOf(level));
+    }
+    (modules || []).forEach(id => placed.add(id));
   }
 
   /* Démo : profil fictif, rien n'est enregistré. Utilisé seulement quand personne n'est inscrit. */
@@ -277,7 +285,7 @@
     const points = all.reduce((s, m) => s + (m.status !== "fait" ? 0 : saved.reviews[m.id] && saved.reviews[m.id].passed ? 2 : 1), 0);
     let i = 0;
     pal.forEach((p, k) => { if (points >= p.points) i = k; });
-    i = Math.max(i, PLACEMENT_FLOOR[startingLevel] || 0);
+    i = Math.max(i, placementPalier ?? (PLACEMENT_FLOOR[startingLevel] || 0));
     const cur = pal[i] || { niveau: LADDER[0], echelon: 1, label: "", sousTitre: "", points: 0 }, nxt = pal[i + 1];
     /* Affichage en XP (décision du fondateur, 16/12) : 1 point = 10 XP. Carte obtenue 10 XP, maîtrisée 20 XP. */
     return { index: i, total: pal.length, niveau: cur.niveau, echelon: cur.echelon, label: cur.label, sousTitre: cur.sousTitre,

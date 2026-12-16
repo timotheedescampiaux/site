@@ -4,39 +4,67 @@ const game = document.querySelector("#jeu");
 
 // Mini-jeu « La consigne qui change tout » : le visiteur écrit librement sa demande,
 // la réponse simulée de l'IA s'améliore à chaque ingrédient détecté.
+// Règle : le simulateur reprend ce que le visiteur a écrit (jour, heure, raison) et n'invente
+// que ce qui manque, en le surlignant. Mots-clés élargis après les tests de 18 formulations réelles.
 const START_PROMPT = "Écris un mail pour décaler la réunion.";
 const SOLUTION_PROMPT = "Écris un mail poli de 3 lignes à Mme Martin (société Delmas) pour décaler notre réunion de demain 14 h à jeudi 10 h, car le devis n’est pas encore prêt.";
 const SIGNUP_HANDOFF = "emile.landing.inscription";
+const DAYS = /\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|apres-demain|apres demain|semaine prochaine|(?:le|au) \d{1,2}(?! ?(?:h|:|heures?)\b))\b/g;
+const HOUR = /\b(\d{1,2}) ?(?:h|:|heures?)(?: ?(\d{2}))?\b|\b(dix|neuf|onze|quatorze|quinze|seize) heures?\b/g;
+const WORD_HOURS = { neuf:9, dix:10, onze:11, quatorze:14, quinze:15, seize:16 };
 const INGREDIENTS = [
-  { id:"qui", label:"Pour qui", hint:"Dis à l’IA à qui tu écris (Mme Martin, une cliente).",
-    test:/\b(martin|delmas|client|cliente|clients|madame|mme)\b/ },
-  { id:"pourquoi", label:"Pourquoi", hint:"Donne la vraie raison du report (le devis n’est pas prêt).",
-    test:/(devis|pas pret|pas fini|pas termine|retard|parce|\bcar\b|imprevu|empech|indisponible|absent|malade)/ },
-  { id:"quand", label:"Quand", hint:"Précise la nouvelle date (jeudi à 10 h).",
-    test:/(jeudi|10 ?h|dix heures)/ },
-  { id:"forme", label:"Quelle forme", hint:"Indique le ton ou la longueur (poli, 3 lignes max).",
-    test:/(poli|courtois|formel|vouvo|bref|breve|court|courte|ligne|max|\bton\b|professionnel|amical|cordial|simple|concis|phrase)/ },
+  { id:"qui", label:"Pour qui", add:" à Mme Martin",
+    test:/\b(martin|delmas|client|cliente|clients|madame|mme|interlocut\w*|contact)\b|\bm\. ?\w/ },
+  { id:"pourquoi", label:"Pourquoi", add:", car le devis n’est pas encore prêt",
+    test:/(devis|chiffrage|chiffres|proposition|dossier|document|pas (encore )?pret|pas (encore )?fini|pas (encore )?termine|finalis|en cours|manque|attend|retard|plus de temps|parce|\bcar\b|imprevu|empech|indisponible|absent|malade|souci|probleme)/ },
+  { id:"quand", label:"Quand", add:" à jeudi 10 h",
+    test: text => last(text, DAYS) !== null || last(text, HOUR) !== null },
+  { id:"forme", label:"Quelle forme", add:". Sois poli et bref, 3 lignes max.",
+    test:/(poli|courtois|formel|vouvo|tutoi|bref|breve|court|courte|\d+ ?(lignes?|phrases?|mots)|ligne|max|\bton (poli|pro|cordial|amical|neutre|chaleureux|sympa)|professionnel|amical|cordial|simple|concis|succinct|sympa|gentil|aimable|chaleureu|sobre|direct|rapide|quelques mots|pas trop long|pas de blabla|resume)/ },
 ];
-const normalize = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// Dernière occurrence : « demain 14 h → jeudi 10 h » doit donner jeudi 10 h, pas 14 h.
+const last = (text, re) => { const all = [...text.matchAll(re)]; return all.length ? all[all.length - 1] : null; };
+const has = (ingredient, text) => typeof ingredient.test === "function" ? ingredient.test(text) : ingredient.test.test(text);
+const normalize = text => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’']/g, "'").toLowerCase();
 const flag = (text, why) => `<mark class="flag" data-why="${why}">${text}</mark>`;
 
-function draft(has) {
-  const hello = has.qui ? "Bonjour Madame Martin," : `Bonjour ${flag("[Nom du destinataire]", "à compléter")},`;
-  const reason = flag("un imprévu de dernière minute", "vague");
-  const when = has.quand ? "jeudi à 10 h" : flag("vendredi à 9 h", "inventé");
-  if (has.forme) {
-    const why = has.pourquoi ? "Le devis n’est pas encore prêt" : `En raison d’${reason}`;
-    return `<p>${hello}</p><p>${why} : puis-je vous proposer de décaler notre réunion de demain à ${when}&nbsp;?</p><p>Merci de votre compréhension. Bien cordialement.</p>`;
-  }
-  return `<p>${hello}</p><p class="wordy">J’espère que vous allez bien. Je me permets de revenir vers vous concernant notre réunion prévue demain. ${has.pourquoi ? "Le devis que je vous ai promis n’étant pas encore prêt" : `En raison d’${reason}`}, je me vois malheureusement contraint de vous proposer de la reporter. Seriez-vous disponible ${when}&nbsp;? Je reste bien entendu à votre entière disposition pour toute autre proposition et vous prie de bien vouloir excuser ce contretemps. N’hésitez surtout pas à revenir vers moi si besoin.</p><p>Dans l’attente de votre retour, je vous prie d’agréer mes salutations distinguées.</p>`;
+// Ce que le visiteur a écrit, repris tel quel dans le mail simulé.
+function details(text) {
+  const day = last(text, DAYS)?.[0]?.replace(/^au /, "le ").replace("apres-demain", "après-demain").replace("apres demain", "après-demain").replace("semaine prochaine", "la semaine prochaine");
+  const h = last(text, HOUR);
+  const hour = h ? `${h[1] ? +h[1] : WORD_HOURS[h[3]]} h${h[2] && h[2] !== "00" ? " " + h[2] : ""}` : null;
+  const reason = /devis/.test(text) ? "le devis n’est pas encore prêt"
+    : /chiffr/.test(text) ? "le chiffrage n’est pas encore prêt"
+    : /proposition/.test(text) ? "la proposition n’est pas encore prête"
+    : /dossier|document/.test(text) ? "le dossier n’est pas encore prêt"
+    : "j’ai besoin d’un peu plus de temps pour vous présenter un travail abouti";
+  return { day, hour, reason, named: /martin|delmas/.test(text) };
 }
 
-function problems(has) {
+function when(found, d) {
+  if (!found) return "à " + flag("vendredi à 9 h", "inventé");
+  const day = d.day ? (d.day.startsWith("le ") ? d.day.replace(/^le /, "au ") : `à ${d.day}`) : null;
+  if (day && d.hour) return `${day} à ${d.hour}`;
+  if (day) return `${day} ${flag("à 9 h", "heure inventée")}`;
+  return `à ${flag("vendredi", "jour inventé")} à ${d.hour}`;
+}
+
+function draft(found, d) {
+  const hello = found.qui ? (d.named ? "Bonjour Madame Martin," : "Bonjour Madame,") : `Bonjour ${flag("[Nom du destinataire]", "à compléter")},`;
+  const vague = flag("un imprévu de dernière minute", "vague");
+  const reason = found.pourquoi ? d.reason.charAt(0).toUpperCase() + d.reason.slice(1) : `En raison d’${vague}`;
+  if (found.forme) {
+    return `<p>${hello}</p><p>${reason} : puis-je vous proposer de décaler notre réunion de demain ${when(found.quand, d)}&nbsp;?</p><p>Merci de votre compréhension. Bien cordialement.</p>`;
+  }
+  return `<p>${hello}</p><p class="wordy">J’espère que vous allez bien. Je me permets de revenir vers vous concernant notre réunion prévue demain. ${found.pourquoi ? `Comme ${d.reason}` : `En raison d’${vague}`}, je me vois malheureusement contraint de vous proposer de la reporter. Seriez-vous disponible ${when(found.quand, d).replace(/^à /, "")}&nbsp;? Je reste bien entendu à votre entière disposition pour toute autre proposition et vous prie de bien vouloir excuser ce contretemps. N’hésitez surtout pas à revenir vers moi si besoin.</p><p>Dans l’attente de votre retour, je vous prie d’agréer mes salutations distinguées.</p>`;
+}
+
+function problems(found) {
   const list = [];
-  if (!has.quand) list.push("<strong>Date inventée.</strong> Tu ne lui as pas donné la date : elle en a choisi une.");
-  if (!has.qui) list.push("<strong>Destinataire manquant.</strong> Elle ne sait pas à qui tu écris.");
-  if (!has.pourquoi) list.push("<strong>Raison vague.</strong> Sans la vraie raison, elle reste floue.");
-  if (!has.forme) list.push("<strong>Trop long.</strong> Sans consigne de forme, elle délaye.");
+  if (!found.quand) list.push("<strong>Date inventée.</strong> Tu ne lui as pas donné la date : elle en a choisi une.");
+  if (!found.qui) list.push("<strong>Destinataire manquant.</strong> Elle ne sait pas à qui tu écris.");
+  if (!found.pourquoi) list.push("<strong>Raison vague.</strong> Sans la vraie raison, elle reste floue.");
+  if (!found.forme) list.push("<strong>Trop long.</strong> Sans consigne de forme, elle délaye.");
   return list;
 }
 
@@ -46,28 +74,29 @@ function playDemo() {
   root.className = "consigne";
   root.innerHTML = `
     <div class="v-book"><strong>Ce que tu sais :</strong> réunion demain 14 h avec Mme Martin (société Delmas). Le devis n’est pas prêt. Tu veux proposer jeudi 10 h.</div>
-    <label class="ask-label" for="consigne-texte">Ta demande à l’IA <span>· écris librement, la réponse change en direct</span></label>
+    <label class="ask-label" for="consigne-texte">Ta demande à l’IA <span>· écris librement, ou touche un « + »</span></label>
+    <div class="live-bar"><ul class="ingredients" aria-label="Ce que ta demande précise"></ul><span class="score" aria-live="polite"></span></div>
     <textarea id="consigne-texte" rows="3" spellcheck="true"></textarea>
-    <ul class="ingredients" aria-label="Ce que ta demande précise"></ul>
+    <ul class="ai-issues"></ul>
     <div class="ai-answer" aria-live="polite" aria-busy="false">
       <header>${Visuel.icon("pen")} Réponse de l’IA <span class="ai-typing" hidden>· écrit…</span></header>
       <div class="ai-text"></div>
     </div>
-    <ul class="ai-issues"></ul>
-    <div class="game-actions"><span><button type="button" class="hint-btn">Un indice</button> <button type="button" class="solution-btn" hidden>Voir une demande complète</button></span><span class="score" aria-live="polite"></span></div>
+    <div class="game-actions"><button type="button" class="solution-btn" hidden>Voir une demande complète</button></div>
     <div hidden class="result">${Visuel.stamp("Prêt à envoyer")}
+      <p class="before-after">Avant : 9 lignes, une date inventée. <strong>Après : 3 lignes, rien d’inventé.</strong></p>
       <p class="tip"><strong>L’astuce à garder :</strong> dis à l’IA pour qui, pourquoi, quoi exactement et sous quelle forme. Sinon, elle invente.</p>
-      <div class="result-actions">
-      </div>
       <form class="signup" novalidate>
-        <h3 class="signup-title">Reçois l’astuce suivante</h3>
+        <h3 class="signup-title">Astuce 2 : repère en 30 s ce que l’IA a inventé</h3>
+        <p class="signup-sub">Crée ton compte gratuit pour la débloquer, puis découvre ton niveau.</p>
         <div class="signup-fields">
           <label>Ton prénom <input name="name" autocomplete="given-name" maxlength="40" required></label>
-          <label>Ton e-mail <input name="email" type="email" autocomplete="email" maxlength="254" placeholder="sacha@exemple.fr" required></label>
+          <label>Ton e-mail <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="sacha@exemple.fr" required></label>
         </div>
         <p class="signup-error" role="alert"></p>
-        <button class="button cta-demo" type="submit">Créer mon compte gratuit <span aria-hidden="true">→</span></button>
-        <p class="cta-note">Gratuit pendant la bêta · pas de carte bancaire · ton e-mail sert seulement à retrouver ta progression</p>
+        <button class="button cta-demo" type="submit">Commencer gratuitement <span aria-hidden="true">→</span></button>
+        <p class="cta-note">Gratuit pendant la bêta · ton e-mail sert à te connecter et à retrouver ta progression · pas de pub, pas de newsletter · <a href="#questions">Que deviennent mes données&nbsp;?</a></p>
+        <p class="alt-signup"><a href="../onboarding/index.html#inscription">Ou continuer avec Google ou Apple</a></p>
       </form>
       <div class="result-actions">
         <button type="button" class="copy">Copier ma demande</button>
@@ -77,21 +106,25 @@ function playDemo() {
   game.append(root);
   const area = root.querySelector("textarea"), text = root.querySelector(".ai-text"), typing = root.querySelector(".ai-typing");
   const chips = root.querySelector(".ingredients"), issues = root.querySelector(".ai-issues"), score = root.querySelector(".score");
-  const result = root.querySelector(".result"), hintBtn = root.querySelector(".hint-btn");
+  const result = root.querySelector(".result"), solutionBtn = root.querySelector(".solution-btn");
   area.value = START_PROMPT;
   let timer, done = false, lastKey = "";
 
   function update(instant) {
     const value = normalize(area.value);
-    const has = Object.fromEntries(INGREDIENTS.map(i => [i.id, i.test.test(value)]));
-    const count = Object.values(has).filter(Boolean).length;
-    chips.innerHTML = INGREDIENTS.map(i => `<li class="${has[i.id] ? "on" : ""}"><span aria-hidden="true">${has[i.id] ? "✓" : "○"}</span> ${i.label}<span class="sr-only">${has[i.id] ? " : présent" : " : manquant"}</span></li>`).join("");
+    const found = Object.fromEntries(INGREDIENTS.map(i => [i.id, has(i, value)]));
+    const d = details(value);
+    const count = Object.values(found).filter(Boolean).length;
+    chips.innerHTML = INGREDIENTS.map(i => found[i.id]
+      ? `<li class="on"><span aria-hidden="true">✓</span> ${i.label}<span class="sr-only"> : présent</span></li>`
+      : `<li><button type="button" data-add="${i.id}" aria-label="Ajouter ${i.label} à ta demande">+ ${i.label}</button></li>`).join("");
     score.textContent = `${count}/4`;
-    const key = JSON.stringify(has);
+    const key = JSON.stringify([found, d]);
     if (key === lastKey) return;
     const render = () => {
-      text.innerHTML = draft(has);
-      issues.innerHTML = problems(has).map(p => `<li>${p}</li>`).join("");
+      text.innerHTML = draft(found, d);
+      // Sur téléphone, seul le premier problème s'affiche : il reste visible clavier ouvert.
+      issues.innerHTML = problems(found).map(p => `<li>${p}</li>`).join("");
       typing.hidden = true;
       root.querySelector(".ai-answer").setAttribute("aria-busy", "false");
       if (count === 4 && !done) finish();
@@ -106,18 +139,23 @@ function playDemo() {
   }
   function finish() {
     done = true;
-    hintBtn.hidden = true;
     solutionBtn.hidden = true;
     result.hidden = false;
-    result.querySelector('input[name="name"]').focus({preventScroll:true});
-    result.scrollIntoView({block:"nearest", behavior:"smooth"});
+    // Pas de focus automatique : le visiteur peut encore être en train de taper.
+    if (document.activeElement !== area) result.scrollIntoView({block:"nearest", behavior:"smooth"});
   }
   area.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(update, 350); });
-  // Sortie de secours : après 2 indices ou 45 s sans réussir, on propose la demande complète.
-  const solutionBtn = root.querySelector(".solution-btn");
-  let hints = 0;
+  chips.addEventListener("click", event => {
+    const id = event.target.closest("[data-add]")?.dataset.add;
+    if (!id) return;
+    const ingredient = INGREDIENTS.find(i => i.id === id);
+    area.value = area.value.replace(/[.\s]+$/, "") + ingredient.add + (ingredient.add.endsWith(".") ? "" : ".");
+    clearTimeout(timer);
+    update();
+  });
+  // Sortie de secours : 30 s sans réussir, on propose la demande complète.
   const offerSolution = () => { if (!done) solutionBtn.hidden = false; };
-  const solutionTimer = setTimeout(offerSolution, 45000);
+  const solutionTimer = setTimeout(offerSolution, 30000);
   solutionBtn.onclick = () => {
     area.value = SOLUTION_PROMPT;
     clearTimeout(timer);
@@ -136,12 +174,6 @@ function playDemo() {
     try { sessionStorage.setItem(SIGNUP_HANDOFF, JSON.stringify({ name: name.value.trim(), email: address })); } catch {}
     location.href = "../onboarding/index.html";
   });
-  hintBtn.onclick = () => {
-    const value = normalize(area.value);
-    const missing = INGREDIENTS.find(i => !i.test.test(value));
-    if (++hints >= 2) offerSolution();
-    if (missing) { issues.insertAdjacentHTML("afterbegin", `<li class="hint">💡 ${missing.hint}</li>`); area.focus(); }
-  };
   root.querySelector(".copy").onclick = async event => {
     try { await navigator.clipboard.writeText(area.value); event.target.textContent = "Demande copiée ✓"; }
     catch { area.select(); event.target.textContent = "Sélectionnée : Ctrl+C"; }
