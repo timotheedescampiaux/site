@@ -62,7 +62,7 @@ Indicateurs suivis :
 
 ## 5. Calendrier et modèle (écarts avec l'avis 007)
 - **Pas de publicité Meta pendant les fêtes.** Le test Meta est décalé au **lundi 4 janvier 2027**. Le budget ne donne qu'un signal qualitatif (taux de clic, coût par visite, taux de jeu terminé) : pas de « création gagnante » à 60 € par création.
-- **Les conversations avec les écoles et les entreprises démarrent dès S2**, en parallèle de la bêta. Argument : l'article 4 de l'AI Act (obligation de maîtrise de l'IA). Les cycles d'achat sont longs.
+- **Les conversations avec les écoles et les entreprises démarrent dès S2**, en parallèle de la bêta. Argument : l'article 4 de l'AI Act, adouci par le règlement omnibus de juillet 2026 : l'entreprise doit « prendre des mesures » pour la maîtrise de l'IA de son personnel. Émile est une mesure simple et traçable ; ne jamais dire « obligatoire » ni « mise en conformité » (voir `faits-a-verifier.md` n° 10). Les cycles d'achat sont longs.
 - **Offre fondateur.** Une précommande remboursable est proposée **après la 3e mission**, pour mesurer tôt la propension à payer. La cible « 5 achats sur 30 » est jugée optimiste.
 - Le B2C sert aussi de canal vers le B2B : un bouton « Proposer Émile à mon équipe / mon école » après la 3e mission.
 - Prix inchangés pour le test : 29 € TTC pour 3 mois, et les grilles école et entreprise de l'avis 007.
