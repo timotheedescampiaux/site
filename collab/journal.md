@@ -49,3 +49,4 @@
 | B036 | Brief | Mission CR : guidage vers la relecture (bandeau, compteur, stylos, indice) | Livré, testé | 16/12/2026 |
 | B037 | Brief | Carnet en collection de cartes (+ 037b dos colorés, cartes gagnées éclatantes) | Livré, testé | 16/12/2026 |
 | B038 | Brief | Les 7 autres missions au format visuel (lots A et B, kit commun) | Livré, testé | 16/12/2026 |
+| V001 | Vérif | Vérification des faits du contenu jouable (`docs/verification-faits-2026-12.md`) | 14 nuances corrigées, 0 faux | 16/12/2026 |
