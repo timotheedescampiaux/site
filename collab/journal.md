@@ -46,3 +46,6 @@
 | B033 | Brief | Bureau carnet (Le voyageur, Les cimes) | Livré, non retenu | 16/12/2026 |
 | B034 | Brief | Sous-main en page principale, carte des parcours refaite | Livré, testé | 16/12/2026 |
 | B035 | Brief | Audit : Carnet mobile page à page, vol des cartes CR, notes à côté du mail | Livré, testé | 16/12/2026 |
+| B036 | Brief | Mission CR : guidage vers la relecture (bandeau, compteur, stylos, indice) | Livré, testé | 16/12/2026 |
+| B037 | Brief | Carnet en collection de cartes (+ 037b dos colorés, cartes gagnées éclatantes) | Livré, testé | 16/12/2026 |
+| B038 | Brief | Les 7 autres missions au format visuel (lots A et B, kit commun) | Livré, testé | 16/12/2026 |
