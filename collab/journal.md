@@ -33,4 +33,9 @@
 | B024 | Brief | Refonte visuelle : Fraunces, logotype É+mile, tampons, tableau aéré | Livré, testé | 11/12/2026 |
 | A008 | Avis | Audit croisé du tableau de bord | Reçu, intégré à B024 | 11/12/2026 |
 | B025 | Brief | Écrans courts et enjeux (utilité de l'IA) | Livré, testé | 11/12/2026 |
-| A009 | Avis | Audit complet de ChatGPT | En cours | 11/12/2026 |
+| A009 | Avis | Audit complet de ChatGPT | Reçu, intégré | 11/12/2026 |
+| B026 | Brief | Retour au bureau, illustration, panneaux niveau et semaine | Livré, testé | 12/12/2026 |
+| B027 | Brief | Pilote mission hybride compte rendu | Livré, testé | 12/12/2026 |
+| A010 | Avis | Refonte pédagogique (12 missions socle, bug du devis) | Reçu, intégré | 16/12/2026 |
+| A011 | Avis | Programme v4 à l'aveugle (15 parcours, 180 missions) | Fusionné dans `docs/programme-v4.md` | 16/12/2026 |
+| B028 | Brief | Programme v4 à l'écran : bureau, parcours au survol, niveaux 5×3, cartes, Carnet, CR v2 | En cours | 16/12/2026 |
