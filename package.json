@@ -1,0 +1,12 @@
+{
+  "name": "emile",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "playwright test --config tests/e2e/playwright.config.js --trace off",
+    "serve": "node scripts/serve.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}

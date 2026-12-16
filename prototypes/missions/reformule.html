@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ton mail, en mieux, en une minute · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene .v-fragment::after { display: none }
+.v-scene .v-fragment[aria-pressed=true] { background: #ffedbc; color: #163858; border: 2px solid #193c60 }
+.v-scene button, .short-page label { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+.short-page label { display: flex; align-items: center; gap: .6rem }
+.v-scene textarea { display: block; width: 100%; box-sizing: border-box; padding: .7rem; font: inherit }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/programme.js"></script>
+<script src="../atelier/engine.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+EMILE_ENJEUX["m-reformule"] ??= [
+  {titre: "Un mail qui s’étire", texte: "Tu veux juste le plan du salon. Ta question se perd au milieu du mail."},
+  {titre: "Un peu de place", texte: "L’IA peut couper les détours et faire ressortir ta demande."},
+  {titre: "Tu signes", texte: "À force de couper, elle peut aussi supprimer un « si ». Montre-lui ce qui doit rester."}
+];
+
+const consigne = "Raccourcis ce mail. Mets ma demande en évidence. Garde mes expressions, mon tutoiement ou mon vouvoiement et toutes mes conditions. N’ajoute aucun engagement. Voici mon brouillon\n";
+const exemple = "Salut Karim, je reviens vers toi au sujet du salon. Pour qu’on puisse avancer, est-ce que tu peux me passer le plan ? Si le stand est libre, je le réserve. Merci !";
+mission({
+  id: "m-reformule", title: "Ton mail, en mieux, en une minute",
+  takeaway: "Raccourcis ton mail en gardant ton ton et tes réserves.",
+  stamp: "Plume fidèle", threshold: 3, total: 3,
+  tool: textTool("Mon mail en plus court", consigne + "[à compléter]"),
+  attempt: {
+    title: "À toi",
+    text: "Essaie cette demande fictive dans l’assistant autorisé de ton choix. Si ton entreprise bloque l’IA, vérifie l’exemple du jeu et demande quel usage est permis.",
+    html: textTool("Ma demande à copier", consigne + exemple, "essai") +
+      `<fieldset><legend>Je vérifie le résultat</legend>
+        <label><input type="checkbox"> Ma demande se voit tout de suite.</label>
+        <label><input type="checkbox"> Je reconnais ma façon de parler.</label>
+        <label><input type="checkbox"> Mes conditions sont intactes.</label>
+      </fieldset>`
+  },
+  play() {
+    const {page} = Visuel;
+    const passages = [
+      ["Madame, Monsieur,", "Salut Karim,", "Ta voix", "« Salut Karim » donne déjà le ton. La formule anonyme met de la distance."],
+      ["Tu peux me passer le plan du salon ?", "", "La question", "La question était déjà directe. En la reprenant, tu réintroduis « Pour qu’on puisse avancer »."],
+      ["Je réserve le stand.", "Si le stand est libre, je le réserve.", "La réserve", "Sans « si », Karim peut croire que la réservation est acquise."]
+    ];
+    const selected = passages.map(() => false);
+    const before = '<article class="v-paper"><header>Brouillon fictif</header><p>' + exemple + '</p></article>';
+    const after = () => passages.map(([a,b],i) => selected[i] ? (b || "Pour qu’on puisse avancer, est-ce que tu peux me passer le plan du salon ?") : a).join(" ") + " Merci !";
+    return {
+      pages: [
+        page({title: "Un peu trop court ?", text: "Tu as demandé « Fais plus court ». Touche les passages à reprendre pour garder ton ton et tes conditions.",
+          hint: "Compare la salutation et la promesse avec ton brouillon.",
+          next: "Voir ma version", ready: () => selected.some(Boolean),
+          content: () => `<div class="v-grid">${before}<article class="v-paper">
+            <header>Réponse type, simulée</header>
+            ${passages.map(([a],i) => `<button class="v-fragment" data-choice="${i}" aria-pressed="${selected[i]}">${a}</button>`).join(" ")} Merci !
+            </article></div><p>Chaque passage marqué sera réécrit à partir du brouillon. Retouche-le pour le garder.</p>`,
+          choose(i, scene) {
+            selected[i] = !selected[i];
+            scene.querySelector('[data-choice="' + i + '"]').setAttribute("aria-pressed", selected[i]);
+          }
+        }),
+        page({title: "Avant et après", text: "Karim sait-il ce que tu attends de lui ? Reviens en arrière pour retoucher le mail.",
+          content: () => `<div class="v-grid">${before}<article class="v-paper"><header>Réponse type, simulée</header>
+            <p>${after()}</p></article></div>${Visuel.reply(selected[1] ? "Karim · Je vois, tu as besoin du plan pour avancer." :
+              selected[2] ? "Karim · Je te passe le plan et je vérifie si le stand est libre." : "Karim · Parfait, je compte sur toi pour la réservation.")}`,
+          next: "Voir le résultat"})
+      ],
+      result() {
+        const errors = passages.flatMap(([,b,title,why],i) => selected[i] === Boolean(b) ? [] : [error(title,why)]);
+        return {score: passages.length - errors.length, errors,
+          summary: errors.length ? "Relis le mail avec les yeux de Karim avant de l’envoyer." : "Karim sait quoi t’envoyer et à quelle condition tu réserves. Et ça sonne comme toi."};
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>

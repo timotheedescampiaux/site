@@ -254,7 +254,7 @@ function finish() {
   document.querySelector("header a").remove();
   if (result.source === "palier") return finishPalier(result);
   const warning = save(result);
-  engine.recordTestSession("niveau"); // le test compte comme la 1re session du jour (arbitrage audit 042)
+  engine.recordTestSession({ palier: result.palier }); // le test compte comme la 1re session du jour (arbitrage audit 042)
   const {palier, domaines, fourchette} = result;
   engine.loadPlacement(result);
   const {next} = engine.getDashboard();
@@ -275,6 +275,7 @@ function finish() {
 }
 
 function finishPalier({cible, reussi, points, modules, reponses}) {
+  engine.track("test_palier", { palier: cible, reussi });
   const {date, sessions} = engine.getToday();
   const attempt = {cible, date, sessionsAuMoment: sessions, reussi};
   const updated = {

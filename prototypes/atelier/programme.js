@@ -108,28 +108,140 @@ window.EMILE_JOUABLES = {
 window.EMILE_REVISIONS = {
   "m-chasse": { question: "Ton compte rendu dit « Livraison confirmée lundi ». Tes notes disent « Livraison : Paul vérifie avec le transporteur ». Tu fais quoi ?",
     choices: ["Je garde : lundi, c'est probable.", "J'écris « Livraison : date à confirmer, Paul vérifie avec le transporteur ».", "Je supprime la ligne."], answer: 1,
-    explain: "« Lundi » n'est nulle part dans tes notes : même suivi de « à confirmer », il reste inventé. On garde ce qui est écrit, et on dit qui vérifie." },
+    explain: "« Lundi » n'est nulle part dans tes notes : même suivi de « à confirmer », il reste inventé. On garde ce qui est écrit, et on dit qui vérifie.",
+    variantes: [
+      { question: "Tes notes indiquent « Deux ateliers prévus, un troisième à chiffrer ». Que mets-tu dans le bilan ?",
+        choices: ["Trois ateliers sont prévus.", "Deux ateliers sont prévus, le troisième est offert.", "Deux ateliers sont prévus. Le troisième reste à chiffrer."], answer: 2,
+        explain: "Chiffrer une option ne vaut pas accord. Garde la prochaine action." },
+      { question: "Le musée ouvrira la salle si le contrôle est favorable. La note interne parle aussi de tensions dans l’équipe. Que publies-tu ?",
+        choices: ["Ouverture sous réserve d’un contrôle favorable.", "Ouverture confirmée après le contrôle.", "Ouverture incertaine en raison de tensions internes."], answer: 0,
+        explain: "Cette formule garde la condition et laisse les échanges internes hors de l’annonce." }
+    ],
+    reserve: [
+      { question: "Au conseil, deux sites sont proposés. Le bureau doit les visiter avant le vote. Que notes-tu ?",
+        choices: ["Le bureau choisira le site pendant la visite.", "Deux sites à visiter par le bureau avant le vote.", "Le conseil a retenu les deux sites."], answer: 1,
+        explain: "Le bureau prépare le vote. Aucun choix n’est encore arrêté." }
+    ]
+  },
   "m-devin": { question: "L'IA te donne, sans source, le numéro SIRET d'un fournisseur. Le format est parfait.",
     choices: ["Je le redemande : si elle redonne le même, c'est bon.", "Je le recopie, le format est le bon.", "Je le vérifie dans l'annuaire officiel avant de l'utiliser."], answer: 2,
-    explain: "Un format plausible ne prouve rien, et une erreur peut se répéter à l'identique. Sans source, on vérifie." },
+    explain: "Un format plausible ne prouve rien, et une erreur peut se répéter à l'identique. Sans source, on vérifie.",
+    variantes: [
+      { question: "L’IA propose une citation pour ton exposition, sans page ni extrait. Que fais-tu avant de l’afficher ?",
+        choices: ["Je retrouve les mots dans l’ouvrage.", "Je demande à l’IA de préciser le numéro de page.", "Je vérifie que le style ressemble à celui du livre."], answer: 0,
+        explain: "Une phrase peut sonner juste et être inventée. Le texte original permet de vérifier les mots." },
+      { question: "Une case est illisible sur un bon de commande. Deux lectures par IA donnent « 80 lots ». Que saisis-tu en attendant le duplicata ?",
+        choices: ["80 lots, puisque les lectures concordent.", "80 lots avec la mention « deux lectures ».", "Quantité à vérifier."], answer: 2,
+        explain: "Les deux lectures peuvent reproduire la même erreur. Attends une pièce lisible pour saisir le nombre." }
+    ],
+    reserve: [
+      { question: "L’IA donne une référence de tissu absente de ta fiche. Où la vérifies-tu avant commande ?",
+        choices: ["Dans une nouvelle réponse du même outil.", "Dans le catalogue du fabricant.", "Dans une liste de références au format voisin."], answer: 1,
+        explain: "Une référence peut respecter le format sans correspondre au tissu. Consulte la fiche du fabricant." }
+    ]
+  },
   "m-rapide": { question: "Tu dois reformuler un mail de deux lignes, puis caler un planning de 12 personnes avec des temps de repos.",
     choices: ["Rapide pour le mail, réfléchi pour le planning, puis je contrôle les repos.", "Rapide pour les deux, ça ira plus vite.", "Réfléchi pour les deux, et j'envoie sans contrôler."], answer: 0,
-    explain: "Le mode réfléchi aide à croiser des contraintes. Il ne dispense pas de contrôler les horaires et les effectifs." },
+    explain: "Le mode réfléchi aide à croiser des contraintes. Il ne dispense pas de contrôler les horaires et les effectifs.",
+    variantes: [
+      { question: "Tu raccourcis un titre, puis tu répartis des colis selon leur poids et la capacité des fourgons. Quels modes choisis-tu ?",
+        choices: ["Rapide pour les deux, puis je compte les colis.", "Rapide puis réfléchi, et je contrôle chaque charge.", "Réfléchi puis rapide, et je vérifie le poids total."], answer: 1,
+        explain: "Répartir les colis oblige à croiser plusieurs contraintes. Chaque fourgon doit respecter sa limite." },
+      { question: "Deux demandes tiennent en une ligne. L’une trie des titres par ordre alphabétique, l’autre ordonne des travaux avec des délais de séchage. Comment t’y prends-tu ?",
+        choices: ["Rapide pour les deux, je contrôle la durée totale.", "Réfléchi pour le tri, rapide pour les travaux.", "Rapide pour le tri, réfléchi pour les travaux. Je vérifie les délais entre étapes."], answer: 2,
+        explain: "Même une consigne courte peut cacher des contraintes liées. Vérifie que chaque étape commence après le séchage requis." }
+    ],
+    reserve: [
+      { question: "Tu corriges une légende puis tu composes des menus avec stocks limités et budget par repas. Quel plan choisis-tu ?",
+        choices: ["Rapide puis réfléchi, avec contrôle des stocks et des coûts.", "Rapide pour les deux, avec contrôle du budget global.", "Réfléchi puis rapide, avec relecture des noms des plats."], answer: 0,
+        explain: "La correction est simple. Pour les menus, il faut suivre à la fois les quantités restantes et le coût de chaque repas." }
+    ]
+  },
   "m-assemble": { question: "Ta demande : « Écris un mail pour annoncer nos horaires d'été. » Qu'est-ce qui manque d'abord ?",
     choices: ["Le ton : « chaleureux et pro ».", "Le contexte : les horaires et les dates exacts.", "La longueur : « 5 lignes »."], answer: 1,
-    explain: "Sans les horaires, l'IA en propose de plausibles. Le contexte d'abord, puis le garde-fou « si une info manque, écris à confirmer »." },
+    explain: "Sans les horaires, l'IA en propose de plausibles. Le contexte d'abord, puis le garde-fou « si une info manque, écris à confirmer ».",
+    variantes: [
+      { question: "Tu demandes une affiche pour une collecte de jouets. Quel ajout permet aux familles de savoir où et quand venir ?",
+        choices: ["Un titre lisible de loin et un ton accueillant.", "Une affiche en trois lignes avec un encadré pratique.", "Le lieu et les créneaux confirmés."], answer: 2,
+        explain: "Fournis les faits utiles aux familles avant de préciser la présentation." },
+      { question: "Tu veux transformer un relevé de pannes en tableau de suivi. Des responsables manquent. Quelle consigne ajoutes-tu ?",
+        choices: ["Une ligne par panne. Déduis le responsable du type de panne et de l’équipe présente.", "Une ligne par panne. Si aucun responsable n’est cité, écris « à désigner ».", "Une ligne par responsable. Regroupe les pannes qui lui sont déjà attribuées."], answer: 1,
+        explain: "Tu fixes le format et la façon de traiter les trous. Chaque panne reste visible sans attribution inventée." }
+    ],
+    reserve: [
+      { question: "Tu prépares un message sur une déviation. Le trajet est validé, la fin des travaux reste inconnue. Que fournis-tu à l’IA ?",
+        choices: ["Le trajet et la consigne « fin à confirmer ».", "Le trajet et la durée habituelle de travaux similaires.", "Le trajet et un exemple d’annonce avec une date de fin."], answer: 0,
+        explain: "Donne le trajet exact et précise comment signaler la date manquante." }
+    ]
+  },
   "m-collable": { question: "Tu veux faire résumer un mail RH : « Mme Diallo, en arrêt jusqu'au 12, demande un poste adapté. »",
     choices: ["Je retire juste le nom.", "Je le colle tel quel, c'est interne.", "J'enlève le nom et l'arrêt, ou je passe par l'outil autorisé par ma boîte."], answer: 2,
-    explain: "Un arrêt de travail est une donnée de santé. Sans le nom, d'autres détails peuvent encore identifier la personne." },
+    explain: "Un arrêt de travail est une donnée de santé. Sans le nom, d'autres détails peuvent encore identifier la personne.",
+    variantes: [
+      { question: "Tu veux reformuler une réponse dans un outil public. Le ticket contient une adresse et un numéro de commande inutiles. Que colles-tu ?",
+        choices: ["La réponse seule, sans ces deux détails.", "Le ticket sans l’adresse, avec le numéro de commande.", "Le ticket avec les initiales du client et son adresse."], answer: 0,
+        explain: "Le numéro peut aussi permettre de retrouver le client. Limite le texte à la réponse utile." },
+      { question: "Tu veux travailler le ton d’un témoignage dans un outil public. Même sans nom, le métier rare et le village désignent une seule personne. Que fais-tu ?",
+        choices: ["Je remplace le nom par des initiales et garde le récit.", "Je recrée la scène avec des détails fictifs.", "Je retire le village et conserve le métier et le lieu de travail."], answer: 1,
+        explain: "Plusieurs indices réunis peuvent identifier quelqu’un. Un exemple fictif suffit pour travailler le ton." }
+    ],
+    reserve: [
+      { question: "Ton association interdit de copier les dossiers des adhérents dans un outil externe. Tu veux tester un modèle de résumé. Quel support utilises-tu ?",
+        choices: ["Un dossier réel dont j’ai retiré les noms.", "Un extrait réel sans les coordonnées.", "Un dossier entièrement inventé."], answer: 2,
+        explain: "La règle couvre les dossiers eux-mêmes. Un exemple inventé permet de tester le format." }
+    ]
+  },
   "m-recherche": { question: "Le rapport annonce « 62 % des PME utilisent l'IA », avec un lien.",
     choices: ["J'ouvre la source et je vérifie le chiffre, la date et le périmètre.", "Le lien est là, je le cite.", "Je l'arrondis à « plus de la moitié »."], answer: 0,
-    explain: "Un lien ne prouve ni que la page existe, ni qu'elle dit ce chiffre, ni sur quel périmètre." },
+    explain: "Un lien ne prouve ni que la page existe, ni qu'elle dit ce chiffre, ni sur quel périmètre.",
+    variantes: [
+      { question: "Une synthèse dit « un visiteur sur deux vient à vélo ». L’enquête citée porte sur les salariés du musée. Que fais-tu ?",
+        choices: ["Je garde le chiffre avec le lien vers l’enquête.", "J’écarte ce chiffre pour les visiteurs.", "Je remplace « un sur deux » par « environ la moitié »."], answer: 1,
+        explain: "L’enquête concerne les salariés. Arrondir le chiffre ne change pas le groupe étudié." },
+      { question: "Tu cherches la part des foyers équipés d’un vélo. La source compte 60 vélos pour 100 foyers. Que peux-tu conclure ?",
+        choices: ["La part des foyers équipés reste inconnue.", "60 % des foyers ont un vélo.", "40 % des foyers n’ont aucun vélo."], answer: 0,
+        explain: "Un foyer peut posséder plusieurs vélos. Il faut compter les foyers ayant au moins un vélo." }
+    ],
+    reserve: [
+      { question: "Tu compares la fréquentation annuelle de deux salles. Le lien de la seconde donne les entrées du seul été. Que fais-tu ?",
+        choices: ["Je multiplie les entrées d’été par quatre.", "Je compare les deux chiffres en précisant les périodes.", "Je cherche le total annuel de la seconde salle."], answer: 2,
+        explain: "La fréquentation peut varier selon la saison. Cherche une période commune avant de comparer." }
+    ]
+  },
   "m-skills": { question: "Ta skill « rapport hebdo » se lance dès qu'on demande de résumer n'importe quel mail.",
     choices: ["J'allonge les instructions.", "Je resserre la description : quand elle sert, et un cas où elle ne sert pas.", "Je supprime la skill."], answer: 1,
-    explain: "C'est la description qui guide le déclenchement. Elle aide l'outil à choisir, sans garantie : on reteste après." },
+    explain: "C'est la description qui guide le déclenchement. Elle aide l'outil à choisir, sans garantie : on reteste après.",
+    variantes: [
+      { question: "Ta fiche « invitation » se lance aussi pour les refus d’invitation. Quelle description choisis-tu ?",
+        choices: ["Traiter les messages qui parlent d’une invitation.", "Écrire un message bref et chaleureux pour les invités.", "Inviter à un événement, sauf pour répondre à une invitation."], answer: 2,
+        explain: "La description précise quand lancer la fiche et quand l’écarter. Reteste les deux demandes." },
+      { question: "Ta fiche doit classer les retours de produits. Elle ignore « je renvoie cet article » et se lance pour « retour sur la formation ». Que modifies-tu ?",
+        choices: ["La description, en incluant les renvois d’articles et en excluant les avis.", "Le modèle de réponse, en ajoutant une colonne pour les raisons du retour.", "La description, en demandant de traiter chaque message contenant « retour »."], answer: 0,
+        explain: "Décris l’intention avec des exemples qui distinguent les deux sens. Reteste ensuite les deux formulations." }
+    ],
+    reserve: [
+      { question: "Tu as modifié la description de ta fiche « créer un devis ». Comment testes-tu si elle se lance au bon moment ?",
+        choices: ["Je crée trois devis avec des montants différents.", "Je demande de créer un devis, puis d’en traduire un sans le modifier.", "Je vérifie le calcul et la présentation du premier devis."], answer: 1,
+        explain: "Le premier cas doit lancer la fiche et le second doit la laisser inactive. Vérifie les deux comportements." }
+    ]
+  },
   "m-sousagents": { question: "Deux sous-agents te rendent des devis : l'un en HT, l'autre en TTC.",
     choices: ["Je garde le moins cher.", "Je compare tels quels.", "J'ajoute « montants HT » au brief commun et je relance la fiche concernée."], answer: 2,
-    explain: "Une règle commune dans le brief rend les fiches comparables. Puis on retrouve le montant dans le devis avant de valider." }
+    explain: "Une règle commune dans le brief rend les fiches comparables. Puis on retrouve le montant dans le devis avant de valider.",
+    variantes: [
+      { question: "Deux sous-agents comparent des salles pour un dîner. L’un donne la capacité debout, l’autre assise. Quelle règle leur donnes-tu ?",
+        choices: ["Capacité maximale indiquée dans chaque brochure.", "Places assises pour dîner, avec la page source.", "Nombre de personnes, avec le nom de la salle et sa surface."], answer: 1,
+        explain: "La configuration change la capacité. Vérifie le nombre de places pour dîner sur la page citée." },
+      { question: "Deux sous-agents comptent les incidents par site. Un site a plusieurs tickets pour une même panne. Quelle consigne commune permet de comparer les pannes ?",
+        choices: ["Comptez chaque ticket et indiquez son heure d’ouverture.", "Comptez un incident par jour et par site, même si plusieurs pannes surviennent.", "Comptez chaque panne une fois et listez les tickets associés."], answer: 2,
+        explain: "Plusieurs tickets peuvent signaler une seule panne. Les références permettent de contrôler les regroupements." }
+    ],
+    reserve: [
+      { question: "Deux sous-agents comparent les heures de cours de deux formations. Une fiche inclut les pauses, l’autre les exclut. Que mets-tu dans le brief commun ?",
+        choices: ["Les heures de cours hors pauses, avec la page du programme.", "La durée totale de présence, pauses comprises si elles sont indiquées.", "Le nombre de jours et les horaires d’accueil de chaque formation."], answer: 0,
+        explain: "Une même règle de calcul rend les durées comparables. Vérifie les heures sur le programme." }
+    ]
+  }
 };
 
 /* Ordre de recommandation des missions jouables, par niveau (0 Découverte, 1 Pratique, 2 Autonome).

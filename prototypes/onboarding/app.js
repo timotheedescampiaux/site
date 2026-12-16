@@ -223,6 +223,15 @@ function showUsername() {
       status.textContent = "Active le stockage du navigateur pour enregistrer ton pseudo.";
       return;
     }
+    if (window.KenloEngine) window.KenloEngine.track("inscription_terminee");
+    else {
+      const key = "emile.evenements.v1";
+      const queue = read("localStorage", key, []);
+      if (Array.isArray(queue)) {
+        queue.push({ nom: "inscription_terminee", champs: {}, le: Date.now(), demo: false });
+        write("localStorage", key, queue.slice(-200));
+      }
+    }
     openDesk();
   });
 }

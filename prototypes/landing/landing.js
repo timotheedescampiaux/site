@@ -1,5 +1,15 @@
 "use strict";
 
+function trackLanding(nom, champs = {}) {
+  try {
+    const key = "emile.evenements.v1";
+    const queue = JSON.parse(localStorage.getItem(key) || "[]");
+    queue.push({ nom, champs, le: Date.now(), demo: false });
+    localStorage.setItem(key, JSON.stringify(queue.slice(-200)));
+  } catch { /* La démo reste jouable sans stockage. */ }
+}
+trackLanding("landing_vue");
+
 const game = document.querySelector("#jeu");
 
 // Mini-jeu « La consigne qui change tout » : le visiteur écrit librement sa demande,
@@ -133,7 +143,7 @@ function playDemo() {
       issues.innerHTML = problems(found, d).map(p => `<li>${p}</li>`).join("");
       typing.hidden = true;
       root.querySelector(".ai-answer").setAttribute("aria-busy", "false");
-      if (count === 4 && !done) finish();
+      if (count === 4 && !done) finish(count);
       // Si la demande redevient incomplète, le tampon disparaît (audit cyber).
       if (done) result.classList.toggle("stale", count < 4);
     };
@@ -145,8 +155,9 @@ function playDemo() {
     text.classList.add("rewriting");
     setTimeout(() => { text.classList.remove("rewriting"); render(); }, 450);
   }
-  function finish() {
+  function finish(count) {
     done = true;
+    trackLanding("demo_terminee", { score: count });
     root.classList.add("done"); // la barre collante ne recouvre plus le texte une fois le jeu fini
     solutionBtn.hidden = true;
     result.hidden = false;

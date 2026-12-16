@@ -12,6 +12,7 @@ const details = (label, html) => `<details><summary>${label}</summary>${html}</d
 const error = (title, text) => ({title, text});
 
 function mission({id, title, takeaway, stamp, threshold, total = threshold, previous, tool, attempt, play}) {
+  const engine = window.KenloEngine;
   const key = "emile-tampon:" + stamp;
   game.addEventListener("click", event => {
     const control = event.target.closest("[data-challenge]");
@@ -21,11 +22,13 @@ function mission({id, title, takeaway, stamp, threshold, total = threshold, prev
   const toolPage = {text: takeaway, html: tool};
   function start() {
     close?.();
+    engine?.recordMissionStart(stamp);
     const {pages, result} = play();
     close = EmileScreens.mount(game, [...EmileScreens.opening(id, title, takeaway), ...pages], () => {
       const {score, errors, summary} = result();
       const earned = score >= threshold;
-      if (earned) {
+      if (engine) engine.recordMissionResult({ stamp, score, total, earned });
+      else if (earned) {
         try { localStorage.setItem(key, "1"); if (!localStorage.getItem(key + ":at")) localStorage.setItem(key + ":at", String(Date.now())); } catch {}
       }
       return EmileScreens.debrief({
@@ -38,7 +41,7 @@ function mission({id, title, takeaway, stamp, threshold, total = threshold, prev
 
   let unlocked = false;
   try {
-    unlocked = localStorage.getItem(key) === "1" ||
+    unlocked = engine ? engine.hasStamp(stamp) : localStorage.getItem(key) === "1" ||
       Boolean(previous && Number(localStorage.getItem(previous[0])) >= previous[1]);
   } catch {}
   if (location.hash === "#outil" && unlocked) {

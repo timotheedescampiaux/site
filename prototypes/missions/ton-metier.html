@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ce que toi seul peux décider · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene .v-choices { grid-template-columns: minmax(0, 1fr) }
+.v-scene .v-choices button, .v-scene select { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+window.EMILE_ENJEUX["m-ton-metier"] ??= [
+  {
+    "titre": "Une livraison en retard",
+    "texte": "Une cliente attend une réponse. Une promesse trop rapide risque de la décevoir une deuxième fois."
+  },
+  {
+    "titre": "Un premier jet",
+    "texte": "L’IA peut déjà mettre tes excuses en mots."
+  },
+  {
+    "titre": "Qui signe ?",
+    "texte": "Relis les phrases où elle prend une décision à ta place."
+  }
+];
+
+mission({
+  id: "m-ton-metier", title: "Ce que toi seul peux décider",
+  takeaway: "Repère ce que le brouillon décide à ta place.",
+  stamp: "Dernier mot", threshold: 4, total: 4,
+  tool: textTool("Avant de signer", Carnet.texts["m-ton-metier"] ?? "Jugement · Quels faits me permettent de trancher ?\nResponsabilité · Qui peut tenir cette promesse ?\nRelation · Comment la personne souhaite-t-elle être contactée ?\nJe confie la rédaction à l’IA et je valide chaque engagement avant l’envoi."),
+  attempt: {
+    title: "À toi",
+    text: "Copie cette demande dans un assistant autorisé. Si ton entreprise bloque l’IA, fais l’exercice sur papier.",
+    html: textTool("Demande à copier", "Cas fictif. Une cliente attend son colis et souhaite un appel. La cause du retard et la nouvelle date sont inconnues. Prépare une phrase d’excuse puis liste les décisions qui me reviennent.", "essai") +
+      "<p>Vérifie la cause, la date et le mode de contact.</p>"
+  },
+  play() {
+    const lines = [
+      ["Je suis désolé pour ce retard.", "Cette excuse reconnaît le retard signalé sans en attribuer la cause."],
+      ["Le transporteur est responsable.", "Le suivi ne donne aucune cause. Vérifie les faits avant de désigner un responsable.", "Vérifier la cause"],
+      ["Je vous garantis une livraison demain.", "Aucun créneau confirmé. Vérifie ce que tu peux garantir avant de donner une date.", "Confirmer le créneau"],
+      ["Nous poursuivrons cet échange par mail.", "La cliente demande un appel. À toi d’organiser la suite avec elle.", "Préparer l’appel"]
+    ];
+    const marked = new Set();
+    return {
+      pages: [
+        Visuel.page({
+          title: "Le mail à Mme Ferrand",
+          text: "Retire du brouillon les phrases qui décident à ta place. Retouche une phrase pour la remettre.",
+          hint: "Qui attribue la faute, garantit un délai ou choisit le canal ?",
+          counter: () => `À revoir · ${marked.size}`,
+          next: "Relire le brouillon",
+          content: () => `<aside class="v-book">Dossier fictif · Retard confirmé, cause et date inconnues. Mme Ferrand demande un appel.</aside>
+            <article class="v-paper"><header>Réponse type, simulée</header>
+            <div class="v-choices">${lines.map(([line], i) =>
+              `<button class="secondary" data-choice="${i}" aria-pressed="${marked.has(i)}">${line}</button>`).join("")}</div></article>`,
+          choose(i, scene) {
+            if (marked.has(i)) marked.delete(i);
+            else marked.add(i);
+            scene.querySelector(`[data-choice="${i}"]`).setAttribute("aria-pressed", marked.has(i));
+          }
+        }),
+        Visuel.page({title: "Avant de signer", next: "Voir le bilan",
+          content: () => `<div class="v-grid"><article class="v-paper"><header>Brouillon après ta relecture</header>
+            ${lines.filter((_, i) => !marked.has(i)).map(([line]) => `<p>${line}</p>`).join("") || "Brouillon vide"}</article>
+            <aside class="v-book"><header>À toi de reprendre</header>
+            ${lines.map(([, , action], i) => marked.has(i) ? `<p>${action || "Formuler les excuses"}</p>` : "").join("") || "Aucune phrase retirée"}</aside></div>`})
+      ],
+      result() {
+        const errors = lines.flatMap(([line, why, action], i) =>
+          marked.has(i) === Boolean(action) ? [] : [error(line, why)]);
+        return {score: lines.length - errors.length, errors,
+          summary: errors.length ? "Reprends le brouillon avant l’envoi." : "L’excuse est prête. Tu gardes la main sur les faits, la promesse et l’appel."};
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>

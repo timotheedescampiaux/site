@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demande avec tes mots, fautes comprises · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene button, .short-page label { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+.short-page label { display: flex; align-items: center; gap: .6rem }
+.v-scene textarea { display: block; width: 100%; box-sizing: border-box; padding: .7rem; font: inherit }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/programme.js"></script>
+<script src="../atelier/engine.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+EMILE_ENJEUX["m-mes-mots"] ??= [
+  {titre: "Le premier mot", texte: "Tu sais ce que tu veux dire à la cliente. Tu hésites sur la manière de le demander à l’IA."},
+  {titre: "Comme à un collègue", texte: "Tu peux écrire comme tu parles, même avec des fautes."},
+  {titre: "Le retour utile", texte: "Fais-lui redire ce qu’elle a compris. Tu peux rectifier avant qu’elle rédige."}
+];
+
+const consigne = "Reformule ma demande en une phrase avant de commencer. Dis-moi ce qui reste flou et attends mon accord. Voilà ce que je veux\n";
+const exemple = "tu peux me faire un ptit texto pour la cliente voir si elle veut décaler la visite sans rien annuler pour l’instant";
+mission({
+  id: "m-mes-mots", title: "Demande avec tes mots, fautes comprises",
+  takeaway: "Écris comme tu parles et contrôle ce que l’IA a compris.",
+  stamp: "Bien compris", threshold: 2, total: 2,
+  tool: textTool("Avant de commencer", consigne + "[à compléter]"),
+  attempt: {
+    title: "À toi",
+    text: "Essaie cette demande fictive dans l’assistant autorisé de ton choix. Si ton entreprise bloque l’IA, vérifie l’exemple du jeu et demande quel usage est permis.",
+    html: textTool("Ma demande à copier", consigne + exemple, "essai") +
+      `<fieldset><legend>Je vérifie le résultat</legend>
+        <label><input type="checkbox"> Le format est le bon.</label>
+        <label><input type="checkbox"> L’action correspond à mon intention.</label>
+        <label><input type="checkbox"> J’ai vérifié les limites avant de donner mon accord.</label>
+      </fieldset>`
+  },
+  play() {
+    const {page} = Visuel;
+    let draft = "";
+    const write = page({title: "Dis-le à ta façon",
+      text: "Demande un texto pour savoir si la cliente veut décaler sa visite, sans annuler le rendez-vous. Les fautes peuvent rester.",
+      content: () => `<div class="v-frame"><label for="draft">Ton essai fictif · Aucun envoi</label>
+        <textarea id="draft" rows="4" maxlength="400" autocomplete="off" placeholder="tu peux me…"></textarea>
+        <button class="secondary" data-choice="0">Utiliser un exemple</button></div>
+        <p>La suite se joue sur l’exemple commun. Ton texte reste ici, sans analyse.</p>`,
+      ready: () => Boolean(draft.trim()), next: "Contrôler l’exemple",
+      choose(_,scene) { draft = exemple; scene.querySelector("textarea").value = draft; }
+    });
+    const render = write.scene;
+    write.scene = (section,step,total,locked,update) => {
+      const clean = render(section,step,total,locked,update);
+      const field = section.querySelector("textarea");
+      field.value = draft;
+      field.readOnly = locked;
+      field.oninput = () => { draft = field.value; update(); };
+      return clean;
+    };
+    const parts = [
+      ["un mail", "un texto", "Le format", "« ptit texto » indique bien un message court sur téléphone. La faute ne change pas le support."],
+      ["pour annoncer l’annulation de la visite.", "pour demander si la cliente veut décaler la visite, sans rien annuler.", "L’intention", "« Voir si » ouvre une question. Annoncer une annulation prendrait la décision à la place de la cliente."]
+    ];
+    const fixed = [false,false];
+    const sentence = () => "Tu veux " + parts.map((p,i) => p[Number(fixed[i])]).join(" ");
+    return {
+      pages: [write,
+        page({title: "Elle a bien compris ?", text: "Touche chaque passage à corriger dans la reformulation. Retouche-le pour revenir au texte de départ.",
+          hint: "Vérifie le support et ce qui doit arriver au rendez-vous.",
+          content: () => `<div class="v-grid"><div class="v-frame"><header>Exemple fictif</header>
+            <p>${exemple}</p><strong>Redis-moi ce que tu as compris et attends mon accord.</strong></div>
+            <article class="v-paper"><header>Réponse type, simulée</header><p>Tu veux</p>
+            <div class="v-hand" style="grid-template-columns:1fr">${parts.map((p,i) =>
+              `<button class="v-card" data-choice="${i}" aria-pressed="${fixed[i]}">${p[Number(fixed[i])]}</button>`).join("")}</div></article></div>`,
+          choose(i,scene) {
+            fixed[i] = !fixed[i];
+            const button = scene.querySelector('[data-choice="' + i + '"]');
+            button.setAttribute("aria-pressed",fixed[i]);
+            button.textContent = parts[i][Number(fixed[i])];
+          }, next: "Relire ensemble"}),
+        page({title: "Avant de donner ton accord", text: "Compare avec tes mots. Si une nuance a changé, reviens corriger la reformulation.",
+          content: () => `<div class="v-grid"><article class="v-paper"><header>Ton essai local</header><p style="overflow-wrap:anywhere">${escapeHtml(draft)}</p></article>
+            <div class="v-frame"><header>Exemple commun · Réponse type, simulée</header>${Visuel.reply(sentence())}</div></div>`,
+          next: "Voir le résultat"})
+      ],
+      result() {
+        const errors = parts.flatMap((p,i) => fixed[i] ? [] : [error(p[2],p[3])]);
+        return {score: parts.length - errors.length, errors,
+          summary: errors.length ? "La reformulation de l’exemple change la demande. Précise ce qui manque avant de continuer." : "Le texto pose la question et le rendez-vous tient toujours. Les fautes pouvaient attendre."};
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>

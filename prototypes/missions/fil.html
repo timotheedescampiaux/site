@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résume ce fil de 30 mails · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene button, .short-page label { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+.short-page label { display: flex; align-items: center; gap: .6rem }
+.v-scene textarea { display: block; width: 100%; box-sizing: border-box; padding: .7rem; font: inherit }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/programme.js"></script>
+<script src="../atelier/engine.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+EMILE_ENJEUX["m-fil"] ??= [
+  {titre: "Trente mails plus tard", texte: "Karim te demande où en est la visite. Tu te souviens de jeudi, mais qui a dit oui ?"},
+  {titre: "Le dossier en quelques lignes", texte: "L’IA peut regrouper les décisions et les réponses attendues."},
+  {titre: "Retour au fil", texte: "Demande les mots qui prouvent chaque décision. Une proposition répétée peut ressembler à un accord."}
+];
+
+const consigne = "Fais le point sur ce fil. Sépare les décisions confirmées des points en attente. Pour chaque suite, précise qui attend quoi de qui. Cite les mots qui le prouvent. Tiens compte des corrections et écris « à préciser » si une information manque. Voici le fil\n";
+const exemple = "Cliente — Je confirme la salle du jardin.\nManager — Je propose jeudi pour la visite.\nCliente — Je dois encore vérifier pour jeudi. J’attends le plan de votre part.\nManager — Je vous envoie le plan dès que possible.";
+mission({
+  id: "m-fil", title: "Résume ce fil de 30 mails",
+  takeaway: "Distingue les décisions des propositions et retrouve qui attend quoi.",
+  stamp: "Fil démêlé", threshold: 3, total: 3,
+  tool: textTool("Le point sur un fil", consigne + "[à compléter]"),
+  attempt: {
+    title: "À toi",
+    text: "Essaie cette demande fictive dans l’assistant autorisé de ton choix. Si ton entreprise bloque l’IA, vérifie l’exemple du jeu et demande quel usage est permis.",
+    html: textTool("Ma demande à copier", consigne + exemple, "essai") +
+      `<fieldset><legend>Je vérifie le résultat</legend>
+        <label><input type="checkbox"> Chaque décision a une preuve.</label>
+        <label><input type="checkbox"> Les propositions restent en attente.</label>
+        <label><input type="checkbox"> Je sais qui doit répondre à qui.</label>
+      </fieldset>`
+  },
+  play() {
+    const {page} = Visuel;
+    const cards = [
+      ["Visite jeudi", "Karim · « Je propose jeudi. » Mme Ferrand · « Je dois encore vérifier pour jeudi. »", 1,
+        "Mme Ferrand doit encore répondre à Karim. Proposer jeudi ne fixe pas la visite."],
+      ["Salle du jardin", "Mme Ferrand · « Je confirme la salle du jardin. »", 0,
+        "« Je confirme » tranche la question de la salle, même si le jour reste ouvert."],
+      ["Envoi du plan", "Mme Ferrand · « J’attends le plan de votre part. » Karim · « Je vous envoie le plan dès que possible. »", 1,
+        "Mme Ferrand attend le plan de Karim. Il promet de l’envoyer, sans dire qu’il l’a envoyé."]
+    ];
+    const labels = ["Confirmé", "En attente"];
+    const bins = cards.map(() => undefined);
+    const board = () => labels.map((label,k) => `<div class="v-slot"><b>${label}</b> · ${cards.filter((_,i) => bins[i] === k).map(([name]) => name).join(", ") || "—"}</div>`).join("");
+    return {
+      pages: [
+        ...cards.map(([name,proof],i) => page({
+          title: name, text: "Tu as demandé un point sur le dossier. Classe chaque élément en t’appuyant sur les derniers échanges.",
+          hint: "Pour le plan, cherche une preuve d’envoi. Pour la visite, cherche l’accord de la cliente.",
+          ready: () => bins[i] !== undefined, next: i === 2 ? "Faire le point" : "Extrait suivant",
+          content: () => `<div class="v-grid"><article class="v-paper"><header>Fil fictif · Extrait des 30 mails</header>
+            <p>${proof}</p></article><div class="v-frame"><header>Réponse type, simulée</header><p>${name}</p>
+            <div class="v-hand" style="grid-template-columns:1fr">${labels.map((label,k) =>
+              `<button class="v-card" data-choice="${k}" aria-pressed="${bins[i] === k}">${label}</button>`).join("")}</div>
+            <div class="classement" role="status">${board()}</div></div></div>`,
+          choose(k,scene) {
+            bins[i] = k;
+            scene.querySelectorAll("[data-choice]").forEach((b,j) => b.setAttribute("aria-pressed", j === k));
+            scene.querySelector(".classement").innerHTML = board();
+          }
+        })),
+        page({title: "Qui attend quoi ?", text: "Compare ton classement au message à transmettre. Tu peux revenir sur chaque extrait.",
+          content: () => `<div class="v-grid"><div class="v-frame"><header>Ton classement</header>${board()}</div>
+            <article class="v-paper"><header>Réponse type, simulée · Point pour Karim</header>
+            <p>La salle du jardin est confirmée. Tu attends la réponse de Mme Ferrand pour jeudi.</p>
+            <p>De son côté, elle attend le plan que tu dois lui envoyer.</p></article></div>`, next: "Voir le résultat"})
+      ],
+      result() {
+        const errors = cards.flatMap(([name,,k,why],i) => bins[i] === k ? [] : [error(name + " · " + labels[k],why)]);
+        return {score: cards.length - errors.length, errors,
+          summary: errors.length ? "Une relance dépend du statut de chaque point." : "Karim peut envoyer le plan sans annoncer une date encore incertaine."};
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>

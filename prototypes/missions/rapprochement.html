@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deux listes de règlements, les écarts · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene .v-choices { grid-template-columns: minmax(0, 1fr) }
+.v-scene .v-choices button, .v-scene select { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+window.EMILE_ENJEUX["m-rapprochement"] ??= [
+  {
+    "titre": "Tout est payé ?",
+    "texte": "Une relance injustifiée peut coûter un client."
+  },
+  {
+    "titre": "Un premier tri",
+    "texte": "L’IA peut préparer un tableau des règlements à vérifier."
+  },
+  {
+    "titre": "Même total, même détail ?",
+    "texte": "Recompte les lignes par référence avant de classer le dossier."
+  }
+];
+
+mission({
+  id: "m-rapprochement", title: "Deux listes de règlements, les écarts",
+  takeaway: "Retrouve deux écarts cachés derrière des totaux identiques.",
+  stamp: "Pointage net", threshold: 3, total: 3,
+  tool: textTool("Pointer les règlements", Carnet.texts["m-rapprochement"] ?? "Je fixe la période et la règle de paiement. Au tableur, je compare les références dans les deux sens, les montants et le nombre de lignes par référence. Je vérifie les pièces avant toute relance ou suppression. Un total identique peut cacher deux écarts."),
+  attempt: {
+    title: "À toi",
+    text: "Copie cette demande dans un assistant autorisé. Si ton entreprise bloque l’IA, fais l’exercice sur papier.",
+    html: textTool("Demande à copier", "Données fictives en euros. Factures A 30, B 40, C 40. Relevé C 40, A 30, C 40. Un règlement attendu par facture. Prépare un tableau avec le nombre de règlements par référence et les écarts à vérifier, sans conclure sur leur cause.", "essai") +
+      "<p>Recompte au tableur. A apparaît une fois, B manque et C apparaît deux fois.</p>"
+  },
+  play() {
+    const invoices = [["F12", 80], ["F13", 50], ["F14", 50]];
+    const payments = [["F14", 50], ["F12", 80], ["F14", 50]];
+    const sum = rows => rows.reduce((total, [, amount]) => total + amount, 0);
+    const counts = invoices.map(([ref]) => payments.filter(([id]) => id === ref).length);
+    const labels = ["Manquant", "Conforme", "Doublon possible"];
+    const picks = [];
+    function list(name, rows) {
+      return `<article class="v-paper"><header>${name} · ${sum(rows)} €</header>
+        ${rows.map(([ref, amount]) => `<div>${ref} · ${amount} €</div>`).join("")}</article>`;
+    }
+    return {
+      pages: [
+        Visuel.page({title: "Le dossier à classer", next: "Pointer les lignes",
+          content: () => `<div class="v-tools">Données fictives · Même période</div>
+            <div class="v-grid">${list("Factures", invoices)}${list("Relevé", payments)}</div>
+            <div class="v-reply"><strong>Réponse type, simulée</strong><p>Les totaux concordent. Toutes les factures sont réglées.</p></div>`}),
+        Visuel.page({
+          title: "Pointe chaque facture",
+          text: "Un seul règlement du montant exact est attendu par facture. Touche une ligne pour changer son statut.",
+          counter: () => `${picks.filter(Number.isInteger).length} / ${invoices.length}`,
+          ready: () => invoices.every((_, i) => Number.isInteger(picks[i])),
+          hint: "Compte les apparitions de chaque référence sur le relevé. Deux factures ont le même montant.",
+          next: "Recompter au tableur",
+          content: () => `<aside class="v-book">Relevé fictif · ${payments.map(([ref, amount]) => `${ref} (${amount} €)`).join(" · ")}</aside>
+            <div class="v-choices">${invoices.map(([ref, amount], i) =>
+              `<button class="secondary" data-choice="${i}">${ref} · ${amount} € — <strong aria-live="polite">${labels[picks[i]] || "À pointer"}</strong></button>`).join("")}</div>
+            <p>Chaque appui passe au statut suivant · ${labels.join(" → ")}</p>`,
+          choose(i, scene) {
+            picks[i] = ((picks[i] ?? -1) + 1) % labels.length;
+            scene.querySelector(`[data-choice="${i}"] strong`).textContent = labels[picks[i]];
+          }
+        }),
+        Visuel.page({title: "Le recompte au tableur", next: "Voir le bilan",
+          text: "Simulation sur données fictives. Le tableur compte les lignes du relevé pour chaque référence.",
+          content: () => `<article class="v-paper">${invoices.map(([ref], i) =>
+            `<div class="v-field"><strong>${ref} · ${counts[i]} sur 1 attendu</strong>
+              Ton choix · ${labels[picks[i]]}<br>Contrôle · ${labels[counts[i]]}</div>`).join("")}</article>
+            <p>Les 50 € en plus sur F14 compensent exactement les 50 € absents sur F13.</p>`})
+      ],
+      result() {
+        const reasons = ["Une seule ligne de 80 € correspond à F12.", "Aucune ligne ne porte F13. Vérifie les pièces avant de relancer.", "Deux lignes portent F14. Vérifie les opérations d’origine avant de supprimer quoi que ce soit."];
+        const errors = invoices.flatMap(([ref], i) => picks[i] === counts[i] ? [] :
+          [error(`${ref} · ${labels[counts[i]]}`, `Tu as indiqué « ${labels[picks[i]]} ». ${reasons[i]}`)]);
+        return {score: invoices.length - errors.length, errors,
+          summary: errors.length ? "Le total a masqué des écarts. Reprends le pointage par référence." : "F12 est pointée. Il reste à vérifier F13 et F14 avant de classer le dossier."};
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quand ne pas utiliser l'IA · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene .v-choices { grid-template-columns: minmax(0, 1fr) }
+.v-scene .v-choices button, .v-scene select { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+.v-scene select { display: block; width: 100%; margin-top: .6rem; font: inherit; font-size: 1rem; color: inherit; background: white }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+window.EMILE_ENJEUX["m-sans-ia"] ??= [
+  {
+    "titre": "Un dossier à boucler",
+    "texte": "Karim attend ton budget et une réponse à une demande de dérogation."
+  },
+  {
+    "titre": "Une réponse bien tournée",
+    "texte": "L’IA peut rédiger le message une fois les faits établis."
+  },
+  {
+    "titre": "Avant le brouillon",
+    "texte": "Distingue ce qui se calcule, ce qui se vérifie et ce qui se décide."
+  }
+];
+
+mission({
+  id: "m-sans-ia", title: "Quand ne pas utiliser l'IA",
+  takeaway: "Trie les tâches d’un dossier avant d’ouvrir ton assistant.",
+  stamp: "Bon aiguillage", threshold: 4, total: 4,
+  tool: textTool("Quel outil choisir ?", Carnet.texts["m-sans-ia"] ?? "Calcul · Je vérifie les cellules et la formule du tableur.\nRègle fixe · J’applique la procédure validée.\nRecherche exacte · Je retrouve le passage dans la source officielle à jour.\nDécision · La personne habilitée tranche.\nL’IA peut ensuite mettre en mots les faits validés."),
+  attempt: {
+    title: "À toi",
+    text: "Copie cette demande dans un assistant autorisé. Si ton entreprise bloque l’IA, fais l’exercice sur papier.",
+    html: textTool("Demande à copier", "Cas fictif. Pour un salon, je dois additionner des frais, appliquer une règle de classement, retrouver les horaires officiels et décider d’une exception. Propose un moyen de traiter chaque tâche sans IA et explique pourquoi.", "essai") +
+      "<p>Retrouve le calcul, la règle, la source et la personne qui décide.</p>"
+  },
+  play() {
+    const tasks = [
+      ["Additionner les frais des stands", "Tableur", "Une somme sur les cellules des frais permet de contrôler le calcul."],
+      ["Vérifier l’heure exacte d’ouverture", "Site officiel du salon", "Ouvre le programme de l’organisateur et vérifie le jour et l’entrée concernés."],
+      ["Classer les devis selon le code imposé", "Procédure interne", "La correspondance entre code et dossier est déjà fixée. Applique la grille validée."],
+      ["Autoriser un dépassement du budget", "Karim, seul habilité", "Le tableur mesure le dépassement. Karim assume la décision d’accorder une exception."]
+    ];
+    const placed = new Map();
+    const tools = [2, 0, 3, 1].map(i => tasks[i][1]);
+    const tri = Visuel.page({
+          title: "Prépare le salon",
+          text: "Range chaque tâche dans le bon dossier. Tu peux changer son affectation avant de transmettre le plan.",
+          counter: () => `${placed.size} / ${tasks.length}`,
+          ready: () => placed.size === tasks.length,
+          hint: "Qui publie les horaires ? Qui peut engager une dépense ?",
+          next: "Relire le plan",
+          content: () => `<div class="v-grid">${tasks.map(([task], i) =>
+            `<label class="v-paper">${task}
+              <select data-task="${i}"><option value="">Choisir une destination</option>${tools.map(tool =>
+                `<option ${placed.get(i) === tool ? "selected" : ""}>${tool}</option>`).join("")}</select>
+            </label>`).join("")}</div>`
+        });
+    const render = tri.scene;
+    tri.scene = (section, step, total, locked, update) => {
+      const close = render(section, step, total, locked, update);
+      section.querySelectorAll("[data-task]").forEach(select => {
+        select.disabled = locked;
+        select.onchange = () => {
+          const i = Number(select.dataset.task);
+          if (select.value) placed.set(i, select.value);
+          else placed.delete(i);
+          section.querySelector("strong[role=status]").textContent = `${placed.size} / ${tasks.length}`;
+          update();
+        };
+      });
+      return close;
+    };
+    return {
+      pages: [tri,
+        Visuel.page({title: "Ton plan pour Karim", next: "Voir le bilan",
+          content: () => `<article class="v-paper">${tools.map(tool =>
+            `<div class="v-field"><strong>${tool}</strong>${tasks.map(([task], i) =>
+              placed.get(i) === tool ? `<p>${task}</p>` : "").join("") || " —"}</div>`).join("")}</article>`})
+      ],
+      result() {
+        const errors = tasks.flatMap(([task, tool, why], i) =>
+          placed.get(i) === tool ? [] : [error(task, `Tu as choisi « ${placed.get(i)} ». ${tool} · ${why}`)]);
+        return {score: tasks.length - errors.length, errors,
+          summary: errors.length ? "Certaines tâches attendent encore le bon interlocuteur ou le bon outil." : "Le plan est prêt. L’IA peut maintenant t’aider à rédiger le message à Karim."};
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>

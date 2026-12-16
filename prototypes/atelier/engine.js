@@ -164,10 +164,46 @@
      Jamais de contenu saisi par la personne : identifiants, scores et dates seulement. */
   const EVENTS = "emile.evenements.v1";
   function track(name, fields = {}) {
+    // Traduire les appels historiques au format de la base avant la mise en file.
+    if (name === "review_answer") name = "revision_repondue";
+    if (name === "reuse_report") name = "reutilisation_declaree";
+    if (name === "mission_complete") {
+      name = "mission_terminee";
+      fields = { module: fields.module, score: Number(fields.valid), total: 1, obtenue: fields.valid };
+    }
+    if (name === "test_session") {
+      const test = fields.type;
+      const palier = test?.palier;
+      const passage = test === "palier" || test?.kind === "palier";
+      name = passage ? "test_palier" : "test_niveau_termine";
+      fields = passage ? { palier, reussi: test.reussi } : { palier, manches: 3 };
+    }
+    if (typeof name !== "string" || name.length > 60) return;
+    const privateKey = /^(email|mail|pr[eé]nom|pseudo|texte|r[eé]ponse)$/i;
+    fields = Object.fromEntries(Object.entries(fields).filter(([key, value]) =>
+      !privateKey.test(key) && (typeof value === "boolean" || Number.isFinite(value) ||
+        (typeof value === "string" && value.length <= 60))));
     const queue = EmileStore.load(EVENTS) || [];
+    if (!Array.isArray(queue)) return;
     queue.push({ nom: name, champs: fields, le: Date.now(), demo });
     EmileStore.save(EVENTS, queue.slice(-200));
   }
+  let sending = false;
+  async function flushEvents(sendFn) {
+    const lot = EmileStore.load(EVENTS);
+    if (sending || !Array.isArray(lot) || !lot.length) return;
+    sending = true;
+    try {
+      // Conserver les événements créés pendant l'envoi, même si la file a atteint sa limite.
+      const sent = lot.map(event => JSON.stringify(event));
+      if (await sendFn(lot) === false) return;
+      const current = EmileStore.load(EVENTS) || [];
+      let n = Math.min(sent.length, current.length);
+      while (n && !sent.slice(-n).every((value, i) => value === JSON.stringify(current[i]))) n--;
+      EmileStore.save(EVENTS, current.slice(n));
+    } finally { sending = false; }
+  }
+
   /* Jour local (audit 042 : l'UTC décalait l'objectif et la série autour de minuit). */
   const ymd = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   const today = () => ymd(new Date());
@@ -177,6 +213,7 @@
     if (!saved.days.includes(d)) saved.days.push(d);
     saved.sessions = saved.sessions || {};
     saved.sessions[d] = (saved.sessions[d] || 0) + 1;
+    if (migrating) return; // Une seule sauvegarde après la reprise de tous les tampons.
     persist();
   }
   /* Objectif du jour : 2 sessions (décision du 16/12). Arbitrage audit 042 : le test de niveau compte comme
@@ -197,6 +234,26 @@
   const standaloneMissions = {};
   Object.entries(J()).forEach(([id, j]) => { if (j.href) standaloneMissions[id] = { ...j, threshold: 1 }; });
 
+  function moduleForStamp(stamp) {
+    if (!stamp) return;
+    return Object.keys(J()).find(id => J()[id].stamp === stamp || J()[id].key === "emile-tampon:" + stamp);
+  }
+  function hasStamp(stamp) { return done.has(moduleForStamp(stamp)); }
+  function recordMissionStart(stamp) {
+    const module = moduleForStamp(stamp);
+    if (module) track("mission_debut", { module });
+  }
+  function recordMissionResult({ stamp, score, total, earned }) {
+    const module = moduleForStamp(stamp);
+    if (!module) return;
+    if (earned) {
+      done.add(module);
+      saved.stampedAt[module] ??= Date.now();
+      recordActivity();
+    }
+    track("mission_terminee", { module, score, total, obtenue: Boolean(earned) });
+  }
+
   function earnedStamp(mission) {
     try {
       if (Number(window.localStorage.getItem(mission.key)) >= mission.threshold) return true;
@@ -205,13 +262,34 @@
     }
     catch { return false; }
   }
+  let migrating = false;
+  function migrateStamps() {
+    const flag = "emile.migration.v1";
+    if (!Object.keys(J()).length || EmileStore.load(flag) === 1) return;
+    migrating = true;
+    for (const [id, mission] of Object.entries(J())) {
+      const key = mission.key || "emile-tampon:" + mission.stamp;
+      if (!earnedStamp({ ...mission, key, threshold: 1 })) continue;
+      done.add(id);
+      isDone(id);
+    }
+    migrating = false;
+    saved.done = [...done];
+    if (EmileStore.save(STORE, saved)) EmileStore.save(flag, 1);
+  }
+  migrateStamps();
+
   /* Un module jouable est « fait » quand son tampon est gagné. On date le tampon à sa première détection. */
   function isDone(id) {
+    if (!migrating) return done.has(id);
     const st = standaloneMissions[id];
     const ok = done.has(id) || Boolean(st && earnedStamp(st));
     if (ok && !saved.stampedAt[id] && (!demo || st)) {
       let at = 0;
       try { at = Number(window.localStorage.getItem(st ? st.key + ":at" : "")) || 0; } catch {}
+      if (!at && st?.previous) at = Number(EmileStore.load(st.previous[0] + ":at"));
+      if (!st) at = Number(EmileStore.load("emile-tampon:" + J()[id].stamp + ":at"));
+      if (!(at > 0 && Number.isFinite(new Date(at).getTime()))) at = 0;
       saved.stampedAt[id] = at || Date.now();
       if (!demo) recordActivity(saved.stampedAt[id]);
     }
@@ -292,18 +370,20 @@
     const from = r.step === 0 ? saved.stampedAt[id] : r.at;
     return from ? from + REVIEW_GAPS[r.step] * DAY : null;
   }
+  /* Étape 1 : question de base ; étapes 2 et 3 (J7, J21) : variantes si fournies, pour ne pas reposer la même question. */
+  function questionOf(id, step) { const r = R()[id]; if (!r) return null; return (step > 0 && r.variantes && r.variantes[step - 1]) || r; }
   function getReview() {
     const force = new URLSearchParams(window.location.search).get("revision") === "maintenant";
     const due = Object.keys(R()).filter(id => isDone(id) && nextReviewAt(id) !== null &&
       ((force && reviewOf(id).step === 0) || Date.now() >= nextReviewAt(id)));
     if (!due.length) return null;
-    const id = due[0], r = R()[id];
+    const id = due[0], r = questionOf(id, reviewOf(id).step);
     return { moduleId: id, mission: J()[id].title, question: r.question, choices: r.choices.slice(), etape: reviewOf(id).step + 1, etapes: REVIEW_GAPS.length };
   }
   function answerReview(moduleId, index) {
-    const r = R()[moduleId];
+    const prev = reviewOf(moduleId), r = questionOf(moduleId, prev.step);
     if (!r) return null;
-    const correct = index === r.answer, prev = reviewOf(moduleId);
+    const correct = index === r.answer;
     saved.reviews[moduleId] = { passed: correct || Boolean(prev.passed), step: prev.step + (correct ? 1 : 0), last: correct, at: Date.now() };
     recordActivity();
     track("review_answer", { module: moduleId, correct, etape: prev.step + 1 });
@@ -398,6 +478,7 @@
   }
 
   window.KenloEngine = { getMission, checkClaims, composeOutput, buildTool, finishMission: finishMissionAndRecord, getProgress,
-                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, reportReuse, recordRealTry, getLevel, getToday, LEVELS, recordTestSession, competence, nextReviewAt,
+                         getTryLinks, getProgramme, getDashboard, loadDemoProfile, loadPlacement, getReview, answerReview, questionOf, reportReuse, recordRealTry, getLevel, getToday, LEVELS, recordTestSession, competence, nextReviewAt,
+                         recordMissionStart, recordMissionResult, hasStamp, flushEvents,
                          mergeProgress, track };
 })();
