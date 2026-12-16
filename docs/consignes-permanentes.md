@@ -75,7 +75,9 @@ Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, s
 
 - Promesse : **« Une astuce IA en 5 minutes, utile dès ta prochaine tâche. »** On vend un geste concret, applicable tout de suite, pas un cours.
 - Sous-titre : chaque mission apprend un geste sur un vrai cas de bureau, pratiqué ici puis refait dans son propre outil d'IA.
-- Le mini-jeu est présenté comme « Ta première astuce ». À la fin, on affiche l'astuce à garder en une phrase, puis le bouton d'inscription « Recevoir l'astuce suivante » (« Rejouer » devient secondaire).
+- Le mini-jeu est présenté comme « Ta première astuce » et se joue pour de vrai, pas en QCM : **« La consigne qui change tout »** (validé le 16/12/2026). Le visiteur écrit librement sa demande à l'IA pour décaler une réunion. La réponse simulée se réécrit en direct. Ce qui manque (destinataire, raison, date, forme) apparaît surligné : à compléter, vague, inventé, trop long. Le score va de 0 à 4.
+- Aucune IA réelle n'est appelée sur la page d'accueil : rien n'est envoyé, pas de coût. On passera à une vraie IA seulement une fois les comptes et le serveur en place (plan technique, étape 5 et suivantes).
+- À 4/4, on affiche l'astuce à garder en une phrase, puis le bouton d'inscription « Recevoir l'astuce suivante ». « Copier ma demande » et « Rejouer » sont secondaires.
 - Les boutons d'inscription disent « Commencer gratuitement », jamais « Créer mon compte ».
 - L'onboarding reprend la même promesse, mot pour mot.
 - À mesurer pendant les tests : part des visiteurs qui finissent le mini-jeu, puis part de ceux qui cliquent sur le bouton qui suit.

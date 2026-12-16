@@ -52,3 +52,4 @@
 | V001 | Vérif | Vérification des faits du contenu jouable (`docs/verification-faits-2026-12.md`) | 14 nuances corrigées, 0 faux | 16/12/2026 |
 | B039 | Brief | Page d'accueil au niveau du produit (démo stylo rouge, 16 parcours, niveaux, Carnet) | Livré, testé | 16/12/2026 |
 | D001 | Décision | Accroche « Une astuce IA en 5 minutes, utile dès ta prochaine tâche » + bouton d'inscription après le mini-jeu | Appliqué, testé | 16/12/2026 |
+| D002 | Décision | Mini-jeu d'accroche « La consigne qui change tout » (texte libre, réponse simulée en direct) à la place du QCM | Appliqué, testé | 16/12/2026 |
