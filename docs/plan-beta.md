@@ -1,5 +1,7 @@
 # Plan de bêta · 30 personnes (arbitré le 11/12/2026)
 
+> **Calendrier mis à jour le 16/12/2026 : voir `docs/plan-vers-la-beta.md`**, qui prime sur ce document en cas de différence.
+
 Sources :
 - les audits du 11/12 (`collab/audits/2026-12-11-audits.md`) ;
 - l'avis 007 (modèle économique) ;

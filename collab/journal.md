@@ -58,3 +58,4 @@
 | D005 | Décision | Test de niveau adaptatif (15 défis, 3 manches, 7 mécaniques, 12 paliers) + pseudo unique + bandeau au bureau | Livré, testé (B040) | 16/12/2026 |
 | D006 | Décision | Test d'entrée court (9 défis) + tests de palier (4 défis, 1 erreur permise) + objectif 2 sessions/jour et « reviens demain » | Livré, testé (B041), publié v31 | 16/12/2026 |
 | D007 | Décision | Audit à 10 profils (B042) + débat + 10 arbitrages ; 120 souhaits couverts, catalogue 235 modules / 18 parcours ; moteur (révisions J2/J7/J21, jour local), test (5 compétences toujours observées), mini-jeu (date conforme aux notes), polices locales, SEO, pages données ; interface (B043) | Livré, testé | 16/12/2026 |
+| D008 | Décision | Plan vers la bêta (5 profils : produit, full stack, cyber/RGPD, pédagogie, recherche utilisateur) : vague 0 le 14/1, vague 1 le 25/1, vague 2 le 1/2 ; e-mail seul, relances manuelles, lot A de 6 missions | Proposé, à valider | 16/12/2026 |
