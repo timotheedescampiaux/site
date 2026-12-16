@@ -33,6 +33,8 @@ Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, s
 - Le niveau doit être **visuel** (échelle, jalons, progression qui s'anime), pas une simple étiquette.
 - *(16/12)* On affiche de l'**XP**, pas des « points » (1 carte obtenue = 10 XP, maîtrisée = 20 XP).
 - *(16/12)* **Les 5 niveaux d'abord**, avec leurs phrases d'origine (« Tu soulèves le capot. Rien ne peut casser. »…). Les 15 échelons ne s'affichent pas comme une règle à 15 jalons : trop d'étapes. Ils se voient discrètement à l'intérieur du niveau en cours (par exemple 3 crans), avec la barre d'XP jusqu'au prochain cran.
+- *(16/12)* Rendu retenu : **« La ligne claire »** (maquette 030 A) — panneau blanc, nom du niveau en grand, 5 repères sur une ligne avec bague dorée, 3 perles de cran, barre d'XP.
+- *(16/12)* **L'illustration du bureau (café, carnet, loupe, crayon) est un attachement du fondateur : on la garde.** Il aime l'avion de papier qui s'envole. Pour la page principale, il cherche une configuration globale disruptive et originale, pas un tableau de bord classique.
 
 ## 4 bis. Le tableau de bord : une seule page, fluide (16/12)
 
