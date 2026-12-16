@@ -90,3 +90,9 @@ summary:hover, .text-link:hover { color:#764607 }
   .intro .plane { animation-name:takeoff }
   @keyframes takeoff { from { transform:translate(-160px,70px) rotate(-15deg) scale(.4) } }
 }
+.result .tip { flex-basis:100%; margin:.8rem 0 .4rem; padding:.6rem .75rem; border-left:4px solid #ffda93; background:rgba(255,255,255,.08); line-height:1.45 }
+.result-actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; flex-basis:100% }
+.result .cta-demo { flex:1 1 14rem; text-align:center; background:#ffda93; color:var(--ink); font-weight:700 }
+.result .replay { background:transparent; color:inherit; border:1px solid currentColor }
+.result .cta-note { flex-basis:100%; margin:.4rem 0 0; font-size:.85rem; opacity:.85 }
+.intro-lead { margin:1.4rem 0 0; max-width:34rem; font-size:1.08rem; line-height:1.5 }

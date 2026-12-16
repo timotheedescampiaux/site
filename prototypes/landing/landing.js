@@ -16,7 +16,12 @@ function playDemo() {
       </div>
       <p role="status" class="feedback"></p>
       <div hidden class="result">${Visuel.stamp("Envoyé sans surprise")}
-        <button>Rejouer</button>
+        <p class="tip"><strong>L’astuce à garder :</strong> avant d’envoyer un texte de l’IA, compare chaque chiffre, date et heure à tes notes.</p>
+        <div class="result-actions">
+          <a class="button cta-demo" href="../onboarding/index.html">Recevoir l’astuce suivante <span aria-hidden="true">→</span></a>
+          <button class="replay">Rejouer</button>
+        </div>
+        <p class="cta-note">Compte gratuit en 30 s · prénom et e-mail</p>
       </div>`,
     choose(index, scene) {
       const feedback = scene.querySelector(".feedback");
@@ -34,11 +39,11 @@ function playDemo() {
       feedback.textContent = "Bien vu ! Tes notes ne précisent pas l’heure.";
       const result = scene.querySelector(".result");
       result.hidden = false;
-      result.querySelector("button").focus({preventScroll:true});
+      result.querySelector(".cta-demo").focus({preventScroll:true});
     }
   });
   const dispose = demo.scene(game, 1, 1, false, () => {});
-  game.querySelector(".result button").onclick = () => {
+  game.querySelector(".result .replay").onclick = () => {
     playDemo();
     game.querySelector("[data-choice]").focus({preventScroll:true});
   };
