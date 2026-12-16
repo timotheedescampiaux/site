@@ -43,6 +43,8 @@ Ces consignes s'appliquent à **chaque page, chaque mission et chaque brief**, s
 - En haut, **« Je veux progresser »** : la prochaine mission, cliquable.
 - Les parcours forment **un seul grand visuel** (infographie avec un petit dessin par parcours), qui sert de tableau de bord global : on y voit tous les parcours et sa progression d'un coup d'œil.
 
+- *(16/12)* **Page principale retenue : « Sous-main »** — toute la page est le bureau (table d'encre, feuille de mission scotchée, post-it de la semaine, café, loupe, avion de papier). La carte des parcours y est un plan papier net et lumineux, jamais grisé ni délavé.
+
 ## 5. Parcours : comprendre à quoi ça sert, sans charger la page
 
 - Au **survol** (ou au toucher sur mobile), une carte de parcours dévoile en bas : l'objectif, ce qu'on va savoir faire, à qui ça sert, un exemple de mission.
