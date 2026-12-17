@@ -16,6 +16,8 @@
 - Pages « Tes données » et mentions légales complétées (champs entre crochets à remplir) ; kit testeur (`docs/kit-testeur/`) et protocole de test à jour.
 - Faits datés n° 8, 9, 10 réglés (`faits-a-verifier.md`).
 
+- **17/12 · [Missions v2](missions-v2.md), D011 et D012.** Garder le tableur et le document. Comparer messagerie et fiche à part. Décider de la suite par famille. **Conflit de calendrier (§ 6 et § 8)** — Le 15/1, il faut terminer 14 missions (8 + 6) sur téléphone et ordinateur. Suspendre aussi m-fil et m-mes-mots laisserait au mieux 12 sur 14. Le lot A reste en place dans ses parcours actuels. Vérifier les 14 fins sur les deux supports. Si une fin manque, le critère reste rouge et le prétest ne permet pas d’ouvrir la vague suivante.
+
 **Reste, et dépend de tes comptes** : domaine, OVHcloud, Supabase (appliquer la migration), Brevo, DPA ; puis connexion réelle, synchronisation, déploiement, en-têtes de sécurité, sauvegardes (4-13/1).
 
 ## 1. Où on en est

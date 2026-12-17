@@ -58,6 +58,21 @@ Il faut cinq séances exploitables et au moins 4 doubles réussites. Sinon, corr
 - **J0 à J14** — Proposer une mission par jour et les révisions dues. Observer les passages de palier. Envoyer les messages manuellement par vague. Relever le réemploi à J2 et J7. Les révisions tombent 2 et 7 jours après chaque mission. Distinguer ces dates des jours depuis l'ouverture de la vague.
 - **8 et 15 février, J14** — Tous passent le post-test de 8 défis dans l'autre forme, avant l'entretien. Garder ce rendez-vous même si la vague continue. Deux semaines minimum prévues. Proposer quatre semaines uniquement si les quatre missions du lot B sont en ligne avant J10 (4 ou 11 février selon la vague). Dans ce cas, ajouter la révision J21 sur un autre contexte et finir à J28, le 22 février ou le 1er mars. Envoyer le questionnaire final une seule fois, à la sortie effective.
 
+### Pilote mail · Tirage au sort avant chaque vague
+
+Les 14 et 15 janvier, faire trois prétests hors des 30. Vérifier à 320 px avec clavier ouvert, puis au clavier seul et au lecteur d’écran. Garder une source accessible et des cibles de 48 px. Vérifier qu’aucune réservation ne précède la réponse. Bloquer la version concernée si une heure est inversée ou si du texte se perd.
+
+Préparer autant de billets « messagerie » que de billets « fiche ». Mélanger et tirer sans remise avant l’essai, indépendamment des formes A et B du pré-test.
+
+- Le 25 janvier, répartir les 10 places **5/5**.
+- Le 1er février, répartir les 20 places **10/10**.
+
+L’animateur force le résultat du tirage à l’ouverture de l’atelier avec `?variante=logiciel` pour la messagerie ou `?variante=fiche` pour la fiche-recette. Le tirage automatique à 50/50 reste stable par navigateur mais ne garantit pas les effectifs. Garder une seule version par personne jusqu’à J2 inclus.
+
+Même invitation, même offre, même note, cinq minutes et même modèle à emporter. Afficher « Simulation locale, aucune IA appelée ». Sur la fiche, déplier l’exemple fixe après le premier essai. Dans la messagerie, laisser rejouer. Une mission suffit à J0. Proposer le stock en option aux deux groupes. S’il manque, retirer cette invitation des deux côtés et indiquer « non mesuré ».
+
+Utiliser uniquement les totaux de la [grille missions v2](kit-testeur/grille-observation-missions-v2.md) pour cette comparaison. À J2, relever les retours avant le cas papier de 90 secondes. Si une version change entre les vagues, publier les résultats séparément.
+
 ## Entretien « montre-moi » à J14, 20 minutes
 
 Inviter quatre volontaires par vague, avec des usages variés, y compris des personnes peu revenues. Vérifier les choix d'accord. Aucune vidéo.
