@@ -120,3 +120,14 @@ Détail et matrice des souhaits : `docs/audit-10-profils-decisions.md`.
 - Découper en sous-parties, 2-3 agents quand c'est utile ; poser seulement les questions bloquantes, avec 2-3 propositions.
 - Claude valide ; ChatGPT fait le visuel et le front ; Claude fait le contenu, le moteur et les faits. Avis de ChatGPT à l'aveugle sur les décisions importantes.
 - Tenir les docs à jour dans le dépôt. Pas de données personnelles, clés ni secrets.
+
+## 6 septies · Missions v2 (17/12/2026)
+
+- Chaque mission s’ouvre dans une application de travail fictive, avec la situation, les pièces et un objectif chiffré toujours visible.
+- Le panneau « Assistant » accepte la saisie libre et propose des suggestions modifiables. La reconnaissance tolère les variantes, les accents et les fautes courantes.
+- Trois niveaux de réponses préparées selon les ingrédients de la demande. Même une demande vague donne un résultat utilisable. Afficher « Réponses simulées : aucune IA n’est appelée ».
+- L’apprenant applique la réponse dans l’app, voit le travail avancer et peut relancer puis remplacer. Le livrable fini donne le tampon. Le score ne bloque jamais une mission d’usage.
+- Les missions d’usage montrent ce que l’IA peut faire pour toi. Vérification, confidentialité, fraude et autres réflexes ont leurs propres scènes au niveau Pratique, dans le même kit.
+- Bureau illustré, papier et sous-main, Literata, Figtree et Kalam. Applications génériques sans marque, mobile dès 320 px, clavier, tutoiement, cas fictifs sans fait daté, environ cinq minutes.
+- Montrer le résultat et ce qui a fait la différence, puis « À toi, pour de vrai » avec la demande copiable et la carte du Carnet. L’essai externe reste facultatif.
+- Les pilotes sont la messagerie, le tableur et la synthèse de décision. Voir [les fiches et le parcours proposé pour les 18 missions](missions-v2.md).
