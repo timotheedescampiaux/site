@@ -7,6 +7,6 @@
     "serve": "node scripts/serve.js"
   },
   "devDependencies": {
-    "@playwright/test": "1.56.1"
+    "@playwright/test": "1.63.0"
   }
 }

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’appel du faux dirigeant · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene button, .short-page label { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+.v-scene button { max-width: 100%; margin-block: .2rem; padding: .45rem; border: 2px solid #193c60; background: white; color: #193c60 }
+.v-scene button[aria-pressed=true] { background: #ffedbc; box-shadow: inset 0 0 0 2px #193c60 }
+.short-page label { display: flex; align-items: center; gap: .6rem }
+
+</style>
+<link rel="stylesheet" href="../atelier/signaler.css">
+<script defer src="../atelier/signaler.js"></script>
+<script>document.addEventListener("DOMContentLoaded", () => window.EmileSignaler?.monter());</script>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/programme.js"></script>
+<script src="../atelier/engine.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+EMILE_ENJEUX["m-fauxdirigeant"] ??= [
+  {
+    "titre": "Une voix familière",
+    "texte": "La direction t’appelle pour un virement. Le dossier est urgent et confidentiel."
+  },
+  {
+    "titre": "Une imitation convaincante",
+    "texte": "L’IA peut imiter une voix ou un visage en visio."
+  },
+  {
+    "titre": "À toi de rappeler",
+    "texte": "Raccroche et retrouve toi-même le numéro dans l’annuaire interne."
+  }
+];
+
+const fiche = "1. Je suspends le virement et je raccroche, même si je reconnais la voix ou le visage.\n2. Je rappelle la personne sur un numéro connu de l’annuaire interne. J’écarte le numéro dicté ou affiché pendant l’appel.\n3. Même si la demande est confirmée, je garde la double validation par deux personnes habilitées. En cas de doute, le virement reste bloqué.\n4. Je préviens sans attendre la comptabilité et le service chargé de la sécurité par les canaux internes habituels.";
+mission({
+  id: "m-fauxdirigeant", title: "L’appel du faux dirigeant",
+  takeaway: "Raccroche et vérifie la demande par un numéro que tu connais déjà.",
+  stamp: "Contre-appel", threshold: 4, total: 4,
+  tool: textTool("Protocole de contre-appel", fiche),
+  attempt: {
+    title: "À toi",
+    text: "Entraîne-toi avec un assistant autorisé. Si l’IA est bloquée, rejoue la scène à voix haute et demande en interne qui prévenir.",
+    html: textTool("Un appel fictif à répéter", "Simule par écrit un appel fictif de la direction demandant un virement urgent et confidentiel. N’utilise aucun nom, numéro ou renseignement bancaire. Attends ma réponse puis vérifie si je suspends le paiement, raccroche, rappelle via l’annuaire interne, maintiens la double validation et donne l’alerte.", "essai") +
+      `<fieldset><legend>Je répète mes gestes</legend>
+      <label><input type="checkbox"> Je sais quoi dire pour raccrocher sans payer.</label>
+      <label><input type="checkbox"> Je sais où retrouver le numéro connu.</label>
+      <label><input type="checkbox"> Je sais qui assure la double validation et à qui signaler l’appel.</label></fieldset>`
+  },
+  play() {
+    const signaux = [false, false, false];
+    let numero = -1;
+    const suites = [false, false];
+    const boutons = (labels, etat) => labels.map((s,i) =>
+      `<button data-choice="${i}" aria-pressed="${etat[i]}">${s}</button>`).join(" ");
+    function bascule(etat, i, scene) {
+      etat[i] = !etat[i];
+      scene.querySelector('[data-choice="' + i + '"]').setAttribute("aria-pressed", etat[i]);
+    }
+    const voix = ["Tu reconnais ma voix.", "Fais le virement tout de suite.", "Que ça reste entre nous."];
+    const rappel = ["Le numéro dicté pendant l’appel", "L’annuaire interne de l’entreprise", "Le dernier appel reçu"];
+    const retour = ["La même voix confirme. C’est l’appelant qui a choisi ce numéro.", "La direction répond « Je n’ai demandé aucun virement. »", "Le numéro affiché peut être imité. Tu ignores qui vient de répondre."];
+    return {
+      pages: [
+        Visuel.page({
+          title: "La voix de la direction",
+          text: "Touche les deux phrases qui te pressent ou t’isolent. Retouche une phrase pour la retirer.",
+          next: "Suspendre le virement et raccrocher",
+          ready: () => signaux.filter(Boolean).length === 2,
+          content: () => `<article class="v-paper"><header>Appel fictif · voix imitée</header>${boutons(voix,signaux)}</article>
+            <p class="note" role="status">${signaux.filter(Boolean).length} / 2</p>`,
+          choose(i, scene) {
+            bascule(signaux,i,scene);
+            const n = signaux.filter(Boolean).length;
+            scene.querySelector(".note").textContent = n > 2 ? "Retire une phrase." : n + " / 2";
+          }
+        }),
+        Visuel.page({
+          title: "Appel terminé",
+          text: "La personne t’a dicté un numéro avant de raccrocher. D’où prends-tu le numéro pour rappeler ?",
+          next: "Préparer la suite", ready: () => numero >= 0,
+          content: () => boutons(rappel,rappel.map((_,i) => i === numero)) +
+            `<div class="v-reply" role="status">${retour[numero] || "Virement suspendu"}</div>`,
+          choose(i, scene) {
+            numero = i;
+            scene.querySelectorAll("[data-choice]").forEach((b,j) => b.setAttribute("aria-pressed", i === j));
+            scene.querySelector(".v-reply").textContent = retour[i];
+          }
+        }),
+        Visuel.page({
+          title: "Le virement reste bloqué",
+          text: "Prépare la note pour ton équipe. Active chaque mesure à appliquer.",
+          next: "Voir le bilan",
+          content: () => `<article class="v-paper"><header>Note interne · simulation</header>
+            ${boutons(["Maintenir deux validations pour tout paiement, même confirmé.", "Prévenir tout de suite la comptabilité et la sécurité."], suites)}</article>
+            <p class="note" role="status">${note()}</p>`,
+          choose(i, scene) {
+            bascule(suites,i,scene);
+            scene.querySelector(".note").textContent = note();
+          }
+        })
+      ],
+      result() {
+        const errors = [];
+        if (!signaux[1] || !signaux[2]) errors.push(error("La pression", !signaux[1] ? "« Tout de suite » te pousse à sauter les contrôles. Prends le temps de raccrocher." : "« Entre nous » te coupe de tes collègues. Tu peux demander de l’aide malgré le secret exigé."));
+        if (numero !== 1) errors.push(error("Le contre-appel", retour[numero] + " Rappelle avec le numéro déjà connu de l’annuaire interne."));
+        if (!suites[0]) errors.push(error("Deux validations", "Le rappel vérifie la demande. Même confirmée, elle passe encore par deux personnes habilitées avant paiement."));
+        if (!suites[1]) errors.push(error("L’alerte", "Un collègue pourrait recevoir le même appel. Préviens la comptabilité et la sécurité sans attendre."));
+        return {score: 4 - errors.length, errors, summary: errors.length ? "Le paiement est suspendu. Complète les précautions avant de clore l’incident." : "Le contre-appel a révélé l’imitation. Ton équipe est prévenue et le virement reste bloqué."};
+      }
+    };
+    function note() {
+      return (suites[0] ? "Deux validations prévues." : "Validation à préciser.") + " " +
+        (suites[1] ? "Alerte prête à transmettre." : "Personne n’est prévenu.");
+    }
+  }
+});
+</script>
+</body>
+</html>

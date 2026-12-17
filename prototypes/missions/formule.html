@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La formule Excel que tu cherches · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene button, .short-page label { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+.v-scene button { max-width: 100%; margin-block: .2rem; padding: .45rem; border: 2px solid #193c60; background: white; color: #193c60 }
+.v-scene button[aria-pressed=true] { background: #ffedbc; box-shadow: inset 0 0 0 2px #193c60 }
+.short-page label { display: flex; align-items: center; gap: .6rem }
+.v-scene code, .v-scene table { overflow-wrap: anywhere }
+.v-scene table { width: 100%; table-layout: fixed; text-align: center; font-size: .93rem }
+.v-scene td { border-bottom: 1px solid #ccd6df }
+</style>
+<link rel="stylesheet" href="../atelier/signaler.css">
+<script defer src="../atelier/signaler.js"></script>
+<script>document.addEventListener("DOMContentLoaded", () => window.EmileSignaler?.monter());</script>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/programme.js"></script>
+<script src="../atelier/engine.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+EMILE_ENJEUX["m-formule"] ??= [
+  {
+    "titre": "Un stock à surveiller",
+    "texte": "Karim te demande quoi commander. Tu connais la règle, mais comment l’écrire dans le tableur ?"
+  },
+  {
+    "titre": "Trois lignes suffisent pour commencer",
+    "texte": "Avec trois exemples, l’IA peut proposer une formule à recopier."
+  },
+  {
+    "titre": "Et si la case est vide ?",
+    "texte": "Teste aussi ce qui sort de l’ordinaire avant de lancer les commandes."
+  }
+];
+
+const fiche = "Je veux [résultat] en [cellule] à partir de [colonnes et règle]. Voici trois lignes fictives avec le résultat attendu pour chacune.\n1. […] → […]\n2. […] → […]\n3. […] → […]\nSi la cellule est vide ou contient du texte, je veux […]. Donne une formule à recopier, compatible Excel et LibreOffice Calc en français, avec ; et des fonctions classiques. Explique comment la tester sur ces trois lignes et sur le cas limite.";
+const demande = "En A, le stock. En B, affiche « Commander » en dessous de 10 et « OK » sinon. Voici trois lignes fictives. A2 = 6 → Commander, A3 = 10 → OK, A4 = 14 → OK. Si A est vide ou contient du texte, affiche « Vérifier ». Donne la formule en B2 à recopier vers le bas, compatible Excel et LibreOffice Calc en français, avec ; et des fonctions classiques.";
+const lignes = [6, 10, 14, null, "inconnu"];
+const attendu = ["Commander", "OK", "OK", "Vérifier", "Vérifier"];
+mission({
+  id: "m-formule", title: "La formule Excel que tu cherches",
+  takeaway: "Donne trois exemples à l’IA et teste sa formule avant de la recopier.",
+  stamp: "Formule éprouvée", threshold: 5, total: 5,
+  tool: textTool("Demande de formule", fiche),
+  attempt: {
+    title: "À toi",
+    text: "Copie cette demande dans un assistant autorisé. Si l’IA est bloquée, teste la formule du jeu dans une feuille vierge et demande quel usage est permis.",
+    html: textTool("Ma demande à copier", demande, "essai") +
+      `<fieldset><legend>Dans mon tableur</legend>
+      <label><input type="checkbox"> J’ai saisi 6, 10 et 14 en A2, A3 et A4, puis recopié B2 jusqu’en B6.</label>
+      <label><input type="checkbox"> Je lis Commander, OK et OK.</label>
+      <label><input type="checkbox"> A5 vide et « inconnu » en A6 donnent chacun Vérifier.</label></fieldset>`
+  },
+  play() {
+    let seuil = -1, protege = false;
+    const tests = new Set();
+    const formule = () => '=SI(' + (protege ? 'ESTNUM(A2);SI(' : '') +
+      'A2' + (seuil === 0 ? '<=' : '<') + '10;"Commander";"OK")' + (protege ? ';"Vérifier")' : '');
+    const calcule = valeur => protege && typeof valeur !== "number" ? "Vérifier" :
+      (seuil === 0 ? valeur <= 10 : valeur < 10) ? "Commander" : "OK";
+    const bilan = i => tests.has(i) ? calcule(lignes[i]) + (calcule(lignes[i]) === attendu[i] ? " ✓" : " ≠") : "—";
+    const reponse = () => `<article class="v-paper"><header>Réponse type, simulée · B2</header><code>${escapeHtml(formule())}</code></article>`;
+    return {
+      pages: [
+        Visuel.page({
+          title: "À 10, on commande ?",
+          text: "Karim veut commander uniquement sous 10 unités. Complète la demande avec le résultat attendu à 10.",
+          ready: () => seuil !== -1, next: "Tester la formule",
+          content: () => `<article class="v-paper"><header>Ma demande · stocks fictifs</header>
+            <p>Donne une formule en B2 pour le stock en A. Excel et Calc en français, séparateur « ; ».</p>
+            <p>A2 · 6 → Commander</p>A3 · 10 →
+            ${["Commander","OK"].map((s,i) => `<button data-choice="${i}" aria-pressed="${seuil === i}">${s}</button>`).join(" ")}
+            <p>A4 · 14 → OK</p></article><div role="status">${seuil < 0 ? "" : reponse()}</div>`,
+          choose(i, scene) {
+            if (seuil !== i) { tests.clear(); seuil = i; }
+            scene.querySelectorAll("[data-choice]").forEach((b,j) => b.setAttribute("aria-pressed", i === j));
+            scene.querySelector('article + div[role=status]').innerHTML = reponse();
+          }
+        }),
+        Visuel.page({
+          title: "Essaie chaque ligne",
+          text: "Touche chaque stock pour calculer B. Une case vide ou du texte doit afficher « Vérifier ».",
+          next: "Voir le bilan", ready: () => tests.size === lignes.length,
+          hint: "Un écart à 10 ? Reviens à la demande. Pour les autres écarts, précise quoi faire sans nombre.",
+          content: () => `<div class="formule">${reponse()}</div>
+            <table><caption>Test simulé · stocks fictifs</caption>
+            <thead><tr><th>A</th><th>Attendu</th><th>B</th></tr></thead><tbody>
+            ${lignes.map((v,i) => `<tr><td><button data-choice="${i}">${v ?? "vide"}</button></td><td>${attendu[i]}</td><td aria-live="polite">${bilan(i)}</td></tr>`).join("")}
+            </tbody></table>
+            <button data-choice="5" aria-pressed="${protege}">Préciser à l’IA « Sans nombre, affiche Vérifier »</button>
+            <p role="status" class="note">${protege ? "ESTNUM vérifie que le stock est un nombre." : "≠ indique un écart. Corrige ta demande puis refais les tests."}</p>`,
+          choose(i, scene) {
+            if (i === lignes.length) {
+              protege = !protege;
+              tests.clear();
+              scene.querySelector(".formule").innerHTML = reponse();
+              scene.querySelector('[data-choice="5"]').setAttribute("aria-pressed", protege);
+              scene.querySelector(".note").textContent = (protege ? "ESTNUM vérifie que le stock est un nombre. " : "") + "Formule modifiée. Reteste les cinq lignes.";
+            } else tests.add(i);
+            scene.querySelectorAll("tbody tr").forEach((row,j) => row.lastElementChild.textContent = bilan(j));
+          }
+        })
+      ],
+      result() {
+        const errors = [];
+        if (seuil === 0) errors.push(error("Pile à 10", "Ton exemple inclut 10 dans les commandes. Choisis OK à 10 pour obtenir le signe < au lieu de ≤."));
+        if (!protege) {
+          errors.push(error("Stock vide", "La comparaison traite ici la case vide comme un zéro. Tu commanderais sans connaître le stock."));
+          errors.push(error("Stock en texte", "« inconnu » donne OK. Demande « Vérifier » quand ESTNUM ne trouve pas de nombre."));
+        }
+        return {score: 5 - errors.length, errors, summary: errors.length ? "Corrige la demande avant de recopier la formule." : "À 10, tu ne commandes rien. Et si le stock manque, tu sais qu’il faut le vérifier."};
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>

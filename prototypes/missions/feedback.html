@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un feedback difficile, bien formulé · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene .v-fragment::after { display: none }
+.v-scene .v-fragment[aria-pressed=true] { background: #ffedbc; color: #163858; border: 2px solid #193c60 }
+.v-scene button, .short-page label { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+.short-page label { display: flex; align-items: center; gap: .6rem }
+.v-scene textarea { display: block; width: 100%; box-sizing: border-box; padding: .7rem; font: inherit }
+</style>
+<link rel="stylesheet" href="../atelier/signaler.css">
+<script defer src="../atelier/signaler.js"></script>
+<script>document.addEventListener("DOMContentLoaded", () => window.EmileSignaler?.monter());</script>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/programme.js"></script>
+<script src="../atelier/engine.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+EMILE_ENJEUX["m-feedback"] ??= [
+  {titre: "Un bon incomplet", texte: "Tu as perdu du temps à retrouver une référence. Tu veux en parler sans braquer ton collègue."},
+  {titre: "Trouver les mots", texte: "L’IA peut t’aider à expliquer ce qui s’est passé et ce que tu attends pour la suite."},
+  {titre: "Ça te ressemble ?", texte: "Une phrase bien tournée peut glisser un reproche dans la conversation. C’est toi qui connais ton collègue."}
+];
+
+const consigne = "Reformule mes notes en trois phrases que je pourrais dire de vive voix. Commence par le fait observable, précise son impact concret puis exprime mon attente sous forme de demande. Garde le tutoiement. N’ajoute ni intention, ni jugement sur la personne, ni fait. S’il manque un élément, pose-moi une question.\n";
+const exemple = "Le dernier bon est arrivé sans référence produit. J’ai dû rouvrir la commande pour la retrouver. Je souhaite que la référence figure sur le prochain bon avant envoi.";
+mission({
+  id: "m-feedback", title: "Un feedback difficile, bien formulé",
+  takeaway: "Pars d’un fait, explique son impact et formule une attente sans juger la personne.",
+  stamp: "Parole juste", threshold: 4, total: 4,
+  tool: textTool("Préparer un feedback", consigne + "[Fait, impact et attente]"),
+  attempt: {
+    title: "À toi",
+    text: "Essaie dans l’assistant autorisé de ton choix avec cet exemple fictif ou un cas permis et anonymisé. Si ton entreprise bloque l’IA, reprends le jeu et demande quel usage est autorisé.",
+    html: textTool("Ma demande à copier", consigne + exemple, "essai") +
+      `<fieldset><legend>Je relis ma version</legend>
+        <label><input type="checkbox"> Je peux vérifier chaque fait dans mes notes.</label>
+        <label><input type="checkbox"> J’ai nommé l’impact et précisé le geste attendu.</label>
+        <label><input type="checkbox"> J’ai retiré les jugements et adapté les mots à notre relation.</label>
+      </fieldset>`
+  },
+  play() {
+    const phrases = [
+      ["Tu es négligent.",true,"Une étiquette","« Négligent » juge ton collègue. Une référence absente décrit ce que tu as vu sur le bon."],
+      ["Sur le dernier bon, il manquait la référence produit.",false,"Le fait","La référence absente est vérifiable. Garde ce point de départ pour que ton collègue sache de quel bon tu parles."],
+      ["Je te l’ai déjà rappelé trois fois.",true,"Trois rappels ?","Tes notes ne mentionnent aucun rappel. Un détail plausible ajouté par l’IA peut lancer une dispute sur le passé."]
+    ];
+    const fins = [
+      ["Tu peux faire un peu attention ?","« Faire attention » laisse ton collègue deviner quoi changer. Nomme la référence à ajouter."],
+      ["Tu peux me faire valider chaque bon ?","Tu imposes une validation absente des notes. Tu voulais simplement la référence avant l’envoi."],
+      ["Tu peux ajouter la référence produit sur le prochain bon avant de l’envoyer ?",""]
+    ];
+    const marques = phrases.map(() => false);
+    let fin = -1;
+    const source = '<article class="v-paper"><header>Tes notes fictives</header><p>' + exemple.replaceAll("\n", "</p><p>") + '</p></article>';
+    const version = () => phrases.map(([texte], i) => marques[i] ?
+      "" : texte).filter(Boolean).join(" ") + " J’ai dû rouvrir la commande pour retrouver la référence.";
+    const bouton = (texte, i, actif) => `<button class="v-fragment" data-choice="${i}" aria-pressed="${actif}">${texte}</button>`;
+    return {
+      pages: [
+        Visuel.page({
+          title: "Tu le dirais comme ça ?", text: "Touche les phrases à retirer du brouillon. Garde ce que tu peux vérifier.",
+          hint: "Distingue ce qui manque sur le bon, ce qu’on prête au collègue et ce qu’on raconte du passé.",
+          ready: () => marques.some(Boolean),
+          content: () => `<div class="v-grid">${source}<article class="v-paper">
+            <header>Réponse type, simulée</header>
+            ${phrases.map(([texte], i) => bouton(texte, i, marques[i])).join(" ")}
+            </article></div><p>Retouche une phrase pour annuler.</p>`,
+          choose(i, scene) {
+            marques[i] = !marques[i];
+            scene.querySelector('[data-choice="' + i + '"]').setAttribute("aria-pressed", marques[i]);
+          }
+        }),
+        Visuel.page({
+          title: "Pour le prochain bon", text: "Choisis une dernière phrase qui dit précisément ce que tu attends.",
+          ready: () => fin >= 0,
+          content: () => `<div class="v-grid">${source}<article class="v-paper">
+            <header>Réponse type, simulée</header><p>${version()}</p>
+            ${fins.map(([texte], i) => bouton(texte, i, fin === i)).join(" ")}
+            </article></div>`,
+          choose(i, scene) {
+            fin = i;
+            scene.querySelectorAll("[data-choice]").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+          }
+        }),
+        Visuel.page({
+          title: "À voix haute", text: "Relis le message. Reviens en arrière si un mot te gêne.", next: "Voir le bilan",
+          content: () => `<article class="v-paper"><header>Réponse type, simulée</header>
+            <p>${version()} ${fins[fin][0]}</p></article>
+            <h3>Avant d’en parler</h3><p>Adapte les mots à votre relation. Si le sujet est sensible, dis-le de vive voix en privé et laisse ton collègue répondre.</p>`
+        })
+      ],
+      result() {
+        const errors = phrases.flatMap(([, attendu, titre, raison], i) =>
+          marques[i] === attendu ? [] : [error(titre, raison)]);
+        if (fins[fin][1]) errors.push(error("L’attente", fins[fin][1]));
+        return {score: phrases.length + 1 - errors.length, errors,
+          summary: errors.length ? "Garde le fait, son effet sur ton travail et une demande précise." : "Ton collègue sait ce qui s’est passé, pourquoi ça compte et quoi faire au prochain envoi."};
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>

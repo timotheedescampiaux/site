@@ -35,7 +35,7 @@ test('Bureau après estimation et transparence des données', async ({ page, isM
   await ouvrir(page, '/atelier/');
   const bureau = page.locator('#bureau');
   expect(await bureau.innerText()).not.toMatch(/\d+\s*%/);
-  await expect(bureau).toContainText('8 missions jouables');
+  await expect(bureau).toContainText(Object.keys(await page.evaluate(() => window.EMILE_JOUABLES)).length + ' missions jouables');
   await expect(page.getByText('Jouables maintenant')).toBeVisible();
   await expect(bureau).toContainText(/Niveau estimé\s*:\s*Autonome/);
   await expect(bureau).toContainText(/Entraînement\s*:\s*\d+ XP/);

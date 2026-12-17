@@ -3263,5 +3263,61 @@ window.EMILE_CARNET = [
   "mission": "m-pilote",
   "palier": "Référent 3",
   "quoi": "Objectif, volontaires, mesure, décision"
+ },
+ {
+  "n": 31,
+  "nom": "Mon mail en plus court",
+  "mission": "m-reformule",
+  "palier": "Découverte 1",
+  "quoi": "Raccourcis ton mail en gardant ton ton et tes réserves."
+ },
+ {
+  "n": 32,
+  "nom": "Le point sur un fil",
+  "mission": "m-fil",
+  "palier": "Découverte 1",
+  "quoi": "Distingue les décisions des propositions et retrouve qui attend quoi."
+ },
+ {
+  "n": 33,
+  "nom": "Avant de commencer",
+  "mission": "m-mes-mots",
+  "palier": "Découverte 1",
+  "quoi": "Écris comme tu parles et contrôle ce que l’IA a compris."
+ },
+ {
+  "n": 34,
+  "nom": "Avant de signer",
+  "mission": "m-ton-metier",
+  "palier": "Découverte 1",
+  "quoi": "Repère ce que le brouillon décide à ta place."
+ },
+ {
+  "n": 35,
+  "nom": "Quel outil choisir ?",
+  "mission": "m-sans-ia",
+  "palier": "Pratique 1",
+  "quoi": "Trie les tâches d’un dossier avant d’ouvrir ton assistant."
+ },
+ {
+  "n": 36,
+  "nom": "Pointer les règlements",
+  "mission": "m-rapprochement",
+  "palier": "Pratique 1",
+  "quoi": "Retrouve deux écarts cachés derrière des totaux identiques."
+ },
+ {
+  "n": 37,
+  "nom": "Préparer un feedback",
+  "mission": "m-feedback",
+  "palier": "Pratique 2",
+  "quoi": "Pars d’un fait, explique son impact et formule une attente sans juger la personne."
+ },
+ {
+  "n": 38,
+  "nom": "Poste partagé, rien derrière toi",
+  "mission": "m-poste-partage",
+  "palier": "Découverte 1",
+  "quoi": "Déconnexion, mot de passe, sessions, historique : 4 gestes"
  }
 ];

@@ -1,8 +1,8 @@
-const { test, expect, largeur, ouvrir } = require('./commun');
+const { test, expect, largeur, ouvrir, inscrire, verifierStockages } = require('./commun');
 const GOOD="Pour ma directrice, en 5 puces, pour décider, uniquement à partir du document sans inventer. Un tableau avec qui et quand. Réponds seulement avec la FAQ, si tu ne sais pas transmets à un conseiller, ton poli, ne demande jamais de données personnelles. Montant en France, sources officielles. Garde le fond, plus court.";
 const placement = page => page.evaluate(() => JSON.parse(localStorage.getItem('emile.onboarding.placement')));
 
-async function repondre(page, d, erreur) {
+async function saisir(page, d, erreur) {
   const zone = page.locator('fieldset');
   const boutons = zone.getByRole('button');
   const saisie = zone.locator('input');
@@ -38,6 +38,10 @@ async function repondre(page, d, erreur) {
       break;
     default: throw new Error('Défi inconnu ' + d.mech);
   }
+}
+
+async function repondre(page, d, erreur) {
+  await saisir(page, d, erreur);
   const valider = page.getByRole('button', { name: 'Valider' });
   await expect(valider).toBeEnabled();
   await valider.click();
@@ -65,22 +69,7 @@ async function jouer(page, nombre, enErreur) {
 
 for (const profil of ['avancé', 'intermédiaire']) {
   test('Inscription depuis la démo et test adaptatif ' + profil, async ({ page }) => {
-    await ouvrir(page, '/landing/');
-    await page.locator('textarea').fill('mail poli à Mme Martin, jeudi 10h, car le devis n est pas prêt');
-    await page.locator('input[name=name]').fill('Test');
-    await page.locator('input[name=email]').fill('test@exemple.fr');
-    await page.locator('.signup .cta-demo').click();
-    const proposition = page.locator('#proposal');
-    await expect(proposition).toHaveText(/^\w{3,20}$/);
-    await expect(proposition).not.toContainText(/test/i);
-    await page.getByRole('button', { name: 'En choisir un autre' }).click();
-    const pseudo = page.locator('input[name=username]');
-    await pseudo.fill('sacha');
-    await expect(page.locator('main')).toContainText('déjà pris');
-    await pseudo.fill('test_044');
-    await expect(page.locator('main')).toContainText('disponible');
-    await largeur(page);
-    await page.locator('form.username .primary').click();
+    await inscrire(page, { depuis: 'landing', prenom: 'TemoinEmile' });
     const commencer = page.getByRole('link', { name: /Commencer le test/ });
     await expect(commencer).toBeVisible();
     await largeur(page);
@@ -97,13 +86,7 @@ for (const profil of ['avancé', 'intermédiaire']) {
 }
 
 test('Palier, échec, reprise après une session, réussite et rappel', async ({ page }) => {
-  await ouvrir(page, '/onboarding/index.html#inscription');
-  await page.locator('#first-name').fill('Test');
-  await page.locator('#email').fill('test@exemple.fr');
-  await page.locator('form .primary').first().click();
-  await page.getByRole('button', { name: 'Garder ce pseudo' }).click();
-  await expect(page.locator('#bureau')).toContainText('Commencer le test');
-  await largeur(page);
+  await inscrire(page, { depuis: 'direct' });
   await ouvrir(page, '/positionnement/');
   await jouer(page, 9, i => i >= 4);
   const avant = (await placement(page)).palier;
@@ -135,4 +118,34 @@ test('Palier, échec, reprise après une session, réussite et rappel', async ({
   await expect(page.locator('#bureau')).toContainText('Objectif du jour atteint');
   await page.locator('.reminder input').check();
   expect(await page.evaluate(() => localStorage.getItem('emile.rappel.v1'))).toBe(jour);
+});
+
+test('Critère 4 · ni adresse ni prénom dans les deux stockages après le test et le retour au bureau', async ({ page }) => {
+  const prenom = 'Zelunatemoina';
+  await inscrire(page, { depuis: 'landing', prenom });
+  await page.getByRole('link', { name: /Commencer le test/ }).click();
+  await jouer(page, 9, () => false);
+  await verifierStockages(page, prenom);
+  await page.getByRole('link', { name: /Aller à mon bureau/ }).click();
+  await expect(page.locator('#bureau')).toContainText('Test fait');
+  await verifierStockages(page, prenom);
+});
+
+test('Pré-test A · huit défis et bilan enregistré', async ({ page }) => {
+  await ouvrir(page, '/positionnement/pre-post.html?forme=A&moment=pre');
+  for (let i = 0; i < 8; i++) {
+    await expect(page.locator('.counter span')).toHaveText('Défi ' + (i + 1) + ' / 8');
+    const defi = await page.evaluate(index => EMILE_FORMES.A[index], i);
+    await expect(page.locator('article h1')).toHaveText(defi.titre);
+    await saisir(page, defi, false);
+    await largeur(page);
+    await page.getByRole('button', { name: i === 7 ? 'Terminer' : 'Suivant', exact: true }).click();
+  }
+  await expect(page.locator('article h1')).toHaveText('Bilan terminé');
+  const bilan = await page.evaluate(() => JSON.parse(localStorage.getItem('emile.prepost.v1')));
+  expect(bilan.pre.forme).toBe('A');
+  expect(Number.isFinite(bilan.pre.theta)).toBe(true);
+  expect(bilan.pre.le).toBeGreaterThan(0);
+  await expect(page.locator('article')).not.toContainText('logit');
+  await expect(page.locator('article')).toContainText('Résultat enregistré');
 });

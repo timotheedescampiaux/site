@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="../atelier/catalogue.js"></script>
   <script defer src="../atelier/programme.js"></script>
+  <script defer src="../atelier/engine.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -73,26 +74,45 @@
   <template id="account">
     <h1></h1>
     <p class="lede"></p>
-    <div class="providers">
-      <button type="button" data-provider="Google">Continuer avec Google</button>
-      <button type="button" data-provider="Apple">Continuer avec Apple</button>
-    </div>
-    <p class="demo">Prototype · Les comptes sont simulés.</p>
-    <p class="divider">ou</p>
+    <p class="demo">Prototype : aucun e-mail n'est envoyé</p>
     <form novalidate>
-      <div id="name-field" class="field">
-        <label for="first-name">Ton prénom (facultatif)</label>
-        <input id="first-name" name="name" autocomplete="given-name" placeholder="Sacha" maxlength="60" aria-describedby="name-help form-error">
-        <small id="name-help">C’est comme ça qu’Émile t’appellera.</small>
-      </div>
       <div class="field">
         <label for="email">Ton e-mail</label>
-        <input id="email" name="email" type="email" autocomplete="email" placeholder="sacha@exemple.fr" maxlength="254" required aria-describedby="email-help form-error">
-        <small id="email-help">Pour retrouver ta progression.</small>
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-help form-error">
+        <small id="email-help">Utilise une adresse fictive pour cet essai.</small>
       </div>
       <p id="form-error" class="error" role="alert"></p>
       <button class="primary" type="submit">Continuer</button>
       <button class="link" type="button" data-go="welcome">Retour à l’accueil</button>
+    </form>
+  </template>
+
+  <template id="verification">
+    <h1>Vérifie ta boîte</h1>
+    <p class="lede">Ouvre le lien magique dans l’e-mail ou saisis le code à 6 chiffres. Si le lien s’ouvre sur un autre appareil, tape le code ici.</p>
+    <p class="demo">Prototype : aucun e-mail n'est envoyé</p>
+    <p>Pour essayer, choisis six chiffres au hasard.</p>
+    <form>
+      <fieldset class="code">
+        <legend>Code à 6 chiffres</legend>
+        <div id="digits"></div>
+      </fieldset>
+      <p class="error" role="alert"></p>
+      <button class="primary">Vérifier le code</button>
+      <button type="button" class="link" id="resend" disabled>Renvoyer le code</button>
+      <p role="status"></p>
+      <button type="button" class="link" id="change-email">Changer d’adresse</button>
+    </form>
+  </template>
+
+  <template id="firstname">
+    <h1>Comment t’appeler ?</h1>
+    <form>
+      <label class="field">Ton prénom (facultatif)
+        <input id="first-name" name="name" autocomplete="off" maxlength="60" aria-describedby="name-help">
+      </label>
+      <p id="name-help">Ton prénom sera oublié dès que tu quitteras cette page.</p>
+      <button class="primary">Continuer vers mon bureau</button>
     </form>
   </template>
 

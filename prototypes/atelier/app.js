@@ -496,7 +496,7 @@ function collection({toolbox, parcours, stampedAt}) {
     const report = t.mission === EMILE_CR2.moduleId;
     const item = toolbox.find(x => x.title === t.nom || x.mission === t.mission ||
       (report && x.title === engine.getMission(EMILE_CR2.id).toolTitle));
-    return {...t, earned: Boolean(item || done.has(t.mission)),
+    return {...t, earned: Boolean(t.offerte || item || done.has(t.mission)),
       text: report ? EMILE_CR2.prompt : item?.text || Carnet.texts[t.mission]};
   });
   const earned = cards.filter(t => t.earned);
@@ -624,6 +624,7 @@ function showNotebook() {
 
 function showReportMission() {
   const cr = EMILE_CR2;
+  engine.recordMissionStart?.(EMILE_JOUABLES[cr.moduleId]?.stamp);
   session?.abort();
   session = new AbortController();
   brandLine.hidden = true;

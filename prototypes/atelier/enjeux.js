@@ -42,5 +42,8 @@ window.EMILE_ENJEUX = {
     { titre: "Douze devis à comparer", texte: "Lire, extraire, mettre au propre : des heures de travail répétitif, qui se découpent bien." },
     { titre: "Plusieurs IA en parallèle", texte: "Des sous-agents lisent chacun un lot en même temps. Tu récupères des fiches prêtes à comparer." },
     { titre: "La qualité vient du brief", texte: "Sans règle commune, l'un rend du HT, l'autre du TTC. Tu vas briefer, lancer, et contrôler." }
-  ]
+  ],
+  "m-ton-metier": [{"titre": "Une livraison en retard", "texte": "Une cliente attend une réponse. Une promesse trop rapide risque de la décevoir une deuxième fois."}, {"titre": "Un premier jet", "texte": "L’IA peut déjà mettre tes excuses en mots."}, {"titre": "Qui signe ?", "texte": "Relis les phrases où elle prend une décision à ta place."}],
+  "m-sans-ia": [{"titre": "Un dossier à boucler", "texte": "Karim attend ton budget et une réponse à une demande de dérogation."}, {"titre": "Une réponse bien tournée", "texte": "L’IA peut rédiger le message une fois les faits établis."}, {"titre": "Avant le brouillon", "texte": "Distingue ce qui se calcule, ce qui se vérifie et ce qui se décide."}],
+  "m-rapprochement": [{"titre": "Tout est payé ?", "texte": "Une relance injustifiée peut coûter un client."}, {"titre": "Un premier tri", "texte": "L’IA peut préparer un tableau des règlements à vérifier."}, {"titre": "Même total, même détail ?", "texte": "Recompte les lignes par référence avant de classer le dossier."}]
 };

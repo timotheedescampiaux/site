@@ -54,11 +54,8 @@ button:enabled:hover { border-color: var(--blue); }
 .note blockquote { font: italic 1.2rem/1.35 var(--serif); }
 .note figcaption { color: var(--ocre-fonce); font-size: .82rem; font-weight: 700; margin-top: .5rem; }
 .reassurance { display: flex; gap: 1.25rem 2.5rem; flex-wrap: wrap; border-top: 1px solid var(--edge); margin: 2rem 0 0; padding: 1rem 0 0 1.1rem; color: var(--muted); font-size: .9rem; }
-.providers { display: grid; gap: .55rem; margin-top: 1.25rem; }
 .demo, small { color: var(--muted); font-size: .85rem; }
 .demo { margin-top: .65rem; }
-.divider { display: flex; align-items: center; gap: .85rem; color: var(--muted); margin: 1rem 0; }
-.divider::before, .divider::after { content: ""; flex: 1; border-top: 1px solid var(--edge); }
 .field { display: grid; gap: .3rem; margin-bottom: .85rem; }
 label { font-weight: 600; }
 input, select { min-width: 0; min-height: 44px; width: 100%; padding: .55rem .65rem; border: 1px solid var(--muted); border-radius: 4px; color: var(--ink); background: var(--paper); }
@@ -127,3 +124,10 @@ summary { min-height: 44px; display: list-item; align-content: center; cursor: p
 .suggestions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: .8rem; }
 .suggestions button { overflow-wrap: anywhere; }
 .username .primary:enabled:not(:hover) { background: var(--ocre-lumiere); }
+
+.demo { padding: .65rem .85rem; background: var(--sand); border-left: 3px solid var(--blue); margin-bottom: 1rem; }
+.code { margin-top: 1rem; }
+#digits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4rem; max-width: 21rem; }
+#digits input { text-align: center; padding-inline: 0; font-size: 1.4rem; }
+#resend:disabled { cursor: default; color: var(--muted); text-decoration: none; }
+#name-help { overflow-wrap: anywhere; margin-bottom: 1rem; }

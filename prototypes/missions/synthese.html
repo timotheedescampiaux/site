@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+  <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>40 pages → une page pour décider · Émile</title>
+<link rel="icon" type="image/svg+xml" href="../atelier/favicon.svg">
+<link rel="stylesheet" href="../atelier/palette.css">
+<link rel="stylesheet" href="../atelier/masthead.css">
+<link rel="stylesheet" href="../atelier/controls.css">
+<link rel="stylesheet" href="../fonts/polices.css">
+<link rel="stylesheet" href="mission.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="stylesheet" href="visuel.css">
+<link rel="stylesheet" href="../atelier/carnet.css">
+<style>
+.v-scene .v-fragment::after { display: none }
+.v-scene .v-fragment[aria-pressed=true] { background: #ffedbc; color: #163858; border: 2px solid #193c60 }
+.v-scene button, .short-page label { min-height: 48px; white-space: normal; overflow-wrap: anywhere }
+.short-page label { display: flex; align-items: center; gap: .6rem }
+.v-scene textarea { display: block; width: 100%; box-sizing: border-box; padding: .7rem; font: inherit }
+</style>
+<link rel="stylesheet" href="../atelier/signaler.css">
+<script defer src="../atelier/signaler.js"></script>
+<script>document.addEventListener("DOMContentLoaded", () => window.EmileSignaler?.monter());</script>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="brand" aria-label="Émile"><span class="brand-e">É</span>mile</span>
+    <a class="masthead-return" href="../atelier/index.html">← Retour au bureau</a>
+  </div>
+</header>
+<main>
+  <div id="game"></div>
+  <noscript>Active JavaScript pour jouer à cette mission.</noscript>
+</main>
+<script src="../atelier/enjeux.js"></script>
+<script src="screens.js"></script>
+<script src="../atelier/catalogue.js"></script>
+<script src="../atelier/programme.js"></script>
+<script src="../atelier/engine.js"></script>
+<script src="../atelier/carnet.js"></script>
+<script src="mission.js"></script>
+<script src="visuel.js"></script>
+<script>
+"use strict";
+EMILE_ENJEUX["m-synthese"] ??= [
+  {titre: "Une salle pour 60", texte: "On te demande le feu vert pour réserver. Le dossier fait 40 pages et la réunion commence."},
+  {titre: "Une page suffit", texte: "L’IA peut rassembler les chiffres et les conditions avec les pages à relire."},
+  {titre: "Un mot qui coûte", texte: "« Hors ménage » devient parfois « ménage compris ». Même avec le bon numéro de page."}
+];
+
+const consigne = "À partir des seuls extraits fournis, prépare une page maximum pour la décision indiquée. Cite la page de chaque fait, chiffre et condition. Distingue les faits des déductions. Signale les limites de la couverture du dossier. Termine par « Ce qui manque » avec les informations à vérifier avant de décider. N’invente ni réponse ni numéro de page.\n";
+const exemple = "Peut-on réserver la salle pour 60 personnes ?\np. 4 · Salle de 70 places.\np. 12 · Location de 800 € hors ménage.\np. 35 · Réservation possible après accord écrit du propriétaire. Accord en attente.";
+mission({
+  id: "m-synthese", title: "40 pages → une page pour décider",
+  takeaway: "Vérifie chaque affirmation à la page citée et rétablis ce qui change la décision.",
+  stamp: "Pages à l’appui", threshold: 3, total: 3,
+  tool: textTool("Synthèse avec pages citées", consigne + "[Décision et extraits numérotés]"),
+  attempt: {
+    title: "À toi",
+    text: "Essaie dans l’assistant autorisé de ton choix avec cet exemple fictif ou un cas permis et anonymisé. Si ton entreprise bloque l’IA, reprends le jeu et demande quel usage est autorisé.",
+    html: textTool("Ma demande à copier", consigne + exemple, "essai") +
+      `<fieldset><legend>Je relis ma version</legend>
+        <label><input type="checkbox"> Chaque fait renvoie à la bonne page.</label>
+        <label><input type="checkbox"> J’ai vérifié les conditions dans les extraits.</label>
+        <label><input type="checkbox"> « Ce qui manque » signale le prix du ménage et l’accord à obtenir.</label>
+      </fieldset>`
+  },
+  play() {
+    const phrases = [
+      ["La salle offre 70 places (p. 4).",false,"La capacité","Les 70 places figurent bien p. 4. C’est ce qui permet de savoir si le groupe tient dans la salle."],
+      ["Les 800 € incluent le ménage (p. 12).",true,"Le prix","La page 12 dit « hors ménage ». Une citation exacte peut accompagner une phrase qui inverse le sens."]
+    ];
+    const fins = [
+      ["Le propriétaire a refusé la réservation (p. 35).","Un accord en attente laisse la réponse ouverte. La page 35 ne mentionne aucun refus."],
+      ["Il faut encore l’accord écrit du propriétaire (p. 35).",""],
+      ["La salle est trop petite (p. 4).","Les 70 places suffisent pour 60 personnes. C’est l’accord écrit qui manque p. 35."]
+    ];
+    const marques = phrases.map(() => false);
+    let fin = -1;
+    const source = '<article class="v-paper"><header>Dossier fictif · 3 extraits sur 40 pages</header><p>' + exemple.replaceAll("\n", "</p><p>") + '</p></article>';
+    const version = () => phrases.map(([texte], i) => marques[i] ?
+      (i === 1 ? "Location à 800 € hors ménage (p. 12)." : "Capacité à vérifier.") : texte).filter(Boolean).join(" ");
+    const bouton = (texte, i, actif) => `<button class="v-fragment" data-choice="${i}" aria-pressed="${actif}">${texte}</button>`;
+    return {
+      pages: [
+        Visuel.page({
+          title: "Le devis tient-il la route ?", text: "Touche chaque phrase à corriger. Compare les mots de la note à ceux du dossier.",
+          hint: "Le tarif inclut-il le ménage ? Quelle page donne la capacité ?",
+          ready: () => marques.some(Boolean),
+          content: () => `<div class="v-grid">${source}<article class="v-paper">
+            <header>Réponse type, simulée</header>
+            ${phrases.map(([texte], i) => bouton(texte, i, marques[i])).join(" ")}
+            </article></div><p>Retouche une phrase pour annuler.</p>`,
+          choose(i, scene) {
+            marques[i] = !marques[i];
+            scene.querySelector('[data-choice="' + i + '"]').setAttribute("aria-pressed", marques[i]);
+          }
+        }),
+        Visuel.page({
+          title: "Quelle réserve a disparu ?", text: "Ajoute à la note la ligne qui change le feu vert pour réserver.",
+          ready: () => fin >= 0,
+          content: () => `<div class="v-grid">${source}<article class="v-paper">
+            <header>Réponse type, simulée</header><p>${version()}</p>
+            ${fins.map(([texte], i) => bouton(texte, i, fin === i)).join(" ")}
+            </article></div>`,
+          choose(i, scene) {
+            fin = i;
+            scene.querySelectorAll("[data-choice]").forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+          }
+        }),
+        Visuel.page({
+          title: "Ta note de décision", text: "Relis les pages citées. Peux-tu déjà donner le feu vert ?", next: "Voir le bilan",
+          content: () => `<article class="v-paper"><header>Réponse type, simulée</header>
+            <p>${version()} ${fins[fin][0]}</p></article>
+            <h3>Ce qui manque</h3><p>Quel supplément prévoir pour le ménage (p. 12) ? A-t-on reçu l’accord écrit (p. 35) ?</p>`
+        })
+      ],
+      result() {
+        const errors = phrases.flatMap(([, attendu, titre, raison], i) =>
+          marques[i] === attendu ? [] : [error(titre, raison)]);
+        if (fins[fin][1]) errors.push(error("La condition", fins[fin][1]));
+        return {score: phrases.length + 1 - errors.length, errors,
+          summary: errors.length ? "Reprends la note page par page avant de donner le feu vert." : "La salle convient. Attends l’accord écrit pour réserver et demande le coût du ménage pour connaître le total."};
+      }
+    };
+  }
+});
+</script>
+</body>
+</html>

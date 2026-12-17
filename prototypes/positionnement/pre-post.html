@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Émile · Bilan de la bêta</title>
+  <link rel="stylesheet" href="../atelier/palette.css">
+  <link rel="stylesheet" href="../fonts/polices.css">
+  <link rel="stylesheet" href="test.css">
+  <style>
+    article { overflow-wrap: anywhere; }
+    .sort button { padding: .5rem; }
+    textarea { width: 100%; }
+  </style>
+</head>
+<body>
+<header><strong>Émile</strong> Bilan de la bêta</header>
+<main></main>
+<noscript>Active JavaScript pour lancer le bilan.</noscript>
+<script src="adaptatif.js"></script>
+<script src="defis.js"></script>
+<script src="formes.js"></script>
+<script>
+"use strict";
+const main = document.querySelector("main");
+const params = new URLSearchParams(location.search);
+const forme = params.get("forme");
+const moment = params.get("moment");
+const scores = [];
+
+function afficher(html) {
+  main.innerHTML = html;
+  main.querySelector("h1").focus();
+  window.scrollTo(0, 0);
+}
+
+function choix(parent, texte, action) {
+  const bouton = document.createElement("button");
+  bouton.textContent = texte;
+  bouton.setAttribute("aria-pressed", "false");
+  bouton.onclick = action;
+  parent.append(bouton);
+  return bouton;
+}
+
+function interaction(d, zone, repondre) {
+  if (d.mech === "prompt" || d.mech === "fix") {
+    const libre = d.mech === "prompt";
+    zone.innerHTML = libre
+      ? '<label>Utilise uniquement des exemples fictifs.<textarea rows="5" autocomplete="off" spellcheck="false"></textarea></label>'
+      : '<label>Montant en euros <input inputmode="decimal" autocomplete="off"></label>';
+    const champ = zone.querySelector("input, textarea");
+    champ.value = d.depart || "";
+    champ.oninput = () => {
+      const valeur = champ.value.trim();
+      const valide = libre ? valeur && valeur !== d.depart : /^\d+([.,]\d+)?$/.test(valeur.replace(/\s/g, ""));
+      repondre(valide ? valeur : null);
+    };
+    return;
+  }
+  if (d.mech === "sort") {
+    const bacs = Array(d.cartes.length).fill(null);
+    d.cartes.forEach(([texte], i) => {
+      const ligne = document.createElement("div");
+      ligne.setAttribute("role", "group");
+      ligne.setAttribute("aria-label", texte);
+      ligne.append(document.createElement("strong"));
+      ligne.firstChild.textContent = texte;
+      zone.append(ligne);
+      const boutons = d.bacs.map((nom, j) => choix(ligne, nom, () => {
+        bacs[i] = j;
+        boutons.forEach((b, k) => b.setAttribute("aria-pressed", j === k));
+        repondre(bacs.includes(null) ? null : bacs);
+      }));
+    });
+    return;
+  }
+
+  const ordre = d.mech === "order";
+  const textes = d.etapes || d.lignes;
+  const selection = [];
+  const boutons = textes.map((texte, i) => choix(zone, texte, () => {
+    const index = selection.indexOf(i);
+    if (index < 0) selection.push(i);
+    else selection.splice(index, 1);
+    boutons.forEach((b, j) => {
+      const rang = selection.indexOf(j) + 1;
+      b.setAttribute("aria-pressed", rang > 0);
+      if (ordre) b.textContent = (rang || "·") + "　" + textes[j];
+    });
+    repondre(selection.length && (!ordre || selection.length === textes.length) ? selection : null);
+  }));
+  // Permutations fixes de même difficulté (même nombre d’inversions).
+  if (ordre) {
+    const indices = forme === "A" ? [2, 4, 0, 1, 3] : [1, 3, 4, 0, 2];
+    indices.forEach(i => zone.append(boutons[i]));
+  }
+}
+
+function jouer() {
+  const serie = EMILE_FORMES[forme];
+  const d = serie[scores.length];
+  const numero = scores.length + 1;
+  afficher(`<div class="counter"><strong>${moment === "pre" ? "Pré-test" : "Post-test"} · ${forme}</strong>
+    <span>Défi ${numero} / ${serie.length}</span></div>
+    <div class="segments"><span class="meter"><i style="width:${100 * numero / serie.length}%"></i></span></div>
+    <article><h1 tabindex="-1">${d.titre}</h1><p><strong>${d.consigne}</strong></p>
+    ${d.source ? "<aside>" + d.source + "</aside>" : ""}
+    <fieldset class="${d.mech}" aria-label="Ta réponse"></fieldset>
+    <button class="primary" disabled>${numero === serie.length ? "Terminer" : "Suivant"}</button></article>`);
+  const suite = main.querySelector(".primary");
+  let reponse;
+  interaction(d, main.querySelector("fieldset"), valeur => {
+    reponse = valeur;
+    suite.disabled = valeur === null;
+  });
+  suite.onclick = () => {
+    suite.disabled = true;
+    scores.push({ b: d.b, score: EmileDefis.scorer(d, reponse) });
+    if (scores.length === serie.length) terminer();
+    else jouer();
+  };
+}
+
+function terminer() {
+  const { theta } = EmilePlacement.estimate(scores);
+  const erreurs = [];
+  try {
+    const cle = "emile.prepost.v1";
+    const bilan = JSON.parse(localStorage.getItem(cle) || "{}");
+    if (!bilan || typeof bilan !== "object" || Array.isArray(bilan)) throw new Error();
+    bilan[moment] = { forme, theta, le: Date.now() };
+    localStorage.setItem(cle, JSON.stringify(bilan));
+  } catch { erreurs.push("Résultat non enregistré sur cet appareil."); }
+  try {
+    const cle = "emile.evenements.v1";
+    const file = JSON.parse(localStorage.getItem(cle) || "[]");
+    file.push({ nom: "prepost", champs: { moment, forme, theta } });
+    localStorage.setItem(cle, JSON.stringify(file));
+  } catch { erreurs.push("Événement non enregistré."); }
+  afficher(`<article><h1 tabindex="-1">Bilan terminé</h1>
+    <p>Merci ! Tes réponses servent à mesurer ce que la bêta t'apporte. Pas de note ici : ton niveau s'affiche dans ton bureau.</p>
+    <p>${erreurs.join(" ") || "Résultat enregistré."}</p>
+    <a class="primary" href="../atelier/index.html">Retour au bureau</a></article>`);
+}
+
+if (["A", "B"].includes(forme) && ["pre", "post"].includes(moment)) jouer();
+else afficher('<article><h1 tabindex="-1">Lien incomplet ou incorrect</h1><p>Utilise le lien fourni pour ton pré-test ou ton post-test.</p></article>');
+</script>
+</body>
+</html>

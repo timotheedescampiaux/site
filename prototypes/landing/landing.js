@@ -18,7 +18,6 @@ const game = document.querySelector("#jeu");
 // que ce qui manque, en le surlignant. Mots-clés élargis après les tests de 18 formulations réelles.
 const START_PROMPT = "Écris un mail pour décaler la réunion.";
 const SOLUTION_PROMPT = "Écris un mail poli de 3 lignes à Mme Martin (société Delmas) pour décaler notre réunion de demain 14 h à jeudi 10 h, car le devis n’est pas encore prêt.";
-const SIGNUP_HANDOFF = "emile.landing.inscription";
 const DAYS = /\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|apres-demain|apres demain|semaine prochaine|(?:le|au) \d{1,2}(?! ?(?:h|:|heures?)\b))\b/g;
 const HOUR = /\b(\d{1,2}) ?(?:h|:|heures?)(?: ?(\d{2}))?\b|\b(dix|neuf|onze|quatorze|quinze|seize) heures?\b/g;
 const WORD_HOURS = { neuf:9, dix:10, onze:11, quatorze:14, quinze:15, seize:16 };
@@ -106,13 +105,11 @@ function playDemo() {
         <h3 class="signup-title">Astuce 2 : repère en 30 s ce que l’IA a inventé</h3>
         <p class="signup-sub">Crée ton compte gratuit pour la débloquer, puis découvre ton niveau.</p>
         <div class="signup-fields">
-          <label>Ton prénom <span class="optional">(facultatif)</span> <input name="name" autocomplete="given-name" maxlength="40"></label>
-          <label>Ton e-mail <input name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="sacha@exemple.fr" required></label>
+          <label>Ton e-mail <input name="email" type="email" autocomplete="off" inputmode="email" maxlength="254" placeholder="test@example.org" required></label>
         </div>
         <p class="signup-error" role="alert"></p>
-        <button class="button cta-demo" type="submit">Commencer gratuitement <span aria-hidden="true">→</span></button>
-        <p class="cta-note">Gratuit pendant la bêta · ton e-mail sert à te connecter et à retrouver ta progression · pas de pub, pas de newsletter · <a href="#questions">Que deviennent mes données&nbsp;?</a></p>
-        <p class="alt-signup"><a href="../onboarding/index.html#inscription">Ou continuer avec Google ou Apple</a></p>
+        <button class="button cta-demo" type="submit">Recevoir mon lien</button>
+        <p class="cta-note">Gratuit, sans carte bancaire. Ton e-mail sert à te connecter et à retrouver ta progression. Pas de pub, pas de newsletter. <a href="#questions">Que deviennent mes données&nbsp;?</a></p>
       </form>
       <div class="result-actions">
         <button type="button" class="copy">Copier ma demande</button>
@@ -184,14 +181,14 @@ function playDemo() {
   root.querySelector(".signup").addEventListener("submit", event => {
     event.preventDefault();
     const form = event.target, error = form.querySelector(".signup-error");
-    const name = form.elements.name, email = form.elements.email;
+    const email = form.elements.email;
     const address = email.value.trim().toLowerCase();
-    [name, email].forEach(field => field.removeAttribute("aria-invalid"));
+    email.removeAttribute("aria-invalid");
     const fail = (message, field) => { error.textContent = message; field.setAttribute("aria-invalid", "true"); field.focus(); };
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test(address)) return fail("Cette adresse semble incomplète. Vérifie le @ et la fin (.fr, .com…).", email);
-    // Prototype : transmis à l'onboarding pour la session seulement, puis effacé là-bas.
-    try { sessionStorage.setItem(SIGNUP_HANDOFF, JSON.stringify({ name: name.value.trim(), email: address })); } catch {}
-    location.href = "../onboarding/index.html";
+    if (!email.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test(address)) return fail("Cette adresse semble incomplète. Vérifie le @ et la fin (.fr, .com…).", email);
+    // TODO Supabase : signInWithOtp({ email }) ici, puis redirection
+    email.value = "";
+    location.href = "../onboarding/index.html#verifier";
   });
   root.querySelector(".copy").onclick = async event => {
     try { await navigator.clipboard.writeText(area.value); event.target.textContent = "Demande copiée ✓"; }

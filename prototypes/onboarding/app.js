@@ -1,12 +1,12 @@
 "use strict";
 
 const screen = document.querySelector("#screen");
-const accountsKey = "emile.onboarding.accounts";
+try { localStorage.removeItem("emile.onboarding.accounts"); } catch {}
 const handoffKey = "emile.onboarding.placement";
 const programme = window.KENLO_PROGRAMME;
-let account;
+let username;
 let answers = [];
-let prefilledEmail = "";
+
 
 function read(storage, key, fallback) {
   try {
@@ -71,80 +71,129 @@ function template(id) {
 
 function showAccount(login = false) {
   const content = template("account");
-  const form = content.querySelector("form");
-  const name = form.elements.name;
+  content.querySelector("h1").textContent = login ? "Connexion" : "Ton e-mail suffit";
+  const section = mount(content);
+  const form = section.querySelector("form");
   const email = form.elements.email;
-  const error = form.querySelector("#form-error");
-  content.querySelector("h1").textContent = login ? "Retrouve ton compte." : "On commence par les présentations.";
-  content.querySelector(".lede").textContent = login ? "Utilise l’adresse ou le bouton de ton inscription." : "Ton e-mail suffit. Ton prénom, si tu veux.";
-  content.querySelector("#name-field").hidden = login;
-  name.disabled = login;
-  email.value = prefilledEmail;
-  prefilledEmail = "";
-
-  function report(message, field) {
-    error.textContent = message;
-    if (field) {
-      field.setAttribute("aria-invalid", "true");
-      field.focus();
-    }
-  }
-
-  function enter(profile, accounts) {
-    account = profile;
-    write("localStorage", accountsKey, [...accounts.filter(item =>
-      item.email !== profile.email || item.provider !== profile.provider), profile]);
-    if (profile.username) openDesk();
-    else showUsername();
-  }
-
-  form.addEventListener("submit", event => {
+  section.querySelector(".lede").textContent = "Un lien magique et un code pour continuer sans mot de passe.";
+  form.onsubmit = event => {
     event.preventDefault();
-    error.textContent = "";
-    [name, email].forEach(field => field.removeAttribute("aria-invalid"));
-    const address = email.value.trim().toLowerCase();
-    if (!email.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test(address)) {
-      report("Cette adresse semble incomplète. Vérifie le @ et la fin (.fr, .com…).", email);
+    if (!email.validity.valid || !/^[^@\s]+@[^@\s]+\.[^@\s.]+$/.test(email.value.trim())) {
+      form.querySelector(".error").textContent = "Cette adresse semble incomplète. Vérifie le @ et la fin (.fr, .com…).";
+      email.setAttribute("aria-invalid", "true");
+      email.focus();
       return;
     }
-    const accounts = read("localStorage", accountsKey, []);
-    const existing = accounts.find(item => item.email === address && !item.provider);
-    if (login && !existing) {
-      report("Aucun compte e-mail trouvé à cette adresse.", email);
-      return;
-    }
-    if (!login && existing) {
-      report("Cette adresse a déjà un compte.", email);
-      error.append(" ", button("Se connecter ?", () => {
-        prefilledEmail = address;
-        showAccount(true);
-      }, "link"));
-      return;
-    }
-    enter(existing ?? { name: name.value.trim(), email: address }, accounts);
-  });
-
-  content.querySelectorAll("[data-provider]").forEach(control => {
-    control.addEventListener("click", () => {
-      const provider = control.dataset.provider;
-      const accounts = read("localStorage", accountsKey, []);
-      const profile = accounts.find(item => item.provider === provider);
-      if (login && !profile) {
-        report(`Aucun compte ${provider} trouvé.`);
-        return;
-      }
-      enter(profile ?? { name: provider === "Google" ? "Sacha" : "Camille", provider }, accounts);
-    });
-  });
-  mount(content);
+    showVerification(login);
+  };
 }
 
-function openDesk() {
-  const {name, username} = account;
-  const placement = account.test || {name, username, level: "Découverte", modules: [], source: "compte"};
-  write("localStorage", handoffKey, placement);
-  write("sessionStorage", handoffKey, placement);
-  location.assign("../atelier/index.html");
+function showVerification(login) {
+  const section = mount(template("verification"));
+  const form = section.querySelector("form");
+  const error = form.querySelector(".error");
+  const cells = Array.from({ length: 6 }, (_, i) => {
+    const cell = document.createElement("input");
+    cell.inputMode = "numeric";
+    cell.autocomplete = i === 0 ? "one-time-code" : "off";
+    cell.setAttribute("aria-label", "Chiffre " + (i + 1));
+    cell.onfocus = () => cell.select();
+    cell.onkeydown = event => {
+      if (event.key === "Backspace" && !cell.value && i) {
+        event.preventDefault();
+        cells[i - 1].value = "";
+        cells[i - 1].focus();
+      }
+    };
+    function distribute(text) {
+      const digits = text.replace(/\s/g, "");
+      const start = digits.length === 6 ? 0 : i;
+      if (!/^\d*$/.test(digits) || start + digits.length > 6) {
+        error.textContent = "Le code doit contenir 6 chiffres.";
+        return;
+      }
+      error.textContent = "";
+      [...digits].forEach((digit, j) => { cells[start + j].value = digit; });
+      if (digits) cells[Math.min(5, start + digits.length)].focus();
+    }
+    cell.onpaste = event => {
+      event.preventDefault();
+      distribute(event.clipboardData.getData("text"));
+    };
+    cell.oninput = () => {
+      const text = cell.value;
+      cell.value = "";
+      distribute(text);
+    };
+    form.querySelector("#digits").append(cell);
+    return cell;
+  });
+
+  const resend = form.querySelector("#resend");
+  let timer;
+  function countdown() {
+    const until = Date.now() + 30000;
+    resend.disabled = true;
+    function update() {
+      const seconds = Math.ceil((until - Date.now()) / 1000);
+      resend.disabled = seconds > 0;
+      resend.textContent = seconds > 0 ? "Renvoyer le code dans " + seconds + " s" : "Renvoyer le code";
+      if (seconds > 0) timer = setTimeout(update, 1000);
+    }
+    update();
+  }
+  countdown();
+  resend.onclick = () => {
+    countdown();
+    cells.forEach(cell => { cell.value = ""; });
+    error.textContent = "";
+    form.querySelector('[role="status"]').textContent = "Renvoi simulé. Tape un nouveau code à 6 chiffres.";
+    cells[0].focus();
+  };
+  form.querySelector("#change-email").onclick = () => {
+    clearTimeout(timer);
+    showAccount(login);
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const missing = cells.find(cell => !/^\d$/.test(cell.value));
+    if (missing) {
+      error.textContent = "Complète les 6 chiffres du code.";
+      missing.focus();
+      return;
+    }
+    clearTimeout(timer);
+    showUsername();
+  };
+}
+
+function showFirstName() {
+  const section = mount(template("firstname"));
+  const form = section.querySelector("form");
+  const firstName = form.querySelector("#first-name");
+  firstName.oninput = () => {
+    const name = firstName.value.trim();
+    section.querySelector("#name-help").textContent = (name ? "Bienvenue, " + name + " ! " : "") +
+      "Ton prénom sera oublié dès que tu quitteras cette page.";
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    firstName.value = "";
+    firstName.oninput();
+    const placement = { username, level: "Découverte", modules: [], source: "compte" };
+    const local = write("localStorage", handoffKey, placement);
+    const session = write("sessionStorage", handoffKey, placement);
+    if (!local && !session) {
+      section.querySelector("#name-help").textContent = "Active le stockage du navigateur pour transmettre ton pseudo.";
+      return;
+    }
+    location.assign("../atelier/index.html");
+  };
+}
+
+function verifierPseudo(p) {
+  // TODO Supabase : appeler la RPC pseudo_libre.
+  return !["emile", "admin", "support", "moderateur", "moderation", "equipe", "contact", "aide"].includes(p.toLowerCase());
 }
 
 function showUsername() {
@@ -153,46 +202,28 @@ function showUsername() {
   const field = form.elements.username;
   const status = form.querySelector("#availability");
   const suggestions = form.querySelector(".suggestions");
-  const reserved = ["emile", "admin", "support", "moderateur", "moderation", "equipe", "contact", "aide"];
   const normalize = text => text.normalize("NFD").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 18);
   const animals = "Lynx Panda Hibou Renard Lion Tigre Castor Lapin Koala Toucan Faucon Loup Chat Ours Aigle Blaireau Dauphin Gecko Colibri Herisson".split(" ");
   const adjectives = "Curieux Agile Vif Sage Calme Rapide Joyeux Discret Malin Serein Libre Habile Hardi Poli Patient Espiegle Vaillant Creatif Paisible Fidele".split(" ");
-  const name = normalize(account.name || "");
-  const bases = animals.flatMap(animal => adjectives.map(adj => animal + adj))
-    .filter(base => !name || !normalize(base).includes(name));
-  const start = Math.floor(Math.random() * bases.length * 90);
-  const base = bases[start % bases.length];
-  const same = item => item.email === account.email && item.provider === account.provider;
-  const used = new Set(read("localStorage", accountsKey, []).map(item => item.username?.toLowerCase()));
-  for (let i = 0; i < bases.length * 90; i++) {
-    const n = (start + i) % (bases.length * 90);
-    const candidate = bases[n % bases.length] + (10 + Math.floor(n / bases.length));
-    if (used.has(candidate.toLowerCase()) || (name && candidate.toLowerCase().includes(name))) continue;
-    field.value = candidate;
-    break;
-  }
+  const base = animals[Math.floor(Math.random() * animals.length)] +
+    adjectives[Math.floor(Math.random() * adjectives.length)];
+  field.value = base + (10 + Math.floor(Math.random() * 90));
 
   function check() {
-    const accounts = read("localStorage", accountsKey, []);
-    const taken = new Set(["sacha", "camille", "lea", "hugo", "nadia"]);
-    for (const item of accounts) {
-      if (!same(item) && item.username) taken.add(item.username.toLowerCase());
-    }
     const value = field.value.toLowerCase();
     let error = "";
     if (!/^[a-z0-9_.]{3,20}$/.test(value)) error = "Vérifie la longueur et les caractères autorisés.";
-    else if (reserved.includes(value)) error = "Ce pseudo est réservé.";
-    else if (taken.has(value)) error = "Ce pseudo est déjà pris.";
+    else if (!verifierPseudo(value)) error = "Ce pseudo est réservé.";
     status.textContent = error || "✓ Ce pseudo est disponible.";
     field.setAttribute("aria-invalid", String(!!error));
     form.querySelector(".primary").disabled = !!error;
     suggestions.replaceChildren();
-    if (!error) return accounts;
+    if (!error) return true;
 
     const stem = normalize(value) || base;
     for (let n = 10; suggestions.childElementCount < 2; n++) {
       const candidate = stem.slice(0, 20 - String(n).length) + n;
-      if (taken.has(candidate)) continue;
+      if (!verifierPseudo(candidate)) continue;
       suggestions.append(button(candidate, () => {
         field.value = candidate;
         check();
@@ -213,16 +244,10 @@ function showUsername() {
     field.focus();
     field.select();
   };
-  if (!field.value) edit.click();
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const accounts = check();
-    if (!accounts) return;
-    account.username = field.value;
-    if (!write("localStorage", accountsKey, [...accounts.filter(item => !same(item)), account])) {
-      status.textContent = "Active le stockage du navigateur pour enregistrer ton pseudo.";
-      return;
-    }
+    if (!check()) return;
+    username = field.value;
     if (window.KenloEngine) window.KenloEngine.track("inscription_terminee");
     else {
       const key = "emile.evenements.v1";
@@ -232,7 +257,7 @@ function showUsername() {
         write("localStorage", key, queue.slice(-200));
       }
     }
-    openDesk();
+    showFirstName();
   });
 }
 
@@ -465,13 +490,9 @@ function finish(skipped = false) {
 }
 
 function showResult(result) {
-  account.result = result;
-  const accounts = read("localStorage", accountsKey, []);
-  write("localStorage", accountsKey, accounts.map(item =>
-    item.email === account.email && item.provider === account.provider ? account : item));
   const level = levels[result.level];
   const ids = result.modules;
-  const placementData = { name: account.name, level: level.name, modules: ids };
+  const placementData = { username, level: level.name, modules: ids };
   write("localStorage", handoffKey, placementData);
   const saved = write("sessionStorage", handoffKey, placementData);
   const content = document.createDocumentFragment();
@@ -528,17 +549,14 @@ screen.addEventListener("click", event => {
   }
 });
 
-// Inscription commencée sur la page d'accueil : on reprend le prénom et l'e-mail saisis là-bas.
-const landingSignup = read("sessionStorage", "emile.landing.inscription", null);
-try { sessionStorage.removeItem("emile.landing.inscription"); } catch {}
-if (landingSignup?.email) {
-  showAccount();
-  const form = screen.querySelector("form");
-  form.elements.name.value = landingSignup.name ?? "";
-  form.elements.email.value = landingSignup.email;
-  form.requestSubmit();
-} else if (location.hash === "#inscription") {
-  showAccount();
-} else {
-  mount(template("welcome"), true, false);
+function start() {
+  if (location.hash === "#verifier") {
+    showVerification(false);
+    screen.querySelector(".lede").textContent = "Ouvre le lien envoyé à l'adresse que tu as indiquée. Tu peux aussi saisir le code à 6 chiffres ici.";
+  } else if (location.hash === "#inscription") {
+    showAccount();
+  } else {
+    mount(template("welcome"), true, false);
+  }
 }
+start();
