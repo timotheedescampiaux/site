@@ -2,16 +2,15 @@
 
 // Seules les bandes alimentent la proposition. Le premier jet reste dans son champ.
 function composerMail(heure, inserer) {
+  const {apercu,champ} = inserer;
+  apercu.hidden = true;
   const bloc = element("section",null,"composition");
   const jet = element("textarea");
   jet.id = "jet";
   jet.rows = 2;
   jet.autocomplete = "off";
   jet.spellcheck = false;
-  jet.oninput = ()=>{
-    jet.style.height = "auto";
-    jet.style.height = jet.scrollHeight+4+"px";
-  };
+  jet.oninput = ajusterChampMail(jet);
   const invite = element("label","Dis ta demande à voix haute ou écris-la ici (facultatif).");
   invite.htmlFor = jet.id;
   const essai = element("div");
@@ -34,7 +33,7 @@ function composerMail(heure, inserer) {
   horaire.hidden = true;
   const demande = element("p");
   demande.setAttribute("role","status");
-  let but, issue;
+  let but, insertion;
   function creneau() {
     return heure===17 ? select.value : piece.checked ? "16" : "";
   }
@@ -49,13 +48,15 @@ function composerMail(heure, inserer) {
     appliquer.disabled = false;
   }
   for (const [id,nom] of [["info","Informer"],["accord","Obtenir un accord"]]) {
-    const b = bouton(nom,()=>{
-      but = id;
-      for (const option of choix.children) option.setAttribute("aria-pressed",String(option===b));
-      actualiser();
-    },"second");
+    const b = bouton(nom,()=>choisir(id),"second");
+    b.value = id;
     b.setAttribute("aria-pressed","false");
     choix.append(b);
+  }
+  function choisir(id) {
+    but = id;
+    for (const option of choix.children) option.setAttribute("aria-pressed",String(option.value===id));
+    actualiser();
   }
   piece.onchange = select.onchange = actualiser;
   const appliquer = bouton("Insérer le brouillon",()=>{
@@ -64,26 +65,43 @@ function composerMail(heure, inserer) {
     const accord = creneau() ? " Pouvez-vous confirmer la livraison à "+creneau()+" h ?" :
       " Pouvez-vous confirmer un créneau ?";
     const texte = "Bonjour,\n"+info+(but==="accord" ? accord : "")+"\nMerci !";
-    if (!inserer(texte)) return;
-    // Les choix ultérieurs ne valent qu’à la prochaine insertion.
-    issue = but==="info" ? "info" : creneau() || "vague";
-    bandes.hidden = true;
-    modifier.hidden = false;
-    inserer.champ.scrollIntoView({block:"center"});
+    // Une annulation conserve la demande et l’intention du brouillon en cours.
+    if (inserer(texte)) {
+      insertion = {but, joint:piece.checked, heure:select.value,
+        issue:but==="info" ? "info" : creneau() || "vague"};
+      resume.textContent = demande.textContent;
+    }
+    afficherBrouillon();
   });
+  function afficherBrouillon() {
+    bandes.hidden = true;
+    apercu.hidden = false;
+    resume.hidden = modifier.hidden = false;
+    champ.oninput();
+    champ.focus();
+    champ.scrollIntoView({block:"center"});
+  }
   appliquer.disabled = true;
   function composer() {
-    essai.hidden = modifier.hidden = true;
+    essai.hidden = resume.hidden = modifier.hidden = apercu.hidden = true;
+    garder.hidden = !insertion;
+    if (insertion) {
+      piece.checked = insertion.joint;
+      select.value = insertion.heure;
+      choisir(insertion.but);
+    }
     bandes.hidden = false;
     titre.focus();
   }
+  const resume = element("p");
+  const garder = bouton("Garder mon brouillon",afficherBrouillon,"second");
   const modifier = bouton("Modifier ma demande",composer,"second");
-  modifier.hidden = bandes.hidden = true;
+  resume.hidden = modifier.hidden = bandes.hidden = true;
   essai.append(element("h3","Avec tes mots"),invite,jet,
     element("p","Ce premier jet reste privé. Seuls tes choix serviront à rédiger."),
     bouton("Composer ma demande",composer));
-  bandes.append(titre,aide,joindre,choix,horaire,demande,appliquer);
-  bloc.append(essai,bandes,modifier);
-  inserer.champ.parentElement.prepend(bloc);
-  return ()=>issue;
+  bandes.append(titre,aide,joindre,choix,horaire,demande,appliquer,garder);
+  bloc.append(essai,bandes,resume,modifier);
+  apercu.before(bloc);
+  return ()=>insertion.issue;
 }

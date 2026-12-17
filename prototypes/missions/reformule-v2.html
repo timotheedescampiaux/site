@@ -16,12 +16,21 @@
 #travail .boite .reception,#travail .boite .volet article,#travail .boite .editeur { display:block }
 #travail .editeur { overflow:visible }
 #travail .envoye { white-space:pre-wrap }
-#travail .composition { background:#edf3f8; padding:12px; margin-bottom:16px }
+#travail .composition { background:#edf3f8; padding:12px; margin-bottom:16px; border-radius:6px }
+.composition h3,.composition p:first-child { margin-top:0 }
+.composition details { margin-bottom:8px }
+.composition summary::before { content:"▸" }
+.composition details[open] summary::before { content:"▾" }
+.composition [role=status]:not(:empty) { border-left:3px solid #bf8733; padding-left:10px }
+#travail .suite:empty { display:none }
+#travail .suite h3 { font-size:1.05rem; line-height:1.45 }
+#travail .suite:not(:empty),#fin { border-top:1px solid var(--rule); padding-top:8px }
+#fin { margin-top:24px }
 #travail label,#travail summary,a { display:flex; align-items:center; gap:8px; min-height:48px; cursor:pointer }
 #travail label:has(select) { display:block }
 select { display:block; width:100%; min-height:48px; margin:6px 0; font:inherit; color:inherit; background:white }
 input { width:22px; height:22px; flex:none }
-textarea { resize:none; overflow:hidden; field-sizing:content; min-height:72px }
+textarea { font-size:max(1rem,16px); resize:none; overflow:hidden; field-sizing:content; min-height:72px }
 #travail :focus-visible,header a:focus-visible { outline:3px solid #ba6710; outline-offset:2px }
 #travail * { scroll-margin-top:110px }
 #travail button { max-width:100% }
@@ -31,6 +40,8 @@ textarea { resize:none; overflow:hidden; field-sizing:content; min-height:72px }
   .reception>strong,.reception time,.reception small,.reception span { display:none }
   #travail .reception button { text-align:center; width:50%; padding:8px 2px }
   #travail .editeur button { font-size:.95rem }
+  #travail .composition button,#travail .suite button,#fin button { width:100% }
+  #travail .reception button[aria-pressed=true] { box-shadow:inset 0 -4px #ffcf7f }
   #objectif { font-size:.95rem }
 }
 </style>
@@ -51,7 +62,7 @@ textarea { resize:none; overflow:hidden; field-sizing:content; min-height:72px }
 <p>Participation · Plume fidèle</p>
 <label for="modele">Adapte les passages entre crochets.</label>
 <textarea id="modele" rows="5" readonly>À partir de [message], demande à [destinataire] de confirmer [créneau disponible] en tenant compte de [contrainte].</textarea>
-<div class="puces"><button id="copier">Copier le modèle</button>
+<div class="puces"><button id="copier" aria-live="polite">Copier le modèle</button>
 <button id="revanche" class="second">Revanche · nouvelle offre</button></div>
 <p>Une mission suffit pour aujourd’hui.</p>
 <a href="../atelier/index.html">Retour au bureau</a>

@@ -62,6 +62,16 @@ if (typeof document==="undefined") {
 } else lancerMessagerie();
 
 function lancerMessagerie() {
+  // Le bureau force parfois la variante sans la transmettre dans le lien.
+  // Ne reporter que ce choix explicite, sans modifier le tirage du navigateur.
+  const origine = new URL(document.referrer || location.href);
+  if (new URLSearchParams(location.search).get("variante")==="logiciel" ||
+      (origine.origin===location.origin && /\/atelier\/(index\.html)?$/.test(origine.pathname) &&
+       origine.searchParams.get("variante")==="logiciel")) {
+    for (const lien of document.querySelectorAll('a[href="../atelier/index.html"]')) {
+      lien.search = "?variante=logiciel";
+    }
+  }
   const stamp = EMILE_JOUABLES["m-reformule"].stamp;
   if (!readPlacement()) KenloEngine.loadDemoProfile();
   KenloEngine.recordMissionStart(stamp);
@@ -70,6 +80,7 @@ function lancerMessagerie() {
   const revanche = document.querySelector("#revanche");
   const copier = document.querySelector("#copier");
   const modele = document.querySelector("#modele");
+  ajusterChampMail(modele);
   let participe = false;
   copier.onclick = async ()=>{
     try {
@@ -136,6 +147,7 @@ function lancerMessagerie() {
       const mention = mail.retouche ? " · résultat déclaré" : "";
       mail.etat = (issue==="info" ? "Information envoyée" : "Confirmation demandée")+mention;
       confirme = false;
+      reception.contexte = "Aucun accord reçu.";
       progres(1);
       const reprendreFournisseur = ()=>{
         conserver();
@@ -144,19 +156,18 @@ function lancerMessagerie() {
         suivi.replaceChildren();
         externe.hidden = suivi.hidden = false;
         etat.envois.length = 0;
+        reception.contexte = "En attente de nouvelles.";
         progres(0);
         reprendre();
       };
       const ouvrir = bouton("Ouvrir la réponse du fournisseur",()=>{
         ouvrir.remove();
         confirme = issue===String(heure);
+        if (confirme) reception.contexte = "Accord reçu pour "+heure+" h.";
         const refus = issue==="15" ? "Je ne propose pas 15 h. " :
           issue==="9" ? "9 h ne convient pas à votre quai. " : "";
         recevoir((confirme ? "Confirmé · Je réserve "+heure+" h." :
           refus+"Quel créneau dois-je réserver ?")+mention);
-        const reponse = externe.querySelector("article h3:last-of-type");
-        reponse.tabIndex = -1;
-        reponse.focus();
       });
       actions(suivi,mail.etat,ouvrir,bouton("Prévenir la réception",suivant),
         bouton("Reprendre le fournisseur",reprendreFournisseur,"second"));
@@ -174,7 +185,6 @@ function lancerMessagerie() {
       externe.hidden = suivi.hidden = true;
       interne = element("div");
       suite.before(interne);
-      reception.contexte = confirme ? "Accord reçu pour "+heure+" h." : "Aucun accord reçu.";
       const rediger = Messagerie.etape(interne,etat,reception);
       rediger(confirme ? "Bonjour, le fournisseur confirme la livraison à "+heure+" h. Préparez le quai pour cette heure." :
         "Bonjour, la livraison reste à confirmer. Je vous préviendrai dès que le créneau sera fixé.");
@@ -201,7 +211,7 @@ function lancerMessagerie() {
     }
     function prevenu(mail,{reprendre}) {
       const annonce = mail.retouche ? mail.intention==="ok" : confirme;
-      const declare = mail.retouche || etat.envois[0].retouche;
+      const declare = mail.retouche && !etat.envois[0].retouche;
       const constat = annonce && !confirme ? "Tu annonces une livraison sans avoir reçu d’accord." :
         !annonce && confirme ? "Tu laisses l’équipe en attente malgré l’accord reçu." :
         confirme ? "La réception connaît le créneau convenu." : "La réception sait que le créneau reste ouvert.";
@@ -211,13 +221,13 @@ function lancerMessagerie() {
         KenloEngine.recordMissionResult({stamp,score:1,total:1,earned:true});
       }
       fin.hidden = false;
-      actions(suite,(declare ? "Résultat déclaré · " : "")+constat,
+      actions(suite,etat.envois[0].etat+(declare ? " · résultat déclaré" : "")+" · "+constat,
         bouton("Corriger la réception",()=>{
           fin.hidden = true;
           progres(1);
           etat.envois.length = 1;
           reprendre();
-          suite.replaceChildren(retourFournisseur());
+          suite.replaceChildren(element("h3",etat.envois[0].etat+" · "+reception.contexte),retourFournisseur());
         },"second"),retourFournisseur());
     }
   }

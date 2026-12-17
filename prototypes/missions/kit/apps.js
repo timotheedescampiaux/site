@@ -1,4 +1,20 @@
 "use strict";
+// Un seul défilement, même sans prise en charge de field-sizing.
+function ajusterChampMail(champ) {
+  function ajuster() {
+    champ.style.height = "auto";
+    champ.style.height = champ.scrollHeight+4+"px";
+  }
+  let largeur;
+  new ResizeObserver(([{contentRect}])=>{
+    if (contentRect.width && largeur!==contentRect.width) {
+      largeur = contentRect.width;
+      ajuster();
+    }
+  }).observe(champ);
+  return ajuster;
+}
+
 const Messagerie = {
   nom:"Messagerie",
   etape(zone,s,e,suivant) {
@@ -33,11 +49,10 @@ const Messagerie = {
       const mail = {nom:e.nom,texte:champ.value.trim(),retouche:champ.value!==champ.defaultValue};
       if (mail.retouche && e.intentions) mail.intention = intention.value;
       s.envois[index] = mail;
-      liste.children[index+1].querySelector("small").textContent = "Répondu";
       champ.oninput();
       if (e.apresEnvoi) {
-        lire(e);
         e.apresEnvoi(mail,{recevoir,reprendre,suivant});
+        lire(e);
         return;
       }
       editeur.classList.add("depart");
@@ -53,24 +68,24 @@ const Messagerie = {
       champ.oninput();
       champ.focus();
     },"second");
+    const ajuster = e.intentions ? ajusterChampMail(champ) : null;
     function actualiser() {
       precision.hidden = !e.intentions || champ.value===champ.defaultValue || !champ.value.trim();
       effacer.disabled = !champ.value.trim() || champ.readOnly;
       envoi.disabled = effacer.disabled || (!precision.hidden && !intention.value);
       annuler.disabled = champ.readOnly || champ.value===champ.defaultValue;
-      if (e.intentions) {
-        champ.style.height = "auto";
-        champ.style.height = champ.scrollHeight+4+"px";
-      }
     }
     intention.onchange = actualiser;
     champ.oninput = ()=>{
+      ajuster?.();
       intention.value = "";
       actualiser();
     };
     champ.oninput();
     outils.append(envoi,annuler,effacer);
-    editeur.append(element("strong","À · "+e.nom),champ,precision,outils);
+    const apercu = element("div");
+    apercu.append(element("strong","À · "+e.nom),champ,precision,outils);
+    editeur.append(apercu);
     volet.append(retour,lecture,repondre,editeur);
     boite.append(liste,volet);
     zone.append(boite);
@@ -79,28 +94,32 @@ const Messagerie = {
       boite.dataset.vue = mode;
       if (!e.intentions && tailleAssistant.matches) boite.scrollIntoView({block:"start"});
     }
-    function lire(mail,apercu=false) {
-      if (!apercu) s.lus.add(mail);
+    function lire(mail,sansLecture=false) {
+      if (!sansLecture) s.lus.add(mail);
       const restants = e.boite.length-s.lus.size;
       compteur.textContent = "Réception · "+restants+" non lu"+(restants>1?"s":"");
       e.boite.forEach((m,i)=>{
         const b = liste.children[i+1];
         b.setAttribute("aria-pressed",String(m===mail));
         b.classList.toggle("nonlu",!s.lus.has(m));
+        b.querySelector("small").textContent = s.envois[i] ? "✓ Répondu" : m.message;
       });
       lecture.replaceChildren(element("h2",mail.sujet),element("strong","De · "+mail.nom),
         element("p",mail.message),element("div",mail.contexte,"pense"));
       const envoye = s.envois[e.boite.indexOf(mail)];
       if (envoye) lecture.append(element("h3",envoye.etat || "Répondu"),element("div",envoye.texte,"envoye"));
-      else if (mail!==e) lecture.append(bouton("Continuer avec "+e.nom,()=>lire(e),"second"));
       if (envoye?.reponse) lecture.append(element("h3","Réponse simulée · "+mail.nom),element("p",envoye.reponse));
+      if (mail!==e) lecture.append(bouton("Continuer avec "+e.nom,()=>{
+        lire(e);
+        liste.children[e.boite.indexOf(e)+1].focus();
+      },"second"));
       repondre.hidden = editeur.hidden = mail!==e || champ.readOnly;
-      if (!apercu) vue("lecture");
+      if (!sansLecture) vue("lecture");
     }
     e.boite.forEach((mail,i)=>{
       const b = bouton("",()=>lire(mail),"second");
       b.append(element("time",["09:42","09:31","09:18"][i]),element("strong",mail.nom),
-        element("span",mail.sujet),element("small",s.envois[i]?"✓ Répondu":mail.message));
+        element("span",mail.sujet),element("small"));
       liste.append(b);
     });
     boite.dataset.vue = "liste";
@@ -108,19 +127,13 @@ const Messagerie = {
     if (e.intentions) {
       retour.hidden = true;
       repondre.remove();
-      let largeur;
-      new ResizeObserver(([entry])=>{
-        if (entry.contentRect.width && largeur!==entry.contentRect.width) {
-          largeur = entry.contentRect.width;
-          actualiser();
-        }
-      }).observe(champ);
     }
     function recevoir(texte) {
       s.envois[e.boite.indexOf(e)].reponse = texte;
       lire(e);
-      lecture.tabIndex = -1;
-      lecture.focus();
+      const titre = lecture.querySelector("h3:last-of-type");
+      titre.tabIndex = -1;
+      titre.focus();
     }
     function reprendre() {
       envoi.disabled = champ.readOnly = false;
@@ -132,16 +145,18 @@ const Messagerie = {
     }
     function inserer(texte) {
       if (champ.readOnly) return false;
-      if (champ.value && champ.value!==champ.defaultValue &&
+      if (champ.value!==champ.defaultValue &&
           !window.confirm("Remplacer ton texte retouché par le nouveau brouillon ?")) return false;
       lire(e);
       vue("edition");
       champ.readOnly = false;
+      apercu.hidden = false;
       champ.defaultValue = champ.value = texte;
       champ.oninput();
       champ.focus();
       return true;
     }
+    inserer.apercu = apercu;
     inserer.champ = champ;
     return inserer;
   },
