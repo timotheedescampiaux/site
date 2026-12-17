@@ -132,3 +132,8 @@ Les prix sont des hypothèses des rapports 1, 3 et 5. Les heures comprennent ici
 1. **Quel temps protéger pendant les cours ?** A · 7 h par semaine avec décalage si nécessaire (**recommandé**). B · 4 h avec entretiens acheteurs repoussés après J14 et vagues à replanifier.
 2. **Quel premier prix défendre ?** A · Kit autonome à 300 € HT (**recommandé**). B · Séance coanimée à 750 € HT du rapport 1 si l’école finance explicitement la présence.
 3. **Que faire si seule une ETI signe ?** A · Un atelier plafonné à dix heures avec relais interne (**recommandé**). B · Attendre une école si les études empêchent de tenir le suivi à J21.
+
+
+## Décision du fondateur (17/12/2026, D014)
+
+« On ne vend pas en B2B pour l'instant. On fait le produit d'abord. » Les actions commerciales ci-dessus sont suspendues : entretiens acheteurs, page d'offre, kit à 300 €, atelier ETI, test d'abonnement. Restent en vigueur le verdict de conception, le plan J+30 hors entretiens, les règles de décision de la bêta et les arrêts ou reports.
