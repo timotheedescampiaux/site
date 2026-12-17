@@ -1,0 +1,77 @@
+.parcours-guide {
+  box-sizing:border-box;
+  max-width:46rem;
+  margin:auto;
+  padding:clamp(12px,4vw,32px);
+  background:var(--papier,#fff9ed);
+  color:var(--encre-900,#102942);
+  line-height:1.48;
+  overflow-wrap:anywhere;
+  box-shadow:0 8px 22px #071b3233;
+}
+.parcours-guide * { box-sizing:border-box; scroll-margin-block:12px }
+.parcours-guide [hidden] { display:none!important }
+.parcours-guide > strong { color:var(--ocre-fonce,#743e15) }
+.parcours-guide h1 { margin:.4em 0; font-family:var(--serif,Georgia,serif) }
+.parcours-guide .parcours-etape {
+  padding:.75em;
+  background:#102942;
+  color:white;
+  font-size:1.1rem;
+  border-radius:4px;
+}
+.parcours-guide :is(button,a,summary,label) {
+  min-height:48px;
+  max-width:100%;
+  white-space:normal;
+  cursor:pointer;
+}
+.parcours-guide :is(a,label) { display:inline-flex; align-items:center }
+.parcours-guide summary { padding:12px 0; font-weight:bold }
+.parcours-guide button {
+  font:inherit;
+  font-weight:bold;
+  border:1px solid transparent;
+  border-radius:6px;
+  background:#e6b463;
+  color:#201807;
+  padding:10px 14px;
+}
+.parcours-guide button.second {
+  background:transparent;
+  color:#153552;
+  border-color:currentColor;
+}
+.parcours-guide :focus-visible { outline:3px solid #1761a3; outline-offset:2px }
+.parcours-guide :is(.parcours-source,.parcours-resultat) {
+  padding:12px;
+  margin:12px 0;
+  background:#ffedbc;
+  border-left:4px solid #b57827;
+}
+.parcours-guide .parcours-resultat {
+  background:#eaf2fa;
+  color:#123e72;
+  border-color:currentColor;
+}
+.parcours-guide .parcours-production h3 { margin:0 0 8px }
+.parcours-guide .parcours-recu { border-top:1px dashed #8296aa; margin-top:16px }
+.parcours-guide .parcours-participation strong {
+  display:inline-block;
+  padding:4px 8px;
+  border:3px double currentColor;
+  color:#814314;
+  border-radius:6px;
+}
+.parcours-guide .parcours-recu textarea {
+  width:100%;
+  background:white;
+  overflow:auto;
+  font:inherit;
+  padding:8px;
+}
+.parcours-guide .parcours-essai fieldset { min-width:0; border:0; margin:12px 0; padding:0 }
+.parcours-guide .parcours-essai legend { font-weight:bold; max-width:100% }
+.parcours-guide .parcours-essai label { display:flex; flex-wrap:wrap; gap:8px }
+.parcours-guide .parcours-essai input { width:20px; height:20px; margin:0; accent-color:#153552 }
+.parcours-guide .parcours-essai input:not(:checked) ~ strong { display:none }

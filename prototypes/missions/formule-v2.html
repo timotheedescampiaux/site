@@ -4,15 +4,25 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Repère quoi commander · Émile</title>
+<title>Une formule pour cinq articles · Émile</title>
 <link rel="icon" href="../atelier/favicon.svg">
 <link rel="stylesheet" href="../fonts/polices.css">
 <link rel="stylesheet" href="../atelier/palette.css">
 <link rel="stylesheet" href="../atelier/carnet.css">
 <link rel="stylesheet" href="kit/apps.css">
+<link rel="stylesheet" href="kit/parcours.css">
+<style>
+.parcours-travail button { display:block; margin-block:8px }
+.parcours-travail button[aria-pressed=true] { background:#eaf2fa }
+.parcours-travail button.modifier { border:none; text-decoration:underline; padding-inline:0 }
+.parcours-travail td:last-child { outline:none }
+.parcours-travail .achats td:last-child[data-achat] { background:#cbe5f8; font-weight:bold; text-decoration:underline }
+.parcours-travail code { overflow-wrap:anywhere; white-space:normal }
+@media(max-width:420px) { .parcours-travail :is(th,td) { padding:10px 2px } }
+</style>
 </head>
 <body>
-<header><span><b>É</b>mile</span><a href="../atelier/index.html">← Retour au bureau</a></header>
+<header><span><b>É</b>mile</span></header>
 <main id="game"><noscript>Active JavaScript pour jouer.</noscript></main>
 <script src="../atelier/catalogue.js"></script>
 <script src="../atelier/programme.js"></script>
@@ -23,7 +33,9 @@
 <script src="kit/apps.js"></script>
 <script src="kit/assistant.js"></script>
 <script src="kit/objectif.js"></script>
+<script src="kit/parcours.js"></script>
 <script src="kit/mission-v2.js"></script>
+<script src="kit/stock-guide.js"></script>
 <script src="kit/formule.js"></script>
 </body>
 </html>

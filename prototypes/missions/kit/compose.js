@@ -1,107 +1,109 @@
 "use strict";
 
-// Seules les bandes alimentent la proposition. Le premier jet reste dans son champ.
-function composerMail(heure, inserer) {
-  const {apercu,champ} = inserer;
-  apercu.hidden = true;
-  const bloc = element("section",null,"composition");
-  const jet = element("textarea");
-  jet.id = "jet";
-  jet.rows = 2;
-  jet.autocomplete = "off";
-  jet.spellcheck = false;
-  jet.oninput = ajusterChampMail(jet);
-  const invite = element("label","Dis ta demande à voix haute ou écris-la ici (facultatif).");
-  invite.htmlFor = jet.id;
-  const essai = element("div");
-  const bandes = element("div");
-  const titre = element("h3","Ta demande au fournisseur");
-  titre.tabIndex = -1;
-  const aide = element("details");
-  aide.open = heure===16;
-  aide.append(element("summary","Un indice"),"Que sait le fournisseur sur le quai ? Qu’attends-tu de lui ?");
-  const piece = element("input");
-  piece.type = "checkbox";
-  const joindre = element("label");
-  joindre.append(piece,"Joindre la note du quai");
-  const choix = element("div",null,"puces");
-  const horaire = element("label","Créneau à demander");
-  const select = element("select");
-  select.append(new Option("Sans précision",""));
-  for (const h of [9,15,17]) select.append(new Option(h+" h",String(h)));
-  horaire.append(select);
-  horaire.hidden = true;
-  const demande = element("p");
-  demande.setAttribute("role","status");
-  let but, insertion;
-  function creneau() {
-    return heure===17 ? select.value : piece.checked ? "16" : "";
+window.Courrier = (() => {
+  function el(tag, texte, classe) {
+    const n = document.createElement(tag);
+    if (texte) n.textContent = texte;
+    if (classe) n.className = classe;
+    return n;
   }
-  function actualiser() {
-    horaire.hidden = heure!==17 || but!=="accord";
-    if (!but) return;
-    const objet = creneau() ? "la livraison à "+creneau()+" h" : "un créneau";
-    const action = but==="accord" ? "demande-lui de confirmer "+objet :
-      piece.checked ? "informe-le de nos disponibilités" : "accuse réception de son message";
-    demande.textContent = "Réponds au fournisseur à partir de son offre. "+
-      (piece.checked ? "En tenant compte de la note jointe, " : "Avec la seule offre, ")+action+".";
-    appliquer.disabled = false;
+
+  function bouton(texte, action, secondaire = false) {
+    const b = el("button", texte, secondaire ? "second" : "");
+    b.type = "button";
+    b.onclick = action;
+    return b;
   }
-  for (const [id,nom] of [["info","Informer"],["accord","Obtenir un accord"]]) {
-    const b = bouton(nom,()=>choisir(id),"second");
-    b.value = id;
-    b.setAttribute("aria-pressed","false");
-    choix.append(b);
+
+  function ouvrir(n) {
+    n.tabIndex = -1;
+    n.focus();
+    n.scrollIntoView({block:"nearest"});
   }
-  function choisir(id) {
-    but = id;
-    for (const option of choix.children) option.setAttribute("aria-pressed",String(option.value===id));
-    actualiser();
-  }
-  piece.onchange = select.onchange = actualiser;
-  const appliquer = bouton("Insérer le brouillon",()=>{
-    const contrainte = heure===16 ? "Le quai est libre à 16 h." : "Le quai ouvre à 15 h.";
-    const info = piece.checked ? contrainte : "Nous avons bien reçu vos deux propositions.";
-    const accord = creneau() ? " Pouvez-vous confirmer la livraison à "+creneau()+" h ?" :
-      " Pouvez-vous confirmer un créneau ?";
-    const texte = "Bonjour,\n"+info+(but==="accord" ? accord : "")+"\nMerci !";
-    // Une annulation conserve la demande et l’intention du brouillon en cours.
-    if (inserer(texte)) {
-      insertion = {but, joint:piece.checked, heure:select.value,
-        issue:but==="info" ? "info" : creneau() || "vague"};
-      resume.textContent = demande.textContent;
+
+  function choix(zone, question, options, appliquer, cible) {
+    const groupe = el("fieldset");
+    const titre = el("legend", question);
+    groupe.append(titre);
+    const retour = el("div");
+    retour.setAttribute("role", "status");
+    const actions = el("div");
+    for (const [valeur, texte] of Object.entries(options)) {
+      const ligne = el("label");
+      const radio = el("input");
+      radio.type = "radio";
+      radio.name = "courrier";
+      radio.value = valeur;
+      radio.autocomplete = "off";
+      radio.onchange = () => {
+        actions.replaceChildren();
+        appliquer(valeur, retour, actions);
+      };
+      ligne.append(radio, el("span", texte), el("strong", "✓ Choisi"));
+      groupe.append(ligne);
     }
-    afficherBrouillon();
-  });
-  function afficherBrouillon() {
-    bandes.hidden = true;
-    apercu.hidden = false;
-    resume.hidden = modifier.hidden = false;
-    champ.oninput();
-    champ.focus();
-    champ.scrollIntoView({block:"center"});
+    zone.append(groupe, retour, actions);
+    ouvrir(cible || titre);
   }
-  appliquer.disabled = true;
-  function composer() {
-    essai.hidden = resume.hidden = modifier.hidden = apercu.hidden = true;
-    garder.hidden = !insertion;
-    if (insertion) {
-      piece.checked = insertion.joint;
-      select.value = insertion.heure;
-      choisir(insertion.but);
+
+  function monter(zone, parcours, suite) {
+    const offre = "Fournisseur · Nous pouvons livrer à 9 h ou à 16 h. Quelle heure vous convient ?";
+    const note = "Note interne · Quai libre à 16 h";
+    const lue = "Note lue par l’Assistant · Aucun fichier joint au mail";
+    const demande = "Réponds au fournisseur que le quai est libre à 16 h.";
+    const papier = el("div", null, "parcours-source");
+    papier.append(el("strong", note), el("p", "Seule l’heure figurera dans le mail."),
+      bouton("Donner la note à l’Assistant", reprendre));
+    zone.replaceChildren(el("strong", "Déjà lu par l’Assistant"), el("p", offre), papier);
+
+    function reprendre() {
+      parcours.etape(2);
+      const confirmation = el("p", lue);
+      zone.replaceChildren(el("p", offre), el("div", note, "parcours-source"),
+        confirmation, el("strong", "Ta demande à l’Assistant"), el("p", demande));
+      choix(zone, "Quelle réponse attends-tu du fournisseur ?", {
+        lecture:"Un accusé de lecture", accord:"Un accord pour 16 h"
+      }, (intention, retour, actions) => {
+        const instruction = intention === "accord"
+          ? "Demande de confirmer la livraison à cette heure." : "Demande un accusé de lecture.";
+        retour.textContent = instruction;
+        actions.append(bouton("Rédiger le mail", () => rediger(intention, instruction)));
+      }, confirmation);
     }
-    bandes.hidden = false;
-    titre.focus();
+
+    function rediger(intention, instruction) {
+      parcours.etape(3);
+      zone.replaceChildren(el("strong", "Offre + disponibilité → un mail prêt à relire"));
+      const source = el("div");
+      source.append(el("p", offre), el("p", note), el("p", instruction));
+      const resultat = el("div");
+      const corps = el("p", "Bonjour, le quai est libre à ");
+      corps.append(el("u", "16 h"), ". Pouvez-vous ");
+      if (intention === "accord") corps.append(el("u", "confirmer"), " la livraison à cette heure ? Merci !");
+      else corps.append("me ", el("u", "dire"), " si vous avez ", el("u", "lu"), " ce message ? Merci !");
+      resultat.append(el("strong", "À · Fournisseur"), el("p", "Objet · Livraison"),
+        el("small", "Brouillon · Rien envoyé"), corps);
+      parcours.produire(source, resultat);
+      zone.append(bouton("Modifier ce choix", reprendre, true));
+      suite({intention, texte:corps.textContent});
+    }
+    return reprendre;
   }
-  const resume = element("p");
-  const garder = bouton("Garder mon brouillon",afficherBrouillon,"second");
-  const modifier = bouton("Modifier ma demande",composer,"second");
-  resume.hidden = modifier.hidden = bandes.hidden = true;
-  essai.append(element("h3","Avec tes mots"),invite,jet,
-    element("p","Ce premier jet reste privé. Seuls tes choix serviront à rédiger."),
-    bouton("Composer ma demande",composer));
-  bandes.append(titre,aide,joindre,choix,horaire,demande,appliquer,garder);
-  bloc.append(essai,bandes,resume,modifier);
-  apercu.before(bloc);
-  return ()=>insertion.issue;
-}
+
+  function essai(parcours) {
+    const bloc = parcours.essai([
+      "Nouvelle livraison · Offre à 9 h ou 17 h. Le quai ouvre à 15 h. Quelle heure faire confirmer ?",
+      "Avant la réponse, quel statut annoncer ?"
+    ], [["9 h", "15 h", "17 h"], ["Confirmé", "En attente"]], ([heure, statut], premier) => {
+      const erreurs = [];
+      if (heure === "9 h") erreurs.push("À 9 h, le quai est fermé.");
+      if (heure === "15 h") erreurs.push("Le fournisseur ne propose pas 15 h.");
+      if (statut === "Confirmé") erreurs.push("Une demande ne réserve pas le quai.");
+      if (premier) bloc.dataset.premierEssai = erreurs.length ? "erreur" : "reussi";
+      return [...erreurs, "17 h est possible. L’accord reste à obtenir."].join(" ");
+    });
+    return bloc;
+  }
+
+  return {monter, essai, el, bouton, choix, ouvrir};
+})();

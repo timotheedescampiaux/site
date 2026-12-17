@@ -4,87 +4,21 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Obtiens le créneau · Émile</title>
+<title>Préparer la réponse · Émile</title>
 <link rel="icon" href="../atelier/favicon.svg">
 <link rel="stylesheet" href="../fonts/polices.css">
 <link rel="stylesheet" href="../atelier/palette.css">
 <link rel="stylesheet" href="kit/fiche.css">
+<link rel="stylesheet" href="kit/parcours.css">
 </head>
 <body>
-<header><a href="../atelier/index.html">← Bureau d’Émile</a> Fiche-recette · 5 min</header>
-<main>
-<h1>Obtiens le créneau</h1>
-<p>Réponds au fournisseur, puis préviens la réception.</p>
-<small>Simulation locale, aucune IA appelée</small>
-<noscript>Active JavaScript pour jouer.</noscript>
-<aside aria-label="Dossier">
-<strong id="offre">Fournisseur · 9 h ou 16 h ?</strong>
-<span id="note">Quai libre à 16 h</span>
-</aside>
-<section id="essai">
-<h2 tabindex="-1" id="tour">1 · Avec tes mots</h2>
-<label for="jet">Que demanderais-tu à l’Assistant ? Dis-le à voix haute ou écris-le ici (facultatif).</label>
-<textarea id="jet" autocomplete="off" spellcheck="false" rows="2"></textarea>
-<small>Ce premier jet reste privé. Seuls tes choix serviront à rédiger.</small>
-<button id="composer">Composer ma demande</button>
-</section>
-<section hidden id="recette">
-<h2 tabindex="-1">2 · Pour le fournisseur</h2>
-<details id="aide"><summary>Un indice</summary>Que sait le fournisseur sur le quai ? Que doit-il faire après t’avoir lu ?</details>
-<label><input id="piece" type="checkbox"> Joindre la note du quai</label>
-<fieldset><legend>Ton intention</legend>
-<label><input type="radio" name="but" value="info"> Informer</label>
-<label><input type="radio" name="but" value="accord"> Obtenir un accord</label>
-</fieldset>
-<label id="choixHeure" hidden>Quel créneau demandes-tu ?
-<select id="creneau"><option value="">Sans précision</option><option value="9">9 h</option><option value="15">15 h</option><option value="17">17 h</option></select></label>
-<p id="demande" aria-live="polite"></p>
-<button id="inserer" disabled>Insérer le brouillon</button>
-</section>
-<section hidden id="apercu">
-<h2 tabindex="-1">Ton brouillon</h2>
-<details id="exemple"><summary>Déplier un exemple fixe</summary>
-<p>Avec la note jointe, demande au fournisseur de confirmer le créneau compatible.</p>
-<blockquote>Bonjour, le quai sera libre à 16 h. Pouvez-vous confirmer la livraison à cette heure ? Merci !</blockquote>
-</details>
-<label for="mail">Retouche le texte si tu veux.</label>
-<textarea id="mail" autocomplete="off" rows="3"></textarea>
-<label hidden id="precision">Après ta retouche, que demandes-tu ?
-<select id="intention"></select></label>
-<button id="envoyer">Envoyer au fournisseur (simulation)</button>
-<button class="bis" id="modifier">Revoir mes choix</button>
-</section>
-<section hidden id="suite">
-<h2 tabindex="-1" id="etat"></h2>
-<p id="envoi"></p>
-<button id="ouvrir">Ouvrir la réponse simulée</button>
-<blockquote hidden id="reponse"></blockquote>
-<button class="bis" id="reprendre">Reprendre le mail fournisseur</button>
-<h2>3 · Pour la réception</h2>
-<label for="interne">Que peut déjà préparer l’équipe ? Ajuste le message avant l’envoi.</label>
-<textarea id="interne" autocomplete="off" rows="3"></textarea>
-<p id="actualite" role="status"></p>
-<label hidden id="declaration">Que dis-tu à la réception ?
-<select id="annonce"><option value="">Précise ton intention</option><option value="attente">Le créneau reste ouvert</option><option value="ok">La livraison est confirmée</option></select></label>
-<button id="prevenir">Prévenir la réception (simulation)</button>
-</section>
-<section hidden id="fin">
-<h2 tabindex="-1">Message transmis à la réception</h2>
-<p id="constat"></p>
-<button id="revanche">Revanche · nouvelle offre</button>
-<p>Participation · Plume fidèle dans ton Carnet</p>
-<h2>Modèle à emporter</h2>
-<label for="modele">Remplace les passages entre crochets.</label>
-<textarea id="modele" rows="3" readonly>À partir de [message], demande à [destinataire] de confirmer [créneau disponible] en tenant compte de [contrainte].</textarea>
-<button id="copier">Copier le modèle</button>
-<p>Une mission suffit aujourd’hui.</p>
-<a href="formule-v2.html">Suite facultative · Repère quoi commander →</a>
-<a href="../atelier/index.html">Retour au bureau</a>
-</section>
-</main>
+<header><strong>Émile</strong> Fiche</header>
+<main><noscript>Active JavaScript pour jouer.</noscript></main>
 <script src="../atelier/catalogue.js"></script>
 <script src="../atelier/programme.js"></script>
 <script src="../atelier/engine.js"></script>
+<script src="kit/parcours.js"></script>
+<script src="kit/compose.js"></script>
 <script src="kit/fiche.js"></script>
 </body>
 </html>

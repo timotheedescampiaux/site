@@ -1,48 +1,49 @@
 "use strict";
-const sources = [
-  ["1–10","Retours clients",6,"Sur 100 colis, 18 arrivent en retard."],
-  ["11–20","Essai sur un secteur",14,"Avec le second passage, 8 retards pour 100 colis."],
-  ["21–30","Budget",25,"Le second passage coûte 120 € par semaine. Plafond de 150 €."],
-  ["31–40","Déploiement",37,"Un seul secteur testé. Un chauffeur de réserve est nécessaire."]
-];
-function synthese(ids) {
-  const blocs = [];
-  function ajouter(id,texte,...pages) {
-    if (ids.includes("table")) texte = texte.replace(" — "," | ");
-    else if (ids.includes("format")) texte = "• "+texte;
-    blocs.push({id,texte,pages:ids.includes("pages") ? pages : []});
+(() => {
+  const sources = [
+    [6, "Retards", "Sur 100 colis, 18 arrivent en retard."],
+    [14, "Essai", "Avec le second passage, 8 retards pour 100 colis."],
+    [25, "Budget", "Le second passage coûte 120 € par semaine. Plafond de 150 €."],
+    [37, "Conditions", "Un seul secteur testé. Un chauffeur de réserve est nécessaire."]
+  ];
+  const plans = [
+    {
+      choix: "Résumer les faits",
+      plan: "Plan · Retards et budget",
+      demande: "Pour la réunion de 14 h, résume les faits sur les retards et le budget.",
+      references: "Sources prévues · p. 6, 14 et 25",
+      blocs: ["Retards · 18 sur 100 actuellement (p. 6), 8 sur 100 pendant l’essai (p. 14). Budget · 120 € par semaine pour un plafond de 150 € (p. 25)."]
+    },
+    {
+      choix: "Comparer deux options",
+      plan: "Plan · Garder la tournée ou prolonger l’essai",
+      demande: "Pour la réunion de 14 h, compare le maintien de la tournée et la prolongation de l’essai. Précise les conditions de l’essai.",
+      references: "Sources prévues · p. 6, 14, 25 et 37",
+      blocs: [
+        "Garder la tournée actuelle — On observe 18 retards sur 100 colis (p. 6).",
+        "Prolonger l’essai du second passage — On observe 8 retards sur 100 colis pendant l’essai (p. 14). Le second passage coûte 120 € par semaine pour un plafond de 150 € (p. 25). Il faut un chauffeur de réserve (p. 37)."
+      ]
+    }
+  ];
+  const conclusions = [
+    "On observe 8 retards sur 100 partout.",
+    "On observe 8 retards sur 100 sur le seul secteur testé."
+  ];
+
+  function deposable(note, pageVerifiee, paragraphe) {
+    if (pageVerifiee !== 14 || note.childNodes.length !== 3) return false;
+    const attendus = [...plans[1].blocs, conclusions[1] + " (p. 14 et 37)"];
+    // Reconstruire les paragraphes attendus indépendamment du contenu affiché.
+    return attendus.every((texte, i) => note.childNodes[i].textContent === texte &&
+      note.childNodes[i].isEqualNode(paragraphe(texte)));
   }
-  if (ids.includes("pour")) ajouter("destinataire","Pour Karim · Arbitrage de 14 h");
-  if (ids.includes("decision")) ajouter("decision","Décision proposée — Prolonger l’essai avant de l’étendre.");
-  ajouter("delais","Délais — 18 retards sur 100, contre 8 sur 100 avec un second passage.",6,14);
-  ajouter("budget","Budget — 120 € par semaine pour un plafond de 150 €.",25);
-  if (ids.includes("options")) {
-    ajouter("maintien","Option 1 — Maintenir la tournée actuelle avec 18 retards sur 100.",6);
-    ajouter("essai","Option 2 — Prolonger l’essai à 120 € par semaine sur un autre secteur.",25);
-  }
-  if (ids.includes("risques")) ajouter("risques","Vigilance — Un seul secteur testé. Prévoir un chauffeur de réserve.",37);
-  return blocs;
-}
-missionV2({
-  id:"m-synthese",stamp:"Pages à l’appui",titre:"Prépare la décision de 14 h",app:DocumentPapier,
-  objectif:"Dépose une note pour la réunion de 14 h",
-  modele:"À partir de [dossier], prépare une page pour [destinataire]. Compare deux options pour [décision], précise les risques et cite les pages.",
-  lecon:"Deux options permettent de comparer les suites possibles. Les renvois servent à vérifier les chiffres.",
-  etapes:[{
-    sources,fil:"note",nom:"Note de décision",consigne:"Karim doit décider s’il étend le second passage. Prépare une synthèse du dossier.",
-    extrait:"Essai · p. 14 — "+sources[1][3],
-    indice:"Résume ce dossier pour…",action:"Insérer dans la note",suite:"Finaliser la note",blocs:synthese,
-    suggestions:["options","risques","pages"],
-    ingredients:[
-      {id:"pour",libelle:"Pour qui",motifs:[/\b(karim|manager|direction|responsable)\b/],suggestion:"Prépare une note pour Karim."},
-      {id:"decision",libelle:"Décision",motifs:[/\b(decision|decid\w*|tranch\w*|arbitr\w*|etendre|generalis\w*|recommand\w*|choisir)\b/],retrait:[/sans (?:decision|recommandation)/],suggestion:"Propose une décision."},
-      {id:"pages",libelle:"Pages citées",motifs:[/\b(sources?|citations?|cit(?:e|er|ez|ant|ees?)|references?|renvois?|sourc(?:e|er|ez))\b/,/\b(indique|mentionne|donne|avec|ajoute|precise|renvoie aux) (?:les |la |des |numeros de )?pages?\b/],
-        retrait:[/\b(?:sans|pas|plus|retire|enleve|supprime|omets) (?:les |de |des |la |aucune |mes |ces |aux |les numeros de )?(?:sources?|pages?|cit\w*|references?|renvois?)\b/,/\bne (?:cite|source|mentionne|indique) (?:pas|plus)\b/],
-        suggestion:"Cite les pages."},
-      {id:"options",libelle:"Deux options",motifs:[/\b(options?|alternatives?|scenarios?|choix|possibilites?|comparer?|comparaison)\b/],retrait:[/\b(sans|retire|supprime|pas de) (les )?options?\b/],suggestion:"Compare deux options."},
-      {id:"risques",libelle:"Vigilance",motifs:[/\b(vigilance|risques?|limites?|attention|obstacles?|freins?)\b/],retrait:[/\b(sans|retire|supprime|pas de) (les )?risques?\b/],suggestion:"Ajoute les points de vigilance."},
-      {id:"format",groupe:"presentation",libelle:"En puces",motifs:[/\b(puces?|liste|tirets?|bullets?)\b/],suggestion:"Présente les faits en puces."},
-      {id:"table",groupe:"presentation",libelle:"En tableau",motifs:[/\b(tableau|colonnes?)\b/],suggestion:"Présente les faits en tableau."}
-    ]
-  }]
-});
+
+  missionV2({
+    stamp: "Pages à l’appui",
+    titre: "Quatre extraits pour comparer deux options",
+    scene: "Tu prépares la réunion de 14 h pour la direction. Il faut choisir entre garder la tournée actuelle et prolonger l’essai du second passage. Fais transformer quatre extraits par l’Assistant en deux options avec leurs sources. Tu réussis si ta note compare les retards, précise le coût et les conditions de l’essai et permet de retrouver le chiffre vérifié.",
+    guide(zone, parcours) {
+      NoteGuidee.monter(zone, parcours, {sources, plans, conclusions, deposable});
+    }
+  });
+})();

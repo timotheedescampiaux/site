@@ -156,27 +156,21 @@ for (const [variante, fichier] of [['fiche', 'reformule-fiche.html'], ['logiciel
     await pilote.click();
     await expect(page).toHaveURL(url => url.pathname === '/missions/' + fichier);
     const clic = name => page.getByRole('button', { name, exact: true }).click();
+    await clic('Donner la note à l’Assistant');
+    await page.locator('input[value=accord]').check();
+    await clic('Rédiger le mail');
     if (variante === 'fiche') {
-      await page.locator('#composer').click();
-      await page.locator('#piece').check();
-      await page.locator('[value=accord]').check();
-      await page.locator('#inserer').click();
-      await page.locator('#envoyer').click();
-      await page.locator('#ouvrir').click();
-      await expect(page.locator('#reponse')).toContainText('Confirmé');
-      await page.locator('#prevenir').click();
+      await clic('Comparer avec l’exemple');
+      await page.locator('input[value=attente]').check();
+      await clic('Vérifier ma consigne');
     } else {
-      await clic('Composer ma demande');
-      await page.getByLabel('Joindre la note du quai').check();
-      await clic('Obtenir un accord');
-      await clic('Insérer le brouillon');
-      await clic('Envoyer →');
-      await clic('Ouvrir la réponse du fournisseur');
-      await clic('Prévenir la réception');
-      await expect(page.getByRole('textbox', { name: 'Ta réponse' })).toHaveValue(/confirme la livraison à 16 h/);
-      await clic('Envoyer →');
+      await clic('Envoyer au fournisseur');
+      await clic('Lire sa réponse');
+      await page.locator('input[value=confirme]').check();
+      await clic('Rédiger la consigne');
+      await clic('Envoyer à la réception');
     }
-    await expect(page.locator('#fin')).toBeVisible();
+    await expect(page.locator('.parcours-recu h2')).toHaveText('Dossier réglé');
     await expect(page).toHaveURL(url => url.pathname === '/missions/' + fichier);
     const retour = await verifierFin(page, 'm-reformule', badge, variante);
     expect(retour, 'Version proposée au retour au bureau').toBe(destination);

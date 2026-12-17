@@ -12,6 +12,7 @@ function bouton(texte, action, classe) {
   return b;
 }
 function objectif(m, index) {
+  if (document.querySelector(".parcours-guide")) return;
   const barre = document.querySelector("#objectif");
   const n = m.unites || m.etapes.length;
   const progression = element("span",index+" / "+n);
@@ -20,6 +21,7 @@ function objectif(m, index) {
   barre.replaceChildren(element("strong",m.objectif),progression,piste);
 }
 function bilan(m, demandes, effets, contraste, temps, observation) {
+  if (document.querySelector(".parcours-guide")) return;
   const fin = element("section",null,"papier fin");
   const titre = element("h2","Participation · "+m.stamp);
   titre.tabIndex = -1;

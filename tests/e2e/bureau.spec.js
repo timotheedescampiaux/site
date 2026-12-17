@@ -8,7 +8,8 @@ test('Parcours et compte rendu vérifié au stylo rouge', async ({ page, isMobil
   await expect(page.locator('.playable').first()).toBeVisible();
   await largeur(page);
   await ouvrir(page, '/atelier/');
-  await choisir(page.getByRole('button', { name: /^(Commencer|Rejouer)/ }).first());
+  await choisir(page.locator('.pilotes-v2 summary'));
+  await choisir(page.locator('.pilotes-v2 details button'));
   const suite = page.locator('.report-nav button').last();
   await choisir(suite);
   for (const texte of ["n'inclus jamais", "N'ajoute rien", 'Sépare :', 'Garde les réserves']) {
@@ -47,54 +48,35 @@ test('Bureau après estimation et transparence des données', async ({ page, isM
   await expect(page.locator('h1')).toHaveText('Tes données, en clair');
 });
 
-test('Le bandeau ouvre le support choisi et la fiche distingue demande et accord', async ({page}) => {
-  await page.setViewportSize({width: 320, height: 640});
-  const lien = page.locator('.pilotes-v2 a').first();
-  await ouvrir(page, '/atelier/?variante=logiciel');
-  await expect(lien).toHaveAttribute('href', '../missions/reformule-v2.html');
-  await ouvrir(page, '/atelier/?variante=fiche');
-  await lien.click();
-  await expect(page).toHaveURL(/reformule-fiche\.html$/);
-  await expect(page.locator('#exemple')).toBeHidden();
-  await page.fill('#jet', 'premier-jet-prive');
-  await page.click('#composer');
-  await page.check('[value=accord]');
-  await page.click('#inserer');
-  await expect(page.locator('#exemple')).toBeVisible();
-  await page.click('#envoyer');
-  await page.click('#ouvrir');
-  await expect(page.locator('#reponse')).toContainText('Quel créneau dois-je réserver ?');
-  await page.click('#reprendre');
-  await page.click('#modifier');
-  await page.check('#piece');
-  await page.click('#inserer');
-  await expect(page.locator('#mail')).toHaveValue(/16 h/);
-  await page.click('#envoyer');
-  await expect(page.locator('#reponse')).toBeHidden();
-  await expect(page.locator('#interne')).toHaveValue(/reste à confirmer/);
-  await page.click('#ouvrir');
-  await expect(page.locator('#etat')).toContainText('Confirmation demandée');
-  await expect(page.locator('#reponse')).toContainText('Confirmé');
-  await expect(page.locator('#interne')).toHaveValue(/16 h/);
-  await page.click('#prevenir');
-  await largeur(page);
-  await page.click('#revanche');
-  await page.click('#composer');
-  await expect(page.locator('#aide')).not.toHaveAttribute('open', '');
-  await page.check('#piece');
-  await page.check('[value=accord]');
-  await page.selectOption('#creneau', '17');
-  await page.click('#inserer');
-  await expect(page.locator('#mail')).toHaveValue(/15 h.*17 h/);
-  await page.fill('#mail', 'retouche-privee');
-  await expect(page.locator('#envoyer')).toBeDisabled();
-  await page.selectOption('#intention', '17');
-  await page.click('#envoyer');
-  await page.click('#ouvrir');
-  await expect(page.locator('#reponse')).toContainText(/déclaré.*17 h/);
-  await page.click('#prevenir');
-  const events = await page.evaluate(() => JSON.parse(localStorage.getItem('emile.evenements.v1')));
-  expect(events.filter(e => e.nom === 'mission_terminee')).toHaveLength(1);
-  expect(events.find(e => e.nom === 'variante_mail').champs).toEqual({variante:'fiche'});
-  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toMatch(/premier-jet-prive|retouche-privee/);
-});
+for (const [variante, fichier, titre, promesse] of [
+  ['logiciel', 'v2', 'Organiser la livraison', 'Fais rédiger deux mails à partir d’un seul échange.'],
+  ['fiche', 'fiche', 'Préparer la réponse', 'Compare deux formulations avant de prévenir ton équipe.']
+]) {
+  test('Bureau · invitation et retour anticipé · ' + variante, async ({page, isMobile}) => {
+    if (isMobile) await page.setViewportSize({width: 320, height: 640});
+    await ouvrir(page, '/atelier/?variante=' + variante);
+    const bloc = page.locator('.pilotes-v2');
+    await expect(bloc).toContainText('Une mission en 5 minutes');
+    await expect(bloc).toContainText(promesse);
+    await expect(bloc.locator('a:visible')).toHaveText([titre]);
+    const invitation = bloc.locator('.primary');
+    const href = '../missions/reformule-' + fichier + '.html';
+    await expect(invitation).toHaveAttribute('href', href);
+    await bloc.getByText('Voir les autres missions', {exact:true}).click();
+    await expect(bloc.locator('details a')).toHaveText([
+      'Une formule pour cinq articles', 'Quatre extraits pour comparer deux options'
+    ]);
+    await expect(bloc.locator('details a').first()).toHaveAttribute('href', '../missions/formule-v2.html');
+    await expect(bloc.locator('details a').last()).toHaveAttribute('href', '../missions/synthese-v2.html');
+    await expect(bloc.locator('details button')).toHaveText(
+      await page.evaluate(() => EMILE_CATALOGUE.find(m => m.id === 'm-chasse').title));
+    await largeur(page);
+    const groupe = variante === 'fiche' ? 'logiciel' : 'fiche';
+    await page.evaluate(v => localStorage.setItem('emile.variante.mail', v), groupe);
+    await invitation.click();
+    await expect(page.locator('main h1')).toHaveText(titre);
+    await page.getByRole('link', {name:'Retour au bureau'}).click();
+    await expect(invitation).toHaveAttribute('href', href);
+    expect(await page.evaluate(() => localStorage.getItem('emile.variante.mail'))).toBe(groupe);
+  });
+}

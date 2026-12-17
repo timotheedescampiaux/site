@@ -1,5 +1,10 @@
 "use strict";
 function missionV2(m) {
+  if (typeof m.guide === "function") {
+    const parcours = Parcours.creer(document.querySelector("#game"), m);
+    m.guide(parcours.zone, parcours);
+    return parcours;
+  }
   const debut = performance.now();
   let contraste;
   const {stamp} = m;

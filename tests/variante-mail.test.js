@@ -30,6 +30,10 @@ function bureau(stock, search, hasard) {
   const mail = window.EMILE_JOUABLES["m-reformule"];
   assert.equal(mail.href, "../missions/reformule-" + (variante === "fiche" ? "fiche" : "v2") + ".html");
   assert.equal(mail.stamp, "Plume fidèle");
+  assert.equal(mail.title, variante === "fiche" ? "Préparer la réponse" : "Organiser la livraison");
+  assert.equal(mail.promise, variante === "fiche"
+    ? "Compare deux formulations avant de prévenir ton équipe."
+    : "Fais rédiger deux mails à partir d’un seul échange.");
   assert.deepEqual(events, []);
   return variante;
 }
@@ -61,4 +65,36 @@ test("l’événement identifie seulement le support effectivement ouvert", () =
     assert.deepEqual(events, [["variante_mail", {variante}]]);
   }
   assert.deepEqual(charger(null, "", 0, "/missions/formule-v2.html").events, []);
+});
+
+test("les deux supports chargent le même tronc commun avant leur contrôleur", () => {
+  for (const [page, pilote] of [["fiche","fiche"], ["v2","reformule"]]) {
+    const html = fs.readFileSync(path.join(__dirname, "../prototypes/missions/reformule-" + page + ".html"), "utf8");
+    const scripts = [...html.matchAll(/<script src="kit\/([^"]+)\.js"/g)].map(m => m[1]);
+    assert.deepEqual(scripts.filter(s => ["parcours","compose",pilote].includes(s)), ["parcours","compose",pilote]);
+  }
+});
+
+test("cas commun · seul 17 h en attente réussit, le premier essai reste acquis", () => {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../prototypes/missions/kit/compose.js"), "utf8"), {window});
+  for (const heure of ["9 h","15 h","17 h"]) {
+    for (const statut of ["Confirmé","En attente"]) {
+      let verifier;
+      const bloc = window.Courrier.essai({essai(questions, choix, rappel) {
+        assert.deepEqual(Array.from(choix, groupe => [...groupe]), [["9 h","15 h","17 h"],["Confirmé","En attente"]]);
+        verifier = rappel;
+        return {dataset:{}};
+      }});
+      assert.equal(bloc.dataset.premierEssai, undefined);
+      const avis = verifier([heure, statut], true);
+      const premier = heure === "17 h" && statut === "En attente" ? "reussi" : "erreur";
+      assert.equal(bloc.dataset.premierEssai, premier);
+      if (heure === "9 h") assert.match(avis, /À 9 h, le quai est fermé\./);
+      if (heure === "15 h") assert.match(avis, /Le fournisseur ne propose pas 15 h\./);
+      if (statut === "Confirmé") assert.match(avis, /Une demande ne réserve pas le quai\./);
+      verifier(premier === "erreur" ? ["17 h","En attente"] : ["9 h","Confirmé"], false);
+      assert.equal(bloc.dataset.premierEssai, premier);
+    }
+  }
 });

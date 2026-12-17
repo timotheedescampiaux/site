@@ -192,3 +192,8 @@ summary { display:list-item; padding-block:12px }
 #assistant .reponse:focus, .note:focus, .lecteur article:focus { outline:3px solid var(--ocre-fonce); outline-offset:2px }
 .formule+table td:last-child { font-variant-numeric:tabular-nums }
 .formule+table td[title^="="]:empty { background:repeating-linear-gradient(135deg,#fff 0 6px,#e9eff6 6px 7px) }
+
+.parcours-guide :is(#objectif, #ouvrir, #assistant, .composition .extrait) {
+  position:static;
+}
+.parcours-guide :is(#objectif, #ouvrir, #assistant) { display:none }

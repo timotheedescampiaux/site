@@ -102,15 +102,15 @@ window.EMILE_JOUABLES = {
                     stamp: "Procédure prête", title: "Skills : la fiche procédure", promise: "Teste une procédure sur trois demandes." },
   "m-sousagents": { href: "../missions/sous-agents.html", key: "emile-tampon:Dossier comparable", previous: ["emile.missions.sous-agents.best", 12],
                     stamp: "Dossier comparable", title: "Sous-agents : ton équipe", promise: "Répartis deux lots et contrôle les montants." },
-  "m-reformule": {"href": "../missions/reformule-v2.html", "key": "emile-tampon:Plume fidèle", "stamp": "Plume fidèle", "title": "Obtiens le créneau", "promise": "Réponds au fournisseur puis préviens la réception en cinq minutes."},
+  "m-reformule": {"href": "../missions/reformule-v2.html", "key": "emile-tampon:Plume fidèle", "stamp": "Plume fidèle", "title": "Organiser la livraison", "promise": "Fais rédiger deux mails à partir d’un seul échange."},
   "m-fil": {"href": "../missions/fil.html", "key": "emile-tampon:Fil démêlé", "stamp": "Fil démêlé", "title": "Résume ce fil de 30 mails", "promise": "Distingue les décisions des propositions et retrouve qui attend quoi."},
   "m-mes-mots": {"href": "../missions/mes-mots.html", "key": "emile-tampon:Bien compris", "stamp": "Bien compris", "title": "Demande avec tes mots, fautes comprises", "promise": "Écris comme tu parles et contrôle ce que l’IA a compris."},
   "m-ton-metier": {"href": "../missions/ton-metier.html", "key": "emile-tampon:Dernier mot", "stamp": "Dernier mot", "title": "Ce que toi seul peux décider", "promise": "Repère ce que le brouillon décide à ta place."},
   "m-sans-ia": {"href": "../missions/sans-ia.html", "key": "emile-tampon:Bon aiguillage", "stamp": "Bon aiguillage", "title": "Quand ne pas utiliser l'IA", "promise": "Trie les tâches d’un dossier avant d’ouvrir ton assistant."},
   "m-rapprochement": {"href": "../missions/rapprochement.html", "key": "emile-tampon:Pointage net", "stamp": "Pointage net", "title": "Deux listes de règlements, les écarts", "promise": "Retrouve deux écarts cachés derrière des totaux identiques."},
-  "m-formule": {"href": "../missions/formule-v2.html", "key": "emile-tampon:Formule éprouvée", "stamp": "Formule éprouvée", "title": "La formule que tu cherches", "promise": "Décris ton besoin, colle la formule, et regarde la colonne se remplir toute seule."},
+  "m-formule": {"href": "../missions/formule-v2.html", "key": "emile-tampon:Formule éprouvée", "stamp": "Formule éprouvée", "title": "Une formule pour cinq articles", "promise": "Fais écrire une formule à l’Assistant, recopie-la sur les cinq articles et teste-la."},
   "m-fauxdirigeant": {"href": "../missions/fauxdirigeant.html", "key": "emile-tampon:Contre-appel", "stamp": "Contre-appel", "title": "L'appel du faux dirigeant", "promise": "Raccroche et vérifie la demande par un numéro que tu connais déjà."},
-  "m-synthese": {"href": "../missions/synthese-v2.html", "key": "emile-tampon:Pages à l’appui", "stamp": "Pages à l’appui", "title": "40 pages → une page pour décider", "promise": "Un dossier de 40 pages devient une note d’une page, avec les pages citées."},
+  "m-synthese": {"href": "../missions/synthese-v2.html", "key": "emile-tampon:Pages à l’appui", "stamp": "Pages à l’appui", "title": "Quatre extraits pour comparer deux options", "promise": "Fais transformer quatre extraits par l’Assistant en deux options avec leurs sources."},
   "m-feedback": {"href": "../missions/feedback.html", "key": "emile-tampon:Parole juste", "stamp": "Parole juste", "title": "Un feedback difficile, bien formulé", "promise": "Pars d’un fait, explique son impact et formule une attente sans juger la personne."}
 };
 
@@ -285,10 +285,19 @@ function readPlacement() {
 
 // Le bureau choisit une fois pour tous ses liens. Une démonstration ne
 // modifie pas le groupe du testeur, même si le stockage est indisponible.
-window.choisirVarianteMail = function () {
+const variantesCourrier = {
+  logiciel: {...window.EMILE_JOUABLES["m-reformule"]},
+  fiche: {
+    href: "../missions/reformule-fiche.html",
+    title: "Préparer la réponse",
+    promise: "Compare deux formulations avant de prévenir ton équipe."
+  }
+};
+
+window.choisirVarianteMail = function (forcee) {
   const cle = "emile.variante.mail";
   const valide = v => v === "fiche" || v === "logiciel";
-  let variante = new URLSearchParams(window.location.search).get("variante");
+  let variante = valide(forcee) ? forcee : new URLSearchParams(window.location.search).get("variante");
   if (!valide(variante)) {
     try { variante = window.localStorage.getItem(cle); } catch {}
     if (!valide(variante)) {
@@ -296,8 +305,7 @@ window.choisirVarianteMail = function () {
       try { window.localStorage.setItem(cle, variante); } catch {}
     }
   }
-  window.EMILE_JOUABLES["m-reformule"].href = variante === "fiche"
-    ? "../missions/reformule-fiche.html" : "../missions/reformule-v2.html";
+  Object.assign(window.EMILE_JOUABLES["m-reformule"], variantesCourrier[variante]);
   return variante;
 };
 

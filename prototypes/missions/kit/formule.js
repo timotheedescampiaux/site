@@ -1,31 +1,46 @@
 "use strict";
-const base = '=SI(B2<C2;"Oui";"Non")';
-const robuste = '=SI(ESTNUM(B2);SI(B2<C2;"Oui";"Non");"")';
+const reglesStock = [
+  {
+    choix:"Compter zéro",
+    effet:"Rubans · Achat proposé",
+    instruction:"Compte un stock vide comme zéro.",
+    formule:'=SI(B2<C2;"Oui";"Non")'
+  },
+  {
+    choix:"Attendre le relevé",
+    effet:"Rubans · En attente",
+    instruction:"Si le stock manque, laisse la réponse vide.",
+    formule:'=SI(ESTNUM(B2);SI(B2<C2;"Oui";"Non");"")'
+  }
+];
+
+function commandeValide(cellules, tests) {
+  const attendus = ["Oui","Non","","Non","Oui"];
+  return cellules.length === 5 && tests.length === 3 &&
+    attendus.every((valeur,i)=>cellules[i]?.valeur === valeur &&
+      cellules[i].formule === recopier(reglesStock[1].formule,i)) &&
+    ["","Oui","Non"].every((valeur,i)=>tests[i] === valeur);
+}
+
 missionV2({
-  id:"m-formule",stamp:"Formule éprouvée",titre:"Repère quoi commander",app:Tableur,
-  objectif:"Complète D2 à D6 · Stocks inconnus en attente",unites:5,
-  modele:"En [cellule], affiche Oui si [stock] est inférieur à [seuil], Non sinon. Si [stock] est vide, laisse la réponse vide. Vérifie avec [exemples].",
-  lecon:"ESTNUM distingue un stock de zéro d’une case encore vide.",
-  etapes:[{
-    nom:"Formule de stock",fil:"stock",consigne:"Affiche Oui si le stock est sous le seuil, Non sinon. Commence en D2.",
-    extrait:"B stock · C seuil · D commande — Rubans : B4 vide, C4 = 5.",
-    indice:"En D2, je veux…",action:"Coller dans D2",suite:"Terminer le tableau",
-    suggestions:["vide","colonnes","exemples"],
-    ingredients:[
-      {id:"regle",libelle:"Règle",motifs:[/\b(sous|inferieur|moins|seuil)\b|</],suggestion:"Oui si le stock est sous le seuil, Non sinon."},
-      {id:"colonnes",libelle:"Colonnes",motifs:[/\b([bcd]2|colonnes?)\b/],suggestion:"En D2, compare le stock B2 au seuil C2."},
-      {id:"exemples",libelle:"3 exemples",motifs:[/4.*8|12.*6|6.*6|\b(stylos|blocs|exemples?)\b/],suggestion:"4 sur 8 → Oui, 12 sur 6 → Non, 6 sur 6 → Non."},
-      {id:"vide",libelle:"Cellule vide",motifs:[/\b(vides?|manque|manquants?|absents?|inconnus?|estnum|non renseignees?|non renseignes?|en attente|sans stock|pas de stock)\b/,/\b(?:pas|non) (?:renseigne|rempli)e?s?\b/],
-        retrait:[/\b(?:sans estnum|formule simple|ne laisse pas .*vide|(?:retire|supprime|enleve) .*vide|vides? (?:comme|vaut|=|par) (?:un |des )?(?:zeros?|0))\b/],
-        suggestion:"Si B est vide, laisse D vide."},
-      {id:"couleur",libelle:"Mise en forme",motifs:[/\b(couleurs?|mise en forme|surligne|colore|conditionnelle)\b/],suggestion:"Explique la mise en forme conditionnelle."}
-    ],
-    reponses:[{texte:ids=>{
-      const lignes = ids.includes("vide") ? [robuste,"ESTNUM accepte zéro et laisse les stocks inconnus en attente."] : [base,"Seul un stock sous le seuil donne Oui. Une case vide compte ici comme zéro."];
-      if (ids.includes("colonnes")) lignes.push("À la recopie, B2 et C2 deviennent B3 et C3.");
-      if (ids.includes("exemples")) lignes.push("4 sur 8 → Oui, 12 sur 6 → Non, 6 sur 6 → Non.");
-      if (ids.includes("couleur")) lignes.push("Sur D2:D6, colore en doré les cellules dont le texte vaut Oui.");
-      return lignes.join("\n");
-    }}]
-  }]
+  stamp:"Formule éprouvée",
+  titre:"Une formule pour cinq articles",
+  scene:"Tu prépares la commande de fournitures pour les achats. Commande sous le seuil, ne commande pas si le stock atteint ou dépasse le seuil et attends le comptage si le stock manque. Fais écrire une formule à l’Assistant, recopie-la sur les cinq articles et teste-la. Tu réussis si la commande contient tous les articles nécessaires et aucun achat incertain.",
+  guide(racine, parcours) {
+    monterStock(racine, parcours, reglesStock, (cellules, tests)=>{
+      const regle = commandeValide(cellules, tests);
+      const issue = parcours.constater({
+        regle,
+        message:regle ? "Commande prête · Stylos et Pochettes. Rubans en attente du relevé." : "Les rubans sont ajoutés sans inventaire.",
+        acquis:"Tu sais maintenant faire écrire et recopier une formule qui distingue un stock nul d’un stock inconnu.",
+        modele:"En [cellule], compare [stock] à [seuil]. Affiche Oui en dessous, Non sinon. Si le stock manque, laisse la réponse vide. Teste la formule avec une case vide, zéro et le seuil exact."
+      });
+      if (!regle) return issue;
+      const essai = parcours.essai("Nouveau lot · Stock 0, seuil 3. Faut-il commander ?",
+        ["Oui","Non","En attente"], (choix,premier)=>{
+          if (premier) essai.dataset.premierEssai = choix === "Oui" ? "réussi" : "à reprendre";
+          return "Oui. Zéro est une quantité connue, inférieure à 3.";
+        });
+    });
+  }
 });

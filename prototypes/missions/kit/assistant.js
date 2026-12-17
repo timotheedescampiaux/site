@@ -1,6 +1,7 @@
 "use strict";
 const tailleAssistant = matchMedia("(max-width: 820px)");
 function assistant(etape, fil, consulter, appliquer) {
+  if (document.querySelector(".parcours-guide")) return;
   const panneau = document.querySelector("#assistant");
   const ouvrir = document.querySelector("#ouvrir");
   const saisie = element("textarea");

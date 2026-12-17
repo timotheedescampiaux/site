@@ -23,26 +23,18 @@ test("Accents, faute sur le nom, synonymes et relance",()=>{
   const court = choisirReponse([...ids,...analyser("plus concis",mail.ingredients)],mail);
   assert.ok(court.length<riche.length);
   assert.match(court,/midi/);
-  assert.deepEqual(analyser("DÉCISION pour la direction",Array.from(pilote("synthese")[0].ingredients)),["pour","decision"]);
 });
-test("Chaque suggestion active son ingrédient et chaque étape a un repli",()=>{
-  for (const nom of ["reformule","synthese","formule"]) {
-    for (const etape of pilote(nom)) {
-      assert.ok(choisirReponse([],etape).length);
-      for (const i of etape.ingredients) assert.ok(analyser(i.suggestion,[i]).includes(i.id),i.libelle);
-    }
+test("Chaque suggestion du courrier active son ingrédient et chaque étape a un repli",()=>{
+  for (const etape of pilote("reformule")) {
+    assert.ok(choisirReponse([],etape).length);
+    for (const i of etape.ingredients) assert.ok(analyser(i.suggestion,[i]).includes(i.id),i.libelle);
   }
 });
-test("Note orientée décision puis complément avec sources",()=>{
-  const [note] = pilote("synthese");
-  assert.match(choisirReponse(["decision","pages"],note),/Décision proposée.*p\. 14/s);
-  assert.match(choisirReponse(["options","risques","pages","table"],note),/Vigilance \| .*37/);
-});
 const grille = [["Article","Stock","Seuil"],["Stylos",4,8],["Blocs",12,6],["Rubans","",5],["Boîtes",6,6],["Pochettes",0,9]];
-test("Formules des pilotes, vide, égalité, zéro et références fixes",()=>{
-  const [simple,amelioree] = [[],["vide"]].map(ids=>choisirReponse(ids,pilote("formule")[0]).split("\n")[0]);
-  assert.equal(calculer(recopier(simple,2),grille),"Oui");
-  assert.deepEqual([0,1,2,3,4].map(d=>calculer(recopier(amelioree,d),grille)),["Oui","Non","","Non","Oui"]);
+test("Formule guidée du tableur : vide, égalité, zéro et références fixes",()=>{
+  const formule = '=SI(ESTNUM(B2);SI(B2<C2;"Oui";"Non");"")';
+  assert.match(fs.readFileSync(__dirname+"/../prototypes/missions/kit/formule.js","utf8")+fs.readFileSync(__dirname+"/../prototypes/missions/kit/stock-guide.js","utf8"),/ESTNUM\(B2\)/);
+  assert.deepEqual([0,1,2,3,4].map(d=>calculer(recopier(formule,d),grille)),["Oui","Non","","Non","Oui"]);
   assert.equal(recopier('=SI($B2<C$2;"A2";"")',2),'=SI($B4<C$2;"A2";"")');
 });
 test("Agrégats et recherche exacte ou approchée",()=>{

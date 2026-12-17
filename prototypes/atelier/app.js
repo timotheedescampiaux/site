@@ -11,8 +11,7 @@ function choisirMailDuBureau() {
     } else {
       const forcee = window.sessionStorage.getItem(cle);
       if (forcee === "fiche" || forcee === "logiciel") {
-        EMILE_JOUABLES["m-reformule"].href = forcee === "fiche"
-          ? "../missions/reformule-fiche.html" : "../missions/reformule-v2.html";
+        window.choisirVarianteMail(forcee);
         return;
       }
     }
@@ -220,18 +219,21 @@ function copyField(title, text, rows) {
 
 const catalogue = new Map(EMILE_CATALOGUE.map(m => [m.id, m]));
 const mailPilote = EMILE_JOUABLES["m-reformule"];
-catalogue.set("m-reformule", {...catalogue.get("m-reformule"), title: mailPilote.title, task: mailPilote.promise});
+const autresPilotes = ["m-formule", "m-synthese"];
+for (const id of ["m-reformule", ...autresPilotes]) {
+  const {title, promise} = EMILE_JOUABLES[id];
+  catalogue.set(id, {...catalogue.get(id), title, task: promise});
+}
 const tracks = new Map(EMILE_PARCOURS.map(p => [p.id, p]));
 const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
-function placementCard(next) {
+function placementCard() {
   const card = element("section", "", "placement-invite desk-test");
   const link = element("a", "Commencer le test →");
   link.href = "../positionnement/index.html";
   const copy = element("div");
   copy.append(element("h2", "Fais ton test de niveau"),
     element("p", "9 défis, 4 minutes, zéro QCM. Le test s'adapte à tes réponses, puis tes missions s'adaptent à ton niveau."), link);
-  if (next) copy.append(missionControl(next, "Commencer par une mission", "skip-test"));
   const art = element("div", "", "placement-art");
   art.setAttribute("aria-hidden", "true");
   art.append(element("i"), element("b"));
@@ -290,6 +292,29 @@ function addPalierLinks(panel, level, today) {
   panel.append(choices);
 }
 
+function choixMissions(next) {
+  const pilotes = element("aside", "", "pilotes-v2");
+  pilotes.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere";
+  const invitation = missionControl({id: "m-reformule"}, mailPilote.title, "primary");
+  invitation.style.cssText = "background:var(--ocre-lumiere);color:var(--encre-900);justify-content:center";
+  const autres = element("details");
+  const ouvrir = element("summary", "Voir les autres missions");
+  ouvrir.style.cssText = "min-height:48px;padding-block:14px;cursor:pointer";
+  const liste = element("div");
+  liste.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem";
+  const ids = new Set(autresPilotes);
+  if (next && EMILE_JOUABLES[next.moduleId] && next.moduleId !== "m-reformule") ids.add(next.moduleId);
+  for (const id of ids) {
+    const action = missionControl({id}, catalogue.get(id).title, "secondary");
+    action.style.minHeight = "48px";
+    liste.append(action);
+  }
+  autres.append(ouvrir, liste);
+  pilotes.append(element("strong", "Une mission en 5 minutes"),
+    element("span", mailPilote.promise), invitation, autres);
+  return pilotes;
+}
+
 function showDashboard(moveFocus = true) {
   const data = engine.getDashboard();
   const {next, parcours, totals, week, review} = data;
@@ -308,27 +333,22 @@ function showDashboard(moveFocus = true) {
   // Sans test de niveau préalable, le premier jour tient en une mission.
   const jauge = today.firstDay && !tested ? {...today, goal: 1} : today;
   brandLine.replaceChildren(dailyGauge(jauge), element("span", series));
+  section.append(choixMissions(next));
+
   if (tested) {
     sheet.append(dailyGauge(today));
-    if (today.firstDay && !today.sessions) sheet.append(element("p", "Une mission suffit pour ton premier jour."));
-  }
-  if (tested && today.reached) {
-    sheet.append(element("h2", "Objectif du jour atteint"), element("strong", series),
-      element("p", "Reviens demain pour garder ta série"), reminder(),
-      next ? missionControl(next, "Continuer quand même", "continue-day")
-        : button("Continuer quand même", showTracks, "continue-day"));
-  } else {
-    const title = tested && today.firstDay && today.sessions === 1
-      ? "Test fait : c'était ta 1re session. Encore une mission de 5 min et ton objectif du jour est atteint."
-      : today.sessions ? "Encore une, et l'objectif du jour est atteint" : "Ta session du jour · 5 min";
-    sheet.append(element("strong", tested ? title : "Je veux progresser"));
-    if (next) {
-      sheet.append(element("h2", catalogue.get(next.moduleId).title), element("p", next.promise),
-        missionControl(next, "Commencer　→", "primary"));
-    } else {
-      sheet.append(element("h2", "Tu es à jour."), button("Voir ma collection →", showNotebook));
+    if (today.reached) {
+      sheet.append(element("h2", "Objectif du jour atteint"), element("strong", series),
+        element("p", "Reviens demain pour garder ta série"), reminder());
+    } else if (today.firstDay && !today.sessions) {
+      sheet.append(element("p", "Une mission suffit pour ton premier jour."));
+    } else if (today.firstDay && today.sessions === 1) {
+      sheet.append(element("p", "Test fait : c'était ta 1re session. Encore une mission de 5 min et ton objectif du jour est atteint."));
+    } else if (today.sessions) {
+      sheet.append(element("p", "Encore une, et l'objectif du jour est atteint"));
     }
   }
+  if (!next) sheet.append(element("h2", "Tu es à jour."), button("Voir ma collection →", showNotebook, "secondary"));
   const scene = element("div", "", "desk-art");
   scene.append(document.querySelector("#still-life").content.cloneNode(true));
   const weekPanel = documentPanel("Ta semaine");
@@ -337,8 +357,12 @@ function showDashboard(moveFocus = true) {
     weekStamps(week), element("p", weekMessage(week)));
   const level = levelRule(data.palier);
   addPalierLinks(level, data.palier, today);
-  if (placement && !tested) section.append(placementCard(next));
-  else section.append(sheet, scene);
+  section.append(scene);
+  if (placement && !tested) section.append(placementCard());
+  if (sheet.childElementCount) {
+    sheet.style.gridColumn = "1 / -1";
+    section.append(sheet);
+  }
   if (data.palier.faites >= 3) showOffer(section);
   section.append(level, weekPanel, trackMap(next?.moduleId));
   if (review && !completedReviews.has(review.moduleId)) section.append(reviewCard(review));
@@ -346,13 +370,6 @@ function showDashboard(moveFocus = true) {
   const count = collection(data).count;
   shelf.append(element("strong", "Le Carnet"), element("span", count + " / " + EMILE_CARNET.length + " outils"), element("span", "Voir ma collection →"));
   section.append(missionStamps(parcours, totals), shelf, dailyTip(data));
-  const pilotes = element("aside", "", "pilotes-v2");
-  pilotes.append(element("strong", "À essayer en 5 min"),
-    element("span", "Une mission suffit pour aujourd’hui."),
-    missionControl({id: "m-reformule"}, mailPilote.title),
-    missionControl({id: "m-formule"}, "Repère quoi commander"),
-    missionControl({id: "m-synthese"}, "Prépare la décision de 14 h"));
-  section.prepend(pilotes);
   section.id = "bureau";
   const compte = element("a", "Mon compte", "emile-note");
   compte.href = "compte.html";
@@ -383,7 +400,7 @@ function showOffer(section) {
     button("Ça m'intéresse", () => {
       engine.track("offre_interet");
       offer.replaceChildren(element("p", "Merci pour ton avis !"));
-    }), button("Pas maintenant", () => offer.remove(), "skip-test"));
+    }, "secondary"), button("Pas maintenant", () => offer.remove(), "skip-test"));
   section.append(offer);
 }
 

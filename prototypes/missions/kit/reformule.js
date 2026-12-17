@@ -62,6 +62,13 @@ if (typeof document==="undefined") {
 } else lancerMessagerie();
 
 function lancerMessagerie() {
+  const {el, bouton, ouvrir, choix} = Courrier;
+  if (!readPlacement()) KenloEngine.loadDemoProfile();
+  const parcours = Parcours.creer(document.querySelector("main"), {
+    titre:"Organiser la livraison",
+    scene:"Tu coordonnes les livraisons et la réception doit savoir quand préparer le quai. Le fournisseur propose deux horaires. Donne la disponibilité du quai à l’Assistant pour qu’il rédige la réponse, puis fais-lui préparer la consigne pour l’équipe. Tu réussis quand le fournisseur a réservé une heure possible et que la réception connaît cette heure.",
+    stamp:EMILE_JOUABLES["m-reformule"].stamp
+  });
   // Le bureau force parfois la variante sans la transmettre dans le lien.
   // Ne reporter que ce choix explicite, sans modifier le tirage du navigateur.
   const origine = new URL(document.referrer || location.href);
@@ -72,168 +79,73 @@ function lancerMessagerie() {
       lien.search = "?variante=logiciel";
     }
   }
-  const stamp = EMILE_JOUABLES["m-reformule"].stamp;
-  if (!readPlacement()) KenloEngine.loadDemoProfile();
-  KenloEngine.recordMissionStart(stamp);
-  const dossier = document.querySelector("#dossier");
-  const fin = document.querySelector("#fin");
-  const revanche = document.querySelector("#revanche");
-  const copier = document.querySelector("#copier");
-  const modele = document.querySelector("#modele");
-  ajusterChampMail(modele);
-  let participe = false;
-  copier.onclick = async ()=>{
-    try {
-      await navigator.clipboard.writeText(modele.value);
-      copier.textContent = "Modèle copié";
-    } catch {
-      modele.focus();
-      modele.select();
-      copier.textContent = "Sélection prête à copier";
-    }
-  };
-  revanche.onclick = ()=>jouer(17);
-  jouer(16);
+  const {zone} = parcours;
+  const fil = el("details");
+  fil.append(el("summary", "Échanges passés"));
+  zone.before(fil);
+  fil.hidden = true;
 
-  function jouer(heure) {
-    const note = heure===16 ? "Quai libre à 16 h" : "Le quai ouvre à 15 h";
-    const offre = "Fournisseur · 9 h ou "+heure+" h ?";
-    const fournisseur = {
-      nom:"Fournisseur", sujet:"Quel créneau de livraison ?",
-      message:"Nous avons encore deux créneaux libres, à 9 h et à "+heure+" h. Lequel vous convient ?",
-      contexte:note, apresEnvoi:envoye,
-      intentions:[["info","J’informe seulement"],["vague","Un accord sans heure"],
-        ["9","Un accord pour 9 h"],[String(heure),"Un accord pour "+heure+" h"]]
-    };
-    if (heure===17) fournisseur.intentions.push(["15","Un accord pour 15 h"]);
-    const reception = {
-      nom:"Réception", sujet:"Préparation du quai",
-      message:"Quand devons-nous préparer le quai ?", contexte:"En attente de nouvelles.",
-      intentions:[["attente","Le créneau reste ouvert"],["ok","La livraison est confirmée"]],
-      apresEnvoi:prevenu
-    };
-    fournisseur.boite = reception.boite = [fournisseur,reception];
-    const etat = {};
-    const externe = element("div");
-    const suite = element("div",null,"suite");
-    const suivi = element("div",null,"suite");
-    let confirme = false, interne, brouillon;
-    fin.hidden = true;
-    revanche.hidden = heure===17;
-    dossier.replaceChildren(externe,suivi,suite);
-    const inserer = Messagerie.etape(externe,etat,fournisseur,prevenir);
-    const intention = composerMail(heure,inserer);
-    progres(0);
-    if (heure===17) {
-      const titre = element("h2","Revanche · nouvelle offre");
-      titre.tabIndex = -1;
-      dossier.prepend(titre);
-      titre.focus();
-    }
+  function archiver(destinataire, texte) {
+    fil.hidden = false;
+    fil.open = false;
+    fil.append(el("strong", destinataire), el("p", texte));
+  }
 
-    function progres(n) {
-      objectif({objectif:offre+" · "+note,unites:2},n);
-    }
-    function actions(zone,texte,...boutons) {
-      const titre = element("h3",texte);
-      titre.tabIndex = -1;
-      const ligne = element("div",null,"puces");
-      ligne.append(...boutons);
-      zone.replaceChildren(titre,ligne);
-      titre.focus();
-    }
-    function envoye(mail,{recevoir,reprendre,suivant}) {
-      const issue = mail.retouche ? mail.intention : intention();
-      const mention = mail.retouche ? " · résultat déclaré" : "";
-      mail.etat = (issue==="info" ? "Information envoyée" : "Confirmation demandée")+mention;
-      confirme = false;
-      reception.contexte = "Aucun accord reçu.";
-      progres(1);
-      const reprendreFournisseur = ()=>{
-        conserver();
-        fin.hidden = true;
-        suite.replaceChildren();
-        suivi.replaceChildren();
-        externe.hidden = suivi.hidden = false;
-        etat.envois.length = 0;
-        reception.contexte = "En attente de nouvelles.";
-        progres(0);
-        reprendre();
-      };
-      const ouvrir = bouton("Ouvrir la réponse du fournisseur",()=>{
-        ouvrir.remove();
-        confirme = issue===String(heure);
-        if (confirme) {
-          reception.contexte = "Accord reçu pour "+heure+" h.";
-          // Le mail envoyé garde « Confirmation demandée » ; seul le titre de la suite annonce l'accord.
-          const titre = suivi.querySelector("h3");
-          if (titre) titre.textContent = "Accord reçu · "+heure+" h"+mention;
-        }
-        const refus = issue==="15" ? "Je ne propose pas 15 h. " :
-          issue==="9" ? "9 h ne convient pas à votre quai. " : "";
-        recevoir((confirme ? "Confirmé · Je réserve "+heure+" h." :
-          refus+"Quel créneau dois-je réserver ?")+mention);
+  const reprendre = Courrier.monter(zone, parcours, ({intention, texte}) => {
+    zone.append(bouton("Envoyer au fournisseur", () => {
+      archiver("À · Fournisseur", texte);
+      const nouveau = el("h3", "Nouveau message du fournisseur");
+      zone.replaceChildren(el("p", "Demande envoyée · En attente"), nouveau,
+        bouton("Lire sa réponse", () => lire(intention === "accord")));
+      ouvrir(nouveau);
+    }));
+  });
+
+  function lire(accord) {
+    const reponse = accord ? "Je réserve 16 h." : "Message lu. Aucun créneau réservé.";
+    archiver("Fournisseur", reponse);
+    function annoncer() {
+      parcours.etape(3);
+      zone.replaceChildren(el("strong", "Fournisseur"), el("p", reponse, "parcours-source"));
+      choix(zone, "Que peux-tu annoncer à la réception ?", {
+        confirme:"Horaire confirmé", attente:"Accord en attente"
+      }, (statut, retour, actions) => {
+        const confirme = statut === "confirme";
+        retour.replaceChildren(el("strong", "Ta demande à l’Assistant"),
+          el("p", "À partir de la réponse du fournisseur, rédige une consigne pour la réception."),
+          el("p", confirme ? "Annonce la réservation." : "Signale que l’accord manque."));
+        actions.append(bouton("Rédiger la consigne", () => rediger(confirme)));
       });
-      actions(suivi,mail.etat,ouvrir,bouton("Prévenir la réception",suivant),
-        bouton("Reprendre le fournisseur",reprendreFournisseur,"second"));
     }
 
-    // Conserver une retouche interne même si l’offre est rejouée entre-temps.
-    function conserver() {
-      if (!interne) return;
-      const champ = interne.querySelector("textarea");
-      brouillon = champ.value!==champ.defaultValue ? champ.value : undefined;
-      interne.remove();
-      interne = null;
+    function rediger(confirme, rectification = false) {
+      parcours.etape(3);
+      zone.replaceChildren();
+      const mail = el("div");
+      const corps = el("p", confirme ? "Le fournisseur a confirmé la livraison à " : "Livraison envisagée à ");
+      corps.append(el("u", "16 h"), confirme ? ". Préparez le quai pour cette heure."
+        : ". Attendez la confirmation avant de préparer le quai.");
+      mail.append(el("strong", "À · Réception"), el("p", "Objet · Préparation du quai"), corps);
+      parcours.produire(el("p", reponse), mail);
+      if (!rectification) zone.append(bouton("Modifier ce choix", annoncer, true));
+      zone.append(bouton("Envoyer à la réception", () => {
+        archiver("À · Réception", corps.textContent);
+        zone.replaceChildren(el("p", reponse, "parcours-source"), mail);
+        const regle = accord && confirme;
+        const message = accord
+          ? (confirme ? "Réception prévenue · L’équipe préparera le quai à 16 h." : "Le fournisseur a réservé 16 h, mais l’équipe attend encore.")
+          : (confirme ? "L’équipe prépare le quai à 16 h sans réservation." : "L’équipe attend. Le créneau reste à réserver.");
+        const issue = parcours.constater({
+          regle, message,
+          acquis:"Tu sais maintenant faire rédiger une demande d’accord puis transformer la réponse en consigne pour ton équipe.",
+          modele:"À partir de [offre] et de [disponibilité], demande confirmation de [heure]. À réception de la réponse, rédige pour [équipe] la consigne correspondant au statut réel de l’accord."
+        });
+        if (regle) Courrier.essai(parcours);
+        else if (accord) issue.append(bouton("Corriger la consigne", annoncer));
+        else if (confirme) issue.append(bouton("Rectifier le message", () => rediger(false, true)));
+        else issue.append(bouton("Demander une confirmation", reprendre));
+      }));
     }
-    function prevenir() {
-      externe.hidden = suivi.hidden = true;
-      interne = element("div");
-      suite.before(interne);
-      const rediger = Messagerie.etape(interne,etat,reception);
-      rediger(confirme ? "Bonjour, le fournisseur confirme la livraison à "+heure+" h. Préparez le quai pour cette heure." :
-        "Bonjour, la livraison reste à confirmer. Je vous préviendrai dès que le créneau sera fixé.");
-      if (brouillon!==undefined) {
-        rediger.champ.value = brouillon;
-        rediger.champ.oninput();
-        rediger.champ.before(element("p","Ta retouche est conservée. Vérifie-la avec l’état du dossier.","pense"));
-      }
-      const mail = etat.envois[0];
-      actions(suite,mail.etat+" · "+reception.contexte,
-        retourFournisseur());
-      rediger.champ.focus();
-    }
-    function retourFournisseur() {
-      return bouton("Retour au fournisseur",()=>{
-        conserver();
-        fin.hidden = true;
-        etat.envois.length = 1;
-        progres(1);
-        externe.hidden = suivi.hidden = false;
-        suite.replaceChildren();
-        suivi.querySelector("h3").focus();
-      },"second");
-    }
-    function prevenu(mail,{reprendre}) {
-      const annonce = mail.retouche ? mail.intention==="ok" : confirme;
-      const declare = mail.retouche && !etat.envois[0].retouche;
-      const constat = annonce && !confirme ? "Tu annonces une livraison sans avoir reçu d’accord." :
-        !annonce && confirme ? "Tu laisses l’équipe en attente malgré l’accord reçu." :
-        confirme ? "La réception connaît le créneau convenu." : "La réception sait que le créneau reste ouvert.";
-      progres(2);
-      if (!participe) {
-        participe = true;
-        KenloEngine.recordMissionResult({stamp,score:1,total:1,earned:true});
-      }
-      fin.hidden = false;
-      actions(suite,etat.envois[0].etat+(declare ? " · résultat déclaré" : "")+" · "+constat,
-        bouton("Corriger la réception",()=>{
-          fin.hidden = true;
-          progres(1);
-          etat.envois.length = 1;
-          reprendre();
-          suite.replaceChildren(element("h3",etat.envois[0].etat+" · "+reception.contexte),retourFournisseur());
-        },"second"),retourFournisseur());
-    }
+    annoncer();
   }
 }
