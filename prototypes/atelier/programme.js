@@ -102,7 +102,7 @@ window.EMILE_JOUABLES = {
                     stamp: "Procédure prête", title: "Skills : la fiche procédure", promise: "Teste une procédure sur trois demandes." },
   "m-sousagents": { href: "../missions/sous-agents.html", key: "emile-tampon:Dossier comparable", previous: ["emile.missions.sous-agents.best", 12],
                     stamp: "Dossier comparable", title: "Sous-agents : ton équipe", promise: "Répartis deux lots et contrôle les montants." },
-  "m-reformule": {"href": "../missions/reformule-v2.html", "key": "emile-tampon:Plume fidèle", "stamp": "Plume fidèle", "title": "Ton mail, en mieux, en une minute", "promise": "Réponds à 3 mails avant la réunion : l’Assistant rédige, tu ajustes, tu envoies."},
+  "m-reformule": {"href": "../missions/reformule-v2.html", "key": "emile-tampon:Plume fidèle", "stamp": "Plume fidèle", "title": "Obtiens le créneau", "promise": "Réponds au fournisseur puis préviens la réception en cinq minutes."},
   "m-fil": {"href": "../missions/fil.html", "key": "emile-tampon:Fil démêlé", "stamp": "Fil démêlé", "title": "Résume ce fil de 30 mails", "promise": "Distingue les décisions des propositions et retrouve qui attend quoi."},
   "m-mes-mots": {"href": "../missions/mes-mots.html", "key": "emile-tampon:Bien compris", "stamp": "Bien compris", "title": "Demande avec tes mots, fautes comprises", "promise": "Écris comme tu parles et contrôle ce que l’IA a compris."},
   "m-ton-metier": {"href": "../missions/ton-metier.html", "key": "emile-tampon:Dernier mot", "stamp": "Dernier mot", "title": "Ce que toi seul peux décider", "promise": "Repère ce que le brouillon décide à ta place."},
@@ -272,3 +272,40 @@ window.EMILE_ORDRE = [
   ["m-assemble", "m-collable", "m-chasse", "m-recherche", "m-rapide", "m-sousagents", "m-devin", "m-skills"],
   ["m-skills", "m-sousagents", "m-recherche", "m-collable", "m-rapide", "m-assemble", "m-chasse", "m-devin"]
 ];
+
+function readPlacement() {
+  try {
+    const value = JSON.parse(sessionStorage.getItem("emile.onboarding.placement") || localStorage.getItem("emile.onboarding.placement"));
+    if (value && Array.isArray(value.modules)) return value;
+  } catch {
+    // Le bureau reste consultable si le stockage du navigateur est indisponible.
+  }
+  return null;
+}
+
+// Le bureau choisit une fois pour tous ses liens. Une démonstration ne
+// modifie pas le groupe du testeur, même si le stockage est indisponible.
+window.choisirVarianteMail = function () {
+  const cle = "emile.variante.mail";
+  const valide = v => v === "fiche" || v === "logiciel";
+  let variante = new URLSearchParams(window.location.search).get("variante");
+  if (!valide(variante)) {
+    try { variante = window.localStorage.getItem(cle); } catch {}
+    if (!valide(variante)) {
+      variante = Math.random() < 0.5 ? "fiche" : "logiciel";
+      try { window.localStorage.setItem(cle, variante); } catch {}
+    }
+  }
+  window.EMILE_JOUABLES["m-reformule"].href = variante === "fiche"
+    ? "../missions/reformule-fiche.html" : "../missions/reformule-v2.html";
+  return variante;
+};
+
+// Mesurer la page effectivement ouverte, y compris par lien direct.
+// Le moteur est chargé après le programme sur les deux pages.
+if (/\/reformule-(fiche|v2)\.html$/.test(window.location?.pathname)) {
+  window.addEventListener("DOMContentLoaded", () => {
+    const variante = window.location.pathname.endsWith("-fiche.html") ? "fiche" : "logiciel";
+    window.KenloEngine.track("variante_mail", {variante});
+  }, {once: true});
+}

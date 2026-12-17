@@ -4,26 +4,68 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Ton mail, en mieux, en une minute · Émile</title>
+<title>Obtiens le créneau · Émile</title>
 <link rel="icon" href="../atelier/favicon.svg">
 <link rel="stylesheet" href="../fonts/polices.css">
 <link rel="stylesheet" href="../atelier/palette.css">
 <link rel="stylesheet" href="../atelier/carnet.css">
 <link rel="stylesheet" href="kit/apps.css">
+<style>
+#game { max-width:940px; padding-bottom:60px }
+#objectif { margin-bottom:26px }
+#travail .boite .reception,#travail .boite .volet article,#travail .boite .editeur { display:block }
+#travail .editeur { overflow:visible }
+#travail .envoye { white-space:pre-wrap }
+#travail .composition { background:#edf3f8; padding:12px; margin-bottom:16px }
+#travail label,#travail summary,a { display:flex; align-items:center; gap:8px; min-height:48px; cursor:pointer }
+#travail label:has(select) { display:block }
+select { display:block; width:100%; min-height:48px; margin:6px 0; font:inherit; color:inherit; background:white }
+input { width:22px; height:22px; flex:none }
+textarea { resize:none; overflow:hidden; field-sizing:content; min-height:72px }
+#travail :focus-visible,header a:focus-visible { outline:3px solid #ba6710; outline-offset:2px }
+#travail * { scroll-margin-top:110px }
+#travail button { max-width:100% }
+#travail .suite { margin-top:16px }
+@media(max-width:820px) {
+  #travail .boite .reception { display:flex }
+  .reception>strong,.reception time,.reception small,.reception span { display:none }
+  #travail .reception button { text-align:center; width:50%; padding:8px 2px }
+  #travail .editeur button { font-size:.95rem }
+  #objectif { font-size:.95rem }
+}
+</style>
 </head>
 <body>
 <header><span><b>É</b>mile</span><a href="../atelier/index.html">← Retour au bureau</a></header>
-<main id="game"><noscript>Active JavaScript pour jouer.</noscript></main>
+<main id="game">
+<noscript>Active JavaScript pour jouer.</noscript>
+<div id="objectif" role="status"></div>
+<section id="travail" class="papier">
+<span class="rubrique">Messagerie · 5 min</span>
+<h1>Obtiens le créneau</h1>
+<small>Simulation locale, aucune IA appelée</small>
+<p>Réponds au fournisseur, puis préviens la réception. Les envois sont fictifs.</p>
+<div id="dossier"></div>
+<section id="fin" hidden>
+<h2 tabindex="-1">À emporter</h2>
+<p>Participation · Plume fidèle</p>
+<label for="modele">Adapte les passages entre crochets.</label>
+<textarea id="modele" rows="5" readonly>À partir de [message], demande à [destinataire] de confirmer [créneau disponible] en tenant compte de [contrainte].</textarea>
+<div class="puces"><button id="copier">Copier le modèle</button>
+<button id="revanche" class="second">Revanche · nouvelle offre</button></div>
+<p>Une mission suffit pour aujourd’hui.</p>
+<a href="../atelier/index.html">Retour au bureau</a>
+<a href="formule-v2.html">Suite facultative · Repère quoi commander</a>
+</section>
+</section>
+</main>
 <script src="../atelier/catalogue.js"></script>
 <script src="../atelier/programme.js"></script>
 <script src="../atelier/engine.js"></script>
 <script src="../atelier/carnet.js"></script>
-<script src="kit/simulation.js"></script>
-<script src="kit/calcul.js"></script>
 <script src="kit/apps.js"></script>
-<script src="kit/assistant.js"></script>
 <script src="kit/objectif.js"></script>
-<script src="kit/mission-v2.js"></script>
+<script src="kit/compose.js"></script>
 <script src="kit/reformule.js"></script>
 </body>
 </html>

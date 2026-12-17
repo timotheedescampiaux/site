@@ -1,6 +1,7 @@
 "use strict";
 
 const engine = window.KenloEngine;
+window.choisirVarianteMail();
 const brandLine = document.querySelector("#brand-line");
 const screen = document.querySelector("#screen");
 let session;
@@ -42,16 +43,6 @@ function mountScreen(title, subtitle = "", moveFocus = true) {
 }
 
 /* meter() est défini dans bureau.js (partagé avec l'accueil). */
-
-function readPlacement() {
-  try {
-    const value = JSON.parse(sessionStorage.getItem("emile.onboarding.placement") || localStorage.getItem("emile.onboarding.placement"));
-    if (value && Array.isArray(value.modules)) return value;
-  } catch {
-    // Le bureau reste consultable si le stockage du navigateur est indisponible.
-  }
-  return null;
-}
 
 const placement = readPlacement();
 const tips = [
@@ -210,6 +201,8 @@ function copyField(title, text, rows) {
 }
 
 const catalogue = new Map(EMILE_CATALOGUE.map(m => [m.id, m]));
+const mailPilote = EMILE_JOUABLES["m-reformule"];
+catalogue.set("m-reformule", {...catalogue.get("m-reformule"), title: mailPilote.title, task: mailPilote.promise});
 const tracks = new Map(EMILE_PARCOURS.map(p => [p.id, p]));
 const normalize = text => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
@@ -294,10 +287,12 @@ function showDashboard(moveFocus = true) {
     ? "🔥 " + today.streak + " jour" + (today.streak > 1 ? "s" : "") + " d'affilée"
     : today.firstDay ? "Série à commencer" : "Nouvelle série aujourd'hui";
   brandLine.setAttribute("aria-live", "polite");
-  brandLine.replaceChildren(dailyGauge(today), element("span", series));
+  // Sans test de niveau préalable, le premier jour tient en une mission.
+  const jauge = today.firstDay && !tested ? {...today, goal: 1} : today;
+  brandLine.replaceChildren(dailyGauge(jauge), element("span", series));
   if (tested) {
     sheet.append(dailyGauge(today));
-    if (today.firstDay && !today.sessions) sheet.append(element("p", "Premier jour : 2 sessions et tu as pris le pli"));
+    if (today.firstDay && !today.sessions) sheet.append(element("p", "Une mission suffit pour ton premier jour."));
   }
   if (tested && today.reached) {
     sheet.append(element("h2", "Objectif du jour atteint"), element("strong", series),
@@ -333,10 +328,12 @@ function showDashboard(moveFocus = true) {
   const count = collection(data).count;
   shelf.append(element("strong", "Le Carnet"), element("span", count + " / " + EMILE_CARNET.length + " outils"), element("span", "Voir ma collection →"));
   section.append(missionStamps(parcours, totals), shelf, dailyTip(data));
-  // Temporaire (D010) : accès direct aux 3 pilotes des missions v2 pour validation par le fondateur.
   const pilotes = element("aside", "", "pilotes-v2");
-  pilotes.innerHTML = `<strong>Nouveau format à tester</strong><span>Missions dans une fausse appli, avec l'Assistant à côté.</span>
-    <a href="../missions/reformule-v2.html">Messagerie · 3 mails</a><a href="../missions/formule-v2.html">Tableur · la formule</a><a href="../missions/synthese-v2.html">Document · 40 pages</a>`;
+  pilotes.append(element("strong", "À essayer en 5 min"),
+    element("span", "Une mission suffit pour aujourd’hui."),
+    missionControl({id: "m-reformule"}, mailPilote.title),
+    missionControl({id: "m-formule"}, "Repère quoi commander"),
+    missionControl({id: "m-synthese"}, "Prépare la décision de 14 h"));
   section.prepend(pilotes);
   section.id = "bureau";
   const compte = element("a", "Mon compte", "emile-note");

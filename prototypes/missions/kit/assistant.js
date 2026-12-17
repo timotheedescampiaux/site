@@ -3,110 +3,110 @@ const tailleAssistant = matchMedia("(max-width: 820px)");
 function assistant(etape, fil, consulter, appliquer) {
   const panneau = document.querySelector("#assistant");
   const ouvrir = document.querySelector("#ouvrir");
-  const mobile = tailleAssistant;
-  const app = document.querySelector("#travail");
   const saisie = element("textarea");
   const journal = element("div",null,"journal");
   const puces = element("div",null,"puces");
   const envoyer = bouton("Demander",demander);
   const fermer = bouton("Fermer",()=>basculer(false),"second mobile");
+  const titre = element("h2","✧ Assistant");
+  titre.tabIndex = -1;
+  const ajuster = bouton("Ajuster",()=>{
+    composition.hidden = false;
+    ajuster.hidden = true;
+    saisie.focus();
+  },"second");
+  ajuster.hidden = true;
   function basculer(actif) {
     panneau.classList.toggle("ouvert",actif);
     ouvrir.setAttribute("aria-expanded",String(actif));
-    app.inert = actif && mobile.matches;
     ouvrir.hidden = actif;
     if (actif) {
-      if (document.querySelector("#objectif").getBoundingClientRect().top > 0) {
-        document.querySelector("#objectif").scrollIntoView();
-      }
-      saisie.focus({preventScroll:true});
-    }
-    else if (mobile.matches) ouvrir.focus();
+      titre.focus({preventScroll:true});
+      panneau.scrollIntoView({block:"start"});
+    } else if (tailleAssistant.matches) ouvrir.focus();
   }
-  mobile.onchange = ()=>basculer(false);
+  tailleAssistant.onchange = ()=>basculer(false);
   panneau.onkeydown = e=>{
-    if (e.key==="Escape" && mobile.matches) basculer(false);
+    if (e.key==="Escape" && tailleAssistant.matches) basculer(false);
   };
-  ouvrir.hidden = false;
   ouvrir.onclick = ()=>basculer(true);
+  ouvrir.hidden = false;
   ouvrir.setAttribute("aria-expanded","false");
   panneau.classList.remove("ouvert");
   const entete = element("div",null,"ligne");
-  entete.append(element("h2","✧ Assistant"),fermer);
+  entete.append(titre,fermer);
   saisie.placeholder = etape.indice;
   saisie.rows = 3;
   saisie.setAttribute("aria-label","Ta demande");
   saisie.onkeydown = e=>{
     if (e.key==="Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); demander(); }
   };
-  journal.tabIndex = 0;
+  const composition = element("div",null,"composition");
+  const source = element("div",etape.extrait || etape.message || etape.consigne,"extrait");
+  if (etape.sources || etape.lignes) {
+    const details = element("details");
+    details.append(element("summary",etape.sources ? "Les quatre extraits" : "Les cinq articles"));
+    for (const [article,n,seuil] of etape.lignes || []) details.append(element("p",article+" · "+(n===""?"vide":n)+" sur "+seuil));
+    for (const [,,n,texte] of etape.sources || []) details.append(element("p","p. "+n+" · "+texte));
+    composition.append(details);
+  }
+  composition.append(source,saisie,envoyer,puces);
   journal.setAttribute("role","log");
   journal.setAttribute("aria-label","Échanges avec l’Assistant");
   function suggestions() {
     puces.replaceChildren();
-    for (const i of etape.ingredients) {
-      if (fil.ids.includes(i.id)) continue;
+    const disponibles = etape.ingredients.filter(i=>!fil.ids.includes(i.id));
+    const prioritaires = etape.suggestions || [];
+    disponibles.sort((a,b)=>Number(prioritaires.includes(b.id))-Number(prioritaires.includes(a.id)));
+    for (const i of disponibles.slice(0,3)) {
       const b = bouton("+ "+i.libelle,()=>{
         saisie.value = ajouterSuggestion(saisie.value,i.suggestion);
-        saisie.focus();
+        saisie.oninput();
         b.disabled = true;
       },"puce");
       puces.append(b);
     }
+    saisie.oninput();
   }
-  saisie.oninput = ()=>puces.querySelectorAll("button").forEach(b=>b.disabled=false);
+  saisie.oninput = ()=>{
+    envoyer.disabled = !saisie.value.trim();
+    puces.querySelectorAll("button").forEach(b=>b.disabled=false);
+  };
   function demander() {
-    if (envoyer.disabled) return;
-    const demande = saisie.value.trim() || etape.defaut;
-    saisie.value = "";
-    if (mobile.matches) saisie.blur();
+    const demande = saisie.value.trim();
+    const proposition = proposer(demande,fil.ids,etape);
+    if (!proposition) return;
+    const {ids,texte,blocs} = proposition;
+    const identique = fil.texte===texte;
+    fil.texte = texte;
     fil.messages.push(demande);
-    const ids = analyser(demande,etape.ingredients);
-    const nouveaux = etape.ingredients.filter(i=>ids.includes(i.id) && !fil.ids.includes(i.id));
-    fil.ids = combiner(fil.ids,ids,etape.ingredients);
-    const texte = choisirReponse(fil.ids,etape);
-    const effet = nouveaux.map(i=>i.effet).filter(Boolean).join(" ");
-    if (effet) fil.effets.add(effet);
-    const bulle = element("div",null,"reponse");
-    const contenu = element("div");
-    journal.querySelectorAll(".reponse > button").forEach(b=>b.remove());
-    journal.setAttribute("aria-busy","true");
-    journal.append(element("div",demande,"moi"),bulle);
-    bulle.append(contenu);
-    envoyer.disabled = true;
+    fil.ids = ids;
+    saisie.value = "";
+    saisie.placeholder = "Précise ta demande…";
     suggestions();
-    const debut = performance.now();
-    function ecrire(t) {
-      const part = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : Math.max(0,Math.min(1,(t-debut)/600));
-      contenu.textContent = texte.slice(0,Math.ceil(texte.length*part));
-      if (part < 1) requestAnimationFrame(ecrire);
-      else {
-        if (consulter) {
-          contenu.replaceChildren();
-          for (const morceau of texte.split(/(p\. \d+)/)) {
-            if (!/^p\. \d+$/.test(morceau)) contenu.append(morceau);
-            else contenu.append(bouton(morceau,()=>{
-              basculer(false);
-              consulter(Number(morceau.slice(3)));
-            },"citation"));
-          }
-        }
-        if (effet) bulle.append(element("p",effet,"effet"));
-        else bulle.append(element("p",etape.conseil,"effet"));
-        bulle.append(bouton(etape.action,()=>{
-          basculer(false);
-          appliquer(texte,fil.ids);
-        }));
-        journal.setAttribute("aria-busy","false");
-        envoyer.disabled = false;
-        if (mobile.matches) panneau.scrollTop = 0;
-        saisie.placeholder = "Précise ta demande…";
+    const bulle = element("div",null,"reponse");
+    bulle.tabIndex = -1;
+    if (identique) bulle.append(element("p","Proposition inchangée.","effet"));
+    if (blocs) {
+      for (const bloc of blocs) {
+        const p = element("p",bloc.texte);
+        p.append(renvois(bloc,consulter));
+        bulle.append(p);
       }
-      journal.scrollTop = journal.scrollHeight;
-    }
-    requestAnimationFrame(ecrire);
+    } else bulle.append(element("div",texte));
+    if (etape.apercu) bulle.append(element("p",etape.apercu(texte),"effet"));
+    bulle.append(bouton(etape.action,()=>{
+      basculer(false);
+      appliquer(texte,ids,blocs);
+    }));
+    if (etape.extrait) journal.replaceChildren();
+    else journal.querySelectorAll(".reponse > button").forEach(b=>b.remove());
+    journal.append(element("div",demande,"moi"),bulle);
+    composition.hidden = !!etape.extrait;
+    ajuster.hidden = !composition.hidden;
+    bulle.focus({preventScroll:true});
+    bulle.scrollIntoView({block:"start"});
   }
   suggestions();
-  panneau.replaceChildren(entete,element("small","Réponses simulées : aucune IA n'est appelée"),
-    element("strong",etape.consigne),journal,puces,saisie,envoyer);
+  panneau.replaceChildren(entete,element("small","Simulation locale, aucune IA appelée"),journal,ajuster,composition);
 }

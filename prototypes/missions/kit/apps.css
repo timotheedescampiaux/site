@@ -30,7 +30,7 @@ h2,h3 { line-height:1.25; margin:12px 0 }
 h2 { font-size:1.42rem }
 .consigne { margin:12px 0 22px; color:var(--texte-2) }
 button,input,textarea { font:inherit; color:inherit; border:1px solid #8296aa; border-radius:6px; min-width:0 }
-button { min-height:44px; padding:8px 16px; background:#e6b463; color:#201807; font-weight:700; cursor:pointer; border-color:transparent }
+button { min-height:48px; padding:8px 16px; background:#e6b463; color:#201807; font-weight:700; cursor:pointer; border-color:transparent }
 button:enabled:hover { box-shadow:inset 0 0 0 2px var(--ocre-fonce) }
 button:disabled { cursor:default; background:#e2e7eb; color:#465666 }
 :focus-visible { outline:3px solid #b37113; outline-offset:2px }
@@ -42,7 +42,7 @@ textarea { resize:vertical }
 .puces { display:flex; flex-wrap:wrap; gap:6px }
 article { margin:14px 0; padding:16px; border:1px solid var(--rule); background:white }
 article,.reponse,.moi { white-space:pre-wrap }
-.pense { background:#ffe8ae; padding:12px; font:1.1rem/1.4 Kalam,cursive; transform:rotate(-1deg) }
+.pense { background:#ffe8ae; padding:12px; font:1rem/1.45 var(--serif); transform:rotate(-1deg) }
 mark,.oui { color:inherit; background:#ffebb9 }
 table { width:100%; border-collapse:collapse; background:white; margin:16px 0 }
 td,th { border:1px solid #bccddd; padding:10px 4px; text-align:center }
@@ -50,16 +50,16 @@ th { background:#e9eff6 }
 tr:first-child th { background:var(--encre-900); color:white }
 tr:nth-child(3) td:last-child { outline:2px solid var(--ocre); outline-offset:-2px }
 #travail button { margin-top:8px }
-#assistant { position:sticky; top:110px; padding:20px; display:flex; flex-direction:column; gap:10px; max-height:calc(100dvh - 128px); overflow:auto; background:#f2f6fa }
+#assistant { position:sticky; top:var(--haut,110px); padding:20px; display:flex; flex-direction:column; gap:10px; max-height:calc(100dvh - var(--haut,110px) - 18px); overflow:auto; background:#f2f6fa }
 #assistant h2 { margin:0 }
 #assistant small { color:var(--texte-2) }
 #assistant>* { flex:none }
-#assistant .journal { flex:auto; min-height:128px; overflow:auto }
-.journal:empty { min-height:90px!important; background:center/255px auto no-repeat url("envol.svg") }
+#assistant .journal { min-height:0 }
+.journal:empty { display:none }
 .moi,.reponse { padding:12px; border-radius:12px 12px 12px 0; margin:6px 4px 10px 0; background:white }
 .moi { margin-left:12%; background:var(--encre-800); color:white; border-radius:12px 12px 0 12px }
 .effet { color:#665022; font-size:.94rem; border-left:3px solid var(--ocre-lumiere); padding-left:10px }
-.puce { font-size:.9rem; font-weight:500; min-height:36px; border:1px dashed var(--ocre); background:#fff9eb; border-radius:24px; padding:5px 10px }
+.puce { font-size:.9rem; font-weight:500; min-height:48px; border:1px dashed var(--ocre); background:#fff9eb; border-radius:24px; padding:5px 10px }
 #assistant textarea { margin:0 }
 .fin a:not(.album-reward) { display:block; margin-top:18px }
 .fin>button { margin-bottom:12px }
@@ -75,17 +75,12 @@ tr:nth-child(3) td:last-child { outline:2px solid var(--ocre); outline-offset:-2
   .mobile { display:block }
   #ouvrir { position:fixed; bottom:12px; left:5%; width:90%; box-shadow:0 0 0 5px #153552,0 6px 20px #10294280 }
   #assistant { display:none }
-  #assistant.ouvert { display:flex; position:fixed; inset:auto 0 0; max-height:calc(100dvh - var(--haut,105px)); z-index:4; padding:12px; gap:6px; border-radius:18px 18px 0 0; box-shadow:0 -12px 44px #10294260 }
-  #assistant textarea { height:62px }
-  #assistant .journal { min-height:144px }
+  #assistant.ouvert { display:flex; position:relative; top:auto; max-height:none; overflow:visible; margin-top:30px; z-index:4; padding:12px; gap:6px; border-radius:18px 18px 0 0; box-shadow:0 -12px 44px #10294260 }
+  #assistant textarea { min-height:62px; field-sizing:content }
   table { font-size:.86rem }
   td,th { padding:8px 2px }
   article { padding:10px }
   .puce { padding:4px 8px }
-}
-@media(prefers-reduced-motion:no-preference) {
-  #assistant.ouvert { animation:monter .22s ease-out }
-  @keyframes monter { from { transform:translateY(100%) } }
 }
 /* Repères de papeterie */
 #travail:after { content:""; position:absolute; top:-10px; right:7%; width:15px; height:42px; border:3px solid #bc812d; border-radius:15px; transform:rotate(6deg); box-shadow:2px 2px #10294233 }
@@ -94,10 +89,6 @@ tr:nth-child(3) td:last-child { outline:2px solid var(--ocre); outline-offset:-2
 #travail li { padding:16px; border-bottom:1px solid var(--rule) }
 @media (max-width:820px) and (max-height:550px) {
   #assistant.ouvert { gap:4px; padding:6px 10px }
-  #assistant.ouvert>strong { display:none }
-  #assistant.ouvert .journal:empty { display:none }
-  #assistant.ouvert .puces { flex-wrap:nowrap; overflow:auto }
-  #assistant.ouvert .puce { white-space:nowrap }
 }
 
 /* Bilan */
@@ -151,7 +142,7 @@ tr:nth-child(3) td:last-child { outline:2px solid var(--ocre); outline-offset:-2
 .lecteur small { display:block; color:var(--texte-2) }
 .lecteur small:last-child { margin-top:24px }
 .lecteur mark { box-decoration-break:clone; padding:2px 0 }
-.citation { min-height:0; padding:0 4px; text-decoration:underline; background:#ffebb9; white-space:nowrap }
+.citation { min-height:48px; min-width:48px; padding:0 7px; text-decoration:underline; background:#ffebb9; white-space:nowrap }
 .enteteNote { background:white; margin:0; padding:16px 14px; font-size:1.16rem; border-left:3px solid #d4a75e; border-bottom:1px solid var(--rule) }
 .enteteNote+.note { margin:0; border-radius:0; border-width:0 0 1px 3px; padding-block:0 14px }
 @media(max-width:520px) {
@@ -162,7 +153,7 @@ tr:nth-child(3) td:last-child { outline:2px solid var(--ocre); outline-offset:-2
 /* Feuille de calcul */
 #travail>.outils { background:#e4edf5; padding:6px 10px }
 .formule { display:grid; align-items:center; grid-template-columns:64px minmax(0,1fr); font-weight:bold; text-align:center; background:white }
-.formule input { margin:0; border-radius:0; font-weight:400 }
+.formule textarea { margin:0; border-radius:0; font-weight:400 }
 .formule+table { margin:0 }
 .neutre .oui { background:white }
 tr:nth-child(3) td:last-child { position:relative; cursor:pointer }
@@ -179,3 +170,25 @@ tr:nth-child(3) td:last-child:after { content:""; position:absolute; right:-4px;
   .formule+table { font-size:.8rem }
   #travail .editeur button { font-size:.76rem; padding-inline:4px }
 }
+
+#assistant,.reponse,.note,.lecteur article { scroll-margin-top:var(--haut,110px) }
+#assistant { min-width:0 }
+.composition { display:grid; grid-template-columns:minmax(0,1fr); gap:8px }
+.extrait { background:#fff1cc; padding:6px 10px; font-size:.93rem; line-height:1.3 }
+header a, summary, .fin a { cursor:pointer; display:flex; align-items:center; min-height:48px }
+summary { display:list-item; padding-block:12px }
+.renvois { display:flex; flex-wrap:wrap; gap:8px }
+.renvois:empty { display:none }
+.lecteur>button { grid-column:1/-1 }
+.note textarea { line-height:1.45; resize:vertical }
+.formule textarea { font:1rem/1.4 monospace; overflow-wrap:anywhere; min-height:92px }
+.formule+table td { height:48px }
+#travail button { max-width:100% }
+@media(max-width:820px) {
+  .composition .extrait { position:sticky; top:var(--haut); z-index:1 }
+  #assistant textarea { scroll-margin-top:calc(var(--haut) + 78px); scroll-margin-bottom:12px }
+  .formule { grid-template-columns:42px minmax(0,1fr) }
+}
+#assistant .reponse:focus, .note:focus, .lecteur article:focus { outline:3px solid var(--ocre-fonce); outline-offset:2px }
+.formule+table td:last-child { font-variant-numeric:tabular-nums }
+.formule+table td[title^="="]:empty { background:repeating-linear-gradient(135deg,#fff 0 6px,#e9eff6 6px 7px) }

@@ -34,13 +34,13 @@ test("Chaque suggestion active son ingrédient et chaque étape a un repli",()=>
   }
 });
 test("Note orientée décision puis complément avec sources",()=>{
-  const [note,plus] = pilote("synthese");
+  const [note] = pilote("synthese");
   assert.match(choisirReponse(["decision","pages"],note),/Décision proposée.*p\. 14/s);
-  assert.match(choisirReponse(["options","risques","pages","table"],plus),/Vigilance \| .*37/);
+  assert.match(choisirReponse(["options","risques","pages","table"],note),/Vigilance \| .*37/);
 });
 const grille = [["Article","Stock","Seuil"],["Stylos",4,8],["Blocs",12,6],["Rubans","",5],["Boîtes",6,6],["Pochettes",0,9]];
 test("Formules des pilotes, vide, égalité, zéro et références fixes",()=>{
-  const [simple,amelioree] = pilote("formule").map(e=>choisirReponse([],e).split("\n")[0]);
+  const [simple,amelioree] = [[],["vide"]].map(ids=>choisirReponse(ids,pilote("formule")[0]).split("\n")[0]);
   assert.equal(calculer(recopier(simple,2),grille),"Oui");
   assert.deepEqual([0,1,2,3,4].map(d=>calculer(recopier(amelioree,d),grille)),["Oui","Non","","Non","Oui"]);
   assert.equal(recopier('=SI($B2<C$2;"A2";"")',2),'=SI($B4<C$2;"A2";"")');

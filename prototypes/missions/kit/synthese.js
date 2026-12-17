@@ -6,51 +6,43 @@ const sources = [
   ["31–40","Déploiement",37,"Un seul secteur testé. Un chauffeur de réserve est nécessaire."]
 ];
 function synthese(ids) {
-  const avec = id=>ids.includes(id);
-  const page = p=>avec("pages")?" (p. "+p+")":"";
-  const lignes = [
-    "Délais — 18 retards sur 100"+page(6)+", contre 8 sur 100 avec un second passage"+page(14)+".",
-    "Budget — 120 € par semaine pour un plafond de 150 €"+page(25)+"."
-  ];
-  if (avec("decision")) lignes.unshift("Décision proposée — Prolonger l’essai du second passage avant de l’étendre.");
-  return (avec("pour")?"Pour Karim · Arbitrage de 14 h\n":"")+
-    (avec("format")?lignes.map(l=>"• "+l).join("\n"):lignes.join(" "));
+  const blocs = [];
+  function ajouter(id,texte,...pages) {
+    if (ids.includes("table")) texte = texte.replace(" — "," | ");
+    else if (ids.includes("format")) texte = "• "+texte;
+    blocs.push({id,texte,pages:ids.includes("pages") ? pages : []});
+  }
+  if (ids.includes("pour")) ajouter("destinataire","Pour Karim · Arbitrage de 14 h");
+  if (ids.includes("decision")) ajouter("decision","Décision proposée — Prolonger l’essai avant de l’étendre.");
+  ajouter("delais","Délais — 18 retards sur 100, contre 8 sur 100 avec un second passage.",6,14);
+  ajouter("budget","Budget — 120 € par semaine pour un plafond de 150 €.",25);
+  if (ids.includes("options")) {
+    ajouter("maintien","Option 1 — Maintenir la tournée actuelle avec 18 retards sur 100.",6);
+    ajouter("essai","Option 2 — Prolonger l’essai à 120 € par semaine sur un autre secteur.",25);
+  }
+  if (ids.includes("risques")) ajouter("risques","Vigilance — Un seul secteur testé. Prévoir un chauffeur de réserve.",37);
+  return blocs;
 }
-const citations = {id:"pages",libelle:"Pages citées",motifs:["pag","source","cit","reference","renvoi"],suggestion:"Cite les pages.",effet:"Les références permettent de retrouver les chiffres."};
 missionV2({
-  id:"m-synthese",stamp:"Pages à l’appui",titre:"40 pages → une page pour décider",app:DocumentPapier,
-  objectif:"Prépare la note de décision pour la réunion de 14 h",
-  lecon:"En nommant la décision à prendre, tu donnes un fil conducteur à la note. Les options aident à trancher.",
-  etapes:[
-    {
-      sources,fil:"note",nom:"Note de décision",consigne:"Karim doit décider s’il étend le second passage. Demande une synthèse du dossier.",
-      indice:"Résume ce dossier pour…",defaut:"Résume ce dossier.",action:"Insérer dans la note",
-      suite:"Compléter la note",conseil:"Précise qui va décider et sur quoi.",
-      ingredients:[
-        {id:"pour",libelle:"Pour qui",motifs:["karim","manager","direction","responsable"],suggestion:"Prépare une note pour Karim.",effet:"Le destinataire figure en tête."},
-        {id:"decision",libelle:"Décision",motifs:["deci","tranch","arbitr","etendre","generalis","recommand","choisir"],suggestion:"Faut-il étendre le second passage ? Propose une décision.",effet:"La recommandation ouvre la note."},
-        {id:"format",libelle:"En puces",motifs:["puce","liste","point","tiret","bullet"],suggestion:"Présente les faits en puces."},
-        citations
-      ],
-      reponses:[{texte:synthese}]
-    },
-    {
-      sources,fil:"note",ajout:true,consigne:"Ajoute les options et les points de vigilance avant la réunion.",
-      indice:"Quelles options…",defaut:"Complète la note.",action:"Ajouter à la note",suite:"Finaliser la note",
-      conseil:"Demande deux options à comparer.",
-      ingredients:[
-        {id:"options",libelle:"Deux options",motifs:["option","alternative","scenario","choix","possibilite"],suggestion:"Compare deux options.",effet:"Deux options rendent le choix explicite."},
-        {id:"risques",libelle:"Vigilance",motifs:["vigilan","risqu","limite","attention","obstacle","frein"],suggestion:"Ajoute les points de vigilance."},
-        citations,
-        {id:"table",libelle:"En tableau",motifs:["tableau","colonne"],suggestion:"Présente le complément en tableau."}
-      ],
-      reponses:[{texte:ids=>{
-        const choix = ids.includes("options")?["Maintenir la tournée — Aucun surcoût, sans gain de délai attendu.",
-          "Prolonger l’essai — Mesurer le gain sur un autre secteur."]:["Suite — Discuter de la poursuite de l’essai."];
-        choix.push((ids.includes("risques")?"Vigilance — Un seul secteur testé. Prévoir un chauffeur de réserve.":"À prévoir — Un chauffeur de réserve.")+(ids.includes("pages")?" (p. 37)":""));
-        return choix.join("\n");
-      }}],
-      relances:[{si:["table"],adapter:t=>"Point | Conséquence\n"+t.replace(/ — /g," | ")}]
-    }
-  ]
+  id:"m-synthese",stamp:"Pages à l’appui",titre:"Prépare la décision de 14 h",app:DocumentPapier,
+  objectif:"Dépose une note pour la réunion de 14 h",
+  modele:"À partir de [dossier], prépare une page pour [destinataire]. Compare deux options pour [décision], précise les risques et cite les pages.",
+  lecon:"Deux options permettent de comparer les suites possibles. Les renvois servent à vérifier les chiffres.",
+  etapes:[{
+    sources,fil:"note",nom:"Note de décision",consigne:"Karim doit décider s’il étend le second passage. Prépare une synthèse du dossier.",
+    extrait:"Essai · p. 14 — "+sources[1][3],
+    indice:"Résume ce dossier pour…",action:"Insérer dans la note",suite:"Finaliser la note",blocs:synthese,
+    suggestions:["options","risques","pages"],
+    ingredients:[
+      {id:"pour",libelle:"Pour qui",motifs:[/\b(karim|manager|direction|responsable)\b/],suggestion:"Prépare une note pour Karim."},
+      {id:"decision",libelle:"Décision",motifs:[/\b(decision|decid\w*|tranch\w*|arbitr\w*|etendre|generalis\w*|recommand\w*|choisir)\b/],retrait:[/sans (?:decision|recommandation)/],suggestion:"Propose une décision."},
+      {id:"pages",libelle:"Pages citées",motifs:[/\b(sources?|citations?|cit(?:e|er|ez|ant|ees?)|references?|renvois?|sourc(?:e|er|ez))\b/,/\b(indique|mentionne|donne|avec|ajoute|precise|renvoie aux) (?:les |la |des |numeros de )?pages?\b/],
+        retrait:[/\b(?:sans|pas|plus|retire|enleve|supprime|omets) (?:les |de |des |la |aucune |mes |ces |aux |les numeros de )?(?:sources?|pages?|cit\w*|references?|renvois?)\b/,/\bne (?:cite|source|mentionne|indique) (?:pas|plus)\b/],
+        suggestion:"Cite les pages."},
+      {id:"options",libelle:"Deux options",motifs:[/\b(options?|alternatives?|scenarios?|choix|possibilites?|comparer?|comparaison)\b/],retrait:[/\b(sans|retire|supprime|pas de) (les )?options?\b/],suggestion:"Compare deux options."},
+      {id:"risques",libelle:"Vigilance",motifs:[/\b(vigilance|risques?|limites?|attention|obstacles?|freins?)\b/],retrait:[/\b(sans|retire|supprime|pas de) (les )?risques?\b/],suggestion:"Ajoute les points de vigilance."},
+      {id:"format",groupe:"presentation",libelle:"En puces",motifs:[/\b(puces?|liste|tirets?|bullets?)\b/],suggestion:"Présente les faits en puces."},
+      {id:"table",groupe:"presentation",libelle:"En tableau",motifs:[/\b(tableau|colonnes?)\b/],suggestion:"Présente les faits en tableau."}
+    ]
+  }]
 });

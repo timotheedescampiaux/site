@@ -16,15 +16,30 @@ const Messagerie = {
     const champ = element("textarea");
     champ.rows = 6;
     champ.setAttribute("aria-label","Ta réponse");
-    champ.placeholder = "Insère la réponse de l’Assistant, puis ajoute ta touche.";
-    champ.readOnly = true;
+    champ.placeholder = "Écris ta réponse ou insère un brouillon.";
+    champ.autocomplete = "off";
+    champ.spellcheck = false;
+    const precision = element("label","Après ta retouche, que veux-tu dire ?");
+    const intention = element("select");
+    intention.append(new Option("Précise ton intention",""));
+    for (const [code,nom] of e.intentions || []) intention.append(new Option(nom,code));
+    precision.append(intention);
     const outils = element("div",null,"outils");
     const envoi = bouton("Envoyer →",()=>{
       envoi.disabled = true;
-      document.querySelector("#ouvrir").hidden = true;
+      if (!e.intentions) document.querySelector("#ouvrir").hidden = true;
       champ.readOnly = true;
-      s.envois.push({nom:e.nom,texte:champ.value.trim()});
-      liste.children[s.envois.length].querySelector("small").textContent = "Répondu";
+      const index = e.boite.indexOf(e);
+      const mail = {nom:e.nom,texte:champ.value.trim(),retouche:champ.value!==champ.defaultValue};
+      if (mail.retouche && e.intentions) mail.intention = intention.value;
+      s.envois[index] = mail;
+      liste.children[index+1].querySelector("small").textContent = "Répondu";
+      champ.oninput();
+      if (e.apresEnvoi) {
+        lire(e);
+        e.apresEnvoi(mail,{recevoir,reprendre,suivant});
+        return;
+      }
       editeur.classList.add("depart");
       setTimeout(suivant,matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 540);
     });
@@ -38,20 +53,31 @@ const Messagerie = {
       champ.oninput();
       champ.focus();
     },"second");
-    champ.oninput = ()=>{
-      envoi.disabled = effacer.disabled = !champ.value.trim() || champ.readOnly;
+    function actualiser() {
+      precision.hidden = !e.intentions || champ.value===champ.defaultValue || !champ.value.trim();
+      effacer.disabled = !champ.value.trim() || champ.readOnly;
+      envoi.disabled = effacer.disabled || (!precision.hidden && !intention.value);
       annuler.disabled = champ.readOnly || champ.value===champ.defaultValue;
+      if (e.intentions) {
+        champ.style.height = "auto";
+        champ.style.height = champ.scrollHeight+4+"px";
+      }
+    }
+    intention.onchange = actualiser;
+    champ.oninput = ()=>{
+      intention.value = "";
+      actualiser();
     };
     champ.oninput();
     outils.append(envoi,annuler,effacer);
-    editeur.append(element("strong","À · "+e.nom),champ,outils);
+    editeur.append(element("strong","À · "+e.nom),champ,precision,outils);
     volet.append(retour,lecture,repondre,editeur);
     boite.append(liste,volet);
     zone.append(boite);
     function vue(mode) {
       retour.textContent = mode==="edition"?"← Message":"← Réception";
       boite.dataset.vue = mode;
-      if (tailleAssistant.matches) boite.scrollIntoView({block:"start"});
+      if (!e.intentions && tailleAssistant.matches) boite.scrollIntoView({block:"start"});
     }
     function lire(mail,apercu=false) {
       if (!apercu) s.lus.add(mail);
@@ -65,9 +91,10 @@ const Messagerie = {
       lecture.replaceChildren(element("h2",mail.sujet),element("strong","De · "+mail.nom),
         element("p",mail.message),element("div",mail.contexte,"pense"));
       const envoye = s.envois[e.boite.indexOf(mail)];
-      if (envoye) lecture.append(element("h3","Répondu"),element("div",envoye.texte));
+      if (envoye) lecture.append(element("h3",envoye.etat || "Répondu"),element("div",envoye.texte,"envoye"));
       else if (mail!==e) lecture.append(bouton("Continuer avec "+e.nom,()=>lire(e),"second"));
-      repondre.hidden = editeur.hidden = mail!==e;
+      if (envoye?.reponse) lecture.append(element("h3","Réponse simulée · "+mail.nom),element("p",envoye.reponse));
+      repondre.hidden = editeur.hidden = mail!==e || champ.readOnly;
       if (!apercu) vue("lecture");
     }
     e.boite.forEach((mail,i)=>{
@@ -77,30 +104,74 @@ const Messagerie = {
       liste.append(b);
     });
     boite.dataset.vue = "liste";
-    lire(e,tailleAssistant.matches);
-    return texte=>{
-      if (editeur.classList.contains("depart")) return;
+    lire(e,!e.intentions && tailleAssistant.matches);
+    if (e.intentions) {
+      retour.hidden = true;
+      repondre.remove();
+      let largeur;
+      new ResizeObserver(([entry])=>{
+        if (entry.contentRect.width && largeur!==entry.contentRect.width) {
+          largeur = entry.contentRect.width;
+          actualiser();
+        }
+      }).observe(champ);
+    }
+    function recevoir(texte) {
+      s.envois[e.boite.indexOf(e)].reponse = texte;
+      lire(e);
+      lecture.tabIndex = -1;
+      lecture.focus();
+    }
+    function reprendre() {
+      envoi.disabled = champ.readOnly = false;
+      if (!e.intentions) document.querySelector("#ouvrir").hidden = false;
+      lire(e);
+      vue("edition");
+      champ.oninput();
+      champ.focus();
+    }
+    function inserer(texte) {
+      if (champ.readOnly) return false;
+      if (champ.value && champ.value!==champ.defaultValue &&
+          !window.confirm("Remplacer ton texte retouché par le nouveau brouillon ?")) return false;
       lire(e);
       vue("edition");
       champ.readOnly = false;
       champ.defaultValue = champ.value = texte;
       champ.oninput();
       champ.focus();
-    };
+      return true;
+    }
+    inserer.champ = champ;
+    return inserer;
   },
   fin(zone,s) {
-    zone.append(element("h2","Envoyés · 3"));
+    zone.append(element("h2","Envoyés · "+s.envois.length));
     for (const mail of s.envois) zone.append(element("strong",mail.nom),element("article",mail.texte));
   }
 };
 
+const stock = [["Article","Stock","Seuil","À commander"],["Stylos",4,8],["Blocs",12,6],["Rubans","",5],["Boîtes",6,6],["Pochettes",2,9]];
+
+function commande(formule,lignes=stock) {
+  return lignes.slice(1).map((_,i)=>calculer(recopier(formule,i),lignes));
+}
+function arrivage(formule) {
+  return ["",0,5].map(n=>{
+    const copie = stock.map(ligne=>ligne.slice());
+    copie[3][1] = n;
+    return commande(formule,copie)[2];
+  });
+}
 function feuille(zone,s) {
-  const lignes = [["Article","Stock","Seuil","À commander"],["Stylos",4,8],["Blocs",12,6],["Rubans","",5],["Boîtes",6,6],["Pochettes",2,9]];
-  const barre = element("input");
+  const lignes = stock;
+  const barre = element("textarea");
+  barre.rows = 2;
   barre.setAttribute("aria-label","Barre de formule");
   const legende = element("label","D2   ƒx   ");
   legende.append(barre);
   const grille = element("table");
+  grille.setAttribute("aria-label","Stock et commandes");
   const statut = element("div");
   statut.role = "status";
   function dessiner() {
@@ -111,9 +182,10 @@ function feuille(zone,s) {
       row.forEach(v=>tr.append(element(y<2?"th":"td",v)));
       if (y>=2) {
         const f = y<=s.fin ? recopier(s.formule,y-2) : "";
-        const valeur = f ? calculer(f,lignes) : "";
+        const valeur = f ? s.valeurs[y-2] : "";
         const cellule = element("td",s.afficher ? f : valeur,valeur==="Oui"?"oui":"");
         cellule.title = f;
+        if (f && valeur==="" && !s.afficher) cellule.setAttribute("aria-label","En attente");
         tr.append(cellule);
       }
     });
@@ -128,7 +200,9 @@ function feuille(zone,s) {
   const afficher = bouton("Formules",()=>{
     s.afficher = !s.afficher;
     afficher.setAttribute("aria-pressed",String(s.afficher));
+    const saisie = barre.value;
     dessiner();
+    barre.value = saisie;
   },"second");
   afficher.setAttribute("aria-pressed",String(!!s.afficher));
   outils.append(element("strong","A1:D6"),afficher,couleurs);
@@ -140,64 +214,85 @@ const Tableur = {
   nom:"Tableur   /   Stock",
   etape(zone,s,e,suivant) {
     const {barre,statut,dessiner} = feuille(zone,s);
-    let delai;
-    const copie = bouton("Recopier jusqu’à D6 ↓",recopie);
-    zone.querySelector("table").onclick = ev=>{
-      if (ev.target.matches("tr:nth-child(3) td:last-child") && !copie.hidden) copie.click();
+    e.lignes = stock.slice(1);
+    e.apercu = texte=>{
+      const v = commande(texte.split("\n")[0]);
+      return "D2 · Stylos → "+v[0]+"\nD4 · Rubans → "+(v[2] || "en attente");
     };
-    function recopie() {
-      copie.disabled = true;
-      s.fin++;
+    const copie = bouton("Recopier jusqu’à D6 ↓",()=>{
+      s.fin = 6;
+      actualiser();
+      suite.focus();
+    });
+    const suite = bouton(e.suite,suivant);
+    const appliquer = bouton("Calculer",()=>coller(barre.value),"second");
+    const essai = element("div",null,"pense");
+    const tester = bouton("Tester un arrivage",()=>{
+      const valeurs = arrivage(s.formule);
+      essai.replaceChildren(element("strong","Rubans · seuil 5 · essai sans modifier la commande"));
+      valeurs.forEach((v,i)=>essai.append(element("div",["Vide","0","5"][i]+" → "+(v===""?"en attente":v))));
+      essai.append(bouton("Fermer l’essai",()=>{ essai.hidden = true; tester.focus(); },"second"));
+      essai.hidden = false;
+      essai.tabIndex = -1;
+      essai.focus();
+    },"second");
+    const historique = [];
+    const annuler = bouton("Annuler",()=>{
+      if (appliquer.hidden) Object.assign(s,historique.pop());
+      actualiser();
+      barre.focus();
+    },"second");
+    const grille = zone.querySelector("table");
+    grille.onclick = ev=>{
+      if (!ev.target.matches("tr:nth-child(3) td:last-child")) return;
+      if (!copie.hidden) copie.click();
+      else barre.focus();
+    };
+    function actualiser() {
       dessiner();
-      if (s.fin<6) {
-        delai = setTimeout(recopie,matchMedia("(prefers-reduced-motion: reduce)").matches?0:145);
+      s.progres(s.fin ? s.fin-1 : 0);
+      essai.hidden = appliquer.hidden = true;
+      annuler.disabled = !historique.length;
+      copie.hidden = s.fin!==2;
+      suite.hidden = tester.hidden = s.fin!==6;
+      if (s.fin===6) {
+        const oui = stock.slice(1).filter((_,i)=>s.valeurs[i]==="Oui").map(l=>l[0]);
+        s.observation = "À commander · "+(oui.join(", ") || "aucun Oui")+". Rubans · "+
+          (s.valeurs[2]===""?"en attente":s.valeurs[2])+".";
+      }
+      statut.textContent = s.fin===6 ? s.observation : s.fin===2 ?
+        "D2 est prête. Touche D2 ou recopie avec le bouton." : "Demande une formule ou écris-la dans D2.";
+    }
+    function coller(formule) {
+      let valeurs;
+      try {
+        valeurs = commande(formule);
+        if (!valeurs.every(v=>["Oui","Non",""].includes(v))) throw Error();
+      } catch {
+        statut.textContent = "Formule non reconnue. Utilise Oui, Non ou une chaîne vide.";
+        barre.focus();
         return;
       }
-      copie.disabled = false;
-      suite.hidden = false;
-      copie.hidden = true;
-      statut.textContent = e.bilan;
-      suite.focus();
+      if (formule!==s.formule) historique.push({formule:s.formule,fin:s.fin,valeurs:s.valeurs});
+      Object.assign(s,{formule,valeurs,fin:s.fin || 2});
+      actualiser();
+      (copie.hidden ? tester : copie).focus();
     }
-    const suite = bouton(e.suite,suivant);
-    copie.hidden = suite.hidden = true;
-    function coller(f) {
-      clearTimeout(delai);
-      copie.disabled = false;
-      suite.hidden = copie.hidden = true;
-      const ancien = {...s};
-      try {
-        s.formule = f;
-        s.fin = 2;
-        dessiner();
-        copie.hidden = false;
-        statut.textContent = "D2 est prête. Étends la formule aux autres articles.";
-      } catch {
-        Object.assign(s,{formule:"",fin:0},ancien);
-        dessiner();
-        barre.value = f;
-        statut.textContent = "Essaie la formule proposée par l’Assistant.";
-      }
-    }
-    barre.readOnly = true;
     barre.oninput = ()=>{
-      clearTimeout(delai);
-      suite.hidden = copie.hidden = true;
+      suite.hidden = copie.hidden = tester.hidden = essai.hidden = true;
+      appliquer.hidden = false;
+      annuler.disabled = false;
       statut.textContent = "Appuie sur Entrée pour calculer.";
     };
     barre.onkeydown = ev=>{
-      if (!barre.readOnly && ev.key==="Enter") coller(barre.value);
+      if (ev.key==="Enter" && !ev.isComposing) { ev.preventDefault(); coller(barre.value); }
     };
-    zone.append(copie,suite);
-    return texte=>{
-      barre.readOnly = false;
-      coller(texte.split("\n")[0]);
-      copie.focus();
-    };
+    zone.append(appliquer,copie,annuler,tester,essai,suite);
+    actualiser();
+    return texte=>coller(texte.split("\n")[0]);
   },
   fin(zone,s) {
     feuille(zone,s).barre.readOnly = true;
-    zone.append(element("p","Pour repérer les commandes, sélectionne D2:D6. Dans la mise en forme conditionnelle, choisis « texte égal à Oui » et un fond doré.","pense"));
   }
 };
 
@@ -219,42 +314,134 @@ function documentSource(zone,e) {
   }
   lecteur.append(vignettes,page);
   zone.append(element("strong","Dossier · 40 pages · 4 extraits"),lecteur);
-  afficher(e.sources[e.ajout?3:0]);
-  return numero=>{
+  afficher(e.sources[0]);
+  const retour = bouton("Retour au passage",()=>{}, "second");
+  retour.hidden = true;
+  lecteur.append(retour);
+  return (numero,origine)=>{
+    const position = origine.getBoundingClientRect().top;
     afficher(e.sources.find(source=>source[2]===numero));
+    retour.hidden = false;
+    retour.onclick = ()=>{
+      retour.hidden = true;
+      origine.focus({preventScroll:true});
+      window.scrollBy(0,origine.getBoundingClientRect().top-position);
+    };
     page.focus({preventScroll:true});
-    lecteur.scrollIntoView({block:"center"});
+    page.scrollIntoView({block:"center"});
   };
 }
+function renvois(bloc,consulter) {
+  const liens = element("span",null,"renvois");
+  for (const n of bloc.pages) {
+    const lien = bouton("p. "+n,()=>consulter(n,lien),"citation");
+    liens.append(lien);
+  }
+  return liens;
+}
 function enteteNote() {
-  return element("h2","Note pour Karim · réunion de 14 h","enteteNote");
+  return element("h2","Note pour Karim · réunion de 14 h","enteteNote");
+}
+
+// Le texte retouché appartient au joueur. Les renvois suivent la demande séparément.
+function fusionNote(actuels,proposes) {
+  const resultat = proposes.map(b=>{
+    const ancien = actuels.find(a=>a.id===b.id);
+    return ancien?.retouche ? {...b,texte:ancien.texte,retouche:true} : {...b};
+  });
+  for (const a of actuels) {
+    if (a.retouche && !proposes.some(b=>b.id===a.id)) resultat.push({...a,pages:[]});
+  }
+  return resultat;
 }
 const DocumentPapier = {
   nom:"Document   /   Livraison",
   etape(zone,s,e,suivant) {
     const consulter = documentSource(zone,e);
-    const note = element("textarea");
-    note.className = "note";
-    note.rows = 9;
-    note.value = s.note || "";
-    note.placeholder = "Ta synthèse apparaîtra ici.";
-    note.setAttribute("aria-label","Note de décision");
-    note.readOnly = true;
-    const valider = bouton(e.suite,()=>{ s.note = note.value; suivant(); });
-    valider.disabled = true;
-    note.oninput = ()=>valider.disabled = !note.value.trim();
-    zone.append(enteteNote(),note,valider);
-    const inserer = texte=>{
-      note.readOnly = false;
-      note.value = (s.note ? s.note+"\n\n":"")+texte;
-      note.oninput();
-      note.focus();
-      note.scrollTop = note.scrollHeight;
+    s.sources = e.sources;
+    const note = element("div",null,"note");
+    const historique = [];
+    let blocs = [{id:"libre",texte:"",pages:[]}], modele = [];
+    const annuler = bouton("Annuler",()=>{
+      ({blocs,modele} = historique.pop());
+      afficher();
+    },"second");
+    const valider = bouton(e.suite,()=>{
+      s.note = blocs.filter(b=>b.texte.trim());
+      const options = s.note.filter(b=>["maintien","essai"].includes(b.id));
+      s.observation = options.length===2 ? "Deux options à comparer pour le second passage." :
+        "Note déposée · "+s.note.length+" passage(s).";
+      if (s.note.some(b=>b.retouche)) s.observation += " Relis les passages retouchés et vérifie leurs sources.";
+      suivant();
+    });
+    function sauver() {
+      historique.push({blocs:blocs.map(b=>({...b})),modele});
+      annuler.disabled = false;
+    }
+    function afficher(cible,deplacer=true) {
+      note.replaceChildren();
+      annuler.disabled = !historique.length;
+      valider.disabled = !blocs.some(b=>b.texte.trim());
+      for (const b of blocs) {
+        const champ = element("textarea");
+        champ.value = b.texte;
+        champ.placeholder = "Écris ici ou insère la proposition.";
+        champ.setAttribute("aria-label","Note de décision · "+b.id);
+        champ.rows = 2;
+        let modifie = false;
+        champ.onblur = ()=>modifie=false;
+        champ.oninput = ()=>{
+          if (!modifie) sauver();
+          modifie = true;
+          b.texte = champ.value;
+          b.retouche = true;
+          valider.disabled = !blocs.some(a=>a.texte.trim());
+          remplacer.hidden = !original;
+          ajusterHauteur();
+        };
+        function ajusterHauteur() {
+          champ.style.height = "auto";
+          champ.style.height = champ.scrollHeight+4+"px";
+        }
+        const original = modele.find(a=>a.id===b.id);
+        const remplacer = bouton("Remplacer ce passage",()=>{
+          sauver();
+          Object.assign(b,original,{retouche:false});
+          afficher(b.id);
+        },"second");
+        remplacer.hidden = !original || !b.retouche;
+        remplacer.setAttribute("aria-label","Remplacer ce passage · "+b.id);
+        note.append(champ,renvois(b,consulter),remplacer);
+        ajusterHauteur();
+        if (b.id===cible) champ.focus();
+      }
+      if (deplacer && !cible) {
+        note.tabIndex = -1;
+        note.focus({preventScroll:true});
+        note.scrollIntoView({block:"start"});
+      }
+    }
+    zone.append(enteteNote(),note,annuler,valider);
+    afficher(null,false);
+    const inserer = (_,proposition)=>{
+      if (modele.length && JSON.stringify(modele)===JSON.stringify(proposition)) {
+        note.focus();
+        return;
+      }
+      sauver();
+      modele = proposition;
+      blocs = fusionNote(blocs,modele);
+      afficher();
     };
     inserer.consulter = consulter;
     return inserer;
   },
-  fin(zone,s) { zone.append(enteteNote(),element("article",s.note,"note")); }
+  fin(zone,s) {
+    const consulter = documentSource(zone,{sources:s.sources});
+    const note = element("article",null,"note");
+    for (const b of s.note) note.append(element("p",b.texte),renvois(b,consulter));
+    zone.append(enteteNote(),note);
+  }
 };
 
 const Agenda = {
@@ -271,3 +458,5 @@ const Agenda = {
   },
   fin(zone,s) { zone.append(element("h2","Rendez-vous confirmé"),element("article",s.rdv)); }
 };
+
+if (typeof module !== "undefined") module.exports = {commande,arrivage,fusionNote};

@@ -244,7 +244,8 @@ body:has(.dashboard) .brand-line {
 .pilotes-v2 { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin: 0 0 1rem; padding: .85rem 1rem; background: #fdf3d9; color: #1b2c45; border-radius: .5rem; box-shadow: 0 2px 0 rgba(0,0,0,.12); font: .95rem/1.4 Figtree, system-ui, sans-serif; }
 .pilotes-v2 strong { font-family: Literata, Georgia, serif; font-size: 1.05rem; }
 .pilotes-v2 span { flex: 1 1 14rem; }
-.pilotes-v2 a { padding: .45rem .75rem; border-radius: .4rem; background: #1b2c45; color: #fff; text-decoration: none; font-weight: 600; white-space: nowrap; }
+.pilotes-v2 a { padding: .45rem .75rem; border-radius: .4rem; background: #1b2c45; color: #fff; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; min-height: 48px; }
+.pilotes-v2 a:focus-visible { outline: 3px solid #1b2c45; outline-offset: 3px; }
 .pilotes-v2 a:hover, .pilotes-v2 a:focus-visible { background: #2b4a75; }
 .level-test { color: #9a5b12; text-decoration-thickness: 2px; text-underline-offset: .18em; }
 .level-test:hover, .level-test:focus-visible { color: #1b2c45; }

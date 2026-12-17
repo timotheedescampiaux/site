@@ -10,10 +10,10 @@ function missionV2(m) {
   new ResizeObserver(([entry])=>game.style.setProperty("--haut",entry.target.offsetHeight+8+"px")).observe(document.querySelector("#objectif"));
   const fils = new Map();
   const effets = new Set();
-  const etat = {};
+  const etat = {progres:n=>objectif(m,n)};
   let index = 0, score = 0, total = 0;
   function afficher(focus) {
-    objectif(m,index);
+    objectif(m,index ? m.unites || index : 0);
     const e = m.etapes[index];
     const titre = element("h1",m.titre);
     travail.replaceChildren(element("span",m.app.nom+"   ·   5 min","rubrique"),titre);
@@ -23,10 +23,10 @@ function missionV2(m) {
       document.querySelector("#ouvrir").remove();
       m.app.fin(travail,etat);
       KenloEngine.recordMissionResult({stamp,score,total,earned:true});
-      bilan(m,[...fils.values()].map(f=>({nom:f.nom,texte:f.messages.join("\n")})),effets,contraste,duree(performance.now()-debut));
+      bilan(m,[...fils.values()].map(f=>({nom:f.nom,texte:f.messages.join("\n")})),effets,contraste,duree(performance.now()-debut),etat.observation);
       return;
     }
-    const cle = e.fil || index;
+    const cle = e.fil ?? index;
     if (!fils.has(cle)) fils.set(cle,{nom:e.nom,messages:[],ids:[],effets:new Set()});
     const fil = fils.get(cle);
     travail.append(element("p",e.consigne,"consigne"));
@@ -34,20 +34,21 @@ function missionV2(m) {
     const inserer = m.app.etape(travail,etat,e,()=>{
       if (termine) return;
       termine = true;
-      total += 1+new Set(e.ingredients.map(i=>i.groupe || i.id)).size;
-      score += 1+e.ingredients.filter(i=>fil.ids.includes(i.id)).length;
+      const ingredients = e.ingredients || [];
+      total += 1+new Set(ingredients.map(i=>i.groupe || i.id)).size;
+      score += 1+ingredients.filter(i=>fil.appliques?.includes(i.id)).length;
       index++;
       afficher(true);
     });
-    assistant(e,fil,inserer.consulter,(texte,ids)=>{
-      const vague = e.boite ? !ids.includes("contexte") :
-        !e.ingredients.some(i=>i.id!=="pages" && ids.includes(i.id));
-      if (vague && !contraste) {
+    if (m.composer) m.composer(e,fil,inserer,etat);
+    else assistant(e,fil,inserer.consulter,(texte,ids,blocs)=>{
+      fil.appliques = ids;
+      if (e.boite && !ids.includes("contexte") && !contraste) {
         const complet = e.ingredients.map(i=>i.id).filter(id=>!["court","formel"].includes(id));
         contraste = {nom:e.nom || fil.nom, texte, exemple:choisirReponse(complet,e)};
       }
       fil.effets.forEach(effet=>effets.add(effet));
-      inserer(texte);
+      inserer(texte,blocs);
     });
     if (focus) { travail.focus({preventScroll:true}); window.scrollTo(0,0); }
   }
