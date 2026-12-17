@@ -1,6 +1,7 @@
 "use strict";
 
 function trackLanding(nom, champs = {}) {
+  if (new URLSearchParams(location.search).get("compte") === "supprime") return;
   try {
     const key = "emile.evenements.v1";
     const queue = JSON.parse(localStorage.getItem(key) || "[]");

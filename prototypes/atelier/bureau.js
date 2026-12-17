@@ -69,7 +69,7 @@ function levelRule({estime, xp, xpMax, index, next, paliers}) {
   const estimate = element("h3", "Niveau estimé : ");
   if (estime) estimate.append(label(estime));
   else {
-    const test = element("a", "fais le test (4 min)");
+    const test = element("a", "fais le test (4 min)", "level-test");
     test.href = "../positionnement/index.html";
     estimate.append(test);
   }

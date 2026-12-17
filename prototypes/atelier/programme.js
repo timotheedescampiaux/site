@@ -102,15 +102,15 @@ window.EMILE_JOUABLES = {
                     stamp: "Procédure prête", title: "Skills : la fiche procédure", promise: "Teste une procédure sur trois demandes." },
   "m-sousagents": { href: "../missions/sous-agents.html", key: "emile-tampon:Dossier comparable", previous: ["emile.missions.sous-agents.best", 12],
                     stamp: "Dossier comparable", title: "Sous-agents : ton équipe", promise: "Répartis deux lots et contrôle les montants." },
-  "m-reformule": {"href": "../missions/reformule.html", "key": "emile-tampon:Plume fidèle", "stamp": "Plume fidèle", "title": "Ton mail, en mieux, en une minute", "promise": "Raccourcis ton mail en gardant ton ton et tes réserves."},
+  "m-reformule": {"href": "../missions/reformule-v2.html", "key": "emile-tampon:Plume fidèle", "stamp": "Plume fidèle", "title": "Ton mail, en mieux, en une minute", "promise": "Réponds à 3 mails avant la réunion : l’Assistant rédige, tu ajustes, tu envoies."},
   "m-fil": {"href": "../missions/fil.html", "key": "emile-tampon:Fil démêlé", "stamp": "Fil démêlé", "title": "Résume ce fil de 30 mails", "promise": "Distingue les décisions des propositions et retrouve qui attend quoi."},
   "m-mes-mots": {"href": "../missions/mes-mots.html", "key": "emile-tampon:Bien compris", "stamp": "Bien compris", "title": "Demande avec tes mots, fautes comprises", "promise": "Écris comme tu parles et contrôle ce que l’IA a compris."},
   "m-ton-metier": {"href": "../missions/ton-metier.html", "key": "emile-tampon:Dernier mot", "stamp": "Dernier mot", "title": "Ce que toi seul peux décider", "promise": "Repère ce que le brouillon décide à ta place."},
   "m-sans-ia": {"href": "../missions/sans-ia.html", "key": "emile-tampon:Bon aiguillage", "stamp": "Bon aiguillage", "title": "Quand ne pas utiliser l'IA", "promise": "Trie les tâches d’un dossier avant d’ouvrir ton assistant."},
   "m-rapprochement": {"href": "../missions/rapprochement.html", "key": "emile-tampon:Pointage net", "stamp": "Pointage net", "title": "Deux listes de règlements, les écarts", "promise": "Retrouve deux écarts cachés derrière des totaux identiques."},
-  "m-formule": {"href": "../missions/formule.html", "key": "emile-tampon:Formule éprouvée", "stamp": "Formule éprouvée", "title": "La formule Excel que tu cherches", "promise": "Donne trois exemples à l’IA et teste sa formule avant de la recopier."},
+  "m-formule": {"href": "../missions/formule-v2.html", "key": "emile-tampon:Formule éprouvée", "stamp": "Formule éprouvée", "title": "La formule que tu cherches", "promise": "Décris ton besoin, colle la formule, et regarde la colonne se remplir toute seule."},
   "m-fauxdirigeant": {"href": "../missions/fauxdirigeant.html", "key": "emile-tampon:Contre-appel", "stamp": "Contre-appel", "title": "L'appel du faux dirigeant", "promise": "Raccroche et vérifie la demande par un numéro que tu connais déjà."},
-  "m-synthese": {"href": "../missions/synthese.html", "key": "emile-tampon:Pages à l’appui", "stamp": "Pages à l’appui", "title": "40 pages → une page pour décider", "promise": "Vérifie chaque affirmation à la page citée et rétablis ce qui change la décision."},
+  "m-synthese": {"href": "../missions/synthese-v2.html", "key": "emile-tampon:Pages à l’appui", "stamp": "Pages à l’appui", "title": "40 pages → une page pour décider", "promise": "Un dossier de 40 pages devient une note d’une page, avec les pages citées."},
   "m-feedback": {"href": "../missions/feedback.html", "key": "emile-tampon:Parole juste", "stamp": "Parole juste", "title": "Un feedback difficile, bien formulé", "promise": "Pars d’un fait, explique son impact et formule une attente sans juger la personne."}
 };
 

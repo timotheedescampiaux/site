@@ -333,7 +333,15 @@ function showDashboard(moveFocus = true) {
   const count = collection(data).count;
   shelf.append(element("strong", "Le Carnet"), element("span", count + " / " + EMILE_CARNET.length + " outils"), element("span", "Voir ma collection →"));
   section.append(missionStamps(parcours, totals), shelf, dailyTip(data));
+  // Temporaire (D010) : accès direct aux 3 pilotes des missions v2 pour validation par le fondateur.
+  const pilotes = element("aside", "", "pilotes-v2");
+  pilotes.innerHTML = `<strong>Nouveau format à tester</strong><span>Missions dans une fausse appli, avec l'Assistant à côté.</span>
+    <a href="../missions/reformule-v2.html">Messagerie · 3 mails</a><a href="../missions/formule-v2.html">Tableur · la formule</a><a href="../missions/synthese-v2.html">Document · 40 pages</a>`;
+  section.prepend(pilotes);
   section.id = "bureau";
+  const compte = element("a", "Mon compte", "emile-note");
+  compte.href = "compte.html";
+  section.querySelector(".daily-tip").append(compte);
   shelf.id = "carnet";
   const nav = element("nav", "", "desk-nav");
   nav.setAttribute("aria-label", "Dans le bureau");

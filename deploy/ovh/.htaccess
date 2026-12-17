@@ -1,0 +1,17 @@
+Options -Indexes
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
+
+Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on'"
+Header always set Content-Security-Policy "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'sha256-lxDwffRwCjCEEOpSL4eBcvTX/5SDsbwYI/uoOD0/Tfk=' 'sha256-sIHQZASPzPEeKkvTr/45rCYIm2vkxakf7AnXJwJXQBo=' 'sha256-iNuVC0YK2yeE111MDBHlJrEvdducUn2BTYrkkosBgk4=' 'sha256-IdX4JFL3LF5ddPYMOs1CpIwB5JKajisZMYnurE0iJZ8=' 'sha256-k0huh08UjFv1z3PkT5aXQXjtKvbGFMK8Mqgq4kic2bQ=' 'sha256-t3Qy2PlcUR5Ba0OyCYwdrWdOQlIZdWXDWwgR5K/DYh8=' 'sha256-F2NL6sMS1pn5mU9RlQknYcwAMgWt6wlukIrPt7gC74g=' 'sha256-Reen7qQNSO2MH2Osy77uhSJzvPzTW8NaBGigns9L7Zw=' 'sha256-oSKtkZ1DjvZRcNO7JdVU/NIvEjrriTXpeM7h6HvVx9I=' 'sha256-5zazvdsO+GD5D1kZPwVpq3ZMLrpZSZWOcARtAgEISII=' 'sha256-MXVIOdI6Cw4jSKUq5dP18obDHtFmqitosc0vLNVTjf4=' 'sha256-XSSes/rKCor0wMWdBbMTcBU7lSr81mMORtiL6CWbesk=' 'sha256-x1nof+vLvkap95ayghsz1XzUnJjLum2KaBk4QRrvkeo=' 'sha256-xWGQ+kASqyRxsPoySVxF3RZ3mU6K8WJm5xq46yjS8cY=' 'sha256-mM0ZR8l8GtzCEoWs/KzNzRYqD5rDoGcasa2QevZcPEk=' 'sha256-MCLeorMN7ynAZJeWwPu63BPpRhXfhOh0WEAoPm2zfVM=' 'sha256-TrAa/gojU5DTIgQGSBy5BxkWhL/b+RQEQayKkuSpEww=' 'sha256-oD1I0SBnTf/lKnfGGXfhXgNYPp04wLrhlLJatpUmIkc=' 'sha256-AI+Lm41JvSqqJvjohV3oAqKL9l9nS4qw+tlJSrqgFyw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+SetEnvIf Request_URI "^/(prototypes/)?(atelier|missions|onboarding|positionnement)(/|$)" personnel
+Header always set X-Robots-Tag "noindex" env=personnel
+
+<FilesMatch "[.-](v[0-9]+|[a-f0-9]{8,})\.(woff2?|otf|ttf|css|js)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>

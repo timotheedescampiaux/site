@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon compte · Émile</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="../fonts/polices.css">
+  <link rel="stylesheet" href="palette.css">
+  <link rel="stylesheet" href="masthead.css">
+  <link rel="stylesheet" href="compte.css">
+  <script defer src="compte.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <span class="brand"><span class="brand-e">É</span>mile</span>
+      <a class="masthead-return" href="index.html">← Retour au bureau</a>
+    </div>
+  </header>
+  <main>
+    <h1>Mon compte</h1>
+    <p>Tu peux consulter, corriger ou effacer tes données et en récupérer une copie.
+      <a href="../landing/donnees.html">En savoir plus sur tes droits</a></p>
+    <section>
+      <h2>Exporter mes données</h2>
+      <p>Le fichier JSON contient ta progression, tes événements, tes signalements, tes tests avant et après le parcours et ton niveau de départ enregistrés dans ce navigateur.</p>
+      <button id="exporter" type="button">Exporter mes données</button>
+      <p id="etat" role="status"></p>
+    </section>
+    <section>
+      <h2>Supprimer mon compte</h2>
+      <p>Dans ce prototype, tu effaces définitivement toutes les données Émile de ce navigateur pour ce site, y compris celles des autres comptes locaux. Ferme d’abord les autres onglets Émile.</p>
+      <p>Quand le service sera connecté, la suppression effacera aussi ton compte en ligne et ta fiche chez Brevo. Pour l’instant, elle agit uniquement sur cet appareil.</p>
+      <form>
+        <label for="confirmation">Pour confirmer, tape <strong>SUPPRIMER</strong></label>
+        <input id="confirmation" required autocomplete="off" spellcheck="false" pattern="SUPPRIMER">
+        <button disabled>Supprimer mon compte</button>
+        <p role="alert"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
