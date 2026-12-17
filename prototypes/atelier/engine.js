@@ -82,7 +82,7 @@
                    : Boolean(p && p.ready && real && real.done);
     state.domains[m.domain] = Math.max(state.domains[m.domain], good ? 2 : 1);
     if (m.moduleId && good) done.add(m.moduleId); /* Règle 12 : pas de tampon sans résultat fiable. */
-    const track = (window.KENLO_PROGRAMME || []).find(t => t.modules.some(x => x[0] === m.moduleId));
+    const track = parcours.find(t => t.modules.some(x => x.id === m.moduleId));
     return { domain: m.domain, domainName: track ? track.name : m.domainName, level: LEVELS[state.domains[m.domain]], progress: getProgress() };
   }
 
@@ -94,7 +94,7 @@
     return r;
   }
 
-  /* Progression par parcours (programme v3). level = « x / y modules ». */
+  /* Progression par parcours. level = « x / y modules ». */
   function getProgress() {
     return programme().map(t => {
       const n = t.modules.filter(module => module.status === "fait").length;
@@ -296,14 +296,24 @@
     return ok;
   }
 
+  // La carte et les tampons suivent les mêmes parcours v4. Les pages sans
+  // catalogue conservent le programme historique.
+  const catalogue = new Map((window.EMILE_CATALOGUE || []).map(m => [m.id, m]));
+  const parcours = window.EMILE_PARCOURS
+    ? window.EMILE_PARCOURS.map(p => ({ ...p, modules: p.missions.map(id => catalogue.get(id)) }))
+    : (window.KENLO_PROGRAMME || []).map(p => ({ ...p,
+        modules: p.modules.map(([id, title, skill, level, activity, tool, durable, beta, missionId]) =>
+          ({ id, title, skill, level, activity, tool, durable, beta, missionId })) }));
+
   function programme() {
-    return (window.KENLO_PROGRAMME || []).map(p => ({ id: p.id, name: p.name, short: p.short, color: p.color,
-      modules: p.modules.map(([id, title, skill, level, activity, tool, durable, beta, missionId]) => {
-        const standalone = standaloneMissions[id];
-        const playable = Boolean(J()[id]);
-        return { id, title, skill, level, activity, tool, durable, beta, missionId, standalone, playable,
-          stamp: J()[id] && J()[id].stamp,
-          status: isDone(id) ? "fait" : placed.has(id) ? "valide" : playable ? "disponible" : beta ? "bientot" : "plus_tard" };
+    return parcours.map(p => ({ id: p.id, name: p.name, short: p.short || p.name, color: p.color,
+      modules: p.modules.map(module => {
+        const { id } = module;
+        const mission = J()[id];
+        const playable = Boolean(mission);
+        return { ...module, missionId: mission?.mission || module.missionId, standalone: standaloneMissions[id], playable, beta: playable || Boolean(module.beta),
+          stamp: mission?.stamp,
+          status: isDone(id) ? "fait" : placed.has(id) ? "valide" : playable ? "disponible" : module.beta ? "bientot" : "plus_tard" };
       }) }));
   }
   function getProgramme() { return programme(); }
@@ -358,17 +368,18 @@
     return { weekGoal: 3, thisWeek: saved.days.filter(d => new Date(d + "T00:00:00") >= monday).length, weeks };
   }
 
-  /* Révisions espacées (audit 042, pédagogie) : J2 après le tampon, puis J7 et J21 après chaque réussite.
+  /* Révisions espacées (audit 042, pédagogie) : J2, J7 et J21 après le premier tampon.
      Une erreur fait revenir la question le lendemain. 3 réussites espacées = compétence « solide ».
      ?revision=maintenant rend la première révision due tout de suite (démo). */
-  const REVIEW_GAPS = [2, 7, 21];
+  const REVIEW_DAYS = [2, 7, 21];
   function reviewOf(id) { const r = saved.reviews[id] || {}; return { ...r, step: r.step ?? (r.passed ? 1 : 0) }; }
   function nextReviewAt(id) {
     const r = reviewOf(id);
-    if (r.step >= REVIEW_GAPS.length) return null;
+    if (r.step >= REVIEW_DAYS.length) return null;
     if (r.at && r.last === false) return r.at + DAY;
-    const from = r.step === 0 ? saved.stampedAt[id] : r.at;
-    return from ? from + REVIEW_GAPS[r.step] * DAY : null;
+    const from = saved.stampedAt[id];
+    /* Ancré sur le tampon, mais jamais deux révisions le même jour si l'une a été faite en retard. */
+    return from ? Math.max(from + REVIEW_DAYS[r.step] * DAY, (r.at || 0) + DAY) : null;
   }
   /* Étape 1 : question de base ; étapes 2 et 3 (J7, J21) : variantes si fournies, pour ne pas reposer la même question. */
   function questionOf(id, step) { const r = R()[id]; if (!r) return null; return (step > 0 && r.variantes && r.variantes[step - 1]) || r; }
@@ -378,7 +389,7 @@
       ((force && reviewOf(id).step === 0) || Date.now() >= nextReviewAt(id)));
     if (!due.length) return null;
     const id = due[0], r = questionOf(id, reviewOf(id).step);
-    return { moduleId: id, mission: J()[id].title, question: r.question, choices: r.choices.slice(), etape: reviewOf(id).step + 1, etapes: REVIEW_GAPS.length };
+    return { moduleId: id, mission: J()[id].title, question: r.question, choices: r.choices.slice(), etape: reviewOf(id).step + 1, etapes: REVIEW_DAYS.length };
   }
   function answerReview(moduleId, index) {
     const prev = reviewOf(moduleId), r = questionOf(moduleId, prev.step);
@@ -396,7 +407,7 @@
   function competence(id) {
     if (!isDone(id)) return "À découvrir";
     const s = reviewOf(id).step;
-    return s >= REVIEW_GAPS.length ? "Solide" : s >= 1 ? "En bonne voie" : "À confirmer";
+    return s >= REVIEW_DAYS.length ? "Solide" : s >= 1 ? "En bonne voie" : "À confirmer";
   }
   /* Usage déclaré après la révision : « As-tu resservi l'outil depuis ? » */
   function reportReuse(moduleId, reused) { saved.reuse[moduleId] = { reused: Boolean(reused), at: Date.now() }; persist(); track("reuse_report", { module: moduleId, reused: Boolean(reused) }); }

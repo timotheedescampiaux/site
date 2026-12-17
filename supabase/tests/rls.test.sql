@@ -27,6 +27,9 @@ select throws_ok($$insert into public.evenements(nom,user_id)
   values ('landing_vue','00000000-0000-4000-8000-00000000000b')$$,
   '42501',null,'Un anonyme ne peut pas se faire passer pour B');
 
+select lives_ok($$insert into public.evenements(nom,champs)
+  values ('variante_mail','{"variante":"fiche"}')$$,'Ouverture anonyme de la fiche');
+
 reset role;
 set local role authenticated;
 set local "request.jwt.claim.sub" = '00000000-0000-4000-8000-00000000000a';
@@ -52,15 +55,39 @@ select throws_ok($$insert into public.evenements(nom,champs)
   values ('mission_debut','{"texte":"court"}')$$,'23514',null,'Aucune saisie libre');
 select throws_ok($$insert into public.evenements(nom,champs)
   values ('mission_debut','{"module":["court"]}')$$,'23514',null,'Aucune saisie imbriquée');
+select ok(public.champs_valides(jsonb_build_object('module', module)), 'Module accepté : ' || module)
+from unnest(array[
+           'm-chasse','m-devin','m-rapide','m-assemble','m-collable','m-recherche',
+           'm-skills','m-sousagents','m-reformule','m-fil','m-mes-mots','m-ton-metier',
+           'm-sans-ia','m-rapprochement','m-formule','m-fauxdirigeant','m-synthese','m-feedback'
+]) as modules(module);
+select throws_ok($$insert into public.evenements(nom,champs)
+  values ('mission_debut','{"module":"m-inconnu"}')$$,'23514',null,'Module hors liste');
 select lives_ok($$insert into public.evenements(nom,champs)
   values ('mission_terminee','{"module":"m-chasse","score":1,"total":1,"obtenue":true}')$$,'Événement A');
+select lives_ok($$insert into public.evenements(nom,champs)
+  values ('variante_mail','{"variante":"logiciel"}')$$,'Ouverture de la messagerie par A');
+select throws_ok($$insert into public.evenements(nom) values ('variante_mail')$$,
+  '23514',null,'Variante obligatoire');
+select throws_ok($$insert into public.evenements(nom,champs)
+  values ('variante_mail','{"variante":"autre"}')$$,'23514',null,'Variante hors liste');
+select throws_ok($$insert into public.evenements(nom,champs)
+  values ('variante_mail','{"variante":null}')$$,'23514',null,'Variante nulle');
+select throws_ok($$insert into public.evenements(nom,champs)
+  values ('variante_mail','{"variante":["fiche"]}')$$,'23514',null,'Variante imbriquée');
+select throws_ok($$insert into public.evenements(nom,champs)
+  values ('variante_mail','{"variante":"fiche","texte":"court"}')$$,'23514',null,'Aucune saisie avec la variante');
+select throws_ok($$insert into public.evenements(nom,champs)
+  values ('variante_mail','{"variante":"logiciel","score":1}')$$,'23514',null,'La variante est le seul champ');
+select throws_ok($$insert into public.evenements(nom,champs)
+  values ('mission_debut','{"variante":"fiche"}')$$,'23514',null,'Champ réservé à variante_mail');
 select lives_ok($$insert into public.erreurs(message,page) values ('test','atelier')$$,'Signalement');
 select throws_ok('select * from public.evenements','42501',null,'Insertion seule des événements');
 select throws_ok('select * from public.erreurs','42501',null,'Insertion seule des erreurs');
 select throws_ok('select * from public.evenements_anonymes','42501',null,'Vue réservée au service');
 select throws_ok('select public.purger()','42501',null,'Purge interdite au client');
 select is(public.exporter_mes_donnees() #>> '{profil,pseudo}','Alpha_044','Export du profil A');
-select is(jsonb_array_length(public.exporter_mes_donnees()->'evenements'),1,'Export limité à A');
+select is(jsonb_array_length(public.exporter_mes_donnees()->'evenements'),2,'Export limité à A');
 select lives_ok('select public.supprimer_mon_compte()','A supprime son compte');
 
 reset role;

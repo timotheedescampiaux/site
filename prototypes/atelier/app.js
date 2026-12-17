@@ -1,7 +1,25 @@
 "use strict";
 
 const engine = window.KenloEngine;
-window.choisirVarianteMail();
+// Le forçage suit les retours au bureau dans cet onglet sans changer le groupe tiré.
+function choisirMailDuBureau() {
+  const variante = new URLSearchParams(window.location.search).get("variante");
+  const cle = "emile.variante.mail.forcee";
+  try {
+    if (variante === "fiche" || variante === "logiciel") {
+      window.sessionStorage.setItem(cle, variante);
+    } else {
+      const forcee = window.sessionStorage.getItem(cle);
+      if (forcee === "fiche" || forcee === "logiciel") {
+        EMILE_JOUABLES["m-reformule"].href = forcee === "fiche"
+          ? "../missions/reformule-fiche.html" : "../missions/reformule-v2.html";
+        return;
+      }
+    }
+  } catch {}
+  window.choisirVarianteMail();
+}
+choisirMailDuBureau();
 const brandLine = document.querySelector("#brand-line");
 const screen = document.querySelector("#screen");
 let session;
@@ -72,7 +90,7 @@ function missionStamps(parcours, totals) {
     const badge = element("li", "", earned ? "earned" : "");
     const control = earned ? button("", () => showCard(module.id), "achievement") : missionControl(module, "", "achievement");
     const seal = element("span", "", "achievement-seal");
-    seal.append(emblem(missionEmblems[module.id]));
+    seal.append(emblem(missionEmblems[module.id] || stationArt[catalogue.get(module.id).parcours]));
     control.append(seal, element("span", module.stamp),
       element("small", engine.competence(module.id)));
     badge.append(control);
@@ -477,6 +495,11 @@ function copyPanel(title, text, rows = 6) {
 
 function showCard(id) {
   const c = EMILE_CARTES[id];
+  if (!c) {
+    const {cards} = collection(engine.getDashboard());
+    const index = cards.findIndex(card => card.mission === id);
+    return index >= 0 ? inspectCard(cards, index) : showNotebook();
+  }
   const p = tracks.get(catalogue.get(id).parcours);
   const dialog = element("dialog", "", "skill");
   dialog.style.setProperty("--p", p.color);

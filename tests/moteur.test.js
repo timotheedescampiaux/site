@@ -48,7 +48,8 @@ test("révisions espacées : J2, puis J7, puis J21 ; une erreur revient le lende
   assert.ok(Math.abs(E2.nextReviewAt(id) - (Date.now() + DAY)) < 5000);
   E2.answerReview(id, answer);
   assert.equal(E2.competence(id), "En bonne voie");
-  assert.ok(Math.abs(E2.nextReviewAt(id) - (Date.now() + 7 * DAY)) < 5000);
+  // Révisions ancrées sur le tampon : J7 après le tampon (posé il y a 3 jours).
+  assert.ok(Math.abs(E2.nextReviewAt(id) - (Date.now() + 4 * DAY)) < 5000);
   E.answerReview; // évite l'avertissement de variable inutilisée
 });
 

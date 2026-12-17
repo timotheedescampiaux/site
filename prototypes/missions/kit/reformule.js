@@ -163,7 +163,12 @@ function lancerMessagerie() {
       const ouvrir = bouton("Ouvrir la réponse du fournisseur",()=>{
         ouvrir.remove();
         confirme = issue===String(heure);
-        if (confirme) reception.contexte = "Accord reçu pour "+heure+" h.";
+        if (confirme) {
+          reception.contexte = "Accord reçu pour "+heure+" h.";
+          // Le mail envoyé garde « Confirmation demandée » ; seul le titre de la suite annonce l'accord.
+          const titre = suivi.querySelector("h3");
+          if (titre) titre.textContent = "Accord reçu · "+heure+" h"+mention;
+        }
         const refus = issue==="15" ? "Je ne propose pas 15 h. " :
           issue==="9" ? "9 h ne convient pas à votre quai. " : "";
         recevoir((confirme ? "Confirmé · Je réserve "+heure+" h." :
