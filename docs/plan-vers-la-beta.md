@@ -2,6 +2,22 @@
 
 État au 16/12/2026. Le plan croise l'avis de 5 profils : chef de produit, développeur full stack, cybersécurité et RGPD, pédagogie, recherche utilisateur. Leurs avis complets sont dans `collab/avis/2026-12-plan-beta-5-profils/`. Ce document remplace le calendrier de `plan-beta.md` là où ils diffèrent.
 
+## 0. Avancement au 17/12/2026
+
+**Fait (Claude + ChatGPT), en avance sur le calendrier** :
+- CI GitHub : tests unitaires, 62 tests Playwright (ordinateur et mobile), recherche de secrets, garde-fou contre les adresses e-mail réelles.
+- Base de données prête à appliquer : `supabase/migrations/` (tables, RLS, pseudo libre, suppression et export du compte, purge) et tests de RLS à 2 comptes (`supabase/tests/`). À exécuter dès que le projet Supabase existe.
+- Les missions passent par le moteur (avec reprise des anciennes progressions) ; 10 événements de mesure, sans aucun texte saisi ; envoi prêt à brancher.
+- Révisions : J7 et J21 posent une question nouvelle (24 questions écrites, dont 8 de réserve).
+- Contenu : lot A (6 missions) **et lot B (4 missions)** jouables : **18 missions** au total. m-poste-partage est une fiche du Carnet, offerte d'emblée.
+- Pré-test et post-test : 2 formes parallèles de 8 défis (`positionnement/pre-post.html?forme=A&moment=pre`), contre-balancées par code testeur.
+- Inscription « e-mail seul » avec code à 6 chiffres (prototype : aucun e-mail envoyé) ; plus aucun e-mail stocké dans le navigateur (critère 4) ; Google et Apple retirés.
+- Bouton « Signaler un problème » sur le bureau et les missions.
+- Pages « Tes données » et mentions légales complétées (champs entre crochets à remplir) ; kit testeur (`docs/kit-testeur/`) et protocole de test à jour.
+- Faits datés n° 8, 9, 10 réglés (`faits-a-verifier.md`).
+
+**Reste, et dépend de tes comptes** : domaine, OVHcloud, Supabase (appliquer la migration), Brevo, DPA ; puis connexion réelle, synchronisation, déploiement, en-têtes de sécurité, sauvegardes (4-13/1).
+
 ## 1. Où on en est
 
 **Le produit à tester existe** :

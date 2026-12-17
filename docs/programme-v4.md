@@ -517,6 +517,14 @@ Trois **épreuves de passage** (un cas transversal de 5 minutes) ouvrent les niv
 | 28 | Modèle de charte IA d'équipe | m-charte | Référent 1 | Règles simples, à adapter |
 | 29 | Kit de démo d'équipe | m-demo | Référent 2 | Déroulé de 20 minutes + 3 cas |
 | 30 | Fiche de pilote | m-pilote | Référent 3 | Objectif, volontaires, mesure, décision |
+| 31 | Mon mail en plus court | m-reformule | Découverte 1 | Raccourcis ton mail en gardant ton ton et tes réserves. |
+| 32 | Le point sur un fil | m-fil | Découverte 1 | Distingue les décisions des propositions et retrouve qui attend quoi. |
+| 33 | Avant de commencer | m-mes-mots | Découverte 1 | Écris comme tu parles et contrôle ce que l’IA a compris. |
+| 34 | Avant de signer | m-ton-metier | Découverte 1 | Repère ce que le brouillon décide à ta place. |
+| 35 | Quel outil choisir ? | m-sans-ia | Pratique 1 | Trie les tâches d’un dossier avant d’ouvrir ton assistant. |
+| 36 | Pointer les règlements | m-rapprochement | Pratique 1 | Retrouve deux écarts cachés derrière des totaux identiques. |
+| 37 | Préparer un feedback | m-feedback | Pratique 2 | Pars d’un fait, explique son impact et formule une attente sans juger la personne. |
+| 38 | Poste partagé, rien derrière toi | m-poste-partage | Découverte 1 | Déconnexion, mot de passe, sessions, historique : 4 gestes |
 
 Les 163 autres missions n'ont pas d'outil au Carnet. Leur carte de compétence garde le résumé, la méthode et le prompt de la leçon, et reste consultable depuis le badge. Le Carnet se feuillette par niveau (une section par niveau, un onglet de la couleur du parcours sur chaque page) et se fouille par recherche.
 
