@@ -1,5 +1,16 @@
 const { test, expect, largeur, ouvrir } = require('./commun');
 
+test('Bureau avant estimation à 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await ouvrir(page, '/atelier/');
+  const niveau = page.locator('.level-rule');
+  await expect(niveau.locator('h3')).toHaveText('Pas encore mesuré');
+  const mesure = niveau.getByRole('link', { name: 'Mesurer mon niveau · 4 min' });
+  await expect(mesure).toHaveAttribute('href', '../positionnement/index.html');
+  await expect(mesure).toBeVisible();
+  expect((await mesure.boundingBox()).height).toBeGreaterThanOrEqual(48);
+});
+
 test('Parcours et compte rendu vérifié au stylo rouge', async ({ page, isMobile }) => {
   const choisir = l => isMobile ? l.tap() : l.click();
   await ouvrir(page, '/atelier/');
@@ -38,6 +49,7 @@ test('Bureau après estimation et transparence des données', async ({ page, isM
   expect(await bureau.innerText()).not.toMatch(/\d+\s*%/);
   await expect(bureau).toContainText(Object.keys(await page.evaluate(() => window.EMILE_JOUABLES)).length + ' missions jouables');
   await expect(page.getByText('Jouables maintenant')).toBeVisible();
+  await expect(bureau.locator('.level-test')).toHaveCount(0);
   await expect(bureau).toContainText(/Niveau estimé\s*:\s*Autonome/);
   await expect(bureau).toContainText(/Entraînement\s*:\s*\d+ XP/);
   if (isMobile) {

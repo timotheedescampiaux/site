@@ -247,5 +247,10 @@ body:has(.dashboard) .brand-line {
 .pilotes-v2 a { padding: .45rem .75rem; border-radius: .4rem; background: #1b2c45; color: #fff; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; min-height: 48px; }
 .pilotes-v2 a:focus-visible { outline: 3px solid #1b2c45; outline-offset: 3px; }
 .pilotes-v2 a:hover, .pilotes-v2 a:focus-visible { background: #2b4a75; }
-.level-test { color: #9a5b12; text-decoration-thickness: 2px; text-underline-offset: .18em; }
-.level-test:hover, .level-test:focus-visible { color: #1b2c45; }
+a.level-test {
+  min-height: 48px;
+  padding-inline: 12px;
+  justify-content: center;
+  text-align: center;
+  border-color: currentColor;
+}

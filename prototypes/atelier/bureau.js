@@ -66,14 +66,13 @@ function levelRule({estime, xp, xpMax, index, next, paliers}) {
   const panel = documentPanel("Ton niveau");
   panel.classList.add("level-rule");
   const label = p => p.niveau + " " + roman[p.echelon - 1];
-  const estimate = element("h3", "Niveau estimé : ");
-  if (estime) estimate.append(label(estime));
-  else {
-    const test = element("a", "fais le test (4 min)", "level-test");
+  panel.append(element("h3", estime ? "Niveau estimé : " + label(estime) : "Pas encore mesuré"));
+  if (!estime) {
+    const test = element("a", "Mesurer mon niveau · 4 min", "secondary level-test");
     test.href = "../positionnement/index.html";
-    estimate.append(test);
+    panel.append(element("p", "Ce test nous aide à te proposer des missions adaptées à ton niveau."), test);
   }
-  panel.append(estimate, element("p", "Entraînement : " + xp + " XP sur " + xpMax + " disponibles en bêta"),
+  panel.append(element("p", "Entraînement : " + xp + " XP sur " + xpMax + " disponibles en bêta"),
     meter(xp, xpMax, "Entraînement"));
   if (next && paliers[index + 1]?.atteignable) {
     panel.append(element("p", "Plus que " + next.missingXp + " XP pour " + label(next)));
