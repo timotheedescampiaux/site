@@ -69,3 +69,11 @@ Missions reportées en saison 2 : Le conteur du soir, Le faussaire familial, La 
    - Des outils précis rendent l'installation plus rapide, mais ils vieillissent vite et mettent des marques en avant.
    - Des catégories restent neutres et durables.
    - Proposition hybride : les missions sont écrites par geste et par catégorie, et des fiches « où le trouver sur ton téléphone » sont mises à jour à part.
+
+## Décisions du fondateur (19/12, D019)
+
+Les 4 recommandations sont retenues :
+1. Deux portes d'entrée.
+2. Validation graduée, avec de vrais outils.
+3. Saisons et outils adoptés.
+4. Hybride : missions par catégorie, fiches « où le trouver » à part.
