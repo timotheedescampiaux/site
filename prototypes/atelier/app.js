@@ -315,6 +315,28 @@ function choixMissions(next) {
   return pilotes;
 }
 
+function libelleAtelier() {
+  try {
+    const etat = JSON.parse(localStorage.getItem("emile:atelier:verifier:v1"));
+    if (etat?.ficheVue === true || etat?.phase === "fiche") return "Revoir l’atelier";
+    if (etat?.phase || etat?.phase === 0) return "Reprendre l’atelier";
+  } catch {
+    // Le lien reste disponible si le stockage est bloqué ou illisible.
+  }
+  return "Ouvrir l’atelier";
+}
+
+function atelierVerifier() {
+  const bloc = documentPanel("Que peut-on annoncer lundi ?");
+  bloc.style.cssText = "grid-column:1/-1;background:var(--papier);overflow-wrap:anywhere";
+  bloc.prepend(element("strong", "Atelier · 18 min"));
+  const lien = element("a", libelleAtelier(), "secondary");
+  lien.href = "../missions/atelier-verifier.html";
+  lien.style.minHeight = "48px";
+  bloc.append(element("p", "Vérifie une synthèse avant de déplacer un renfort."), lien);
+  return bloc;
+}
+
 function showDashboard(moveFocus = true) {
   const data = engine.getDashboard();
   const {next, parcours, totals, week, review} = data;
@@ -334,6 +356,7 @@ function showDashboard(moveFocus = true) {
   const jauge = today.firstDay && !tested ? {...today, goal: 1} : today;
   brandLine.replaceChildren(dailyGauge(jauge), element("span", series));
   section.append(choixMissions(next));
+  section.append(atelierVerifier());
 
   if (tested) {
     sheet.append(dailyGauge(today));

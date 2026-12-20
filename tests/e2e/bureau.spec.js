@@ -92,3 +92,25 @@ for (const [variante, fichier, titre, promesse] of [
     expect(await page.evaluate(() => localStorage.getItem('emile.variante.mail'))).toBe(groupe);
   });
 }
+
+test('Bureau · atelier sous la mission courte et reprise du premier choix', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
+  await ouvrir(page, '/atelier/?variante=fiche');
+  const bloc = page.locator('.pilotes-v2 + *');
+  await expect(bloc).toContainText('Atelier · 18 min');
+  await expect(bloc).toContainText('Que peut-on annoncer lundi ?');
+  await expect(bloc).toContainText('Vérifie une synthèse avant de déplacer un renfort.');
+  const lien = bloc.getByRole('link', { name: 'Ouvrir l’atelier' });
+  await expect(lien).toHaveAttribute('href', '../missions/atelier-verifier.html');
+  await expect(lien).toBeVisible();
+  expect((await lien.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  await lien.click();
+  await expect(page.locator('header strong')).toHaveText('Atelier · 18 min · Simulation locale');
+  await page.getByRole('button', { name: 'Passer au dossier' }).click();
+  await page.locator('input[value="Q"]').check();
+  await page.getByRole('link', { name: 'Retour au bureau' }).click();
+  await expect(page.locator('.pilotes-v2 .primary')).toHaveAttribute('href', '../missions/reformule-fiche.html');
+  await bloc.getByRole('link', { name: 'Reprendre l’atelier' }).click();
+  await expect(page.locator('input[value="Q"]')).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Préparer la note' })).toBeVisible();
+});

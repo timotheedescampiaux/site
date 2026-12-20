@@ -1,0 +1,43 @@
+body {
+  margin:0;
+  background:var(--encre-100);
+  font:1.0625rem/1.55 var(--sans);
+  font-variant-numeric:tabular-nums;
+}
+main { min-height:100vh }
+a, header strong { color:var(--ocre-fonce) }
+header { border-top:1px solid var(--ocre); padding-top:1rem }
+h1 { font-size:clamp(1.55rem,5vw,2.25rem); line-height:1.25 }
+h2 { font-size:1.38rem }
+h3 { font-size:1.1rem }
+#statut { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+#memoire { padding:.75rem; background:var(--ocre-clair) }
+.parcours-source p { white-space:pre-line }
+.parcours-source h3, .parcours-resultat h3 { margin:0; color:inherit }
+.parcours-source p:last-child, .parcours-resultat p:last-child { margin-bottom:0 }
+details { border-top:1px solid var(--rule); margin-top:1rem }
+#feuille button.second { border:0; text-decoration:underline; text-underline-offset:.2em }
+#feuille > button { display:block; margin-block:.5rem }
+#feuille fieldset { min-inline-size:0; border:0; padding:0; margin:1.4rem 0 }
+legend { font-weight:700; max-width:100%; padding:0 }
+#feuille label {
+  display:flex; flex-wrap:wrap; gap:.5rem; padding:.8rem;
+  background:#fffdf8; border:1px solid var(--rule);
+  border-radius:var(--radius); margin-top:.6rem;
+}
+label span { flex:1 1 10rem; min-width:0 }
+label strong { margin-left:auto; color:var(--encre-700) }
+input { margin:.15em 0; width:20px; height:20px; accent-color:var(--encre-800) }
+input:not(:checked) ~ strong { display:none }
+label:has(:checked) { outline:2px solid var(--encre-700) }
+table { width:100%; border-collapse:collapse; font-size:.95rem; margin-top:1rem }
+th, td { padding:.35em; text-align:right; border-bottom:1px solid var(--ocre) }
+th:first-child { text-align:left }
+.apercu { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:1rem }
+.apercu button { justify-self:end }
+@media (max-width:38rem) {
+  .apercu { grid-template-columns:minmax(0,1fr) }
+  .apercu p { margin-bottom:0; border-top:1px solid var(--rule); padding-top:.75rem }
+}
+.document { padding:1rem; background:#fffdf8; border:1px solid var(--rule) }
+textarea { width:100%; font:inherit }

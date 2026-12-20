@@ -1,0 +1,186 @@
+.capsule-lecteur {
+  container-type: inline-size;
+  font: 1rem/1.5 var(--sans);
+  color: var(--encre-950);
+  overflow-wrap: anywhere;
+}
+.capsule-lecteur * { box-sizing: border-box; }
+.capsule-feuille {
+  display: grid;
+  align-items: center;
+  min-height: 13rem;
+  padding: 1.25rem 6%;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background:
+    linear-gradient(to right, transparent 3%, var(--ocre-clair) 3% calc(3% + 1px), transparent 0),
+    repeating-linear-gradient(transparent 0 calc(2rem - 1px), #23466b0c 0 2rem),
+    #fffdf8;
+}
+.capsule-dessin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1em 0;
+  text-align: center;
+  font: 600 clamp(1.1rem, 4.2cqi, 1.65rem)/1.5 var(--serif);
+  color: var(--encre-900);
+}
+.capsule-ligne {
+  position: relative;
+  text-wrap: balance;
+  padding: .15em 0;
+}
+.capsule-dessin[data-motif="bilan"] .capsule-ligne:first-child,
+.capsule-dessin[data-motif="correction"] .capsule-ligne:last-child,
+.capsule-date {
+  font: 700 .85em/1.5 var(--sans);
+  color: var(--texte-2);
+}
+.capsule-dessin[data-motif="registre"] .capsule-ligne,
+.capsule-dessin[data-motif="citation"] .capsule-ligne:last-child {
+  background: #fff2c9;
+  padding: .55em;
+  border-left: 3px solid var(--ocre);
+  color: var(--texte);
+  font-family: var(--sans);
+  text-align: left;
+}
+.capsule-dessin svg {
+  display: block;
+  fill: none;
+  stroke: var(--ocre-fonce);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  overflow: visible;
+}
+.capsule-mot { position: relative; display: inline-block; }
+.capsule-trait {
+  position: absolute;
+  width: 100%;
+  height: .3em;
+  bottom: -.08em;
+  left: 0;
+}
+.capsule-dessin[data-motif="calcul"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: .25em;
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.capsule-dessin[data-motif="calcul"] .capsule-ligne:first-child { grid-column: 1 / -1; }
+.capsule-accolade { width: 100%; height: 1.55em; margin-top: .4em; }
+.capsule-dessin[data-motif="calcul"] .capsule-ligne:not(:first-child)::after {
+  content: "";
+  display: block;
+  width: 1.4em;
+  height: 1.4em;
+  margin: .4em auto 0;
+  border: 1px solid var(--texte-3);
+  border-radius: 3px;
+}
+.capsule-case {
+  position: absolute;
+  bottom: .4em;
+  left: calc(50% - .7em);
+  width: 1.4em;
+  height: 1em;
+}
+.capsule-dessin[data-motif="jalons"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-family: var(--sans);
+}
+.capsule-dessin[data-motif="jalons"] .capsule-ligne {
+  padding: .7em .25em;
+  border-top: 2px solid var(--encre-200);
+}
+.capsule-dessin[data-motif="jalons"] .capsule-ligne::before {
+  content: "";
+  position: absolute;
+  width: .55em;
+  height: .55em;
+  background: var(--encre-700);
+  border-radius: 50%;
+  top: -.33em;
+  left: calc(50% - .275em);
+}
+.capsule-date { display: block; margin-top: .4em; color: var(--ocre-fonce); }
+.capsule-filet { margin: .6em auto -.8em; width: 4em; height: 1.7em; }
+.capsule-legende {
+  display: grid;
+  align-items: center;
+  min-height: 5rem;
+  padding: .85rem 5%;
+  background: var(--encre-900);
+  color: white;
+  text-align: center;
+  text-wrap: balance;
+}
+.capsule-barre, .capsule-commandes {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.capsule-barre { padding: .65rem 0; font-variant-numeric: tabular-nums; }
+.capsule-progression {
+  flex: 1;
+  background: var(--encre-200);
+  height: 4px;
+}
+.capsule-progression::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--ocre-fonce);
+  transform-origin: left;
+  transform: scaleX(var(--avance));
+}
+.capsule-commandes { flex-wrap: wrap; }
+.capsule-commandes .capsule-bouton, .capsule-transcription summary {
+  min-height: 48px;
+  max-width: 100%;
+  padding: .7rem .85rem;
+  color: var(--encre-900);
+  font: 700 1rem/1.4 var(--sans);
+  cursor: pointer;
+}
+.capsule-commandes .capsule-bouton {
+  background: var(--papier);
+  border: 1px solid var(--encre-700);
+  border-radius: var(--radius);
+  white-space: normal;
+}
+.capsule-commandes .capsule-bouton[hidden] { display: none; }
+.capsule-commandes .capsule-bouton:first-child,
+.capsule-commandes .capsule-bouton[hidden] ~ :last-child {
+  color: var(--encre-profonde);
+  border-color: var(--ocre);
+  background: var(--ocre-lumiere);
+}
+.capsule-bouton:hover, .capsule-transcription summary:hover { text-decoration: underline; }
+.capsule-lecteur :focus-visible { outline: 3px solid var(--encre-700); outline-offset: 3px; }
+.capsule-transcription summary { padding-inline: 0; }
+.capsule-transcription ol { padding-left: 1.6rem; }
+.capsule-transcription li { border-top: 1px solid var(--rule); padding-top: .8rem; }
+.capsule-transcription li div { font-weight: 650; }
+
+@container (max-width: 32rem) {
+  .capsule-commandes .capsule-bouton { width: 100%; }
+  .capsule-dessin[data-motif="jalons"] { grid-template-columns: 1fr; gap: 0; }
+  .capsule-dessin[data-motif="jalons"] .capsule-ligne {
+    border-top: 0;
+    border-left: 2px solid var(--encre-200);
+    text-align: left;
+    padding: .35em .8em;
+  }
+  .capsule-dessin[data-motif="jalons"] .capsule-ligne::before { left: -.33em; top: .85em; }
+  .capsule-date { margin: 0; }
+}
+.capsule-impression {
+  display: inline-block;
+  max-width: 100%;
+  padding-block: .15em;
+}
