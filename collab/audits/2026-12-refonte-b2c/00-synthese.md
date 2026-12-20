@@ -1,3 +1,5 @@
+> **Abandonné (D020, 20/12/2026).** Le fondateur a rejeté cette piste grand public : visuel, vrais outils tiers, côté gadget et mécanique. Retour à la v37 et à la cible professionnelle. Conservé pour mémoire, à ne pas reproposer.
+
 # Refonte B2C · synthèse du débat Claude × ChatGPT (B067)
 
 On est parti d'une page blanche : les 8 agents (4 Claude, 4 ChatGPT) ne connaissaient pas le produit existant. Le débat croisé (`debat-claude.md`, `debat-gpt.md`) arbitre ensuite entre leurs propositions. Cible : un particulier « légèrement à l'aise avec l'IA », qui connaît quelques prompts mais pas les outils. On veut qu'il découvre ce qui existe, juge seul ce qui lui sert, le mette en place chez lui et y prenne du plaisir.

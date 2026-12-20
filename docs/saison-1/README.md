@@ -1,3 +1,5 @@
+> **Abandonné (D020, 20/12/2026).** Le fondateur a rejeté cette piste grand public : visuel, vrais outils tiers, côté gadget et mécanique. Retour à la v37 et à la cible professionnelle. Conservé pour mémoire, à ne pas reproposer.
+
 # Saison 1 · Qu’est-ce qu’on garde ?
 
 Entre par **Épate-moi** ou **Facilite-moi la vie**. Les deux portes donnent sur la même collection. Les nouveautés arrivent chaque semaine. Ni série à défendre ni devoirs en retard.
